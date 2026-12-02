@@ -11,6 +11,7 @@ import DiagnosticsSection from './settings/DiagnosticsSection.jsx';
 import { summaryText, overallStatus } from '../utils/diagnosticsReport.js';
 import SectionHeader from './SectionHeader.jsx';
 import { UnsavedContext, useUnsavedRegistry, UnsavedBar, countChanges, useBeforeUnload } from './UnsavedChanges.jsx';
+import { describeDataAge } from '../utils/dataAge.js';
 
 const { useState, useEffect, useRef } = React;
 
@@ -45,12 +46,12 @@ function sectionStatus({ config, data, backendCollected, automationConfig, aiEna
   const last = parseTimestamp(backendCollected || data?.collected_at);
   if (!last) out.collection = { tone: 'gray', text: interval ? `Every ${interval} min · never run` : 'Never run' };
   else {
-    const ageMin = (Date.now() - last) / 60000;
-    // Stale once two runs in a row were missed (plus a little slack).
-    const stale = interval && ageMin > interval * 2 + 5;
+    // Same rule as the top bar: stale past 2 collection intervals, old past 3.
+    const age = describeDataAge(last, interval);
+    const stale = age && age.tone !== 'ok';
     const rel = formatRelativeTime(last.toISOString()).replace('Just now', 'just now');
     out.collection = {
-      tone: stale ? 'amber' : 'green',
+      tone: !stale ? 'green' : age.tone === 'old' ? 'red' : 'amber',
       text: `${interval ? `Every ${interval} min · ` : ''}${rel}${stale ? ' · overdue' : ''}`,
     };
   }
@@ -308,15 +309,19 @@ export default function SettingsPage(props) {
                   fetchConfig={fetchConfig}
                   setError={setError}
                 />
-                <div>
-                  <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">Dashboard auto-refresh (minutes)</label>
+                <div className="pt-4 border-t border-pb-border dark:border-slate-700">
+                  <h3 className="text-sm font-semibold text-pb-text dark:text-white mb-2">Page refresh</h3>
+                  <label htmlFor="pb-ui-refresh" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">Dashboard auto-refresh (minutes)</label>
                   <NumberField
-                    min="1" max="1440" aria-label="Dashboard auto-refresh (minutes)"
+                    id="pb-ui-refresh" min="1" max="1440"
                     value={tempUiInterval}
                     onCommit={(n) => setTempUiInterval(Math.min(1440, Math.max(1, n)))}
                     className={INPUT_FIELD}
                   />
-                  <p className="text-xs text-pb-text2 dark:text-gray-400 mt-1">How often this page re-runs the cluster analysis</p>
+                  <p className="text-xs text-pb-text2 dark:text-gray-400 mt-1">
+                    How often open pages reload the latest collected data. They reload at least as often as the collector runs
+                    {config?.collection_interval_minutes ? ` (every ${config.collection_interval_minutes} min)` : ''}, whatever this says.
+                  </p>
                 </div>
               </div>
 

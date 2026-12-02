@@ -247,17 +247,21 @@ export const KPI_CARD =
 export const PROGRESS_BAR_BG =
   'h-1.5 rounded-full bg-slate-200 dark:bg-pb-track-dark overflow-hidden';
 
-export const metricColor = (pct) => {
-  if (pct >= 80) return 'bg-red-500 dark:bg-red-400';
-  if (pct >= 60) return 'bg-amber-500 dark:bg-amber-400';
-  return 'bg-emerald-500 dark:bg-emerald-400';
+// Bands for a usage percentage. With the user's limit for that metric
+// (`limit`), amber starts at the limit and red at 90%, as on the Overview;
+// without one, the fixed 60% / 80% bands.
+const metricBand = (pct, limit) => {
+  if (typeof limit === 'number' && limit > 0) return pct >= Math.max(90, limit) ? 'red' : pct >= limit ? 'amber' : 'green';
+  return pct >= 80 ? 'red' : pct >= 60 ? 'amber' : 'green';
 };
 
-export const metricTextColor = (pct) => {
-  if (pct >= 80) return 'text-red-600 dark:text-red-400';
-  if (pct >= 60) return 'text-amber-600 dark:text-amber-400';
-  return 'text-emerald-600 dark:text-emerald-400';
-};
+export const metricColor = (pct, limit) => ({
+  red: 'bg-red-500 dark:bg-red-400', amber: 'bg-amber-500 dark:bg-amber-400', green: 'bg-emerald-500 dark:bg-emerald-400',
+})[metricBand(pct, limit)];
+
+export const metricTextColor = (pct, limit) => ({
+  red: 'text-red-600 dark:text-red-400', amber: 'text-amber-600 dark:text-amber-400', green: 'text-emerald-600 dark:text-emerald-400',
+})[metricBand(pct, limit)];
 
 // ---------------------------------------------------------------------------
 // Headroom (node score 0-100, higher = more room): ONE scale everywhere.
@@ -311,7 +315,7 @@ export const scoreColor = headroomTextColor;
 // ---------------------------------------------------------------------------
 
 export const FILTER_CHIP =
-  'px-3 py-1.5 min-h-[40px] sm:min-h-0 text-xs font-medium rounded-full border transition-colors duration-150 whitespace-nowrap';
+  'px-3 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-medium rounded-full border transition-colors duration-150 whitespace-nowrap';
 
 export const FILTER_CHIP_ACTIVE =
   'bg-pb-accent/10 text-pb-accent border-pb-accent/30 dark:bg-pb-accent-dark/15 dark:text-pb-accent-dark dark:border-pb-accent-dark/35';

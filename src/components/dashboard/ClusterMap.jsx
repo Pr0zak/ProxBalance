@@ -716,7 +716,7 @@ export default function ClusterMap({
                           >
                             <span className="inline-block w-2.5 h-2 rounded-sm shrink-0 bg-slate-400 dark:bg-slate-500" style={{ backgroundImage: HATCH }} />
                             <span className="truncate">
-                              {Math.round(anch.pct)}% can't move{anch.guests[0] ? `: ${anch.guests[0].name}` : ''}
+                              {Math.round(anch.pct)}% stays put{anch.guests[0] ? `: ${anch.guests[0].name}` : ''}
                               {anch.guests.length > 1 ? ` +${anch.guests.length - 1}` : ''}
                             </span>
                           </div>

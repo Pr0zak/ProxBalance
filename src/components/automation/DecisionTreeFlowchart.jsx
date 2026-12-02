@@ -70,7 +70,8 @@ function lastRunPath(lastRun, config) {
     return { step: 'done', outcome: `Migrated ${ok} of ${n}.`, tone: ok === n ? 'ok' : 'stop' };
   }
   // Nothing worth moving is the normal result on a balanced cluster, not a warning.
-  if (decisions.length === 0) return { step: 'pick', outcome: 'No move was recommended: nothing worth moving.', tone: 'ok' };
+  // Neutral ("rest"): neither a warning nor a step that passed.
+  if (decisions.length === 0) return { step: 'pick', outcome: 'No move was recommended: nothing worth moving.', tone: 'rest' };
   const observing = decisions.filter(d => d.action === 'observing');
   const filtered = decisions.filter(d => d.action === 'filtered');
   if (filtered.length > 0) {
@@ -123,9 +124,9 @@ function buildSteps({ automationConfig: c, penaltyConfig: pc, thresholds: t }) {
     },
     {
       id: 'pick', title: 'Is any node overloaded, with a guest worth moving?',
-      detail: `Source: CPU ${pct(t?.cpu)}+, memory ${memFloor}%+ or IOWait over ${pct(t?.iowait)}. A move must gain ${msi} points.`,
+      detail: `Source: CPU ${pct(t?.cpu)}+, memory over ${pct(t?.mem)} (from ${memFloor}% when a move gains enough) or IOWait over ${pct(t?.iowait)}. A move must gain ${msi} points.`,
       lines: [
-        `A node is a source when its CPU stays at ${pct(t?.cpu)} or more (15-minute average, weighted with the last day and week), its memory is at ${memFloor}% or more, or its IOWait is over ${pct(t?.iowait)}. Nodes in maintenance always count.`,
+        `A node is a source when its CPU stays at ${pct(t?.cpu)} or more (15-minute average, weighted with the last day and week), its memory is at ${memFloor}% or more (the memory floor; the ${pct(t?.mem)} memory trigger on Filters is where it is scored as overloaded), or its IOWait is over ${pct(t?.iowait)}. Nodes in maintenance always count.`,
         'CPU from guests that never move (ignore tag, passthrough disks) is taken out first; a node over only because of them is not a source.',
         'IOWait from passthrough / NAS storage is exempt: moving guests can\'t lower it.',
         `Each guest's gain is scaled by how much of the node's excess it removes; it must reach ${msi} points.`,
@@ -164,7 +165,16 @@ const TONE = {
   stop: { ring: 'ring-2 ring-amber-400 dark:ring-amber-500/70', text: 'text-amber-700 dark:text-amber-300', Icon: AlertTriangle },
   wait: { ring: 'ring-2 ring-sky-400 dark:ring-sky-500/70', text: 'text-sky-700 dark:text-sky-300', Icon: Info },
   ok: { ring: 'ring-2 ring-emerald-400 dark:ring-emerald-500/70', text: 'text-emerald-700 dark:text-emerald-300', Icon: CheckCircle },
+  rest: { ring: 'ring-2 ring-slate-400 dark:ring-slate-500/70', text: 'text-pb-text dark:text-gray-200', Icon: Info },
   info: { ring: '', text: 'text-pb-text2 dark:text-gray-400', Icon: Info },
+};
+
+// The number on the step where the run stopped, in the run's own tone.
+const STOP_BADGE = {
+  stop: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
+  wait: 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300',
+  ok: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300',
+  rest: 'bg-slate-300 text-slate-800 dark:bg-slate-500/50 dark:text-slate-100',
 };
 
 export default function DecisionTreeFlowchart({ automationConfig, automationStatus, penaltyConfig, thresholds, setActiveTab }) {
@@ -212,7 +222,7 @@ export default function DecisionTreeFlowchart({ automationConfig, automationStat
               <span className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${passed
                 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
                 : isStop
-                  ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+                  ? (STOP_BADGE[path?.tone] || STOP_BADGE.stop)
                   : 'bg-slate-200 text-slate-700 dark:bg-slate-600/60 dark:text-slate-200'}`}
               >
                 {passed ? <CheckCircle size={14} /> : i + 1}

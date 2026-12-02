@@ -25,19 +25,19 @@ const TOTAL_COLS = 12;
 const PHONE_PAD_X = '!px-2 md:!px-3';
 
 /** Inline progress bar with label */
-function MetricBar({ pct, detail, title }) {
+function MetricBar({ pct, detail, title, limit }) {
   const clampedPct = Math.min(100, Math.max(0, pct || 0));
   return (
     <div className="min-w-[56px] md:min-w-[120px]" title={title}>
       <div className="flex items-center justify-between mb-0.5">
-        <span className={`text-xs font-mono tabular-nums ${metricTextColor(clampedPct)}`}>
+        <span className={`text-xs font-mono tabular-nums ${metricTextColor(clampedPct, limit)}`}>
           {Math.round(clampedPct)}%
         </span>
         {detail && <span className="text-[11px] text-pb-text2 dark:text-pb-text3-dark ml-1 hidden xl:inline">{detail}</span>}
       </div>
       <div className={PROGRESS_BAR_BG}>
         <div
-          className={`h-full rounded-full transition-all duration-300 ${metricColor(clampedPct)}`}
+          className={`h-full rounded-full transition-all duration-300 ${metricColor(clampedPct, limit)}`}
           style={{ width: `${clampedPct}%` }}
         />
       </div>
@@ -47,7 +47,7 @@ function MetricBar({ pct, detail, title }) {
 
 /** CPU bar split into the share held by guests ProxBalance won't move
  *  (ignored / passthrough-pinned — muted, hatched) and the movable rest. */
-function CpuBar({ pct, anchored, anchoredGuests, detail, nodeName }) {
+function CpuBar({ pct, anchored, anchoredGuests, detail, nodeName, limit }) {
   const total = Math.min(100, Math.max(0, pct || 0));
   const fixed = Math.min(total, Math.max(0, anchored || 0));
   const movable = total - fixed;
@@ -61,9 +61,9 @@ function CpuBar({ pct, anchored, anchoredGuests, detail, nodeName }) {
   return (
     <div className="min-w-[56px] md:min-w-[120px]" title={title}>
       <div className="flex items-center justify-between mb-0.5">
-        <span className={`text-xs font-mono tabular-nums ${metricTextColor(total)}`}>{Math.round(total)}%</span>
+        <span className={`text-xs font-mono tabular-nums ${metricTextColor(total, limit)}`}>{Math.round(total)}%</span>
         {fixed >= 0.5
-          ? <span className="text-[11px] text-pb-text2 dark:text-pb-text3-dark ml-1 hidden xl:inline tabular-nums">{Math.round(fixed)}% fixed</span>
+          ? <span className="text-[11px] text-pb-text2 dark:text-pb-text3-dark ml-1 hidden xl:inline tabular-nums">{Math.round(fixed)}% stays put</span>
           : detail && <span className="text-[11px] text-pb-text2 dark:text-pb-text3-dark ml-1 hidden xl:inline">{detail}</span>}
       </div>
       <div className={`${PROGRESS_BAR_BG} flex`}>
@@ -75,7 +75,7 @@ function CpuBar({ pct, anchored, anchoredGuests, detail, nodeName }) {
         )}
         {movable > 0 && (
           <div
-            className={`h-full ${metricColor(total)} ${fixed > 0 ? 'border-l-2 border-white dark:border-pb-surface-dark' : ''}`}
+            className={`h-full ${metricColor(total, limit)} ${fixed > 0 ? 'border-l-2 border-white dark:border-pb-surface-dark' : ''}`}
             style={{ width: `${movable}%` }}
           />
         )}
@@ -717,9 +717,9 @@ export default function NodeSummaryTable({
                 {node.online ? (
                   <>
                     <span className="text-pb-text2 dark:text-pb-text3-dark">CPU</span>
-                    <span className={`tabular-nums ${metricTextColor(node.cpuPct)}`}>{Math.round(node.cpuPct)}%</span>
+                    <span className={`tabular-nums ${metricTextColor(node.cpuPct, thresholds.cpu)}`}>{Math.round(node.cpuPct)}%</span>
                     <span className="text-pb-text2 dark:text-pb-text3-dark">Mem</span>
-                    <span className={`tabular-nums ${metricTextColor(node.memPct)}`}>{Math.round(node.memPct)}%</span>
+                    <span className={`tabular-nums ${metricTextColor(node.memPct, thresholds.mem)}`}>{Math.round(node.memPct)}%</span>
                     {node.score != null && (
                       <span className={`font-bold tabular-nums ${scoreColor(node.score)}`} title={HEADROOM_HINT}>
                         {Math.round(node.score)}
@@ -788,6 +788,13 @@ export default function NodeSummaryTable({
                             {/* Maintenance already reads in the Condition column on md+; the
                                 marker stays there only when it carries a count of guests leaving. */}
                             <NodeRoleMarker role={role} className={role?.kind === 'maintenance' && !role.count ? 'md:hidden' : ''} />
+                            {/* Phones hide the Condition column; what is over its limit still shows here. */}
+                            {node.online && node.over?.length > 0 && (
+                              <span className="md:hidden text-[11px] font-semibold text-amber-700 dark:text-amber-400 whitespace-nowrap"
+                                title={node.over.map(o => `${o.label} ${Math.round(o.value)}%, limit ${o.threshold}%`).join('; ')}>
+                                {node.over.map(o => o.label).join(', ')} high
+                              </span>
+                            )}
                             {failedDiskCount(node.raw.disks) > 0 && (
                               <span
                                 className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-red-600 dark:text-red-400"
@@ -803,13 +810,13 @@ export default function NodeSummaryTable({
                         </td>
                         <td className="p-3 hidden md:table-cell text-xs text-pb-text2 dark:text-gray-400 font-mono tabular-nums">{formatUptime(node.uptime)}</td>
                         <td className="px-2 py-3 md:p-3">
-                          <CpuBar pct={node.cpuPct} anchored={node.raw.anchored_cpu} anchoredGuests={node.raw.anchored_guests} detail={node.cpuDetail} nodeName={node.name} />
+                          <CpuBar pct={node.cpuPct} anchored={node.raw.anchored_cpu} anchoredGuests={node.raw.anchored_guests} detail={node.cpuDetail} nodeName={node.name} limit={thresholds.cpu} />
                         </td>
                         <td className="p-3 hidden lg:table-cell">
                           <CpuSparkline trendData={node.raw.trend_data} nodeName={node.name} />
                         </td>
                         <td className="px-2 py-3 md:p-3">
-                          <MetricBar pct={node.memPct} detail={node.memDetail} />
+                          <MetricBar pct={node.memPct} detail={node.memDetail} limit={thresholds.mem} />
                         </td>
                         <td className="p-3 hidden md:table-cell"><IOWaitCell pct={node.iowaitPct} avg={node.iowaitAvg} exempt={node.iowaitExempt} exemptGuests={node.raw.iowait_exempt_guests} ioPressure={ioPressureFact(node.raw.metrics)} /></td>
                         <td className="p-3 hidden md:table-cell">

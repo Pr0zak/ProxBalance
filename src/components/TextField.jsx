@@ -3,9 +3,10 @@ import { INPUT_FIELD } from '../utils/designTokens.js';
 const { useState, useEffect, useRef } = React;
 
 /**
- * Text input that edits locally and commits on blur or Enter.
- * Use for fields that persist to the backend so each keystroke doesn't
- * fire a save request (and out-of-order responses can't eat characters).
+ * Text input for fields that stage their value (the page's "Save changes"
+ * bar sends it). It passes the text on as it is typed, and again on blur or
+ * Enter. Don't give it an onCommit that saves to the server directly: that
+ * would send a request per keystroke.
  *
  * Props:
  *   value    – controlled string value from parent
@@ -34,7 +35,9 @@ export default function TextField({ value, onCommit, className = INPUT_FIELD, ty
       {...props}
       type={type}
       value={localVal}
-      onChange={(e) => setLocalVal(e.target.value)}
+      // Passed on as typed (callers stage it; nothing is sent until Save), so
+      // the page's "Save changes" bar appears at once.
+      onChange={(e) => { setLocalVal(e.target.value); committedRef.current = e.target.value; onCommit(e.target.value); }}
       onBlur={commit}
       onKeyDown={(e) => { if (e.key === 'Enter') commit(); }}
       className={className}

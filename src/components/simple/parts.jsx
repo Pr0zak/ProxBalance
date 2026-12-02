@@ -29,23 +29,23 @@ function ArrangeBar({ slot, title }) {
   return (
     <div className="flex items-center gap-2 -mt-1 pb-2 border-b border-dashed border-blue-400/60">
       <button type="button" onPointerDown={slot.onGrip} aria-label={`Drag ${title}`} title="Drag to move"
-        className="touch-none cursor-grab active:cursor-grabbing inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-blue-500/10 text-blue-700 dark:text-blue-300 text-xs font-medium">
+        className="touch-none cursor-grab active:cursor-grabbing inline-flex items-center gap-1.5 px-2 py-1 min-h-[44px] sm:min-h-0 rounded-md bg-blue-500/10 text-blue-700 dark:text-blue-300 text-xs font-medium">
         <GripIcon /> Move
       </button>
       {sizes.length > 1 && (
         <div role="group" aria-label={`Size of ${title}`} className="flex flex-wrap justify-end gap-1 ml-auto">
           {sizes.map(x => (
             <button key={x} type="button" aria-pressed={slot.span === x} onClick={() => slot.onSize(x)}
-              className={`min-w-[2rem] px-1.5 py-0.5 rounded-md text-xs border ${slot.span === x ? 'border-blue-500 bg-blue-500/15 text-blue-700 dark:text-blue-300' : 'border-pb-border dark:border-slate-600 text-pb-text2 dark:text-gray-300'}`}>
+              className={`min-w-[2.75rem] sm:min-w-[2rem] min-h-[44px] sm:min-h-0 px-1.5 py-0.5 rounded-md text-xs border ${slot.span === x ? 'border-blue-500 bg-blue-500/15 text-blue-700 dark:text-blue-300' : 'border-pb-border dark:border-slate-600 text-pb-text2 dark:text-gray-300'}`}>
               {SPAN_LABEL[x]}
             </button>
           ))}
           {slot.span < 12 && (
             <span className="inline-flex items-center rounded-md border border-pb-border dark:border-slate-600 text-xs text-pb-text2 dark:text-gray-300"
               title="Rows tall: smaller widgets stack beside it and stretch to its height">
-              <button type="button" disabled={slot.rows <= 1} onClick={() => slot.onRows(slot.rows - 1)} aria-label={`Fewer rows for ${title}`} className="px-1.5 py-0.5 disabled:opacity-30">−</button>
+              <button type="button" disabled={slot.rows <= 1} onClick={() => slot.onRows(slot.rows - 1)} aria-label={`Fewer rows for ${title}`} className="px-3 sm:px-1.5 py-0.5 min-h-[44px] sm:min-h-0 disabled:opacity-30">−</button>
               <span className="tabular-nums px-0.5" aria-label={`${slot.rows} rows tall`}>↕{slot.rows}</span>
-              <button type="button" disabled={slot.rows >= MAX_ROWS} onClick={() => slot.onRows(slot.rows + 1)} aria-label={`More rows for ${title}`} className="px-1.5 py-0.5 disabled:opacity-30">+</button>
+              <button type="button" disabled={slot.rows >= MAX_ROWS} onClick={() => slot.onRows(slot.rows + 1)} aria-label={`More rows for ${title}`} className="px-3 sm:px-1.5 py-0.5 min-h-[44px] sm:min-h-0 disabled:opacity-30">+</button>
             </span>
           )}
         </div>

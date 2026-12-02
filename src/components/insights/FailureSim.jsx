@@ -15,22 +15,23 @@ const TONE_TEXT = {
 };
 
 /**
- * "Unplanned failure" toggle, shown when some guest keeps disks on node-local
- * storage. Off (default): pure capacity, as if those disks were restored.
- * On: guests on node-local disks can't restart elsewhere.
+ * Capacity / Unplanned failure, shown when some guest keeps disks on node-local
+ * storage. Capacity (default): as if those disks were restored from backup.
+ * Unplanned failure: guests on node-local disks can't restart elsewhere.
  */
 export function StorageModePicker({ value, onChange }) {
-  const on = value === 'strict';
+  const modes = [
+    ['capacity', 'Capacity', 'Could the other nodes hold its guests, if disks on node-local storage were restored from backup?'],
+    ['strict', 'Unplanned failure', 'Guests on node-local disks die with the node and cannot restart elsewhere.'],
+  ];
   return (
-    <button
-      type="button"
-      onClick={() => onChange(on ? 'capacity' : 'strict')}
-      aria-pressed={on}
-      title={on
-        ? 'Showing an unplanned failure: guests on node-local disks die with the node. Click for the capacity view.'
-        : 'Showing capacity: could the other nodes hold its guests if their disks were restored? Click for an unplanned failure.'}
-      className={`${FILTER_CHIP} ${on ? FILTER_CHIP_ACTIVE : FILTER_CHIP_INACTIVE}`}
-    >Unplanned failure</button>
+    <div role="group" aria-label="Failure view" className="flex flex-wrap gap-1">
+      {modes.map(([id, label, help]) => (
+        <button key={id} type="button" aria-pressed={value === id} title={help}
+          onClick={() => value !== id && onChange(id)}
+          className={`${FILTER_CHIP} ${value === id ? FILTER_CHIP_ACTIVE : FILTER_CHIP_INACTIVE}`}>{label}</button>
+      ))}
+    </div>
   );
 }
 
@@ -115,10 +116,12 @@ function NodeResult({ res }) {
       <div>
         {/* The short form: the names and the busiest survivor are in the lists and bars below. */}
         <p className={`text-sm font-medium ${TONE_TEXT[tone]}`}>
-          {shortVerdict(res) ? `If ${res.node} fails: ${shortVerdict(res)}` : res.verdict}
+          {shortVerdict(res)
+            ? `If ${res.node} fails${res.storage_mode !== 'strict' && res.local_disk_note ? ' (capacity view)' : ''}: ${shortVerdict(res)}`
+            : res.verdict}
         </p>
         {res.storage_mode !== 'strict' && res.local_disk_note && (
-          <p className="text-xs text-pb-text2 dark:text-gray-400 mt-0.5">{res.local_disk_note}.</p>
+          <p className="text-xs text-pb-text2 dark:text-gray-400 mt-0.5">{res.local_disk_note}. Unplanned failure shows that case.</p>
         )}
       </div>
       {res.nodes.length > 0 && (

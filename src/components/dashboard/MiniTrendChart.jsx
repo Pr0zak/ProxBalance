@@ -85,7 +85,7 @@ export default function MiniTrendChart({ points = [], series = [], height = 90, 
         {typeof band === 'number' && band >= 0.5 && (
           <span className="flex items-center gap-1">
             <span className="inline-block w-2.5 h-2.5 rounded-sm bg-slate-400/40" />
-            {bandLabel || 'unmovable'}
+            {bandLabel || 'stays put'}
           </span>
         )}
       </div>

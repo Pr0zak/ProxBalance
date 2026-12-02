@@ -618,8 +618,8 @@ export default function GuestsTable({
                 type="button"
                 onClick={() => toggleOption('balancer', k)}
                 aria-pressed={isOn}
-                className={`${statusBadge(MOBILITY[k].color)} ${isOn ? 'ring-2 ring-pb-accent dark:ring-pb-accent-dark' : n === 0 ? 'opacity-40' : 'opacity-80 hover:opacity-100'}`}
-                title={isOn ? `Stop filtering by "${o.label}"` : `Show only "${o.label}" guests`}
+                className={`${statusBadge(MOBILITY[k].color)} ${isOn ? 'ring-2 ring-pb-accent dark:ring-pb-accent-dark' : n === 0 ? 'opacity-60' : 'opacity-80 hover:opacity-100'}`}
+                title={`${MOBILITY[k].title || o.label} ${isOn ? 'Click to stop filtering.' : 'Click to show only these.'}`}
               >
                 {o.label}
                 <span className="tabular-nums">{n}</span>

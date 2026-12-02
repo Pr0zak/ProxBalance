@@ -234,7 +234,9 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                           </div>
                           {/* Sub-filter: success/failure for individual migrations */}
                           {automationConfig.notifications?.on_action !== false && (
-                            <div className="mt-2 ml-6 flex flex-wrap gap-x-4 gap-y-1">
+                            <div className="mt-2 ml-6 flex flex-wrap items-center gap-x-4 gap-y-1" role="group" aria-label="Each migration: which outcomes">
+                              {/* Named, because the grid above wraps differently on phones and desktops. */}
+                              <span className="text-xs font-medium text-pb-text dark:text-gray-300">Each migration, send:</span>
                               <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-xs text-pb-text2 dark:text-gray-400 cursor-pointer">
                                 <input type="checkbox" checked={automationConfig.notifications?.on_action_success !== false}
                                   onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_action_success: e.target.checked } })}

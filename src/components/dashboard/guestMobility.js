@@ -15,7 +15,7 @@ export const MOBILITY = {
   manual:    { label: 'Manual only', color: 'yellow', rank: 2 },
   pinned:    { label: 'Pinned',      color: 'red',    rank: 3 },
   ha:        { label: 'Proxmox HA',  color: 'blue',   rank: 4 },
-  ignored:   { label: 'Ignored',     color: 'gray',   rank: 5, title: "Running guests skipped because of the 'ignore' tag. A tagged guest that is also tied to its host counts as Pinned." },
+  ignored:   { label: 'Ignored',     color: 'gray',   rank: 5, title: "Running guests skipped only because of the 'ignore' tag. Tagged guests that are also tied to their host (Pinned) or manual-only are counted there, so this can be lower than the ignore-tag count." },
   stopped:   { label: 'Stopped',     color: 'gray',   rank: 6 },
 };
 

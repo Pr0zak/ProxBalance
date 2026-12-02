@@ -8,6 +8,7 @@ import { X, RefreshCw } from '../Icons.jsx';
 
 const { useState, useEffect } = React;
 import { tightestNode, toNodeSet, overThresholds } from '../../utils/nodeCondition.js';
+import { describeDataAge } from '../../utils/dataAge.js';
 
 // Below this headroom a node is called out even if nothing else is wrong.
 const LOW_HEADROOM = 30;
@@ -28,19 +29,20 @@ function ago(date) {
 export function attentionItems({ data, config, automationStatus, maintenanceNodes, nodeScores, nodeScoresError, thresholds }) {
   const items = [];
 
-  // Collector data older than twice the collection interval.
+  // Collector data older than twice the collection interval (the top bar's
+  // rule, describeDataAge: stale past 2 intervals, old past 3).
   const collected = parseTimestamp(data?.collected_at);
   const intervalMin = Number(config?.collection_interval_minutes) || 0;
+  const age = collected && intervalMin > 0 ? describeDataAge(collected, intervalMin) : null;
   if (collected && intervalMin > 0) {
-    const ageMin = (Date.now() - collected.getTime()) / 60000;
-    if (ageMin > 2 * intervalMin) {
+    if (age && age.tone !== 'ok') {
       items.push({
         id: 'stale',
         label: `Data ${ago(collected)} old`,
         detail: `Data on this page was collected ${collected.toLocaleString()}; the collector runs every ${intervalMin} min. Click for the collector's status and log.`,
         href: '#/settings/system',
         collector: true,
-        tone: ageMin > 6 * intervalMin ? 'error' : 'warn',
+        tone: age.tone === 'old' ? 'error' : 'warn',
       });
     }
   }
@@ -226,7 +228,7 @@ export default function NeedsAttentionStrip(props) {
             href={item.href}
             onClick={(e) => { e.preventDefault(); if (item.run) setOpenRun(item.run); else if (item.collector) setShowCollector(true); else if (item.retryScores) props.onRetryScores?.(); else go(item.href); }}
             title={item.detail}
-            className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded shrink-0 transition-colors ${TONE[item.tone]}`}
+            className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded shrink-0 transition-colors min-h-[44px] sm:min-h-0 ${TONE[item.tone]}`}
           >
             {item.label}
             <ChevronRight size={12} className="opacity-60" />

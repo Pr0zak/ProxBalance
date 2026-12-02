@@ -484,7 +484,7 @@ export default function NodeDetailPanel({
             </NodeFact>
           )}
           {anchoredShown >= 1 && (
-            <NodeFact label="Stays here">
+            <NodeFact label="Stays put">
               <MoreInfo as="span" detail={`${anchoredShown.toFixed(0)}% of ${node.name}'s CPU is guests that won't be moved (hatched on the CPU bar): ${nameList(anchoredGuests.map(a => a.name))}.`}>
                 <span className="inline-block w-2.5 h-2.5 rounded-sm align-middle mr-1" style={HATCH} />
                 {anchoredShown.toFixed(0)}% CPU · {nameList(anchoredGuests.filter(a => (a.cpu_share || 0) >= 0.5).map(a => a.name).slice(0, 2))}
@@ -514,7 +514,7 @@ export default function NodeDetailPanel({
           points={trendPoints}
           height={100}
           band={anchoredShown}
-          bandLabel="unmovable CPU now"
+          bandLabel="CPU that stays put, now"
           series={[
             { key: 'cpu', label: 'CPU', color: '#3b82f6' },
             { key: 'mem', label: 'Mem', color: '#10b981' },

@@ -1,4 +1,4 @@
-import { X, ChevronRight, Settings, CheckCircle, AlertTriangle } from './Icons.jsx';
+import { X, ChevronRight, Sliders, CheckCircle, AlertTriangle } from './Icons.jsx';
 import { useAppStatus } from './AppStatus.jsx';
 import { describeDataAge } from '../utils/dataAge.js';
 import { DOT, TEXT, listNames, Dot, Card, Empty, SlotContext, useSlot } from './simple/parts.jsx';
@@ -20,7 +20,7 @@ import {
   readSaved, writeSaved, saveNamed, deleteNamed, matchingSaved, nameProblem, MAX_NAME,
   downsample, movesByDay, backupsByDay, clusterKpis, guestSpread, trackPos,
 } from '../utils/simpleView.js';
-import { WALL_PANEL, BTN_PRIMARY, BTN_SECONDARY, MODAL_OVERLAY, MODAL_CONTAINER, TAP_TARGET, INPUT_FIELD, SELECT_FIELD, BANNER_WARN } from '../utils/designTokens.js';
+import { WALL_PANEL, BTN_PRIMARY, BTN_SECONDARY, BTN_ICON, MODAL_OVERLAY, MODAL_CONTAINER, TAP_TARGET, INPUT_FIELD, SELECT_FIELD, BANNER_WARN } from '../utils/designTokens.js';
 
 const { useState, useEffect, useMemo, useRef, useLayoutEffect } = React;
 
@@ -634,7 +634,7 @@ const RENDER = {
 // Customize dialog
 // ---------------------------------------------------------------------------
 
-const CHIP = 'px-3 py-1 rounded-full text-sm border';
+const CHIP = 'px-3 py-1 min-h-[44px] sm:min-h-0 rounded-full text-sm border';
 const CHIP_ON = 'border-blue-500 text-blue-700 bg-blue-50 dark:text-blue-300 dark:bg-blue-500/15';
 const CHIP_OFF = 'border-pb-border dark:border-slate-600 text-pb-text dark:text-gray-200';
 
@@ -660,7 +660,7 @@ function SaveAs({ layout, saved, setSaved, current }) {
       <div className="flex gap-2">
         <input id="sv-save-name" type="text" value={name} maxLength={MAX_NAME} placeholder="e.g. Wall screen, Phone, Morning check"
           onChange={(e) => { setName(e.target.value); setMsg(null); }} className={`${INPUT_FIELD} min-w-0 flex-1`} />
-        <button type="submit" className={`${BTN_SECONDARY} text-sm shrink-0`}>{exists ? 'Replace' : 'Save'}</button>
+        <button type="submit" className={`${BTN_SECONDARY} ${TAP_TARGET} text-sm shrink-0`}>{exists ? 'Replace' : 'Save'}</button>
       </div>
       {msg && <p role="status" className={`text-xs mt-1.5 ${msg.bad ? TEXT.bad : TEXT.ok}`}>{msg.text}</p>}
     </form>
@@ -671,13 +671,15 @@ function CustomizeDialog({ layout, setLayout, saved, setSaved, onClose }) {
   const picked = new Map(layout.map((x, i) => [x.id, i]));
   const preset = matchingPreset(layout);
   const savedName = matchingSaved(layout, saved);
-  const iconBtn = 'w-8 h-8 rounded-md border border-pb-border dark:border-slate-600 bg-pb-surface2 dark:bg-slate-800 text-sm disabled:opacity-30';
+  // A saved layout is deleted only after a second, deliberate tap.
+  const [askDelete, setAskDelete] = useState(null);
+  const iconBtn = 'w-11 h-11 sm:w-8 sm:h-8 rounded-md border border-pb-border dark:border-slate-600 bg-pb-surface2 dark:bg-slate-800 text-sm disabled:opacity-30';
   return (
     <div className={MODAL_OVERLAY} onClick={onClose}>
       <div className={`${MODAL_CONTAINER} max-w-lg flex flex-col !overflow-hidden`} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Customize the overview">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-lg font-bold text-pb-text dark:text-white">Customize</h3>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200"><X size={18} /></button>
+          <button type="button" onClick={onClose} aria-label="Close" className={`${BTN_ICON} !border-0`}><X size={18} /></button>
         </div>
         <p className={`text-sm mb-3 ${TEXT.muted}`}>Saved in this browser only, so a wall screen and a phone can differ.</p>
         <div className="flex flex-wrap gap-2 mb-3" role="group" aria-label="Presets">
@@ -693,11 +695,20 @@ function CustomizeDialog({ layout, setLayout, saved, setSaved, onClose }) {
             {saved.map(x => (
               <span key={x.name} className={`inline-flex items-center rounded-full border ${savedName === x.name ? CHIP_ON : CHIP_OFF}`}>
                 <button type="button" aria-pressed={savedName === x.name} onClick={() => setLayout(x.layout.map(it => ({ ...it })))}
-                  className="pl-3 pr-1.5 py-1 text-sm max-w-[12rem] truncate">{x.name}</button>
-                <button type="button" onClick={() => setSaved(deleteNamed(saved, x.name))} aria-label={`Delete saved layout ${x.name}`} title="Delete"
-                  className="pr-2 pl-0.5 py-1 opacity-60 hover:opacity-100"><X size={12} /></button>
+                  className={`pl-3 pr-1.5 py-1 text-sm max-w-[12rem] truncate ${TAP_TARGET}`}>{x.name}</button>
+                <button type="button" onClick={() => setAskDelete(x.name)} aria-label={`Delete saved layout ${x.name}`} title="Delete"
+                  className={`px-2.5 py-1 opacity-60 hover:opacity-100 ${TAP_TARGET}`}><X size={12} /></button>
               </span>
             ))}
+            {askDelete && (
+              <div className={`${BANNER_WARN} basis-full flex-wrap text-xs`} role="group" aria-label={`Confirm deleting ${askDelete}`}>
+                <span className="flex-1 min-w-[10rem]">Delete the saved layout "{askDelete}"? This can't be undone.</span>
+                <div className="flex gap-2">
+                  <button type="button" data-confirm-cancel onClick={() => setAskDelete(null)} className={`${BTN_SECONDARY} ${TAP_TARGET} text-xs`}>Cancel</button>
+                  <button type="button" onClick={() => { setSaved(deleteNamed(saved, askDelete)); setAskDelete(null); }} className={`${BTN_PRIMARY} ${TAP_TARGET} text-xs`}>Delete</button>
+                </div>
+              </div>
+            )}
           </div>
         )}
         <SaveAs layout={layout} saved={saved} setSaved={setSaved} current={savedName} />
@@ -738,7 +749,7 @@ function CustomizeDialog({ layout, setLayout, saved, setSaved, onClose }) {
         ))}
         </div>
         <div className="flex justify-end pt-3 shrink-0">
-          <button type="button" onClick={onClose} className={BTN_PRIMARY}>Done</button>
+          <button type="button" onClick={onClose} className={`${BTN_PRIMARY} ${TAP_TARGET}`}>Done</button>
         </div>
       </div>
     </div>
@@ -962,7 +973,7 @@ export default function SimpleView({
             </button>
           )}
           <button type="button" onClick={() => setCustomizing(true)} className={`${BTN_SECONDARY} ${TAP_TARGET} text-sm shrink-0`} aria-label="Customize">
-            <Settings size={14} /> <span className="hidden sm:inline">Customize</span>
+            <Sliders size={14} /> <span className="hidden sm:inline">Customize</span>
           </button>
         </div>
       </div>

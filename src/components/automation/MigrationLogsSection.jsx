@@ -166,6 +166,7 @@ export default function MigrationLogsSection({
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [query, setQuery] = useState('');
   const [nodeFilter, setNodeFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
   const [expanded, setExpanded] = useState(() => new Set());
   const [outcomes, setOutcomes] = useState(null);
 
@@ -200,14 +201,21 @@ export default function MigrationLogsSection({
     sorted.forEach(m => { if (m.source_node) set.add(m.source_node); if (m.target_node) set.add(m.target_node); });
     return [...set].sort();
   }, [sorted]);
+  // Outcomes present in the history, with counts, for the status filter.
+  const statuses = useMemo(() => {
+    const c = {};
+    sorted.forEach(m => { const s = m.status || 'unknown'; c[s] = (c[s] || 0) + 1; });
+    return Object.entries(c).sort((a, b) => b[1] - a[1]);
+  }, [sorted]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return sorted.filter(m => {
       if (nodeFilter && m.source_node !== nodeFilter && m.target_node !== nodeFilter) return false;
+      if (statusFilter && (m.status || 'unknown') !== statusFilter) return false;
       if (!q) return true;
       return guestName(m).toLowerCase().includes(q) || String(m.vmid ?? '').includes(q);
     });
-  }, [sorted, query, nodeFilter]);
+  }, [sorted, query, nodeFilter, statusFilter]);
 
   const pageSize = migrationHistoryPageSize || 25;
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -254,6 +262,17 @@ export default function MigrationLogsSection({
               <option value="">All nodes</option>
               {nodes.map(n => <option key={n} value={n}>{n}</option>)}
             </select>
+            {statuses.length > 1 && (
+              <select
+                value={statusFilter}
+                onChange={(e) => { setStatusFilter(e.target.value); setMigrationHistoryPage(1); }}
+                className={`${TAP_TARGET} ${SELECT_FIELD} !py-1.5 text-xs`}
+                aria-label="Filter by outcome"
+              >
+                <option value="">All outcomes</option>
+                {statuses.map(([s, n]) => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)} ({n})</option>)}
+              </select>
+            )}
             <select
               value={pageSize}
               onChange={(e) => { setMigrationHistoryPageSize(Number(e.target.value)); setMigrationHistoryPage(1); }}
@@ -276,7 +295,7 @@ export default function MigrationLogsSection({
           <div className="text-xs text-pb-text2 dark:text-gray-400 mb-2" hidden={!!historyError && !fullHistory && source.length === 0}>
             {filtered.length === 0
               ? (source.length === 0 ? (loadingHistory ? 'Loading…' : 'No migrations recorded') : 'No migrations match')
-              : `${filtered.length.toLocaleString()} migration${filtered.length === 1 ? '' : 's'}${fullHistory ? '' : ' in the last 7 days'}, newest first · tap one for the full reason`}
+              : `${filtered.length.toLocaleString()} migration${filtered.length === 1 ? '' : 's'}${fullHistory ? '' : ' in the last 7 days'}, newest first · select one for the full reason`}
           </div>
 
           {/* Phone: one card per migration */}
