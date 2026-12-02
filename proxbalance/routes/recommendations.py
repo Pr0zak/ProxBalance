@@ -917,10 +917,20 @@ def guest_migration_options(vmid):
 def simulate_penalty_config():
     """Simulate recommendations with proposed penalty config without saving"""
     data = request.json
-    if not data or 'config' not in data:
-        return jsonify({"success": False, "error": "Missing 'config' in request body"}), 400
+    if not data or ('config' not in data and 'migration_settings' not in data):
+        return jsonify({"success": False, "error": "Missing 'config' or 'migration_settings' in request body"}), 400
 
-    proposed_config = data['config']
+    # The simplified settings (sensitivity, trend weight, ...) are mapped to a
+    # penalty config here, the same way saving them does, so the page can
+    # simulate edits that are not saved yet.
+    if data.get('migration_settings') is not None:
+        from proxbalance.settings_mapper import map_simplified_to_penalty_config, validate_migration_settings
+        valid, error_msg = validate_migration_settings(data['migration_settings'])
+        if not valid:
+            return jsonify({"success": False, "error": error_msg}), 400
+        proposed_config = map_simplified_to_penalty_config(data['migration_settings'])
+    else:
+        proposed_config = data['config']
 
     cache_data = read_cache()
     if not cache_data:

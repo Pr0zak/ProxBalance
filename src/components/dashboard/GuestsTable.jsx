@@ -1,7 +1,7 @@
 import {
   TABLE_HEADER, TABLE_ROW, INPUT_FIELD,
   FILTER_CHIP, FILTER_CHIP_ACTIVE, FILTER_CHIP_INACTIVE,
-  metricTextColor, metricColor, PROGRESS_BAR_BG, statusBadge, SELECT_FIELD, TAP_TARGET } from '../../utils/designTokens.js';
+  metricTextColor, metricColor, PROGRESS_BAR_BG, statusBadge, SELECT_FIELD, TAP_TARGET, guestTypeBadge } from '../../utils/designTokens.js';
 import { ChevronDown, Filter, Tag, X } from '../Icons.jsx';
 import { recBadgeTooltip } from './recsHelpers.js';
 import { guestMobility, MOBILITY, MOBILITY_ORDER } from './guestMobility.js';
@@ -40,7 +40,7 @@ const STATIC_FACETS = [
   },
   {
     id: 'rules', label: 'Rules', options: [
-      { value: 'ignored', label: 'Ignored', test: g => !!g.tags?.has_ignore },
+      { value: 'ignored', label: 'ignore tag', test: g => !!g.tags?.has_ignore },
       { value: 'auto', label: 'Auto-Migrate', test: g => !!g.tags?.all_tags?.some(t => t === 'auto_migrate_ok' || t === 'auto-migrate-ok') },
       { value: 'affinity', label: 'Affinity', test: g => g.tags?.affinity_groups?.length > 0 },
       { value: 'anti', label: 'Anti-Affinity', test: g => g.tags?.exclude_groups?.length > 0 },
@@ -110,9 +110,7 @@ function UsageCell({ pct, sub, title }) {
 function TypeBadge({ type }) {
   return (
     <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${
-      type === 'VM'
-        ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800/30'
-        : 'bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 border border-orange-200 dark:border-orange-800/30'
+      guestTypeBadge(type === 'VM')
     }`}>{type}</span>
   );
 }
@@ -522,7 +520,7 @@ export default function GuestsTable({
             <>
               {sep}
               <span title="Guests with the 'ignore' tag; ProxBalance leaves them where they are">
-                <span className="font-semibold text-pb-text dark:text-gray-100">{totals.ignored}</span> ignored
+                <span className="font-semibold text-pb-text dark:text-gray-100">{totals.ignored}</span> tagged ignore
               </span>
             </>
           )}

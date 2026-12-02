@@ -84,7 +84,7 @@ export default function TriggerThresholds({ fetchConfig, nodes, memFloor }) {
         description="Move guests off a node when its CPU stays above this"
       />
       <ThresholdSlider
-        label="Memory" metric="mem" nodes={nodes}
+        label="Memory" metric="mem" nodes={nodes} memFloor={memFloor}
         value={memThreshold} onChange={setMemThreshold} min={10} max={95}
         description="Move guests off a node when its memory stays above this"
       />

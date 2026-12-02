@@ -94,13 +94,16 @@ export default function PenaltyScoringSection({
   };
 
   const runSimulation = async () => {
-    const configToSim = showExpertMode ? penaltyConfig : effectivePenaltyConfig;
-    if (!configToSim) return;
+    // Expert mode simulates its own weights; otherwise the simplified settings
+    // as they stand in the form, so unsaved edits are what gets tested.
+    const configToSim = showExpertMode ? penaltyConfig : null;
+    if (showExpertMode ? !penaltyConfig : !settings) return;
     setSimulatingConfig(true);
     setShowSimulator(true);
     try {
       const { simulatePenaltyConfig } = await import('../../api/client.js');
       const result = await simulatePenaltyConfig(configToSim, {
+        ...(showExpertMode ? {} : { migration_settings: settings }),
         cpu_threshold: cpuThreshold || 60,
         mem_threshold: memThreshold || 70,
         iowait_threshold: iowaitThreshold || 30,

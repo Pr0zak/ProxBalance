@@ -645,12 +645,17 @@ export async function fetchGuestMigrationOptions(vmid, params) {
 // Configuration Simulator
 // ---------------------------------------------------------------------------
 
+/**
+ * Simulate suggestions with proposed scoring. Pass a full penalty `config`
+ * (expert mode), or `config` null and `params.migration_settings` to simulate
+ * the simplified settings as they stand in the form, saved or not.
+ */
 export async function simulatePenaltyConfig(config, params) {
   try {
     const response = await fetch(`${API_BASE}/penalty-config/simulate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ config, ...params })
+      body: JSON.stringify(config ? { config, ...params } : { ...params })
     });
     const result = await response.json();
     return result;

@@ -583,19 +583,23 @@ def get_cluster_trend_summary(
     # Top movers — nodes with biggest absolute rate of change
     movers = []
     for name, trends in node_trends.items():
-        cpu_rate = abs(trends["cpu"].get("rate_per_day", 0))
-        mem_rate = abs(trends["memory"].get("rate_per_day", 0))
-        max_rate = max(cpu_rate, mem_rate)
-        metric = "cpu" if cpu_rate >= mem_rate else "memory"
+        # Per node, the steeper of CPU and memory, preferring one with a usable fit.
+        metric = min(
+            ("cpu", "memory"),
+            key=lambda k: (trends[k].get("confidence", "low") == "low", -abs(trends[k].get("rate_per_day", 0))),
+        )
         movers.append({
             "node": name,
             "metric": metric,
             "rate_per_day": trends[metric]["rate_per_day"],
             "rate_display": trends[metric]["rate_display"],
             "direction": trends[metric]["direction"],
+            "confidence": trends[metric].get("confidence", "low"),
         })
 
-    movers.sort(key=lambda m: abs(m["rate_per_day"]), reverse=True)
+    # A weak fit (low confidence) is noise, however steep: rank it last so the
+    # first mover is one the per-node table also shows as a real trend.
+    movers.sort(key=lambda m: (m["confidence"] == "low", -abs(m["rate_per_day"])))
 
     return {
         "nodes": node_trends,

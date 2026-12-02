@@ -1,7 +1,7 @@
 import { X, Check, XCircle, AlertTriangle, MoveRight } from '../Icons.jsx';
 import {
   MODAL_OVERLAY, MODAL_CONTAINER, INNER_CARD, SELECT_FIELD, PROGRESS_BAR_BG,
-  BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, metricColor, metricTextColor
+  BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, metricColor, metricTextColor, guestTypeBadge
 } from '../../utils/designTokens.js';
 import { haPlacementChecks } from './clusterMapHelpers.js';
 import MoreInfo from '../MoreInfo.jsx';
@@ -288,7 +288,7 @@ export default function EvacuationModals({
                 {evacuationPlan.plan.map((item) => (
                   <li key={item.vmid} className={`py-3 space-y-2 ${item.skipped ? 'bg-yellow-50 dark:bg-yellow-900/10 px-2' : ''}`}>
                     <div className="flex items-baseline gap-2 text-sm min-w-0">
-                      <span className={`px-1.5 py-0.5 text-[10px] rounded shrink-0 ${item.type === 'qemu' ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300' : 'bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300'}`}>
+                      <span className={`px-1.5 py-0.5 text-[11px] rounded shrink-0 ${guestTypeBadge(item.type === 'qemu')}`}>
                         {item.type === 'qemu' ? 'VM' : 'CT'}
                       </span>
                       <span className="font-mono text-xs text-pb-text2 dark:text-gray-400 shrink-0">{item.vmid}</span>
@@ -334,8 +334,8 @@ export default function EvacuationModals({
                         <td className="px-4 py-3 text-pb-text dark:text-gray-300">{item.name}</td>
                         <td className="px-4 py-3">
                           <span className={`px-2 py-1 text-xs rounded ${
-                            item.type === 'qemu' ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300' :
-                            item.type === 'lxc' ? 'bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300' :
+                            item.type === 'qemu' ? guestTypeBadge(true) :
+                            item.type === 'lxc' ? guestTypeBadge(false) :
                             'bg-pb-surface2 dark:bg-gray-700 text-pb-text dark:text-gray-300'
                           }`}>
                             {item.type === 'qemu' ? 'VM' : item.type === 'lxc' ? 'CT' : 'Unknown'}

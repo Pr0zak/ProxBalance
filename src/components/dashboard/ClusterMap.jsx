@@ -1003,7 +1003,7 @@ export default function ClusterMap({
               </div>
               <div className="flex items-center gap-1.5" title="Node border colour by headroom score">
                 <span>Border = headroom</span>
-                {[['#22c55e', '50+'], ['#f97316', '<50'], ['#ef4444', '<30']].map(([c, l]) => (
+                {[[headroomHex(80), '50+'], [headroomHex(40), '30–49'], [headroomHex(10), 'under 30']].map(([c, l]) => (
                   <span key={l} className="inline-flex items-center gap-1 ml-1">
                     <span className="inline-block w-3 h-3 rounded-full" style={{ background: c }} />{l}
                   </span>

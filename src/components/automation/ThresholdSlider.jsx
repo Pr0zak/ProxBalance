@@ -238,6 +238,12 @@ export default function ThresholdSlider({ label, value, onChange, min, max, step
               Crossed it in the last 24h: {peakOnly.map(n => `${n.name} (peak ${pct(n.peak)})`).join(', ')}.
             </span>
           )}
+          {/* The engine has a second, lower memory line (the Reference tab's "memory floor"); name it here so the two numbers don't read as one rule. */}
+          {metric === 'mem' && memFloor < value && (
+            <span className="block mt-0.5">
+              Separately, from {memFloor}% memory (the memory floor) a node's guests may already move when that gains enough points.
+            </span>
+          )}
         </p>
       ) : (
         <p className="text-xs text-pb-text2 dark:text-gray-400 mt-1">{description}</p>

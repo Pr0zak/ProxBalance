@@ -471,7 +471,7 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
     <div className={`${GLASS_CARD} mb-3`}>
       <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
         <div className="min-w-0">
-          <h3 className="text-base font-bold text-pb-text dark:text-white">Cluster Health Over Time</h3>
+          <h3 className="text-base font-bold text-pb-text dark:text-white">Average headroom over time</h3>
           <p className="text-[11px] text-pb-text2 dark:text-gray-500">
             {new Date(tStart).toLocaleDateString()} → {new Date(tEnd).toLocaleDateString()}
             {rawMarkers.length > 0 && ` · ${rawMarkers.length} migration${rawMarkers.length !== 1 ? 's' : ''}`}
@@ -480,6 +480,7 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
         <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
           {view === 'cluster' && latest != null && (
             <div className="flex items-center gap-2 text-sm">
+              <span className="text-xs text-pb-text2 dark:text-gray-400" title="The mean across online nodes. The Capacity tile shows the node with the least room, so it can be much lower.">average now</span>
               <span className="font-bold text-pb-text dark:text-white tabular-nums">{latest.toFixed(1)}</span>
               {trend != null && (
                 <span className={`text-xs font-semibold tabular-nums ${trend >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>

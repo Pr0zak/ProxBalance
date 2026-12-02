@@ -369,3 +369,11 @@ export const PLANNED_MOVE = {
 /** Inline style for the thin coloured left edge of a node row or card. */
 export const nodeRoleEdge = (role, width = 3) =>
   (role && NODE_ROLE[role.kind] ? { boxShadow: `inset ${width}px 0 0 0 ${NODE_ROLE[role.kind].edge}` } : undefined);
+
+/**
+ * VM / container type badge. One pair for every table, list and modal, so a
+ * colour never means VM in one place and container in another.
+ */
+export const guestTypeBadge = (isVm) => (isVm
+  ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/30'
+  : 'bg-orange-50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800/30');
