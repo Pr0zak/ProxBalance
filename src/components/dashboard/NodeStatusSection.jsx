@@ -199,22 +199,6 @@ export default function NodeStatusSection({
         </div>
       </div>}
       <div className="flex items-center gap-2">
-        <label className="text-sm text-pb-text2 dark:text-gray-400">Period:</label>
-        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-white dark:bg-slate-800/60 border border-pb-border dark:border-slate-700/50 p-0.5">
-          {CHART_PERIODS.map(p => (
-            <button
-              key={p.id}
-              onClick={() => setChartPeriod(p.id)}
-              className={`${TAP_TARGET} px-1.5 sm:px-2 py-1 text-xs font-medium rounded transition-colors ${
-                chartPeriod === p.id ? 'bg-blue-600 text-white' : 'text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200'
-              }`}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="flex items-center gap-2">
         <label className="text-sm text-pb-text2 dark:text-gray-400">Overlays:</label>
         <div className="flex items-center gap-1 rounded-lg bg-white dark:bg-slate-800/60 border border-pb-border dark:border-slate-700/50 p-0.5">
           {[

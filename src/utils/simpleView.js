@@ -11,28 +11,36 @@ import { BACKUP_STALE_DAYS } from './backupStatus.js';
 // ---------------------------------------------------------------------------
 
 /** Every widget, in the order the picker lists unpicked ones. */
+/** Headings for the widgets not yet on the page, in the Customize dialog. */
+export const WIDGET_GROUPS = [
+  { id: 'health', label: 'Health' },
+  { id: 'activity', label: 'Activity' },
+  { id: 'capacity', label: 'Capacity' },
+  { id: 'charts', label: 'Charts and maps' },
+];
+
 export const WIDGETS = [
-  { id: 'status', name: 'Cluster status', desc: 'Gauges: nodes up, guests running, CPU, memory, moves, backups.' },
-  { id: 'attention', name: 'Needs you', desc: 'Only things with something to do.' },
-  { id: 'nodes', name: 'Node load', desc: 'CPU and memory gauges per node with the last 24 hours.' },
-  { id: 'moves', name: 'Moves', desc: 'Moves per day for a week, and the latest ones.' },
-  { id: 'backups', name: 'Backups', desc: 'Last backup of each guest, and results per day for two weeks.' },
-  { id: 'forecast', name: 'Coming up', desc: 'The node nearest a limit, charted, and when it gets there.' },
-  { id: 'automation', name: 'Automation', desc: 'On or off, and every check in the last 24 hours.' },
-  { id: 'approvals', name: 'Waiting for approval', desc: 'Moves that need your yes (semi-automatic mode).' },
-  { id: 'timeline', name: 'What happened', desc: 'The last 24 hours on a time line, newest first.' },
-  { id: 'capacity', name: 'Room left', desc: 'Memory per node up to your limit, and how many 4 GB guests fit.' },
-  { id: 'guests', name: 'Guests', desc: 'Running and stopped guests on each node.' },
-  { id: 'map', name: 'Cluster map', desc: 'The Dashboard map: every node with its guests as bubbles.' },
-  { id: 'load', name: 'Load, 24 h', desc: 'A line per node for CPU, memory or IO wait; touch the chart to read a time.' },
-  { id: 'rhythm', name: 'Busy hours', desc: 'Cluster CPU by hour of day for the last 7 days, as a heat map.' },
-  { id: 'topguests', name: 'Busiest guests', desc: 'The guests using the most CPU, memory, network or disk right now.' },
-  { id: 'storage', name: 'Storage', desc: 'How full each storage pool is, fullest first.' },
-  { id: 'memmap', name: 'Memory map', desc: 'Each node’s memory split into its guests, the host, and free.' },
-  { id: 'kpis', name: 'Summary tiles', desc: 'The Detailed dashboard’s KPI row: health, nodes, automation, suggestions.' },
-  { id: 'nodechart', name: 'Node chart', desc: 'The Detailed dashboard’s chart of every node for CPU, memory or IO wait.' },
-  { id: 'autobanner', name: 'Automation status', desc: 'The Detailed dashboard’s automation banner, recent checks and data age.' },
-  { id: 'maintenance', name: 'Maintenance', desc: 'Nodes in maintenance and the guests still on them.' },
+  { id: 'status', group: 'health', name: 'Cluster status', desc: 'Gauges: nodes up, guests running, CPU, memory, moves, backups.' },
+  { id: 'attention', group: 'health', name: 'Needs you', desc: 'Only things with something to do.' },
+  { id: 'nodes', group: 'health', name: 'Node load', desc: 'CPU and memory gauges per node with the last 24 hours.' },
+  { id: 'moves', group: 'activity', name: 'Moves', desc: 'Moves per day for a week, and the latest ones.' },
+  { id: 'backups', group: 'activity', name: 'Backups', desc: 'Last backup of each guest, and results per day for two weeks.' },
+  { id: 'forecast', group: 'capacity', name: 'Coming up', desc: 'The node nearest a limit, charted, and when it gets there.' },
+  { id: 'automation', group: 'activity', name: 'Automation', desc: 'On or off, and every check in the last 24 hours.' },
+  { id: 'approvals', group: 'activity', name: 'Waiting for approval', desc: 'Moves that need your yes (semi-automatic mode).' },
+  { id: 'timeline', group: 'activity', name: 'What happened', desc: 'The last 24 hours on a time line, newest first.' },
+  { id: 'capacity', group: 'capacity', name: 'Room left', desc: 'Memory per node up to your limit, and how many 4 GB guests fit.' },
+  { id: 'guests', group: 'capacity', name: 'Guests', desc: 'Running and stopped guests on each node.' },
+  { id: 'map', group: 'charts', name: 'Cluster map', desc: 'The Dashboard map: every node with its guests as bubbles.' },
+  { id: 'load', group: 'charts', name: 'Load, 24 h', desc: 'A line per node for CPU, memory or IO wait; touch the chart to read a time.' },
+  { id: 'rhythm', group: 'charts', name: 'Busy hours', desc: 'Cluster CPU by hour of day for the last 7 days, as a heat map.' },
+  { id: 'topguests', group: 'charts', name: 'Busiest guests', desc: 'The guests using the most CPU, memory, network or disk right now.' },
+  { id: 'storage', group: 'capacity', name: 'Storage', desc: 'How full each storage pool is, fullest first.' },
+  { id: 'memmap', group: 'capacity', name: 'Memory map', desc: 'Each node’s memory split into its guests, the host, and free.' },
+  { id: 'kpis', group: 'health', name: 'Summary tiles', desc: 'The Detailed dashboard’s KPI row: health, nodes, automation, suggestions.' },
+  { id: 'nodechart', group: 'charts', name: 'Node chart', desc: 'The Detailed dashboard’s chart of every node for CPU, memory or IO wait.' },
+  { id: 'autobanner', group: 'activity', name: 'Automation status', desc: 'The Detailed dashboard’s automation banner, recent checks and data age.' },
+  { id: 'maintenance', group: 'health', name: 'Maintenance', desc: 'Nodes in maintenance and the guests still on them.' },
 ];
 
 const WIDGET_IDS = new Set(WIDGETS.map(w => w.id));

@@ -45,6 +45,18 @@ function WorkloadRhythm({ clusterNodes, schedule, metric, threshold }) {
  * never showed: trend projections, forecasts, workload rhythm, and measured
  * migration outcomes.
  */
+// Jump links at the top of the page; ids match the section cards below.
+const JUMPS = [
+  { id: 'insights-trends', label: 'Node trends' },
+  { id: 'insights-forecasts', label: 'Forecasts' },
+  { id: 'insights-rhythm', label: 'Workload rhythm' },
+  { id: 'insights-failure', label: 'What if a node fails?' },
+  { id: 'insights-rolling', label: 'Rolling update plan' },
+  { id: 'insights-rightsizing', label: 'Right-sizing' },
+  { id: 'insights-outcomes', label: 'Migration outcomes' },
+];
+const jumpTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
 export default function InsightsPage({ cpuThreshold, memThreshold, iowaitThreshold, clusterNodes, automationConfig, routeTab, chartJsLoaded, loadChartJs }) {
   const [trendDays, setTrendDays] = useState(readRange);
   const [rhythmMetric, setRhythmMetric] = useState('cpu');
@@ -79,22 +91,34 @@ export default function InsightsPage({ cpuThreshold, memThreshold, iowaitThresho
   return (
     <div className="pb-4 sm:pb-0">
       <div className="max-w-screen-2xl mx-auto p-4 space-y-4">
+        <div>
+          <h1 className="text-xl font-bold text-pb-text dark:text-white">Insights</h1>
+          <p className="text-sm text-pb-text2 dark:text-gray-400">Where load is heading, and what the cluster can survive.</p>
+          <nav aria-label="Insights sections" className="mt-2 -mx-4 px-4 sm:mx-0 sm:px-0 flex gap-x-4 gap-y-1 text-sm overflow-x-auto whitespace-nowrap sm:flex-wrap sm:whitespace-normal">
+            {JUMPS.filter(j => !(noForecasts && j.id === 'insights-forecasts')).map(j => (
+              <button key={j.id} type="button" onClick={() => jumpTo(j.id)}
+                className="min-h-[44px] sm:min-h-0 text-blue-700 dark:text-blue-400 hover:underline underline-offset-2">
+                {j.label}
+              </button>
+            ))}
+          </nav>
+        </div>
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-          <div className={`${GLASS_CARD} xl:col-span-2`}>
+          <div id="insights-trends" className={`${GLASS_CARD} xl:col-span-2 scroll-mt-20`}>
             <SectionHeader title="Node trends" icon={Activity} accent={['blue', 'cyan']} right={<RangePicker value={trendDays} onChange={changeRange} />} />
             <NodeTrends state={trendsState} days={trendDays} thresholds={thresholds} clusterNodes={clusterNodes} />
           </div>
           {noForecasts ? (
-            <div className={`${GLASS_CARD} xl:col-span-2 !py-3`}>
+            <div id="insights-forecasts" className={`${GLASS_CARD} xl:col-span-2 !py-3 scroll-mt-20`}>
               <ForecastsClear days={trendDays} trends={trendsState.data} />
             </div>
           ) : (
-            <div className={GLASS_CARD}>
+            <div id="insights-forecasts" className={`${GLASS_CARD} scroll-mt-20`}>
               <SectionHeader title="Forecasts" icon={TrendingUp} accent={['orange', 'red']} />
               <Forecasts trendsState={trendsState} days={trendDays} engineState={engineState} chartReady={chartJsLoaded} loadChartJs={loadChartJs} />
             </div>
           )}
-          <div className={`${GLASS_CARD} ${noForecasts ? 'xl:col-span-2' : ''}`}>
+          <div id="insights-rhythm" className={`${GLASS_CARD} ${noForecasts ? 'xl:col-span-2' : ''} scroll-mt-20`}>
             <SectionHeader title="Workload rhythm" icon={Clock} accent={['indigo', 'violet']} right={<MetricPicker value={rhythmMetric} onChange={setRhythmMetric} />} />
             <WorkloadRhythm
               clusterNodes={clusterNodes}
@@ -103,20 +127,20 @@ export default function InsightsPage({ cpuThreshold, memThreshold, iowaitThresho
               threshold={rhythmMetric === 'cpu' ? cpuThreshold : iowaitThreshold}
             />
           </div>
-          <div ref={failRef} className={`${GLASS_CARD} xl:col-span-2 scroll-mt-20`}>
+          <div ref={failRef} id="insights-failure" className={`${GLASS_CARD} xl:col-span-2 scroll-mt-20`}>
             <SectionHeader title="What if a node fails?" icon={Power} accent={['red', 'rose']} right={showStoragePicker ? <StorageModePicker value={failStorage} onChange={changeFailStorage} /> : null} />
             <FailureSim storage={failStorage} routedNode={routedNode} summaryState={failSummary} />
           </div>
-          <div className={`${GLASS_CARD} xl:col-span-2`}>
+          <div id="insights-rolling" className={`${GLASS_CARD} xl:col-span-2 scroll-mt-20`}>
             <SectionHeader title="Rolling update plan" icon={Wrench} accent={['amber', 'orange']} />
             <RollingUpdate state={rollingState} />
           </div>
-          <div className={`${GLASS_CARD} xl:col-span-2`}>
+          <div id="insights-rightsizing" className={`${GLASS_CARD} xl:col-span-2 scroll-mt-20`}>
             <SectionHeader title="Right-sizing" icon={Cpu} accent={['teal', 'cyan']} />
             <RightsizingSummary data={rightsizingState.data} />
             <Rightsizing state={rightsizingState} />
           </div>
-          <div className={`${GLASS_CARD} xl:col-span-2`}>
+          <div id="insights-outcomes" className={`${GLASS_CARD} xl:col-span-2 scroll-mt-20`}>
             <SectionHeader title="Migration outcomes" icon={CheckCircle} accent={['emerald', 'green']} />
             <p className="text-sm text-pb-text2 dark:text-gray-400 -mt-2 mb-3">Did recent moves relieve the source node?</p>
             <OutcomesByDay />

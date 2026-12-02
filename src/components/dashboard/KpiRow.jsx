@@ -1,21 +1,12 @@
 import { KPI_CARD, headroomLevel, levelTextColor, levelDotColor } from '../../utils/designTokens.js';
-import { Server, Clock, MoveRight } from '../Icons.jsx';
+import { Server, MoveRight } from '../Icons.jsx';
 import ClusterHealthBreakdown from './ClusterHealthBreakdown.jsx';
 import InFlightModal, { inFlightMigrations } from './InFlightModal.jsx';
-import { getStatus, getNextCheck } from './AutoStatusPill.jsx';
 import { tightestNode, toNodeSet } from '../../utils/nodeCondition.js';
 import { parseTimestamp } from '../../utils/formatters.js';
-import { nextActionWindow, formatInZone, formatIn } from '../../utils/schedule.js';
 import { balanceSummary } from '../../utils/healthSummary.js';
 
 const { useState, useMemo } = React;
-
-const STATUS_TEXT = {
-  green: 'text-green-700 dark:text-green-400',
-  yellow: 'text-yellow-700 dark:text-yellow-400',
-  orange: 'text-orange-700 dark:text-orange-400',
-  gray: 'text-pb-text dark:text-gray-200',
-};
 
 const CLICKABLE = 'hover:bg-white dark:hover:bg-slate-800/60 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500';
 
@@ -64,19 +55,6 @@ export default function KpiRow({
   const [showHealthDetail, setShowHealthDetail] = useState(false);
   const [showInFlight, setShowInFlight] = useState(false);
 
-  // When the schedule next lets automation act (walks up to a week of
-  // minutes, so recomputed at most once a minute).
-  const minuteKey = Math.floor(Date.now() / 60000);
-  const wantsSchedule = !!automationStatus?.enabled && !!automationStatus?.timer_active;
-  const nextAct = useMemo(() => (wantsSchedule
-    ? nextActionWindow(automationConfig?.schedule, {
-        now: new Date(),
-        nextCheck: parseTimestamp(automationStatus?.next_check),
-        intervalMin: automationStatus?.check_interval_minutes || 0,
-      })
-    : null
-  ), [wantsSchedule, automationConfig?.schedule, automationStatus?.next_check, automationStatus?.check_interval_minutes, minuteKey]);
-
   if (!data) return null;
 
   const nodesObj = data.nodes || {};
@@ -114,37 +92,12 @@ export default function KpiRow({
   const inFlight = inFlightMigrations({ automationStatus, guestsMigrating, migrationProgress, guests: data.guests });
   const moving = inFlight.length;
 
-  // ── Automation: state + the next thing it will do, and when.
-  const auto = automationStatus ? getStatus(automationStatus) : null;
-  const now = new Date();
-  const actAt = nextAct?.firstRunAt || nextAct?.opensAt || null;
-  const watching = (automationStatus?.intelligent_tracking?.items || []).filter(i => i.status === 'observing').length;
-  let autoNext = null;
-  if (automationStatus?.enabled) {
-    if (!automationStatus.timer_active) {
-      autoNext = 'paused — no checks until resumed';
-    } else if (nextAct?.blocked && actAt) {
-      autoNext = `can act ${formatInZone(actAt, nextAct.tz, now)} (in ${formatIn(actAt, now)})`;
-    } else {
-      const nc = getNextCheck(automationStatus);
-      if (nc) {
-        autoNext = nc === 'now' ? 'checking now' : nc.startsWith('every') ? `checks ${nc}` : `next check in ${nc}`;
-      }
-    }
-  } else if (automationStatus) {
-    autoNext = 'suggestions only — nothing moves on its own';
-  }
-  const watchText = automationStatus?.enabled && watching > 0
-    ? `watching ${watching} guest${watching !== 1 ? 's' : ''} before moving`
-    : null;
-
   // ── Suggestions (recCount is worked out above, for Balance)
 
   const go = (tab) => {
     onNavigate?.(tab);
     document.getElementById('cluster-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-  const openAutomation = () => { if (onOpenAutomation) onOpenAutomation(); };
 
   const nodesSub = offline.length > 0
     ? `${offline.join(', ')} offline`
@@ -220,7 +173,7 @@ export default function KpiRow({
   const suggestionsActive = recCount > 0;
 
   const tiles = (
-    <div className="hidden sm:grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+    <div className={`hidden sm:grid gap-3 mb-4 ${moving > 0 ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-3'}`}>
       {/* Cluster health: Capacity | Balance */}
       <Tile onClick={() => setShowHealthDetail(true)} title={healthTitle} className="!items-stretch">
         <Figure label="Capacity" fig={capacity} />
@@ -238,8 +191,8 @@ export default function KpiRow({
         </div>
       </Tile>
 
-      {/* Automation — or the migrations running right now */}
-      {moving > 0 ? (
+      {/* Migrations running right now. Automation state is on the banner right below. */}
+      {moving > 0 && (
         <Tile
           onClick={() => setShowInFlight(true)}
           title="Show migrations in flight"
@@ -250,16 +203,6 @@ export default function KpiRow({
             <div className="text-xl font-bold text-blue-700 dark:text-blue-300">Moving {moving}</div>
             <Label>Migration{moving !== 1 ? 's' : ''} running</Label>
             <Sub>{inFlight.map(m => m.name || m.vmid).slice(0, 3).join(', ')}{moving > 3 ? ` +${moving - 3}` : ''}</Sub>
-          </div>
-        </Tile>
-      ) : (
-        <Tile onClick={openAutomation} title={[autoNext, watchText].filter(Boolean).join('\n') || 'Open automation'}>
-          <Clock size={18} className={`shrink-0 ${auto ? STATUS_TEXT[auto.color] : 'text-pb-text2 dark:text-pb-text3-dark'}`} />
-          <div className="min-w-0">
-            <div className={`text-xl font-bold ${auto ? STATUS_TEXT[auto.color] : 'text-pb-text2 dark:text-pb-text3-dark'}`}>{auto ? auto.label : '—'}</div>
-            <Label>Automation</Label>
-            {autoNext && <Sub>{autoNext}</Sub>}
-            {watchText && <Sub>{watchText}</Sub>}
           </div>
         </Tile>
       )}

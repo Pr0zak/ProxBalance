@@ -1,4 +1,4 @@
-import { X, ChevronRight, Settings } from './Icons.jsx';
+import { X, ChevronRight, Settings, CheckCircle } from './Icons.jsx';
 import { DOT, TEXT, listNames, Dot, Card, Empty, SlotContext, useSlot } from './simple/parts.jsx';
 import { KpisWidget, NodeChartWidget, AutoBannerWidget } from './simple/dashboardWidgets.jsx';
 import { LoadWidget, RhythmWidget, TopGuestsWidget, StorageWidget, MemoryMapWidget, MapWidget, fitPx } from './simple/chartWidgets.jsx';
@@ -12,7 +12,7 @@ import { Ring, Donut, Spark, DayBars, Legend, STROKE, FILL, FillBox } from './si
 import { toNodeSet } from '../utils/nodeCondition.js';
 import { agoText, approvalRow, pendingApprovals } from '../utils/automationStory.js';
 import {
-  WIDGETS, PRESETS, widgetById, presetLayout, matchingPreset, readLayout, writeLayout,
+  WIDGETS, WIDGET_GROUPS, PRESETS, widgetById, presetLayout, matchingPreset, readLayout, writeLayout,
   toggleWidget, moveWidget, setSpan, setRows, moveWidgetTo, minSpanFor, effectiveSpan, spanForWidth, SPANS, SPAN_LABEL, GRID_COLS, nodeRows, clusterLine, backupTally, recentMoves,
   roomLeft, timelineEvents, eventTime, needsYou,
   readSaved, writeSaved, saveNamed, deleteNamed, matchingSaved, nameProblem, MAX_NAME,
@@ -100,18 +100,20 @@ function StatusWidget({ ctx }) {
         <Kpi label="Memory, average" href="#/dashboard/nodes">
           <Ring value={k.mem} tone={k.memTone} limit={ctx.memThreshold} label="Average memory" />
         </Kpi>
-        <Kpi label="Moves, 24 h" href="#/automation/history">
+        {!ctx.shown?.has('moves') && <Kpi label="Moves, 24 h" href="#/automation/history">
           <BigNumber value={moves == null ? '—' : moves.length} tone={movesFailed ? 'bad' : 'none'} sub={movesFailed ? `${movesFailed} failed` : null} />
-        </Kpi>
-        {b.known && (
+        </Kpi>}
+        {b.known && !ctx.shown?.has('backups') && (
           <Kpi label="Backed up, 3 days" href="#/dashboard/guests">
             <Donut size={64} stroke={7} small center={b.good} sub={`of ${bTotal}`} label={`${b.good} of ${bTotal} guests backed up in the last 3 days`}
               parts={[{ value: b.good, tone: 'ok' }, { value: b.stale.length, tone: 'warn' }, { value: b.failed.length, tone: 'bad' }, { value: b.none.length, tone: 'none' }]} />
           </Kpi>
         )}
-        <Kpi label="Needs you" href={ctx.needs[0]?.href}>
-          <BigNumber value={ctx.needs.length} tone={needTone} />
-        </Kpi>
+        {!ctx.shown?.has('attention') && (
+          <Kpi label="Needs you" href={ctx.needs[0]?.href}>
+            <BigNumber value={ctx.needs.length} tone={needTone} />
+          </Kpi>
+        )}
       </div>
     </Card>
   );
@@ -124,7 +126,7 @@ function AttentionWidget({ ctx }) {
     <Card title="Needs you">
       {ctx.needs.length === 0 ? (
         <div className="flex items-center gap-3">
-          <Ring value={1} max={1} tone="ok" center="✓" size={48} stroke={5} label="Nothing needs you" />
+          <CheckCircle size={20} className={`shrink-0 ${TEXT.ok}`} />
           <Empty>Nothing needs you.</Empty>
         </div>
       ) : (
@@ -221,8 +223,13 @@ function MovesWidget({ ctx }) {
         <span className="text-2xl font-bold tabular-nums">{week}</span>
         <span className={`text-sm ${TEXT.muted}`}> in 7 days</span>
       </p>
-      <FillBox min={fitPx(widthPx, 0.16, 56, 140) + 16}>{() => <DayBars days={days} fill />}</FillBox>
-      <Legend items={[{ tone: 'info', text: 'Automation' }, { tone: 'mem', text: 'By hand' }, { tone: 'bad', text: 'Failed' }]} />
+      {/* A week with no moves gets no chart: empty bars carry nothing. */}
+      {days.some(d => d.auto + d.manual + d.failed > 0) && (
+        <>
+          <FillBox min={fitPx(widthPx, 0.16, 56, 140) + 16}>{() => <DayBars days={days} fill />}</FillBox>
+          <Legend items={[{ tone: 'info', text: 'Automation' }, { tone: 'mem', text: 'By hand' }, { tone: 'bad', text: 'Failed' }]} />
+        </>
+      )}
       {moves.length > 0 && (
         <ul className="flex flex-col gap-1.5 pt-1 border-t border-pb-border/60 dark:border-slate-700/60">
           {moves.map(m => (
@@ -324,7 +331,7 @@ function ForecastWidget({ ctx: pageCtx }) {
     const days = (c) => (c.days == null ? null : Math.max(1, Math.round(c.days)));
     body = !first ? (
       <div className="flex items-center gap-3">
-        <Ring value={1} max={1} tone="ok" center="✓" size={48} stroke={5} label="No limit coming up" />
+        <CheckCircle size={20} className={`shrink-0 ${TEXT.ok}`} />
         <Empty>No node is heading for a limit in the next {horizon}.</Empty>
       </div>
     ) : (
@@ -619,7 +626,6 @@ function SaveAs({ layout, saved, setSaved, current }) {
 
 function CustomizeDialog({ layout, setLayout, saved, setSaved, onClose }) {
   const picked = new Map(layout.map((x, i) => [x.id, i]));
-  const order = [...layout.map(x => x.id), ...WIDGETS.map(w => w.id).filter(id => !picked.has(id))];
   const preset = matchingPreset(layout);
   const savedName = matchingSaved(layout, saved);
   const iconBtn = 'w-8 h-8 rounded-md border border-pb-border dark:border-slate-600 bg-pb-surface2 dark:bg-slate-800 text-sm disabled:opacity-30';
@@ -652,8 +658,14 @@ function CustomizeDialog({ layout, setLayout, saved, setSaved, onClose }) {
           </div>
         )}
         <SaveAs layout={layout} saved={saved} setSaved={setSaved} current={savedName} />
-        <ul className="flex flex-col min-h-[8rem] flex-1 overflow-y-auto -mx-1 border-t border-pb-border/60 dark:border-slate-700/60">
-          {order.map(id => {
+        <div className="flex flex-col min-h-[8rem] flex-1 overflow-y-auto -mx-1 border-t border-pb-border/60 dark:border-slate-700/60">
+        {[{ title: `On the page (${layout.length})`, ids: layout.map(x => x.id) },
+          ...WIDGET_GROUPS.map(g => ({ title: g.label, ids: WIDGETS.filter(w => w.group === g.id && !picked.has(w.id)).map(w => w.id) }))]
+          .filter(sec => sec.ids.length > 0).map(sec => (
+        <section key={sec.title} className="pt-2">
+        <h4 className={`px-1 text-xs font-semibold ${TEXT.muted}`}>{sec.title}</h4>
+        <ul className="flex flex-col">
+          {sec.ids.map(id => {
             const w = widgetById(id);
             const idx = picked.get(id);
             const on = idx !== undefined;
@@ -679,6 +691,9 @@ function CustomizeDialog({ layout, setLayout, saved, setSaved, onClose }) {
             );
           })}
         </ul>
+        </section>
+        ))}
+        </div>
         <div className="flex justify-end pt-3 shrink-0">
           <button type="button" onClick={onClose} className={BTN_PRIMARY}>Done</button>
         </div>
@@ -870,7 +885,7 @@ export default function SimpleView({
     crossings,
   });
   const ctx = {
-    data, nowMs, migrations, movesFailed, trends, backups, backupRuns, needs, maintenanceNodes,
+    shown: ids, data, nowMs, migrations, movesFailed, trends, backups, backupRuns, needs, maintenanceNodes,
     cpuThreshold, memThreshold, iowaitThreshold, automationStatus, fetchAutomationStatus, runHistory, canMigrate,
     nodeScores, recommendations, guestsMigrating, migrationProgress, completedMigrations,
     config, automationConfig, recommendationData, migrationHistory, chartJsLoaded, loadChartJs,

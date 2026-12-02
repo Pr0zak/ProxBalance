@@ -125,7 +125,8 @@ const binTitle = (items) => {
  * markers (status-colored triangles) overlay all views.
  */
 export default function ClusterHealthChart({ scoreHistory, migrationHistory, fetchScoreHistory }) {
-  const [period, setPeriod] = useChartPeriod('health');
+  // Shares the node charts' period: the Charts tab has one period control, here.
+  const [period, setPeriod] = useChartPeriod('nodes');
   const [view, setViewState] = useState(() => {
     const s = lsGet('clusterHealthChartView', 'cluster');
     return VIEW_MODES.find(v => v.id === s) ? s : 'cluster';
