@@ -43,6 +43,11 @@
     "node_rrd_timeframe": "day",
     "guest_rrd_timeframe": "hour"
   },
+  "prometheus": {
+    "url": "",
+    "timeout_seconds": 5,
+    "_comment": "Optional. Prometheus server that scrapes GPU exporters on the nodes (see docs/GPU.md). When set, node charts show GPU usage. Display only: scoring ignores it."
+  },
   "recommendation_thresholds": {
     "cpu_threshold": 60,
     "mem_threshold": 70,

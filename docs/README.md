@@ -16,6 +16,7 @@ Documentation for ProxBalance, cluster monitoring and load balancing for Proxmox
 - **[API Reference](API.md)** - REST API endpoints for scripts and integrations
 - **[Scoring Algorithm](SCORING_ALGORITHM.md)** - Penalty-based scoring, including IO pressure and the soft affinity penalty
 - **[Prometheus Metrics](PROMETHEUS.md)** - `/api/metrics` endpoint, scrape config and Grafana dashboard
+- **[GPU Usage](GPU.md)** - GPU line on node charts from Prometheus GPU exporters
 
 ## Features
 

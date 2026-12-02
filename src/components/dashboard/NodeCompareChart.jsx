@@ -1,17 +1,20 @@
 import { TAP_TARGET } from '../../utils/designTokens.js';
 import useIsMobile from '../../utils/useIsMobile.js';
 import {
-  periodConfig, timeLabel, migrationAnnotations, chartTheme, withAlpha, useIsDark,
+  periodConfig, timeLabel, migrationAnnotations, chartTheme, withAlpha, useIsDark, gpuFactsText,
 } from './nodeSeries.js';
-import { COMPARE_METRICS, bucketSeries, axisMax, spreadAtLast, spreadText, bandText } from './compareSeries.js';
+import { COMPARE_METRICS, GPU_COMPARE_METRIC, compareMetrics, bucketSeries, axisMax, spreadAtLast, spreadText, bandText } from './compareSeries.js';
 
 const { useRef, useEffect, useMemo, useState } = React;
 
 const METRIC_KEY = 'nodeCompareMetric';
+const ALL_METRICS = [...COMPARE_METRICS, GPU_COMPARE_METRIC];
 
 /**
- * Every node on one chart, one metric at a time (CPU / Memory / IO wait), so an
- * uneven cluster shows up as lines that sit apart.
+ * Every node on one chart, one metric at a time (CPU / Memory / IO wait, and
+ * GPU when a node reports one), so an uneven cluster shows up as lines that sit
+ * apart. GPU draws only the nodes that have one and is never scored; a line
+ * under the chart says so and lists what each GPU reports.
  *  - Same RRD rows and period as the per-node charts, raw or lightly averaged
  *    (1-min at 1h, 2-min at 6h, 5-min at 1d, 30-min at 7d, coarser from 30d
  *    up) so spikes still show; see compareSeries.bucketSeries.
@@ -31,7 +34,7 @@ const METRIC_KEY = 'nodeCompareMetric';
  *  - `toolbarExtra` sits at the end of the metric row and `toolbarPanel` right
  *    under it (the parent's phone-only Options button and its panel).
  *
- * `nodes` is [{ name, color, trendData }], memoized by the parent.
+ * `nodes` is [{ name, color, trendData, gpu }], memoized by the parent.
  * `chartReady` follows NodeChart: Chart.js and the annotation plugin are loaded.
  *
  * Wall-monitor view (`wall`): no metric toolbar, the chart fills the parent's
@@ -45,11 +48,14 @@ export default function NodeCompareChart({
   wall = false, fixedMetric = null, pixelRatio = null,
 }) {
   const [savedMetric, setMetricState] = useState(() => {
-    try { const v = localStorage.getItem(METRIC_KEY); if (COMPARE_METRICS.some(m => m.key === v)) return v; } catch {}
+    try { const v = localStorage.getItem(METRIC_KEY); if (ALL_METRICS.some(m => m.key === v)) return v; } catch {}
     return 'cpu';
   });
+  // GPU is offered only while a node reports it; a saved GPU choice falls back to CPU otherwise.
+  const metrics = useMemo(() => compareMetrics(nodes), [nodes]);
   const setMetric = (k) => { setMetricState(k); try { localStorage.setItem(METRIC_KEY, k); } catch {} };
-  const metric = COMPARE_METRICS.some(m => m.key === fixedMetric) ? fixedMetric : savedMetric;
+  const metric = COMPARE_METRICS.some(m => m.key === fixedMetric) ? fixedMetric
+    : metrics.some(m => m.key === savedMetric) ? savedMetric : 'cpu';
   const [hidden, setHidden] = useState([]);
   const [highlight, setHighlight] = useState(null);
   const [hoverNode, setHoverNode] = useState(null);
@@ -86,7 +92,7 @@ export default function NodeCompareChart({
     <div className={wall ? 'h-full flex flex-col min-h-0' : undefined}>
       {!wall && <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div role="group" aria-label="Metric" className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-slate-800/60 border border-pb-border dark:border-slate-700/50 p-0.5">
-          {COMPARE_METRICS.map(m => (
+          {metrics.map(m => (
             <button
               key={m.key}
               type="button"
@@ -159,6 +165,20 @@ export default function NodeCompareChart({
             ? <span className="block text-xs text-pb-text2 dark:text-gray-500">{bandNode} {bandText(aligned.band)}</span>
             : <span className="block sm:inline sm:ml-3 text-xs text-pb-text2 dark:text-gray-500">Tap a line to see its min/max band</span>)}
         </p>
+      )}
+
+      {!wall && metric === 'gpu' && (
+        <div className="mt-1.5 text-xs text-pb-text2 dark:text-gray-400">
+          <p>Only nodes with a GPU are drawn. Shown for reference; it does not affect scoring or migrations.</p>
+          <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5">
+            {nodes.filter(n => n.gpu || aligned?.lines.some(l => l.name === n.name)).map(n => (
+              <li key={n.name}>
+                <span className="font-medium text-pb-text dark:text-gray-200">{n.name}</span>{' '}
+                {n.gpu ? gpuFactsText(n.gpu) : <span className="text-amber-700 dark:text-amber-300">exporter not reporting; earlier readings shown</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );
@@ -280,7 +300,7 @@ function CompareCanvas({ aligned, metric, colorOf, threshold, hidden, highlight,
 
   return (
     <div ref={wrapRef} className={`relative w-full ${fill ? 'flex-1 min-h-0' : 'h-[240px] sm:h-[300px]'} cursor-pointer`}>
-      <canvas ref={canvasRef} role="img" aria-label={`${COMPARE_METRICS.find(m => m.key === metric)?.label} for every node over time`}></canvas>
+      <canvas ref={canvasRef} role="img" aria-label={`${ALL_METRICS.find(m => m.key === metric)?.label} for every node over time`}></canvas>
     </div>
   );
 }

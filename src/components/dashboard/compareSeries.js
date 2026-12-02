@@ -13,6 +13,19 @@ export const COMPARE_METRICS = [
   { key: 'iowait', label: 'IO wait' },
 ];
 
+/** GPU busy %, offered only when a node reports it. Display only, never scored. */
+export const GPU_COMPARE_METRIC = { key: 'gpu', label: 'GPU' };
+
+/**
+ * The metrics the one-chart view offers for these nodes ([{ trendData }]):
+ * COMPARE_METRICS, plus GPU when any node has a GPU sample in its history.
+ */
+export function compareMetrics(nodes) {
+  const hasGpu = (nodes || []).some(n => Object.values(n?.trendData || {})
+    .some(rows => Array.isArray(rows) && rows.some(p => typeof p?.gpu === 'number')));
+  return hasGpu ? [...COMPARE_METRICS, GPU_COMPARE_METRIC] : COMPARE_METRICS;
+}
+
 /**
  * Buckets either side of a point that the min/max band looks at when buckets
  * hold a single raw sample each (1h, 7d and 90d on a stock RRD), so the band

@@ -3,14 +3,14 @@ import { GLASS_CARD, GLASS_CARD_SUBTLE, INNER_CARD, iconBadge, BTN_PRIMARY, BTN_
 import NodeChart from './NodeChart.jsx';
 import NodeCompareChart from './NodeCompareChart.jsx';
 import { usePhoneOptions, PhoneOptionsButton, PhoneOptionsPanel } from './PhoneOptions.jsx';
-import { RESOURCE_METRICS, hasTrendData, useChartPeriod, CHART_PERIODS } from './nodeSeries.js';
+import { RESOURCE_METRICS, GPU_METRIC, gpuState, gpuFacts, gpuFactsText, hasTrendData, useChartPeriod, CHART_PERIODS } from './nodeSeries.js';
 import { nodeColors } from './compareSeries.js';
 
 const { useState, useMemo, useEffect } = React;
 
 const VIEW_MODES = [
   { id: 'one',  label: 'One chart', title: 'Every node on one chart, one metric at a time' },
-  { id: 'node', label: 'Per node',  title: 'One chart per node (CPU, memory, IO wait together)' },
+  { id: 'node', label: 'Per node',  title: 'One chart per node, with all its metrics together' },
 ];
 const VIEW_KEY = 'nodeChartView';
 
@@ -21,13 +21,36 @@ const headroomTone = headroomBadge;
  * or shows that series on every node chart; values at/over their migration
  * threshold turn red.
  */
-function MetricChips({ node, hidden, onToggle, thresholds }) {
+/**
+ * The GPU line of text under the metric chips. On a node card it appears only
+ * when something is missing (`gpu.note`); with `full` (the expanded chart) it
+ * also lists what the exporter reports and says the figure is not scored.
+ * Visible text, because a hover title cannot be reached on a phone.
+ */
+function GpuCaption({ node, gpu, full = false }) {
+  if (!gpu || (!full && !gpu.note)) return null;
+  const facts = full ? gpuFactsText(node.gpu) : '';
   return (
+    <p className="mt-1.5 text-xs text-pb-text2 dark:text-gray-400">
+      {full && <>GPU{facts ? `: ${facts}` : ''}. Shown for reference; it does not affect scoring or migrations.{gpu.note ? ' ' : ''}</>}
+      {gpu.note && <span className="text-amber-700 dark:text-amber-300">{gpu.note}.</span>}
+    </p>
+  );
+}
+
+function MetricChips({ node, hidden, onToggle, thresholds, chartPeriod, fullGpu = false }) {
+  // One rule for the GPU chip and the GPU line (see gpuState).
+  const gpu = useMemo(() => gpuState(node, chartPeriod), [node.gpu, node.trend_data, chartPeriod]);
+  const metrics = gpu ? [...RESOURCE_METRICS, GPU_METRIC] : RESOURCE_METRICS;
+  const gpuHover = gpu ? [...gpuFacts(node.gpu), 'not used for scoring', gpu.note].filter(Boolean).join(' · ') : '';
+  return (
+    <>
     <div className="flex flex-wrap items-center gap-1.5">
-      {RESOURCE_METRICS.map(m => {
+      {metrics.map(m => {
         const off = hidden.includes(m.key);
         const v = m.current(node);
-        const over = typeof thresholds[m.key] === 'number' && v >= thresholds[m.key];
+        const has = typeof v === 'number';
+        const over = has && typeof thresholds[m.key] === 'number' && v >= thresholds[m.key];
         const exempt = m.key === 'iowait' && node.iowait_exempt;
         return (
           <button
@@ -35,18 +58,22 @@ function MetricChips({ node, hidden, onToggle, thresholds }) {
             type="button"
             onClick={(e) => { e.stopPropagation(); onToggle(m.key); }}
             aria-pressed={!off}
-            title={`${off ? 'Show' : 'Hide'} ${m.label} on every node chart${typeof thresholds[m.key] === 'number' ? ` · threshold ${thresholds[m.key]}%` : ''}${exempt ? ` · excluded from scoring (io-exempt: ${(node.iowait_exempt_guests || []).map(g => g.name).join(', ') || 'passthrough'})` : ''}`}
+            title={`${off ? 'Show' : 'Hide'} ${m.label} on every node chart${m.key === 'gpu' ? ` · ${gpuHover}` : ''}${typeof thresholds[m.key] === 'number' ? ` · threshold ${thresholds[m.key]}%` : ''}${exempt ? ` · excluded from scoring (io-exempt: ${(node.iowait_exempt_guests || []).map(g => g.name).join(', ') || 'passthrough'})` : ''}`}
             className={`${FILTER_CHIP} ${FILTER_CHIP_INACTIVE} !px-2.5 !py-1 inline-flex items-center gap-1.5 ${off ? 'opacity-40' : ''}`}
           >
-            <span className="inline-block w-3 h-[3px] rounded-full" style={{ background: m.color }} />
+            {m.secondary
+              ? <span className="inline-block w-3.5 border-t-2 border-dashed" style={{ borderColor: m.color }} />
+              : <span className="inline-block w-3 h-[3px] rounded-full" style={{ background: m.color }} />}
             {m.label}
-            <span className={`font-semibold tabular-nums ${over && !exempt ? 'text-red-600 dark:text-red-400' : 'text-pb-text dark:text-white'}`}>{v.toFixed(1)}%</span>
+            <span className={`font-semibold tabular-nums ${over && !exempt ? 'text-red-600 dark:text-red-400' : 'text-pb-text dark:text-white'}`}>{has ? `${v.toFixed(1)}%` : '—'}</span>
             {exempt && <span className="text-[9px] font-semibold px-1 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">exempt</span>}
           </button>
         );
       })}
       <AnchoredChip node={node} />
     </div>
+    <GpuCaption node={node} gpu={gpu} full={fullGpu} />
+    </>
   );
 }
 
@@ -118,7 +145,7 @@ export default function NodeStatusSection({
     const all = Object.values(data.nodes || {});
     const colors = nodeColors(all.map(n => n.name));
     return all.filter(hasTrendData).sort((a, b) => a.name.localeCompare(b.name))
-      .map(n => ({ name: n.name, color: colors[n.name], trendData: n.trend_data }));
+      .map(n => ({ name: n.name, color: colors[n.name], trendData: n.trend_data, gpu: n.gpu }));
   }, [data.nodes]);
   // Series hidden on every node chart (toggled from the metric chips; persisted).
   const [hiddenMetrics, setHiddenMetrics] = useState(() => { try { return JSON.parse(localStorage.getItem('nodeChartHidden') || '[]'); } catch { return []; } });
@@ -210,6 +237,9 @@ export default function NodeStatusSection({
       </div>
     </>
   );
+  // The collector could not read GPU data from Prometheus at the last collection:
+  // every GPU chip and line is then absent, so say why.
+  const gpuDown = (data.collection_errors || []).some(e => e.call === 'GPU metrics (Prometheus)');
   const phoneButton = <PhoneOptionsButton open={optsOpen} onToggle={toggleOpts} controls="node-chart-options" />;
   const phonePanel = <PhoneOptionsPanel open={optsOpen} id="node-chart-options">{controlGroups}</PhoneOptionsPanel>;
   return (
@@ -235,6 +265,12 @@ export default function NodeStatusSection({
             )}
             <div className="hidden sm:flex flex-wrap items-center gap-3 sm:gap-4">{controlGroups}</div>
           </div>
+
+          {gpuDown && !isCollapsed && (
+            <p role="status" className="mb-3 text-xs text-amber-700 dark:text-amber-300">
+              GPU data is missing or incomplete: Prometheus did not answer at the last collection. Check the Prometheus URL under Settings, Data Collection.
+            </p>
+          )}
 
           {isCollapsed ? (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
@@ -484,7 +520,7 @@ export default function NodeStatusSection({
                   </div>
                 </div>
 
-                <MetricChips node={node} hidden={hiddenMetrics} onToggle={toggleMetric} thresholds={thresholds} />
+                <MetricChips node={node} hidden={hiddenMetrics} onToggle={toggleMetric} thresholds={thresholds} chartPeriod={chartPeriod} />
 
                 {hasTrendData(node) && (
                   <div
@@ -524,7 +560,7 @@ export default function NodeStatusSection({
                   <button onClick={() => setExpandedNode(null)} aria-label="Close" className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200"><X size={22} /></button>
                 </div>
                 <div className="p-4">
-                  <div className="mb-3"><MetricChips node={data.nodes[expandedNode]} hidden={hiddenMetrics} onToggle={toggleMetric} thresholds={thresholds} /></div>
+                  <div className="mb-3"><MetricChips node={data.nodes[expandedNode]} hidden={hiddenMetrics} onToggle={toggleMetric} thresholds={thresholds} chartPeriod={chartPeriod} fullGpu /></div>
                   <div style={{ height: '60vh' }}>
                     <NodeChart
                       nodeName={expandedNode}

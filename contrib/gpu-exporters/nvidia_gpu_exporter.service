@@ -1,0 +1,16 @@
+[Unit]
+Description=NVIDIA GPU Prometheus exporter for ProxBalance GPU charts
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/nvidia_gpu_exporter --web.listen-address=:9835
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

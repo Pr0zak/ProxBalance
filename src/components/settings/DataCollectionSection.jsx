@@ -1,7 +1,7 @@
 import { RefreshCw, Server } from '../Icons.jsx';
 import { formatLocalTime, getTimezoneAbbr } from '../../utils/formatters.js';
 import { API_BASE } from '../../utils/constants.js';
-import { INPUT_FIELD, SELECT_FIELD, INNER_CARD, TAP_TARGET } from '../../utils/designTokens.js';
+import { INPUT_FIELD, SELECT_FIELD, INNER_CARD, TAP_TARGET, BTN_SECONDARY } from '../../utils/designTokens.js';
 import { ToggleRow } from '../Toggle.jsx';
 import { useUnsaved, countChanges } from '../UnsavedChanges.jsx';
 const { useState, useEffect, useMemo, useRef } = React;
@@ -23,6 +23,7 @@ function fromConfig(config) {
     skip_stopped_guest_rrd: co.skip_stopped_guest_rrd !== false,
     node_rrd_timeframe: co.node_rrd_timeframe || 'day',
     guest_rrd_timeframe: co.guest_rrd_timeframe || 'hour',
+    prometheus_url: config?.prometheus?.url || '',
   };
 }
 
@@ -56,6 +57,7 @@ export default function DataCollectionSection({
             node_rrd_timeframe: form.node_rrd_timeframe,
             guest_rrd_timeframe: form.guest_rrd_timeframe,
           },
+          prometheus: { url: form.prometheus_url.trim() },
         }),
       });
       const result = await res.json();
@@ -66,7 +68,38 @@ export default function DataCollectionSection({
     }
   };
 
-  useUnsaved('collection', config ? countChanges(form, saved) : 0, save, () => setForm(saved));
+  // Prometheus test: { busy } | { error } | { gpus: [{ node, name, util_percent }] }.
+  // testSeq drops an answer that arrives after the URL was edited or discarded.
+  const [promTest, setPromTest] = useState(null);
+  const testSeq = useRef(0);
+  const clearPromTest = () => { testSeq.current += 1; setPromTest(null); };
+  const testPrometheus = async () => {
+    const seq = ++testSeq.current;
+    const done = (state) => { if (testSeq.current === seq) setPromTest(state); };
+    setPromTest({ busy: true });
+    try {
+      const res = await fetch(`${API_BASE}/settings/prometheus/test`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: form.prometheus_url.trim() }),
+      });
+      // The backend answers in JSON even on failure; anything else came from the proxy in front of it.
+      if (!(res.headers.get('content-type') || '').includes('application/json')) {
+        done({ error: `ProxBalance could not run the test (HTTP ${res.status}). Try again in a moment.` });
+        return;
+      }
+      const result = await res.json();
+      done(result.success ? { gpus: result.gpus || [] } : { error: result.error || 'The test failed without a reason.' });
+    } catch (err) {
+      done({ error: 'ProxBalance did not answer, so the test could not run. Check that this page can still reach it.' });
+    }
+  };
+
+  useUnsaved('collection', config ? countChanges(form, saved) : 0, save, () => { setForm(saved); clearPromTest(); });
+
+  // Node names in this cluster, to flag a Prometheus `node` label that matches none (null until loaded).
+  const clusterNodes = data?.nodes ? Object.keys(data.nodes) : null;
+  const promUnsaved = form.prometheus_url.trim() !== (saved.prometheus_url || '').trim();
 
   const perf = data?.performance;
 
@@ -154,6 +187,59 @@ export default function DataCollectionSection({
               </select>
             </div>
           ))}
+        </div>
+
+        {/* GPU charts: an optional source outside Proxmox, so it sits apart from the preset fields above. */}
+        <div className="pt-4 border-t border-pb-border dark:border-slate-700">
+          <h3 className="text-sm font-semibold text-pb-text dark:text-white">GPU charts</h3>
+          <p className="text-xs text-pb-text2 dark:text-gray-400 mt-0.5 mb-3">
+            Optional. Proxmox does not report GPU use, so it is read from a Prometheus server that scrapes a GPU exporter on each node. It shows on the Charts tab; scoring ignores it.{' '}
+            <a href="https://github.com/Pr0zak/ProxBalance/blob/main/docs/GPU.md" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">Setting up the exporters</a>
+          </p>
+          <label htmlFor="prometheus-url" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">Prometheus URL</label>
+          <div className="flex gap-2">
+            <input id="prometheus-url" type="url" placeholder="http://192.168.1.50:9090" value={form.prometheus_url}
+              aria-describedby="prometheus-url-help"
+              onChange={(e) => { set('prometheus_url', e.target.value); clearPromTest(); }}
+              className={INPUT_FIELD} />
+            <button type="button" onClick={testPrometheus} disabled={!form.prometheus_url.trim() || promTest?.busy}
+              className={`${BTN_SECONDARY} ${TAP_TARGET} shrink-0`}>
+              {promTest?.busy ? 'Testing…' : 'Test'}
+            </button>
+          </div>
+          <p id="prometheus-url-help" className="text-xs text-pb-text2 dark:text-gray-400 mt-1">
+            Each exporter target needs a <code>node</code> label with the node's name. Leave empty to turn GPU charts off.
+          </p>
+          <div role="status" aria-live="polite" className="text-xs mt-2">
+            {promTest?.error && <p className="text-red-600 dark:text-red-400">{promTest.error}</p>}
+            {promTest?.gpus && promTest.gpus.length === 0 && (
+              <p className="text-amber-700 dark:text-amber-300">
+                Prometheus answered, but it has no GPU series with a <code>node</code> label. Check that the exporters are running and that each scrape target sets the label.
+              </p>
+            )}
+            {promTest?.gpus && promTest.gpus.length > 0 && (
+              <>
+                <p className="font-medium text-green-700 dark:text-green-400">
+                  Prometheus answered with {promTest.gpus.length} GPU{promTest.gpus.length === 1 ? '' : 's'}.
+                </p>
+                <ul className="mt-1 space-y-0.5 text-pb-text2 dark:text-gray-400">
+                  {promTest.gpus.map(g => {
+                    const unknown = clusterNodes && !clusterNodes.includes(g.node);
+                    return (
+                      <li key={g.node}>
+                        <span className="font-medium text-pb-text dark:text-gray-200">{g.node}</span> {g.name || 'GPU'}
+                        {typeof g.util_percent === 'number' && <span className="tabular-nums">, {g.util_percent.toFixed(1)}% busy</span>}
+                        {unknown && <span className="text-amber-700 dark:text-amber-300">. No node in this cluster has this name, so it will not show</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="mt-1 text-pb-text2 dark:text-gray-400">
+                  {promUnsaved ? 'Save the change, then use Collect now. ' : 'Use Collect now. '}GPU appears on the Charts tab after that collection.
+                </p>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>

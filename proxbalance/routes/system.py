@@ -1,5 +1,5 @@
 from flask import Blueprint, jsonify, request, send_file, current_app
-import json, os, sys, subprocess
+import json, os, re, sys, subprocess
 from datetime import datetime
 from typing import Optional
 from proxbalance.config_manager import load_config, save_config, get_proxmox_client, CONFIG_FILE, BASE_PATH
@@ -541,6 +541,15 @@ def update_collection_settings():
             "error": "Max parallel workers must be between 1 and 10"
         }), 400
 
+    prom_config = data.get('prometheus')
+    if prom_config is not None:
+        prom_url = (prom_config.get('url') or '').strip() if isinstance(prom_config, dict) else None
+        if prom_url is None or (prom_url and not re.match(r'^https?://[^\s/]+', prom_url)):
+            return jsonify({
+                "success": False,
+                "error": "Prometheus URL must start with http:// or https://, or be empty"
+            }), 400
+
     # Load current config
     config_data = load_config()
     if config_data.get('error'):
@@ -550,6 +559,9 @@ def update_collection_settings():
         }), 500
 
     # Update collection settings
+    if prom_config is not None:
+        config_data.setdefault('prometheus', {})['url'] = prom_url.rstrip('/')
+
     if interval:
         config_data['collection_interval_minutes'] = interval
 
@@ -587,6 +599,29 @@ def update_collection_settings():
         response["warning"] = timer_warning
 
     return jsonify(response)
+
+
+@system_bp.route("/api/settings/prometheus/test", methods=["POST"])
+@api_route
+def test_prometheus():
+    """Query a Prometheus URL for GPU series and report which nodes have a GPU.
+
+    Body: ``{"url": "http://192.168.1.50:9090"}``; uses the saved URL when
+    none is given. Nothing is saved.
+    """
+    from proxbalance.gpu_metrics import PrometheusError, gpu_summary
+    data = request.get_json(silent=True) or {}
+    url = (data.get('url') or (load_config().get('prometheus') or {}).get('url') or '').strip()
+    if not re.match(r'^https?://[^\s/]+', url):
+        return jsonify({"success": False, "error": "Enter a Prometheus URL starting with http:// or https://"}), 400
+    try:
+        gpus = gpu_summary(url)
+    except PrometheusError as e:
+        return jsonify({"success": False, "error": f"The test failed: {e}. Check the address and that ProxBalance can reach it."}), 502
+    return jsonify({
+        "success": True,
+        "gpus": [{"node": node, **info} for node, info in sorted(gpus.items())],
+    })
 
 
 @system_bp.route("/api/settings/recommendation-thresholds", methods=["GET"])

@@ -9,6 +9,7 @@ All ProxBalance settings are stored in `config.json`. Most settings can be manag
 - [Core Settings](#core-settings)
 - [Proxmox Connection](#proxmox-connection)
 - [Collection Optimization](#collection-optimization)
+- [Prometheus (GPU charts)](#prometheus-gpu-charts)
 - [Recommendation Thresholds](#recommendation-thresholds)
 - [AI Configuration](#ai-configuration)
 - [Automated Migrations](#automated-migrations)
@@ -96,6 +97,17 @@ Controls how data is gathered from the Proxmox API.
 | Small | < 30 | 5 min | 3 |
 | Medium | 30-100 | 15 min | 5 |
 | Large | 100+ | 30 min | 8 |
+
+---
+
+## Prometheus (GPU charts)
+
+Optional. When set, the collector reads GPU load from a Prometheus server that scrapes GPU exporters on the nodes, and the Charts tab shows a GPU line (both the One chart and the Per node view). Display only: scoring ignores it. See [GPU.md](GPU.md) for the exporters and scrape config.
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `prometheus.url` | string | `""` | Prometheus base URL, e.g. `http://192.168.1.50:9090`. Empty turns GPU charts off. Set it under Settings → Data Collection → GPU charts. |
+| `prometheus.timeout_seconds` | number | `5` | Timeout for each Prometheus query. |
 
 ---
 

@@ -203,6 +203,27 @@ class ProxmoxAPICollector:
         })
         return kind
 
+    def _attach_gpu_data(self) -> None:
+        """Add GPU history and figures to the nodes from Prometheus, if set up.
+
+        Optional and display-only: with no ``prometheus.url`` in the config it
+        does nothing, and a failing Prometheus is logged as a collection
+        warning without affecting the rest of the collection.
+        """
+        prom = self.config.get('prometheus') or {}
+        url = (prom.get('url') or '').strip()
+        if not url or not self.nodes:
+            return
+        from proxbalance.gpu_metrics import PrometheusError, attach_gpu_data
+        start = time.time()
+        try:
+            result = attach_gpu_data(self.nodes, url, timeout=float(prom.get('timeout_seconds', 5)))
+        except PrometheusError as e:
+            self._note_error("GPU metrics (Prometheus)", e)
+            return
+        self.perf_metrics["gpu_metrics_time"] = round(time.time() - start, 2)
+        print(f"GPU metrics: {result['nodes']} node(s) with a GPU, {result['points']} trend points")
+
     def get_cluster_resources(self) -> List[Dict]:
         """Fetch cluster resources"""
         try:
@@ -1055,6 +1076,8 @@ class ProxmoxAPICollector:
             self.perf_metrics["node_processing_time"] = round(node_duration, 2)
             print(f"Sequential node processing completed in {node_duration:.2f}s")
         
+        self._attach_gpu_data()
+
         # Process guests (VMs and containers)
         guest_start = time.time()
         for guest in vms_raw + cts_raw:

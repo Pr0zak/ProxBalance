@@ -1,0 +1,22 @@
+[Unit]
+Description=Intel iGPU Prometheus exporter (intel_gpu_top) for ProxBalance GPU charts
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/bin/intel_gpu_exporter.py --listen 0.0.0.0:9836
+# intel_gpu_top reads the i915 PMU, which needs CAP_PERFMON when
+# kernel.perf_event_paranoid > 0 (Proxmox default 4). Nothing else is granted.
+DynamicUser=yes
+SupplementaryGroups=render video
+AmbientCapabilities=CAP_PERFMON
+CapabilityBoundingSet=CAP_PERFMON
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

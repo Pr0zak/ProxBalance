@@ -21,6 +21,16 @@ eq('first sorted node gets the first colour', c1.lyra, '#3b82f6');
 const many = S.nodeColors(Array.from({ length: 9 }, (_, i) => `n${i}`));
 eq('colours cycle past the palette', many.n8, many.n0);
 
+// GPU is offered only when a node has a GPU sample; it then draws only those nodes.
+const gRows = (gpu) => Array.from({ length: 12 }, (_, i) => ({ time: 1792970400 + i * 300, cpu: 10, mem: 50, iowait: 1, ...(gpu == null ? {} : { gpu }) }));
+const gNodes = [{ name: 'lyra', trendData: { day: gRows(null) } }, { name: 'vega', trendData: { day: gRows(40) } }];
+eq('no GPU samples: three metrics', S.compareMetrics([gNodes[0]]).map(m => m.key), ['cpu', 'mem', 'iowait']);
+eq('a GPU sample adds the GPU metric', S.compareMetrics(gNodes).map(m => m.key), ['cpu', 'mem', 'iowait', 'gpu']);
+eq('no nodes: three metrics', S.compareMetrics(undefined).map(m => m.key), ['cpu', 'mem', 'iowait']);
+const gCfg = { id: '1d', ms: 24 * 3600 * 1000, rrd: 'day' };
+eq('GPU chart draws only nodes with a GPU', S.bucketSeries(gNodes, gCfg, 'gpu').lines.map(l => l.name), ['vega']);
+eq('GPU axis is 0-100', S.axisMax('gpu', [{ values: [40] }]), 100);
+
 // Edge filling: only a missing first/last value, never an inner gap.
 eq('trailing lag fills forward', S.fillEdges([1, 2, 3, null]), [1, 2, 3, 3]);
 eq('leading lag fills backward', S.fillEdges([null, 5, 6]), [5, 5, 6]);

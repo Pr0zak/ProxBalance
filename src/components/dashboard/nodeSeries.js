@@ -74,6 +74,53 @@ export const RESOURCE_METRICS = [
   { key: 'iowait', label: 'IOWait', long: 'IOWait', color: '#f59e0b', current: (n) => n.metrics?.current_iowait || 0 },
 ];
 
+// GPU busy % (the busiest engine), read from Prometheus by the collector
+// (proxbalance/gpu_metrics.py). Only nodes with a GPU exporter have it, so it
+// is drawn only on charts whose series carry a GPU value. Display only:
+// `secondary` draws it as a dashed line with no fill, so it reads as lighter
+// than the three scored metrics and differs from the CPU line by more than hue.
+export const GPU_DASH = [5, 4];
+export const GPU_METRIC = { key: 'gpu', label: 'GPU', long: 'GPU', color: '#a855f7', secondary: true, current: (n) => n.gpu?.util_percent };
+
+/** The metrics a node chart draws: the resource metrics, plus GPU when the series has any. */
+export const chartMetrics = (pts) =>
+  (pts || []).some(p => typeof p.gpu?.avg === 'number') ? [...RESOURCE_METRICS, GPU_METRIC] : RESOURCE_METRICS;
+
+/**
+ * GPU on one node card for the selected period, so the legend chip and the
+ * chart line follow one rule. Returns null when the node has neither a GPU
+ * reading nor a GPU line in this period, otherwise
+ * { value, hasLine, note } where `value` is the current busy % (undefined when
+ * there is none) and `note` says, in words for the user, what is missing.
+ */
+export function gpuState(node, chartPeriod) {
+  const series = buildNodeSeries(node?.trend_data, chartPeriod);
+  const hasLine = !!series && series.pts.some(p => typeof p.gpu?.avg === 'number');
+  if (!node?.gpu && !hasLine) return null;
+  const value = typeof node?.gpu?.util_percent === 'number' ? node.gpu.util_percent : undefined;
+  let note = null;
+  if (!node?.gpu) note = 'The GPU exporter is not reporting; the line shows earlier readings';
+  else if (value === undefined) note = 'No GPU reading in the last 5 minutes';
+  else if (!hasLine) note = 'No GPU history in this period yet';
+  return { value, hasLine, note };
+}
+
+/** What the exporter reports about a GPU, as short strings: name, memory, temperature, power. */
+export function gpuFacts(gpu) {
+  if (!gpu) return [];
+  const gib = (b) => (b / 1024 ** 3).toFixed(1);
+  return [
+    gpu.name,
+    typeof gpu.mem_used_bytes === 'number' && typeof gpu.mem_total_bytes === 'number'
+      ? `VRAM ${gib(gpu.mem_used_bytes)} / ${gib(gpu.mem_total_bytes)} GiB` : null,
+    typeof gpu.temperature_c === 'number' ? `${Math.round(gpu.temperature_c)} °C` : null,
+    typeof gpu.power_w === 'number' ? `${gpu.power_w.toFixed(1)} W` : null,
+  ].filter(Boolean);
+}
+
+/** gpuFacts as one line of text; each fact keeps its own words together when the line wraps. */
+export const gpuFactsText = (gpu) => gpuFacts(gpu).map(f => f.replace(/ /g, '\u00a0')).join(' · ');
+
 export const withAlpha = (hex, a) => {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
@@ -97,8 +144,9 @@ export const r1 = (v) => (typeof v === 'number' ? +v.toFixed(1) : null);
  * Window-aggregate a node's RRD trend data for the selected period.
  *
  * Returns null when there is nothing to plot, otherwise
- * { pts: [{ time, cpu, mem, iowait }], step, latestTime, periodSeconds, multiDay }
- * where each metric is { avg, min, max } over its sample window.
+ * { pts: [{ time, cpu, mem, iowait, gpu }], step, latestTime, periodSeconds, multiDay }
+ * where each metric is { avg, min, max } over its sample window (gpu is all
+ * nulls on a node without GPU data).
  */
 export function buildNodeSeries(trendData, chartPeriod) {
   if (!trendData || typeof trendData !== 'object') return null;
@@ -114,14 +162,15 @@ export function buildNodeSeries(trendData, chartPeriod) {
 
   const step = Math.max(1, cfg.sample || 1);
   const pts = [];
+  const point = (win) => ({
+    time: win[0].time, cpu: aggWindow(win, 'cpu'), mem: aggWindow(win, 'mem'),
+    iowait: aggWindow(win, 'iowait'), gpu: aggWindow(win, 'gpu'),
+  });
   for (let i = 0; i < filtered.length; i += step) {
-    const win = filtered.slice(i, Math.min(filtered.length, i + step));
-    pts.push({ time: win[0].time, cpu: aggWindow(win, 'cpu'), mem: aggWindow(win, 'mem'), iowait: aggWindow(win, 'iowait') });
+    pts.push(point(filtered.slice(i, Math.min(filtered.length, i + step))));
   }
   const last = filtered[filtered.length - 1];
-  if (pts[pts.length - 1].time !== last.time) {
-    pts.push({ time: last.time, cpu: aggWindow([last], 'cpu'), mem: aggWindow([last], 'mem'), iowait: aggWindow([last], 'iowait') });
-  }
+  if (pts[pts.length - 1].time !== last.time) pts.push(point([last]));
   return { pts, step, latestTime, periodSeconds, multiDay: cfg.ms > 2 * 86400 * 1000 };
 }
 

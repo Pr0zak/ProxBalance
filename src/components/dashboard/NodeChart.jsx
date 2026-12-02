@@ -1,12 +1,14 @@
 import {
-  RESOURCE_METRICS, buildNodeSeries, r1, timeLabel, migrationAnnotations, thresholdAxis,
+  RESOURCE_METRICS, GPU_DASH, chartMetrics, buildNodeSeries, r1, timeLabel, migrationAnnotations, thresholdAxis,
   chartTheme, withAlpha, useIsDark, useCrosshair,
 } from './nodeSeries.js';
 
 const { useRef, useEffect } = React;
 
 /**
- * Per-node CPU/Memory/IOWait time-series (Chart.js).
+ * Per-node CPU/Memory/IOWait time-series (Chart.js), plus GPU on nodes that
+ * report one (see GPU_METRIC in nodeSeries.js). GPU is display only, so it is
+ * a dashed line with no fill under it.
  *  - Migration markers: vertical lines, status-colored, only for migrations into
  *    or out of this node.
  *  - Recommendation thresholds: faint dashed lines, labelled in a right-hand
@@ -48,15 +50,17 @@ export default function NodeChart({
     const hasEnvelope = step > 1 && showEnvelope;
     const isHidden = (key) => hiddenMetrics.includes(key);
 
-    const datasets = RESOURCE_METRICS.map(m => ({
+    const metrics = chartMetrics(pts);
+    const datasets = metrics.map(m => ({
       label: `${m.long} %`, data: pts.map(p => r1(p[m.key].avg)),
       borderColor: m.color, backgroundColor: withAlpha(m.color, 0.08),
-      tension: 0.2, fill: !hasEnvelope, borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 4,
+      tension: 0.2, fill: !hasEnvelope && !m.secondary, borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 4,
+      ...(m.secondary ? { borderDash: GPU_DASH } : {}),
       hidden: isHidden(m.key),
     }));
     if (hasEnvelope) {
       // Faint min/max band per metric (max fills down to the immediately-following min).
-      RESOURCE_METRICS.forEach(m => {
+      metrics.forEach(m => {
         const hidden = isHidden(m.key);
         datasets.push({ label: `__band_${m.key}_max`, data: pts.map(p => r1(p[m.key].max)), borderColor: 'transparent', backgroundColor: withAlpha(m.color, 0.12), pointRadius: 0, pointHoverRadius: 0, fill: '+1', tension: 0.2, hidden });
         datasets.push({ label: `__band_${m.key}_min`, data: pts.map(p => r1(p[m.key].min)), borderColor: 'transparent', backgroundColor: 'transparent', pointRadius: 0, pointHoverRadius: 0, fill: false, tension: 0.2, hidden });
@@ -65,7 +69,7 @@ export default function NodeChart({
 
     const th = thresholds || {};
     const thLines = showThresholds
-      ? RESOURCE_METRICS.filter(m => typeof th[m.key] === 'number' && !isHidden(m.key))
+      ? metrics.filter(m => typeof th[m.key] === 'number' && !isHidden(m.key))
           .map(m => ({ value: th[m.key], color: m.color, label: `${m.label} ${th[m.key]}` }))
       : [];
     const annotations = {};
@@ -111,7 +115,7 @@ export default function NodeChart({
           },
           plugins: {
             legend: { display: false },
-            tooltip: { ...theme.tooltip, filter: (item) => !String(item.dataset.label).startsWith('__band_') },
+            tooltip: { ...theme.tooltip, filter: (item) => item.raw != null && !String(item.dataset.label).startsWith('__band_') },
             annotation: { annotations },
           },
           scales,
@@ -129,6 +133,8 @@ export default function NodeChart({
   return (
     <canvas
       ref={canvasRef}
+      role="img"
+      aria-label={`${nodeName} resource use over time`}
       onMouseLeave={() => { if (typeof onHoverTime === 'function') onHoverTime(null); }}
     ></canvas>
   );
