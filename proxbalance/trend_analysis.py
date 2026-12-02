@@ -572,13 +572,21 @@ def get_cluster_trend_summary(
         )
 
     # Cluster direction
-    directions = [t["overall_direction"] for t in node_trends.values()]
-    if any(d == "degrading" for d in directions):
+    # Only trends with a usable fit count. A steep slope through noisy samples
+    # classifies as "rising" too, and the page marks those rates "no clear
+    # trend"; a headline built on them would contradict the table under it.
+    confident = [
+        t[k]["direction"] for t in node_trends.values() for k in ("cpu", "memory")
+        if t.get(k, {}).get("confidence", "low") != "low"
+    ]
+    if any(d == "sustained_increase" for d in confident):
         cluster_direction = "degrading"
-    elif any(d == "warming" for d in directions):
+    elif any(d == "rising" for d in confident):
         cluster_direction = "warming"
-    else:
+    elif confident:
         cluster_direction = "healthy"
+    else:
+        cluster_direction = "unclear"
 
     # Top movers — nodes with biggest absolute rate of change
     movers = []

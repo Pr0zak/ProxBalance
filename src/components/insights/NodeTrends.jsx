@@ -186,11 +186,13 @@ export default function NodeTrends({ state, days, thresholds, clusterNodes }) {
   return (
     <div className={`space-y-3 transition-opacity ${loading ? 'opacity-50 pointer-events-none' : ''}`} aria-busy={loading}>
       <p className="text-sm text-pb-text dark:text-gray-300">
-        Over the last {RANGE_LABEL[days]} the cluster is <strong>{data.cluster_direction}</strong>.
+        {data.cluster_direction === 'unclear'
+          ? <>Over the last {RANGE_LABEL[days]} no node's load shows a clear direction.</>
+          : <>Over the last {RANGE_LABEL[days]} the cluster is <strong>{data.cluster_direction}</strong>.</>}
         {data.top_movers?.[0] && data.top_movers[0].direction !== 'stable' && data.top_movers[0].confidence !== 'low' ? (
           <> Biggest mover: <strong>{data.top_movers[0].node}</strong> {data.top_movers[0].metric === 'cpu' ? 'CPU' : data.top_movers[0].metric} {data.top_movers[0].rate_display}.</>
-        ) : data.top_movers?.length > 0 && (
-          <> No node shows a clear trend; the rates below are within day-to-day noise.</>
+        ) : data.top_movers?.length > 0 && data.top_movers[0].confidence === 'low' && (
+          <> The rates below are within day-to-day noise.</>
         )}
       </p>
       {/* Phones: one block per node with the metrics stacked, so nothing clips. */}

@@ -81,7 +81,7 @@ export function Toaster() {
             className={`pointer-events-auto flex items-start gap-2 px-3 py-2.5 rounded-xl border bg-white/95 dark:bg-slate-900/95 backdrop-blur shadow-pb-modal ${cls}`}
           >
             <Icon size={16} className={`shrink-0 mt-0.5 ${icon}`} />
-            <span className="flex-1 min-w-0 text-sm text-pb-text dark:text-gray-200 break-words">{t.message}</span>
+            <span className="flex-1 min-w-0 text-sm text-pb-text dark:text-gray-200 break-words whitespace-pre-line">{t.message}</span>
             <button
               onClick={() => dismissToast(t.id)}
               className="shrink-0 -mr-1 p-0.5 rounded text-pb-text2 dark:text-gray-500 hover:text-pb-text dark:hover:text-gray-200"

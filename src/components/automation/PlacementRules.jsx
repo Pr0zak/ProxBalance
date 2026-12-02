@@ -76,8 +76,8 @@ function EnforceModal({ onClose, onDone }) {
   };
 
   return (
-    <div className={MODAL_OVERLAY} onClick={onClose}>
-      <div className={`${MODAL_CONTAINER} sm:max-w-lg`} onClick={e => e.stopPropagation()} role="dialog" aria-label="Enforce hard rules">
+    <div className={MODAL_OVERLAY} onClick={() => { if (!running) onClose(); }}>
+      <div className={`${MODAL_CONTAINER} sm:max-w-lg`} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Enforce hard rules">
         <div className="flex items-start justify-between gap-3 mb-3">
           <h3 className="text-base font-bold text-pb-text dark:text-white">Enforce hard rules</h3>
           <button onClick={onClose} aria-label="Close" className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200 p-1">

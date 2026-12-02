@@ -179,14 +179,6 @@ export default function QuickSetupSection({
         })}
       </div>
 
-      {mode === 'semi' && (
-        <ApprovalQueue
-          queue={automationStatus?.approval_queue}
-          dryRun={dryRun}
-          onChanged={fetchAutomationStatus}
-        />
-      )}
-
       {confirmAutomatic && (
         <div className={`${BANNER_WARN} mt-3 flex-wrap text-sm`} role="group" aria-label="Confirm automatic mode">
           <AlertTriangle size={16} className="shrink-0" />
@@ -196,6 +188,14 @@ export default function QuickSetupSection({
             <button type="button" onClick={() => { saveAutomationConfig({ mode: 'automatic' }); setConfirmAutomatic(false); }} className={`${TAP_TARGET} ${BTN_DANGER} !px-3 !py-1.5`}>Switch to Automatic</button>
           </div>
         </div>
+      )}
+
+      {mode === 'semi' && (
+        <ApprovalQueue
+          queue={automationStatus?.approval_queue}
+          dryRun={dryRun}
+          onChanged={fetchAutomationStatus}
+        />
       )}
 
       {/* Confirmations for the two switches that act immediately */}

@@ -193,7 +193,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                       <div className="flex items-center justify-between mb-4 flex-wrap gap-y-3">
                         <p className="text-sm font-medium text-pb-text dark:text-gray-200">Send notifications</p>
                         <label className="relative inline-flex items-center cursor-pointer">
-                          <input type="checkbox"
+                          <input type="checkbox" role="switch" aria-label="Send notifications"
                             checked={automationConfig.notifications?.enabled || false}
                             onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, enabled: e.target.checked } })}
                             className="sr-only peer" />
