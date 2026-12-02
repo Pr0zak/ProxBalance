@@ -215,6 +215,7 @@ export default function NodeTrends({ state, days, thresholds, clusterNodes }) {
         ))}
       </div>
 
+      <p className="text-xs text-pb-text2 dark:text-gray-400 mb-1">Each figure is the average of the last three samples, so it can differ from the live reading on the Dashboard and in Automation, Filters.</p>
       <div className="hidden sm:block overflow-x-auto -mx-1">
         <table className="w-full text-sm">
           <thead>

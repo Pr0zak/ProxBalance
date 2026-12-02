@@ -143,7 +143,7 @@ function CollectorModal({ collectedAt, onClose, onCollect }) {
   };
   return (
     <div className={MODAL_OVERLAY} onClick={onClose}>
-      <div className={`${MODAL_CONTAINER} max-w-3xl`} onClick={e => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label="Data collector" className={`${MODAL_CONTAINER} max-w-3xl`} onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-lg font-bold text-pb-text dark:text-white">Data collector</h3>
           <button onClick={onClose} aria-label="Close" className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200"><X size={18} /></button>

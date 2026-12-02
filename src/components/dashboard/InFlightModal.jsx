@@ -66,7 +66,7 @@ export default function InFlightModal({ open, onClose, migrations, canMigrate, s
 
   return (
     <div className={MODAL_OVERLAY} onClick={onClose}>
-      <div className={`${MODAL_CONTAINER} sm:max-w-lg`} onClick={e => e.stopPropagation()} role="dialog" aria-label="Migrations in flight">
+      <div className={`${MODAL_CONTAINER} sm:max-w-lg`} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Migrations in flight">
         <div className="flex items-start justify-between gap-3 mb-3">
           <div>
             <h3 className="text-base font-bold text-pb-text dark:text-white">In flight</h3>

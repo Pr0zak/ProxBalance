@@ -95,7 +95,15 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
             label="About time windows"
             detail={`Migration windows allow moves; blackout windows block them. All window times use the timezone above. Server time (UTC): ${new Date().toUTCString()}`}
           >
-            No windows set means migrations may run any time.
+            {(() => {
+              // Same rule as automigrate.py: no migration windows means any time.
+              const mw = (automationConfig.schedule?.migration_windows || []).length;
+              const bw = (automationConfig.schedule?.blackout_windows || []).length;
+              if (mw && bw) return 'Moves run only inside a migration window, and never in a blackout.';
+              if (mw) return 'Moves run only inside a migration window.';
+              if (bw) return 'Moves may run any time outside the blackout windows.';
+              return 'No windows set means migrations may run any time.';
+            })()}
           </MoreInfo>
 
           {/* Weekly overview + live outlook */}

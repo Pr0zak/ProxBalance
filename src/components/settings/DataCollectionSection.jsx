@@ -17,8 +17,7 @@ const PRESETS = {
 /** Flatten the collection-related config into one editable form object. */
 function fromConfig(config) {
   const co = config?.collection_optimization || {};
-  return {
-    cluster_size: co.cluster_size || 'medium',
+  const form = {
     collection_interval_minutes: config?.collection_interval_minutes || 15,
     parallel_collection_enabled: co.parallel_collection_enabled !== false,
     max_parallel_workers: co.max_parallel_workers || 5,
@@ -27,6 +26,12 @@ function fromConfig(config) {
     guest_rrd_timeframe: co.guest_rrd_timeframe || 'hour',
     prometheus_url: config?.prometheus?.url || '',
   };
+  // Show a preset only when the fields still hold its values; otherwise the
+  // label would explain settings it no longer describes.
+  const size = co.cluster_size || 'medium';
+  const p = PRESETS[size];
+  form.cluster_size = p && Object.keys(p).every(k => form[k] === p[k]) ? size : 'custom';
+  return form;
 }
 
 export default function DataCollectionSection({

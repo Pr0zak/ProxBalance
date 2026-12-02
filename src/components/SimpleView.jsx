@@ -653,7 +653,7 @@ function CustomizeDialog({ layout, setLayout, saved, setSaved, onClose }) {
   const iconBtn = 'w-8 h-8 rounded-md border border-pb-border dark:border-slate-600 bg-pb-surface2 dark:bg-slate-800 text-sm disabled:opacity-30';
   return (
     <div className={MODAL_OVERLAY} onClick={onClose}>
-      <div className={`${MODAL_CONTAINER} max-w-lg flex flex-col !overflow-hidden`} onClick={e => e.stopPropagation()} role="dialog" aria-label="Customize the overview">
+      <div className={`${MODAL_CONTAINER} max-w-lg flex flex-col !overflow-hidden`} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Customize the overview">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-lg font-bold text-pb-text dark:text-white">Customize</h3>
           <button type="button" onClick={onClose} aria-label="Close" className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200"><X size={18} /></button>

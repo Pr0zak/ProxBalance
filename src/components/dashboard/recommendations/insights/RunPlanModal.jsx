@@ -50,7 +50,7 @@ export default function RunPlanModal({
 
   return (
     <div className={MODAL_OVERLAY} onClick={handleOverlayClick}>
-      <div className={`${MODAL_CONTAINER} max-w-2xl`} onClick={e => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label="Run plan" className={`${MODAL_CONTAINER} max-w-2xl`} onClick={e => e.stopPropagation()}>
         <div className="flex items-start justify-between mb-4 gap-3">
           <div className="min-w-0">
             <h3 className="text-lg font-bold text-pb-text dark:text-white">

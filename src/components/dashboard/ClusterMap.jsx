@@ -2,6 +2,7 @@ import {
   Server, ChevronDown, Cpu, MemoryStick, Database, Zap, Globe,
   RefreshCw, CheckCircle, MoveRight, Search, X
 } from '../Icons.jsx';
+import Toggle from '../Toggle.jsx';
 import {
   GLASS_CARD, GLASS_CARD_SUBTLE, INNER_CARD, iconBadge, BTN_PRIMARY, BTN_SECONDARY, BTN_ICON, ICON,
   INPUT_FIELD, FILTER_CHIP, FILTER_CHIP_ACTIVE, FILTER_CHIP_INACTIVE, headroomHex, TAP_TARGET, NODE_ROLE, PLANNED_MOVE } from '../../utils/designTokens.js';
@@ -330,24 +331,12 @@ export default function ClusterMap({
         {!isCollapsed && (
           <div className="flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-2">
-              <span className="text-sm text-pb-text2 dark:text-gray-400">Show Powered Off:</span>
-              <button
-                onClick={() => setShowPoweredOffGuests(!showPoweredOffGuests)}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                  showPoweredOffGuests ? 'bg-blue-600' : 'bg-gray-600'
-                }`}
-                title={showPoweredOffGuests ? 'Click to hide powered off VMs/CTs' : 'Click to show powered off VMs/CTs'}
-              >
-                <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-lg transition-transform ${
-                    showPoweredOffGuests ? 'translate-x-6' : 'translate-x-1'
-                  }`}
-                />
-              </button>
+              <span className="text-sm text-pb-text2 dark:text-gray-400" id="map-powered-off">Show powered off:</span>
+              <Toggle className="" label="Show powered-off guests" checked={showPoweredOffGuests} onChange={() => setShowPoweredOffGuests(!showPoweredOffGuests)} />
             </div>
             <div className="flex items-center gap-2">
               <span className="text-sm text-pb-text2 dark:text-gray-400">View by:</span>
-              <div className="flex flex-wrap rounded-lg bg-pb-surface2 dark:bg-slate-700 p-1">
+              <div role="group" aria-label="View the map by" className="flex flex-wrap rounded-lg bg-pb-surface2 dark:bg-slate-700 p-1">
                 <button
                   onClick={() => setClusterMapViewMode('cpu')}
                   className={`${TAP_TARGET} flex items-center gap-0.5 px-3 py-1 text-sm rounded transition-colors ${
@@ -356,8 +345,9 @@ export default function ClusterMap({
                       : 'text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200'
                   }`}
                   title="CPU"
+                  aria-pressed={clusterMapViewMode === 'cpu'}
                 >
-                  <Cpu size={14} /><span className="hidden sm:inline ml-1">CPU</span>
+                  <Cpu size={14} /><span className="sm:hidden ml-1">CPU</span><span className="hidden sm:inline ml-1">CPU</span>
                 </button>
                 <button
                   onClick={() => setClusterMapViewMode('memory')}
@@ -367,8 +357,9 @@ export default function ClusterMap({
                       : 'text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200'
                   }`}
                   title="Memory"
+                  aria-pressed={clusterMapViewMode === 'memory'}
                 >
-                  <MemoryStick size={14} /><span className="hidden sm:inline ml-1">Memory</span>
+                  <MemoryStick size={14} /><span className="sm:hidden ml-1">Mem</span><span className="hidden sm:inline ml-1">Memory</span>
                 </button>
                 <button
                   onClick={() => setClusterMapViewMode('allocated')}
@@ -378,8 +369,9 @@ export default function ClusterMap({
                       : 'text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200'
                   }`}
                   title="Allocated"
+                  aria-pressed={clusterMapViewMode === 'allocated'}
                 >
-                  <Database size={14} /><span className="hidden sm:inline ml-1">Allocated</span>
+                  <Database size={14} /><span className="sm:hidden ml-1">Alloc</span><span className="hidden sm:inline ml-1">Allocated</span>
                 </button>
                 <button
                   onClick={() => setClusterMapViewMode('disk_io')}
@@ -389,8 +381,9 @@ export default function ClusterMap({
                       : 'text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200'
                   }`}
                   title="Disk I/O"
+                  aria-pressed={clusterMapViewMode === 'disk_io'}
                 >
-                  <Zap size={14} /><span className="hidden sm:inline ml-1">Disk I/O</span>
+                  <Zap size={14} /><span className="sm:hidden ml-1">Disk</span><span className="hidden sm:inline ml-1">Disk I/O</span>
                 </button>
                 <button
                   onClick={() => setClusterMapViewMode('network')}
@@ -400,8 +393,9 @@ export default function ClusterMap({
                       : 'text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200'
                   }`}
                   title="Network"
+                  aria-pressed={clusterMapViewMode === 'network'}
                 >
-                  <Globe size={14} /><span className="hidden sm:inline ml-1">Network</span>
+                  <Globe size={14} /><span className="sm:hidden ml-1">Net</span><span className="hidden sm:inline ml-1">Network</span>
                 </button>
               </div>
             </div>

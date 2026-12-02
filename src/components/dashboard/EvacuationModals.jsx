@@ -472,7 +472,7 @@ export default function EvacuationModals({
 
         return (
           <div className={MODAL_OVERLAY} onClick={() => setShowConfirmModal(false)}>
-            <div className={`${MODAL_CONTAINER.replace('max-w-md', 'max-w-2xl')} !p-0 flex flex-col !overflow-hidden`} onClick={(e) => e.stopPropagation()}>
+            <div role="dialog" aria-modal="true" aria-label="Confirm evacuation" className={`${MODAL_CONTAINER.replace('max-w-md', 'max-w-2xl')} !p-0 flex flex-col !overflow-hidden`} onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between p-4 sm:p-6 border-b border-pb-border dark:border-slate-700 shrink-0">
                 <h3 className="text-lg sm:text-xl font-semibold text-pb-text dark:text-white">Confirm evacuation of {planNode}</h3>
                 <button onClick={() => setShowConfirmModal(false)} aria-label="Close" className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200">

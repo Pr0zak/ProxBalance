@@ -9,7 +9,7 @@ export function DetailModal({ run, onClose, ctx }) {
   if (!run) return null;
   return (
     <div className={MODAL_OVERLAY} onClick={onClose}>
-      <div className={`${MODAL_CONTAINER} max-w-3xl`} onClick={e => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label="Automation run details" className={`${MODAL_CONTAINER} max-w-3xl`} onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-bold text-pb-text dark:text-white">Check details</h3>
           <button onClick={onClose} aria-label="Close" className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200"><X size={18} /></button>

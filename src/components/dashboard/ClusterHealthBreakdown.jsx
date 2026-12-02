@@ -134,7 +134,7 @@ export default function ClusterHealthBreakdown({
 
   return (
     <div className={MODAL_OVERLAY} onClick={onClose}>
-      <div
+      <div role="dialog" aria-modal="true" aria-label="Capacity and balance breakdown"
         className={`${MODAL_CONTAINER} w-full sm:max-w-2xl max-h-[90vh] flex flex-col`}
         onClick={e => e.stopPropagation()}
       >

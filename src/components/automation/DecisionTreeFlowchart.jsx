@@ -69,7 +69,8 @@ function lastRunPath(lastRun, config) {
     if (lastRun.mode === 'dry_run') return { step: 'done', outcome: `Dry run: logged ${n} move${n === 1 ? '' : 's'}, nothing moved.`, tone: 'ok' };
     return { step: 'done', outcome: `Migrated ${ok} of ${n}.`, tone: ok === n ? 'ok' : 'stop' };
   }
-  if (decisions.length === 0) return { step: 'pick', outcome: 'No move was recommended.', tone: 'stop' };
+  // Nothing worth moving is the normal result on a balanced cluster, not a warning.
+  if (decisions.length === 0) return { step: 'pick', outcome: 'No move was recommended: nothing worth moving.', tone: 'ok' };
   const observing = decisions.filter(d => d.action === 'observing');
   const filtered = decisions.filter(d => d.action === 'filtered');
   if (filtered.length > 0) {

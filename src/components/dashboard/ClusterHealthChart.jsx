@@ -292,6 +292,10 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
 
   const realVals = clusterVals.filter(v => v != null);
   const latest = realVals.length ? realVals[realVals.length - 1] : null;
+  // When that last stored point was taken: the chart's "now" is the history,
+  // not the live scores, so it is labelled with its time.
+  let lastPointT = null;
+  for (let i = clusterVals.length - 1; i >= 0; i--) if (clusterVals[i] != null) { lastPointT = ts[i]; break; }
   const trend = realVals.length > 1 ? (latest - realVals[0]) : null;
   const gapBoxes = hasData ? gaps.map(g => ({ ...g, x0: xFor(g.t0), x1: xFor(g.t1) })) : [];
 
@@ -481,7 +485,7 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
         <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
           {view === 'cluster' && latest != null && (
             <div className="flex items-center gap-2 text-sm">
-              <span className="text-xs text-pb-text2 dark:text-gray-400" title="The mean across online nodes. The Capacity tile shows the node with the least room, so it can be much lower.">average now</span>
+              <span className="text-xs text-pb-text2 dark:text-gray-400" title="The mean across online nodes at the last stored point of this history (smoothed). The Capacity tile shows the node with the least room right now, so it can be much lower.">{lastPointT ? `average at ${new Date(lastPointT < 1e12 ? lastPointT * 1000 : lastPointT).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'average, latest'}</span>
               <span className="font-bold text-pb-text dark:text-white tabular-nums">{latest.toFixed(1)}</span>
               {trend != null && (
                 <span className={`text-xs font-semibold tabular-nums ${trend >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
