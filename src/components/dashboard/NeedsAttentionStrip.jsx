@@ -95,6 +95,7 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
           + (first.label === 'CPU' && stuck >= 25 ? `. ${stuck}% of its CPU is guests that can't move, so moving others may not bring it under.` : '.'),
         href: `#/dashboard/nodes/node/${encodeURIComponent(n.name)}`,
         tone: 'warn',
+        node: n.name,
       });
     });
   }
@@ -109,6 +110,7 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
       detail: `SMART reports ${f.join(', ')} on ${n.name} as failed. Replace the disk, or move its guests off; suggestions may still send guests to ${n.name}.`,
       href: `#/dashboard/nodes/node/${encodeURIComponent(n.name)}`,
       tone: 'error',
+      node: n.name,
     });
   });
 
@@ -137,10 +139,11 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
       id: 'low-headroom',
       label: low.length === 1
         ? `${t.name} is low on capacity (${Math.round(t.rating)}/100)${t.top ? ` — mostly: ${t.top.description}` : ''}`
-        : `${low.length} nodes under ${LOW_HEADROOM} headroom`,
+        : `${low.length} nodes under ${LOW_HEADROOM}/100 headroom`,
       detail: low.map(([n, s]) => `${n}: ${Math.round(s.suitability_rating)}`).join(', '),
       href: '#/dashboard/nodes',
       tone: 'warn',
+      nodes: low.map(([n]) => n),
     });
   }
 
@@ -227,7 +230,7 @@ export default function NeedsAttentionStrip(props) {
     <>
     <div
       role="status"
-      className={`mb-3 flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs overflow-x-auto whitespace-nowrap ${anyError
+      className={`mb-3 flex flex-wrap sm:flex-nowrap items-center gap-x-2 gap-y-0 px-3 py-1.5 rounded-lg border text-xs sm:overflow-x-auto sm:whitespace-nowrap ${anyError
         ? 'bg-red-50 dark:bg-red-900/35 border-red-300 dark:border-red-700/70'
         : 'bg-amber-50 dark:bg-amber-900/35 border-amber-300 dark:border-amber-600/70'}`}
     >

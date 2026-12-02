@@ -1,5 +1,5 @@
 import { ChevronDown } from '../Icons.jsx';
-import { INNER_CARD, SELECT_FIELD, BTN_SECONDARY, TAP_TARGET, statusBadge } from '../../utils/designTokens.js';
+import { INNER_CARD, SELECT_FIELD, BTN_SECONDARY, BTN_PRIMARY, BANNER_WARN, TAP_TARGET, statusBadge } from '../../utils/designTokens.js';
 import { fetchNotificationAlerts, createAlertSilence, deleteAlertSilence } from '../../api/client.js';
 const { useState, useEffect, useCallback } = React;
 
@@ -29,6 +29,9 @@ const DURATIONS = [['1h', '1 hour'], ['8h', '8 hours'], ['24h', '24 hours']];
 
 function AlertRow({ alert, settings, onSilence, busy }) {
   const [open, setOpen] = useState(false);
+  // Picking from the menu asks first: a native picker on a phone is easy to
+  // mis-tap, and "all ... until all resolve" mutes a whole kind of alert.
+  const [pending, setPending] = useState(null); // { scope, duration }
   const n = settings?.resolve_collections ?? 3;
   const margin = settings?.resolve_margin ?? 5;
   const hasLimit = alert.threshold != null;
@@ -58,8 +61,7 @@ function AlertRow({ alert, settings, onSilence, busy }) {
           aria-label="Silence"
           onChange={(e) => {
             const [scope, duration] = e.target.value.split('|');
-            if (!duration) return;
-            onSilence(scope === 'type' ? { alert_type: alert.alert_type, duration } : { fingerprint: alert.fingerprint, duration });
+            if (duration) setPending({ scope, duration });
           }}
           className={`${SELECT_FIELD} ${TAP_TARGET} !w-auto !py-1 text-xs`}
         >
@@ -74,6 +76,25 @@ function AlertRow({ alert, settings, onSilence, busy }) {
           </optgroup>
         </select>
       </div>
+      {pending && (
+        <div className={`${BANNER_WARN} mt-2 flex-wrap text-xs`} role="group" aria-label="Confirm silence">
+          <span className="flex-1 min-w-[10rem]">
+            Silence {pending.scope === 'type' ? `all ${typeLabel(alert.alert_type)}` : 'this alert'}
+            {' '}{pending.duration === 'resolved' ? (pending.scope === 'type' ? 'until all resolve' : 'until it resolves') : `for ${(DURATIONS.find(([d]) => d === pending.duration) || [, pending.duration])[1]}`}?
+            {' '}No notifications are sent for {pending.scope === 'type' ? 'them' : 'it'} meanwhile.
+          </span>
+          <div className="flex gap-2">
+            <button type="button" data-confirm-cancel onClick={() => setPending(null)} className={`${BTN_SECONDARY} ${TAP_TARGET} !px-3 !py-1.5 text-xs`}>Cancel</button>
+            <button type="button" disabled={busy}
+              onClick={() => {
+                const { scope, duration } = pending;
+                setPending(null);
+                onSilence(scope === 'type' ? { alert_type: alert.alert_type, duration } : { fingerprint: alert.fingerprint, duration });
+              }}
+              className={`${BTN_PRIMARY} ${TAP_TARGET} !px-3 !py-1.5 text-xs`}>Silence</button>
+          </div>
+        </div>
+      )}
       {open && (
         <div className="mt-1 pl-5 text-xs text-pb-text2 dark:text-gray-400 space-y-0.5 [overflow-wrap:anywhere]">
           {hasLimit && <div>Limit {alert.threshold}</div>}

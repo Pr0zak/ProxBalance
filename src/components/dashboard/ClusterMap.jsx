@@ -153,7 +153,13 @@ export default function ClusterMap({
   const setColor = (m) => { setColorMode(m); try { localStorage.setItem('clusterMapColorMode', m); } catch {} };
 
   const [showPlanSaved, setShowPlanState] = useState(() => {
-    try { return localStorage.getItem('clusterMapShowPlan') !== '0'; } catch { return true; }
+    // On a phone the move arrows run over the guest bubbles, so they start off
+    // there; the Plan chip turns them on (and that choice is remembered).
+    const narrow = typeof window !== 'undefined' && window.innerWidth < 640;
+    try {
+      const saved = localStorage.getItem('clusterMapShowPlan');
+      return saved == null ? !narrow : saved !== '0';
+    } catch { return !narrow; }
   });
   // The wall is drawn scaled, which the arrow measurement doesn't account for.
   const showPlan = showPlanSaved && !wall;

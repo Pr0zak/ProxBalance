@@ -88,7 +88,7 @@ export function Card({ title, href, linkText = 'Open', tools, bare = false, chil
         <h2 className="text-xs font-semibold uppercase tracking-wider text-pb-text2 dark:text-gray-400">{title}</h2>
         <div className="flex items-center gap-3 ml-auto">
           {tools}
-          {href && <a href={href} className={`text-xs ${LINK} inline-flex items-center py-3 -my-3 sm:py-0 sm:my-0`}>{linkText}<ChevronRight size={12} /></a>}
+          {href && <a href={href} aria-label={`${linkText} ${title}`} className={`text-xs ${LINK} inline-flex items-center py-3 -my-3 sm:py-0 sm:my-0`}>{linkText}<ChevronRight size={12} /></a>}
         </div>
       </div>}
       <div className={`contents ${arranging ? '[&>*]:pointer-events-none [&>*]:select-none' : ''}`}>{children}</div>
@@ -109,6 +109,25 @@ export function Card({ title, href, linkText = 'Open', tools, bare = false, chil
 }
 
 export const Empty = ({ children }) => <p className={`text-sm ${TEXT.muted}`}>{children}</p>;
+
+/**
+ * One Overview card that fails to draw shows that in its own slot (same grid
+ * span, from SlotContext) instead of taking every page down with it.
+ */
+export class CardBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { error: null }; }
+  static getDerivedStateFromError(error) { return { error }; }
+  componentDidCatch(error, info) { console.error(`Overview card "${this.props.title}" failed:`, error, info); }
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <Card title={this.props.title}>
+        <p className={`text-sm ${TEXT.bad}`}>This card couldn't be drawn. The rest of the page is fine; Customize can remove it.</p>
+        <div><button type="button" onClick={() => this.setState({ error: null })} className={`${FILTER_CHIP} ${FILTER_CHIP_INACTIVE}`}>Try again</button></div>
+      </Card>
+    );
+  }
+}
 
 /** Small segmented switch: options [{ id, label }]. */
 export function Switch({ options, value, onChange, label }) {

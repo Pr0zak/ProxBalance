@@ -157,8 +157,8 @@ export default function DataCollectionSection({
       {/* Settings */}
       <div className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">Cluster size preset</label>
-          <select value={form.cluster_size} onChange={(e) => (e.target.value === 'custom' ? set('cluster_size', 'custom') : applyPreset(e.target.value))} className={`${SELECT_FIELD} w-full`}>
+          <label htmlFor="pb-cluster-size" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">Cluster size preset</label>
+          <select id="pb-cluster-size" value={form.cluster_size} onChange={(e) => (e.target.value === 'custom' ? set('cluster_size', 'custom') : applyPreset(e.target.value))} className={`${SELECT_FIELD} w-full`}>
             <option value="small">Small (&lt; 30 VMs/CTs) — 5 min interval</option>
             <option value="medium">Medium (30–100 VMs/CTs) — 15 min interval</option>
             <option value="large">Large (100+ VMs/CTs) — 30 min interval</option>
@@ -192,8 +192,8 @@ export default function DataCollectionSection({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[['node_rrd_timeframe', 'Node RRD timeframe'], ['guest_rrd_timeframe', 'Guest RRD timeframe']].map(([key, label]) => (
             <div key={key}>
-              <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">{label}</label>
-              <select value={form[key]} onChange={(e) => { set(key, e.target.value); set('cluster_size', 'custom'); }} className={`${SELECT_FIELD} w-full`}>
+              <label htmlFor={`pb-${key}`} className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">{label}</label>
+              <select id={`pb-${key}`} value={form[key]} onChange={(e) => { set(key, e.target.value); set('cluster_size', 'custom'); }} className={`${SELECT_FIELD} w-full`}>
                 <option value="hour">Hour (~60 points)</option>
                 <option value="day">Day (~1440 points)</option>
               </select>

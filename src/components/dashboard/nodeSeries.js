@@ -64,7 +64,9 @@ export function useChartPeriod(scope) {
 
 // Distinct per-node colors, shared with the Cluster Health chart so a node keeps
 // the same color in every view (cycled if there are more nodes than colors).
-export const NODE_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#ef4444', '#06b6d4', '#ec4899', '#84cc16'];
+// No red, green or amber: those mean bad / fine / warning elsewhere, and a node
+// drawn red looked "over its limit" when it was idle.
+export const NODE_COLORS = ['#3b82f6', '#a855f7', '#06b6d4', '#ec4899', '#6366f1', '#0d9488', '#78716c', '#d946ef'];
 
 // Resource series drawn on each per-node chart. `color` is the line color and is
 // reused by the metric chips that double as the legend.

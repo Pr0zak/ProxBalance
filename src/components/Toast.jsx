@@ -38,7 +38,9 @@ export function notify({ tone = 'info', message, duration } = {}) {
   const id = nextId++;
   toasts = [...toasts.slice(-3), { id, tone, message: text }];
   emit();
-  const ms = duration ?? (tone === 'error' ? 8000 : 4000);
+  // Errors stay until dismissed: a failed Approve or Save must not vanish
+  // before it is read (on a phone, or by a screen reader).
+  const ms = duration ?? (tone === 'error' ? 0 : 4000);
   if (ms > 0) setTimeout(() => dismissToast(id), ms);
   return id;
 }
@@ -70,14 +72,14 @@ export function Toaster() {
   return (
     <div
       className="fixed z-[80] left-4 right-4 top-16 sm:left-auto sm:right-4 sm:top-auto sm:bottom-16 sm:w-96 flex flex-col gap-2 pointer-events-none"
-      role="status"
-      aria-live="polite"
     >
       {items.map(t => {
         const { Icon, cls, icon } = TONES[t.tone] || TONES.info;
         return (
           <div
             key={t.id}
+            // Errors interrupt (alert); the rest wait their turn (status).
+            role={t.tone === 'error' ? 'alert' : 'status'}
             className={`pointer-events-auto flex items-start gap-2 px-3 py-2.5 rounded-xl border bg-white/95 dark:bg-slate-900/95 backdrop-blur shadow-pb-modal ${cls}`}
           >
             <Icon size={16} className={`shrink-0 mt-0.5 ${icon}`} />

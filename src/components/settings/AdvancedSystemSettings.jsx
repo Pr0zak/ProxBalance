@@ -563,9 +563,8 @@ function ConnectionSettings({
   const submitHost = () => {
     const newHost = hostDraft.trim();
     if (!newHost) { setError('Please enter a valid Proxmox host'); return; }
-    // Two clicks: the first arms the change, the second applies it.
-    if (confirmHostChange === newHost) confirmAndChangeHost();
-    else setConfirmHostChange(newHost);
+    // Asks first in a strip with Cancel, like the other actions on this page.
+    setConfirmHostChange(newHost);
   };
 
   return (
@@ -682,11 +681,21 @@ function ConnectionSettings({
               <button
                 onClick={submitHost}
                 disabled={!hostDraft.trim() || hostDraft.trim() === config?.proxmox_host}
-                className={`${confirmHostChange ? BTN_ROW_CAUTION : BTN_SECONDARY} !py-2 self-start sm:self-auto`}
+                className={`${BTN_SECONDARY} !py-2 self-start sm:self-auto`}
               >
-                {confirmHostChange ? <><AlertTriangle size={14} /> Click again to switch</> : <><Server size={14} /> Change host</>}
+                <Server size={14} /> Change host
               </button>
             </div>
+            {confirmHostChange && (
+              <div className="-mx-4 mt-2">
+                <ConfirmStrip
+                  text={`Switch to ${confirmHostChange}? This applies now (not with Save changes) and the collector restarts against the new host.`}
+                  confirmLabel="Switch host"
+                  onConfirm={() => confirmAndChangeHost()}
+                  onCancel={() => setConfirmHostChange(null)}
+                />
+              </div>
+            )}
             <p className={HELP}>Any node in the cluster works; the collector restarts against the new host.</p>
           </div>
         </div>

@@ -358,7 +358,7 @@ export function eventTime(ms, nowMs = Date.now()) {
  * rules plus approvals waiting, failed backups and limits coming up.
  */
 export function needsYou({ attention = [], approvals = [], backups = null, crossings = [] }) {
-  const rows = attention.map(a => ({ id: a.id, tone: a.tone === 'error' ? 'bad' : 'warn', text: a.label, href: a.href }));
+  const rows = attention.map(a => ({ id: a.id, tone: a.tone === 'error' ? 'bad' : 'warn', text: a.label, href: a.href, node: a.node, nodes: a.nodes }));
   if (approvals.length) {
     rows.push({
       id: 'approvals', tone: 'warn', href: '#/automation',
@@ -376,12 +376,43 @@ export function needsYou({ attention = [], approvals = [], backups = null, cross
   if (soon.length) {
     const c = soon[0];
     rows.push({
-      id: 'forecast', tone: 'warn', href: '#/insights',
+      id: 'forecast', tone: 'warn', href: '#/insights', node: soon.length === 1 ? c.node : undefined,
       text: `${c.node} ${c.metric === 'cpu' ? 'CPU' : c.metric === 'iowait' ? 'IO wait' : c.metric} ${c.kind === 'over' ? 'full' : 'over its limit'} in about ${Math.max(1, Math.round(c.days))} days${soon.length > 1 ? ` (+${soon.length - 1} more)` : ''}`,
     });
   }
   const rank = { bad: 0, warn: 1 };
-  return rows.sort((a, b) => rank[a.tone] - rank[b.tone]);
+  return groupByNode(rows).sort((a, b) => rank[a.tone] - rank[b.tone]);
+}
+
+/**
+ * One row per node: "lyra: Memory over its limit (80%, limit 70%); memory full
+ * in about 10 days". A many-node row (low headroom) drops the nodes already
+ * listed and goes away when none are left.
+ */
+function groupByNode(rows) {
+  const out = [];
+  const byNode = new Map();
+  rows.forEach(r => {
+    if (!r.node) { out.push(r); return; }
+    const g = byNode.get(r.node);
+    if (!g) { const row = { ...r, parts: [r.text] }; byNode.set(r.node, row); out.push(row); return; }
+    g.parts.push(r.text);
+    if (r.tone === 'bad' && g.tone !== 'bad') { g.tone = 'bad'; g.href = r.href; }
+  });
+  byNode.forEach((g, node) => {
+    if (g.parts.length > 1) {
+      const strip = (t) => t.replace(new RegExp(`^${node.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:?\\s+`), '');
+      g.text = `${node}: ${g.parts.map(strip).join('; ')}`;
+    }
+    delete g.parts;
+  });
+  return out.flatMap(r => {
+    if (!r.nodes) return [r];
+    const left = r.nodes.filter(n => !byNode.has(n));
+    if (!left.length) return [];
+    if (left.length === r.nodes.length) return [r];
+    return [{ ...r, text: left.length === 1 ? `${left[0]} is low on capacity` : `${left.length} more nodes low on capacity` }];
+  });
 }
 
 // ---------------------------------------------------------------------------

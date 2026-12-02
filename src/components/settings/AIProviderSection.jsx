@@ -36,7 +36,7 @@ export default function AIProviderSection({
                             className={`${SELECT_FIELD} w-full`}
                           >
                             <option value="none">Choose a provider…</option>
-                            <option value="openai">OpenAI (GPT-4)</option>
+                            <option value="openai">OpenAI</option>
                             <option value="anthropic">Anthropic (Claude)</option>
                             <option value="local">Local LLM (Ollama)</option>
                           </select>
@@ -61,6 +61,7 @@ export default function AIProviderSection({
                               </label>
                               <input
                                 type="text"
+                                aria-label="OpenAI model"
                                 value={openaiModel}
                                 onChange={(e) => setOpenaiModel(e.target.value)}
                                 placeholder="gpt-4o"
@@ -89,9 +90,10 @@ export default function AIProviderSection({
                               </label>
                               <input
                                 type="text"
+                                aria-label="Anthropic model"
                                 value={anthropicModel}
                                 onChange={(e) => setAnthropicModel(e.target.value)}
-                                placeholder="claude-3-5-sonnet-20241022"
+                                placeholder="claude-sonnet-5-5"
                                 className={INPUT_FIELD}
                               />
                               <p className="text-xs text-pb-text2 dark:text-gray-400 mt-1">
@@ -110,6 +112,7 @@ export default function AIProviderSection({
                               </label>
                               <input
                                 type="text"
+                                aria-label="Ollama base URL"
                                 value={localUrl}
                                 onChange={(e) => setLocalUrl(e.target.value)}
                                 className={INPUT_FIELD}
@@ -155,10 +158,15 @@ export default function AIProviderSection({
                               </div>
                               {localAvailableModels.length > 0 ? (
                                 <select
+                                  aria-label="Ollama model"
                                   value={localModel}
                                   onChange={(e) => setLocalModel(e.target.value)}
                                   className={`${SELECT_FIELD} w-full`}
                                 >
+                                  {/* Keep the saved model listed, so the box shows what will be saved. */}
+                                  {localModel && !localAvailableModels.includes(localModel) && (
+                                    <option value={localModel}>{localModel} (not on this server)</option>
+                                  )}
                                   {localAvailableModels.map(model => (
                                     <option key={model} value={model}>{model}</option>
                                   ))}
@@ -166,6 +174,7 @@ export default function AIProviderSection({
                               ) : (
                                 <input
                                   type="text"
+                                  aria-label="Ollama model"
                                   value={localModel}
                                   onChange={(e) => setLocalModel(e.target.value)}
                                   className={INPUT_FIELD}

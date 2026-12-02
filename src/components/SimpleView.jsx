@@ -1,7 +1,7 @@
 import { X, ChevronRight, Sliders, CheckCircle, AlertTriangle } from './Icons.jsx';
 import { useAppStatus } from './AppStatus.jsx';
 import { describeDataAge } from '../utils/dataAge.js';
-import { DOT, TEXT, listNames, Dot, Card, Empty, SlotContext, useSlot } from './simple/parts.jsx';
+import { DOT, TEXT, LINK, listNames, Dot, Card, Empty, SlotContext, useSlot, CardBoundary } from './simple/parts.jsx';
 import { KpisWidget, NodeChartWidget, AutoBannerWidget } from './simple/dashboardWidgets.jsx';
 import { LoadWidget, RhythmWidget, TopGuestsWidget, StorageWidget, MemoryMapWidget, MapWidget, fitPx } from './simple/chartWidgets.jsx';
 import { attentionItems } from './dashboard/NeedsAttentionStrip.jsx';
@@ -85,6 +85,13 @@ function StatusWidget({ ctx }) {
         <div className="min-w-0">
           <p className="text-base sm:text-lg font-semibold text-pb-text dark:text-gray-100">{line.text}</p>
           {line.sub && <p className={`text-sm ${TEXT.muted}`}>{line.sub}</p>}
+          {/* With the Needs-you card on the page (on a phone it can be far down), a jump to it. */}
+          {ctx.needs.length > 0 && ctx.shown?.has('attention') && (
+            <button type="button" className={`text-sm ${LINK} inline-flex items-center min-h-[44px] sm:min-h-0`}
+              onClick={() => document.querySelector('[data-widget="attention"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+              Show what needs you
+            </button>
+          )}
           {/* The items themselves, only when the Needs-you card is not on the page to list them. */}
           {ctx.needs.length > 0 && !ctx.shown?.has('attention') && (
             <p className="text-sm mt-0.5 flex flex-wrap gap-x-3 gap-y-1">
@@ -1002,7 +1009,11 @@ export default function SimpleView({
                 onGrip: startDrag(it.id), onResize: startResize(it.id),
                 onSize: (x) => setLayout(setSpan(layoutRef.current, it.id, x)),
               };
-              return <SlotContext.Provider key={it.id} value={slot}><W ctx={ctx} /></SlotContext.Provider>;
+              return (
+                <SlotContext.Provider key={it.id} value={slot}>
+                  <CardBoundary title={widgetById(it.id)?.name || it.id}><W ctx={ctx} /></CardBoundary>
+                </SlotContext.Provider>
+              );
             })}
           </div>
         </>
