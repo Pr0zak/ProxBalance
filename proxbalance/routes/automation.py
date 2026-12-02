@@ -347,6 +347,7 @@ def get_automigrate_status():
 
         # Calculate next check time
         next_check = None
+        next_check_source = None
         last_run = history.get('state', {}).get('last_run')
         check_interval_minutes = auto_config.get('check_interval_minutes', 5)
 
@@ -359,6 +360,7 @@ def get_automigrate_status():
                 timer_next = timer_next_run('proxmox-balance-automigrate.timer')
                 if timer_next:
                     next_check = timer_next.replace('+00:00', 'Z')
+                    next_check_source = 'timer'
             except Exception:
                 pass
 
@@ -370,6 +372,7 @@ def get_automigrate_status():
                     last_run_dt = datetime.fromisoformat(timestamp.replace('Z', '+00:00'))
                     next_check_dt = last_run_dt + timedelta(minutes=check_interval_minutes)
                     next_check = next_check_dt.isoformat().replace('+00:00', 'Z')
+                    next_check_source = 'estimate'
             except (ValueError, TypeError, AttributeError):
                 pass
 
@@ -574,6 +577,8 @@ def get_automigrate_status():
             "timer_active": timer_active,
             "check_interval_minutes": check_interval_minutes,
             "next_check": next_check,
+            # 'timer' (systemd's own schedule) or 'estimate' (last run + interval)
+            "next_check_source": next_check_source,
             "recent_migrations": recent,
             "in_progress_migrations": in_progress_migrations,
             "state": state,

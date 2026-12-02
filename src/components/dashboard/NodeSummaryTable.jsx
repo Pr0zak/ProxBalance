@@ -208,11 +208,15 @@ function ConditionCell({ online, maintenance, over, failed = [] }) {
     return <span className={`${CHIP} bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800/40`}>Offline</span>;
   }
   // A failed disk outranks load: the node may need emptying, not filling.
+  // Maintenance still shows beside it.
   if (failed.length > 0) {
     return (
-      <span className={`${CHIP} bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800/40`}
-        title={`SMART failed: ${failed.join(', ')}${over.length ? `\nAlso over: ${over.map(o => o.label).join(', ')}` : ''}`}>
-        Disk failed{over.length > 0 && <span className="tabular-nums"> +{over.length}</span>}
+      <span className="inline-flex flex-wrap gap-1">
+        <span className={`${CHIP} bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800/40`}
+          title={`SMART failed: ${failed.join(', ')}${over.length ? `\nAlso over: ${over.map(o => o.label).join(', ')}` : ''}`}>
+          Disk failed{!maintenance && over.length > 0 && <span className="tabular-nums"> +{over.length}</span>}
+        </span>
+        {maintenance && <span className={`${CHIP} bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800/40`}>Maintenance</span>}
       </span>
     );
   }

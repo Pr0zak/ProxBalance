@@ -39,15 +39,21 @@ export function notify({ tone = 'info', message, duration } = {}) {
   toasts = [...toasts.slice(-3), { id, tone, message: text }];
   emit();
   // Errors stay until dismissed: a failed Approve or Save must not vanish
-  // before it is read (on a phone, or by a screen reader).
+  // before it is read (on a phone, or by a screen reader). Background errors
+  // go through notifyError, which sets a duration.
   const ms = duration ?? (tone === 'error' ? 0 : 4000);
   if (ms > 0) setTimeout(() => dismissToast(id), ms);
   return id;
 }
 
-/** Shorthand used as the `setError` of action hooks: ignores null/empty. */
+/**
+ * Shorthand used as the `setError` of the data hooks: ignores null/empty.
+ * These can come from a background refresh rather than a click, so they time
+ * out (15 s) instead of piling up on an unattended screen; errors from an
+ * action the user took call notify({ tone: 'error' }) and stay until dismissed.
+ */
 export function notifyError(message) {
-  if (message) notify({ tone: 'error', message });
+  if (message) notify({ tone: 'error', message, duration: 15000 });
 }
 
 /** Number of error toasts raised so far (lets callers tell if a step already reported). */

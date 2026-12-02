@@ -91,7 +91,8 @@ export function storageWarnings(rec) {
  * @param ctx.inflow        { target, cap } when the per-node inflow cap leaves
  *                          this move out of automation's next run
  * @returns {{ key, label, color, lines: string[] }}
- *   key ∈ manual | paused | waiting | blocked | storage | ready
+ *   key ∈ manual | paused | waiting | blocked | storage | ask | ready
+ *   (ask: semi-automatic will queue it for approval)
  *   (blocked also covers "won't fit on the target storage"; storage means the
  *   target storage ends above 90% but automation would still run the move)
  */
@@ -111,7 +112,7 @@ export function autoStatus(rec, ctx = {}) {
       key: 'storage', label: 'Storage nearly full', color: 'orange',
       lines: [
         `The target's storage ends above 90%: ${critical.map(storageLine).join('; ')}.`,
-        `Automation still runs it (${base.label}).`,
+        base.key === 'ask' ? 'Semi-automatic still asks you before it runs.' : `Automation still runs it (${base.label}).`,
         ...base.lines,
       ],
     };

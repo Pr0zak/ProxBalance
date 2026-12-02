@@ -500,6 +500,9 @@ export default function MigrationModals({
             </div>
 
             <MoveEffect data={data} vmid={confirmMigration.vmid} type={confirmMigration.type} status={confirmMigration.status} className="mt-3" />
+            {failedDiskTargetNote(data?.nodes, confirmMigration.target_node) && (
+              <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">{failedDiskTargetNote(data.nodes, confirmMigration.target_node)}</p>
+            )}
 
             {confirmMigration.reason && (confirmMigration.structured_reason ? (
               // The engine's sentence restates guest, source and target; show the

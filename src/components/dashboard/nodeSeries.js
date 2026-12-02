@@ -66,7 +66,7 @@ export function useChartPeriod(scope) {
 // the same color in every view (cycled if there are more nodes than colors).
 // No red, green or amber: those mean bad / fine / warning elsewhere, and a node
 // drawn red looked "over its limit" when it was idle.
-export const NODE_COLORS = ['#3b82f6', '#a855f7', '#06b6d4', '#ec4899', '#6366f1', '#0d9488', '#78716c', '#d946ef'];
+export const NODE_COLORS = ['#3b82f6', '#a855f7', '#06b6d4', '#ec4899', '#78716c', '#0d9488', '#6366f1', '#d946ef'];
 
 // Resource series drawn on each per-node chart. `color` is the line color and is
 // reused by the metric chips that double as the legend.

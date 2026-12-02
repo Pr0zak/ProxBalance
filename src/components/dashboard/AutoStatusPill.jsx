@@ -45,7 +45,9 @@ export function getNextCheck(automationStatus) {
   if (diffMins > 0) return `${diffMins}m`;
   // The time comes from the timer's own schedule, so a check more than a few
   // minutes late means the run is stuck or the timer stopped firing.
-  if (diffMins < -5) return `overdue by ${-diffMins}m`;
+  // Only from the timer's own schedule: an estimate (last run + interval) can
+  // be wrong when the timer's interval differs.
+  if (diffMins < -5 && automationStatus.next_check_source === 'timer') return `overdue by ${-diffMins}m`;
   return 'now';
 }
 

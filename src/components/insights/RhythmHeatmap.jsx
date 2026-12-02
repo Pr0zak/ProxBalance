@@ -137,9 +137,10 @@ function quietest(series, len = QUIET_HOURS) {
   return best;
 }
 
-function Cell({ value, threshold, hue, title }) {
+function Cell({ value, threshold, hue, title, ring = true }) {
   if (value == null) return <div className="h-6 rounded-sm bg-slate-100 dark:bg-slate-800/60" title={title} />;
-  const hot = threshold && value >= threshold;
+  // `ring` false (an IOWait-exempt node): same colour scale as the other rows, no over-limit ring.
+  const hot = ring && threshold && value >= threshold;
   return (
     <div
       className={`h-6 rounded-sm bg-[var(--hl)] dark:bg-[var(--hd)] ${hot ? 'ring-2 ring-inset ring-red-600 dark:ring-red-400' : ''}`}
@@ -265,7 +266,7 @@ export default function RhythmHeatmap({ clusterNodes, schedule, metric = 'cpu', 
           <div key={node} className={grid}>
             <span className="text-xs font-medium text-pb-text dark:text-white truncate">{node}</span>
             {HOURS.map(h => (
-              <Cell key={h} value={prof.avg[h]} threshold={limitFor(node)} hue={m.hue} title={cellTitle(node, h, prof.avg[h], prof.peak[h])} />
+              <Cell key={h} value={prof.avg[h]} threshold={threshold} ring={limitFor(node) != null} hue={m.hue} title={cellTitle(node, h, prof.avg[h], prof.peak[h])} />
             ))}
           </div>
         ))}
