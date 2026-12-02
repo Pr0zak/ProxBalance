@@ -431,7 +431,7 @@ export default function NodeStatusSection({
                       return (
                         <div className="mt-1">
                           <div className="text-[11px] text-pb-text2 dark:text-gray-400 mb-0.5">Penalty Sources ({total} pts)</div>
-                          <div className="flex h-1.5 rounded-full overflow-hidden bg-gray-600" title={segments.map(s => `${s.label}: ${s.value}`).join(', ')}>
+                          <div className="flex h-1.5 rounded-full overflow-hidden bg-slate-200 dark:bg-gray-600" title={segments.map(s => `${s.label}: ${s.value}`).join(', ')}>
                             {segments.map(s => (
                               <div key={s.key} className={`${s.color}`} style={{ width: `${(s.value / total * 100)}%` }} />
                             ))}

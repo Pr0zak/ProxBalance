@@ -327,7 +327,7 @@ export default function EvacuationModals({
                       <th className="px-4 py-3 text-left text-xs font-medium text-pb-text dark:text-gray-300 uppercase">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-700">
+                  <tbody className="divide-y divide-slate-200 dark:divide-gray-700">
                     {evacuationPlan.plan.map((item) => (
                       <tr key={item.vmid} className={item.skipped ? 'bg-yellow-50 dark:bg-yellow-900/10' : ''}>
                         <td className="px-4 py-3 font-medium text-pb-text dark:text-white">{item.vmid}</td>

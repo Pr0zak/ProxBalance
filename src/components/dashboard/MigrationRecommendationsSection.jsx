@@ -337,7 +337,7 @@ export default function MigrationRecommendationsSection({
                 <div className="flex items-center gap-2 mt-0.5">
                   <p className="text-sm text-pb-text2 dark:text-gray-400">Suggested optimizations</p>
                   {recommendationData?.ai_enhanced && (
-                    <span className="px-2 py-0.5 bg-gradient-to-r from-purple-900/40 to-blue-900/40 border border-purple-600 rounded text-xs font-semibold text-purple-700 dark:text-purple-300">
+                    <span className="px-2 py-0.5 bg-gradient-to-r from-purple-100 to-blue-100 dark:from-purple-900/40 dark:to-blue-900/40 border border-purple-300 dark:border-purple-600 rounded text-xs font-semibold text-purple-700 dark:text-purple-300">
                       AI Enhanced
                     </span>
                   )}
@@ -390,7 +390,7 @@ export default function MigrationRecommendationsSection({
       {embedded && (
         <div className="flex items-center justify-end gap-2 mb-3 flex-wrap">
           {recommendationData?.ai_enhanced && (
-            <span className="px-2 py-0.5 bg-gradient-to-r from-purple-900/40 to-blue-900/40 border border-purple-600 rounded text-xs font-semibold text-purple-700 dark:text-purple-300 mr-auto">
+            <span className="px-2 py-0.5 bg-gradient-to-r from-purple-100 to-blue-100 dark:from-purple-900/40 dark:to-blue-900/40 border border-purple-300 dark:border-purple-600 rounded text-xs font-semibold text-purple-700 dark:text-purple-300 mr-auto">
               AI Enhanced
             </span>
           )}

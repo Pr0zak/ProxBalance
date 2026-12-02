@@ -130,7 +130,7 @@ export default function MigrationModals({
         <div role="dialog" aria-modal="true" className={MODAL_CONTAINER} onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center gap-3 mb-6">
             <div className="p-2.5 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-lg shadow-md">
-              <Activity size={24} className="text-pb-text dark:text-white" />
+              <Activity size={24} className="text-white" />
             </div>
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-pb-text dark:text-white">Migrate Guest</h2>

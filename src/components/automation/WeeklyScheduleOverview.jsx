@@ -17,6 +17,10 @@ const DAY_COL = 'w-9 flex-shrink-0';   // day-label column; the now line is offs
  * acts on, and it matches Quick Setup. The grid shows the draft, so edits are
  * visible before saving; when they differ a note says so.
  */
+// Blackouts are striped as well as red, so they differ from allowed time
+// without relying on red against green.
+const BLACKOUT_STRIPES = { backgroundImage: 'repeating-linear-gradient(135deg, rgba(255,255,255,0.45) 0 3px, transparent 3px 7px)' };
+
 export default function WeeklyScheduleOverview({ schedule, savedConfig, automationStatus, onEditWindow }) {
   const now = useNow(30000);
   const migrationWindows = schedule?.migration_windows || [];
@@ -111,7 +115,7 @@ export default function WeeklyScheduleOverview({ schedule, savedConfig, automati
                   <div
                     key={b.key}
                     className={`absolute inset-y-0 cursor-pointer transition-opacity hover:opacity-80 ${b.type === 'blackout' ? 'bg-red-500 dark:bg-red-600 z-20' : 'bg-green-500 dark:bg-green-600 z-10'}`}
-                    style={{ left: `${(b.s / 1440) * 100}%`, width: `${((b.e - b.s) / 1440) * 100}%` }}
+                    style={{ left: `${(b.s / 1440) * 100}%`, width: `${((b.e - b.s) / 1440) * 100}%`, ...(b.type === 'blackout' ? BLACKOUT_STRIPES : {}) }}
                     title={`${b.w.name}: ${b.w.start_time}–${b.w.end_time} (${b.type === 'blackout' ? 'blocked' : 'allowed'}) — click to edit`}
                     onClick={() => jumpTo(b.globalIndex)}
                   />
@@ -131,7 +135,7 @@ export default function WeeklyScheduleOverview({ schedule, savedConfig, automati
       {/* Legend */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-xs text-pb-text2 dark:text-gray-400">
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-green-500 dark:bg-green-600" />Allowed</span>
-        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-red-500 dark:bg-red-600" />Blackout</span>
+        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-red-500 dark:bg-red-600" style={BLACKOUT_STRIPES} />Blackout</span>
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-slate-200 dark:bg-slate-600/60" />{migrationWindows.length ? 'Outside windows (blocked)' : 'No restriction'}</span>
         <span className="flex items-center gap-1.5"><span className="w-0.5 h-3 bg-blue-600 dark:bg-blue-400" />Now</span>
       </div>

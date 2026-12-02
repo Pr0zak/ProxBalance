@@ -132,7 +132,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
             if (allWindows.length === 0) {
               return (
                 <div className={EMPTY_STATE + ' mb-3'}>
-                  <div className="p-4 bg-gradient-to-br from-gray-700/50 to-gray-800/50 rounded-2xl mb-4">
+                  <div className="p-4 bg-slate-100 dark:bg-gradient-to-br dark:from-gray-700/50 dark:to-gray-800/50 rounded-2xl mb-4">
                     <Clock size={32} className="text-pb-text2 dark:text-pb-text3-dark" />
                   </div>
                   <p className="text-sm font-medium text-pb-text dark:text-gray-300 mb-1">No time windows configured</p>
@@ -427,7 +427,8 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                           {/* Action Buttons */}
                           <button
                             onClick={() => setEditingWindowIndex(idx)}
-                            className={`${TAP_TARGET} shrink-0 px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm flex items-center justify-center gap-1`}
+                            className={`${TAP_TARGET} ${BTN_SECONDARY} shrink-0 !px-2.5 !py-1 !gap-1`}
+                            aria-label={`Edit ${window.name}`}
                             title="Edit"
                           >
                             <Edit size={14} />
@@ -456,11 +457,12 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                                 setConfirmRemoveWindow({ id: windowId, type: isMigration ? 'migration' : 'blackout' });
                               }
                             }}
-                            className={`${TAP_TARGET} shrink-0 px-2 py-1 text-white rounded text-sm flex items-center justify-center gap-1 ${
+                            className={`${TAP_TARGET} ${BTN_SECONDARY} shrink-0 !px-2.5 !py-1 !gap-1 ${
                               confirmRemoveWindow?.id === `${isMigration ? 'migration' : 'blackout'}-${window.originalIndex}`
-                                ? 'bg-orange-600 hover:bg-orange-700'
-                                : 'bg-red-600 hover:bg-red-700'
+                                ? '!bg-red-600 !text-white !border-red-600 hover:!bg-red-700'
+                                : '!text-red-700 dark:!text-red-400'
                             }`}
+                            aria-label={`Remove ${window.name}`}
                             title="Remove"
                           >
                             <Trash size={14} />
@@ -689,14 +691,10 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                         setError('Please fill in all fields');
                       }
                     }}
-                    className={`px-4 py-2 rounded-lg text-sm font-semibold text-pb-text dark:text-white flex items-center justify-center gap-1.5 ${
-                      newWindowData.type === 'migration'
-                        ? 'bg-green-600 hover:bg-green-700'
-                        : 'bg-red-600 hover:bg-red-700'
-                    }`}
+                    className={`${TAP_TARGET} ${BTN_PRIMARY}`}
                   >
                     <Save size={14} />
-                    Save Window
+                    Add window
                   </button>
                   <button
                     onClick={() => {
