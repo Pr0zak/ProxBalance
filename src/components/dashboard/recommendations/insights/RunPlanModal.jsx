@@ -1,7 +1,29 @@
 import { MODAL_OVERLAY, MODAL_CONTAINER, BTN_PRIMARY, BTN_SECONDARY } from '../../../../utils/designTokens.js';
 import { X, Play, ArrowRight, CheckCircle, XCircle, RefreshCw, Loader, AlertTriangle, Moon } from '../../../Icons.jsx';
 
+import { haBlocks, storageEntries, storageLine } from '../cardModel.js';
+import { failedDiskTargetNote } from '../../../../utils/diskHealth.js';
+
 const { useMemo } = React;
+
+/**
+ * What a step will do or can't do, for the confirm list: a running container
+ * restarts; an HA rule or a target storage that can't take the disks stops it.
+ */
+function stepFacts(step, planCtx) {
+  const recs = planCtx?.recommendations || [];
+  const rec = recs.find(r => String(r.vmid) === String(step.vmid)) || step;
+  const guest = planCtx?.guests?.[String(step.vmid)];
+  const type = String(guest?.type || rec?.type || '').toLowerCase();
+  const isCT = type === 'lxc' || type === 'ct';
+  const restarts = isCT && (guest?.status || 'running') === 'running';
+  const blocks = [
+    ...haBlocks(rec, guest).map(b => `HA rule: ${b}`),
+    ...storageEntries(rec, 'wont_fit').map(e => `Won't fit: ${storageLine(e)}`),
+  ];
+  const disk = failedDiskTargetNote(planCtx?.nodes, step.target_node);
+  return { restarts, blocks, disk };
+}
 
 /**
  * View onto the Run Plan execution. The run loop + state live in useMigrations,
@@ -46,7 +68,15 @@ export default function RunPlanModal({
   const successCount = Object.values(stepStatus).filter(s => s.status === 'success').length;
   const failedCount = Object.values(stepStatus).filter(s => s.status === 'failed' || s.status === 'cancelled').length;
 
-  const handleOverlayClick = (e) => { if (e.target === e.currentTarget) onClose(); };
+  // A finished plan closes the same way from every exit (X, backdrop, Escape,
+  // Close), so no "Plan finished" pill is left behind.
+  const close = phase === 'done' ? onDismiss : onClose;
+  const handleOverlayClick = (e) => { if (e.target === e.currentTarget) close(); };
+
+  const facts = useMemo(() => Object.fromEntries(steps.map(s => [String(s.vmid), stepFacts(s, planCtx)])), [steps, planCtx]);
+  const restartCount = Object.values(facts).filter(f => f.restarts).length;
+  const blockedSteps = steps.filter(s => facts[String(s.vmid)]?.blocks.length);
+  const diskSteps = steps.filter(s => facts[String(s.vmid)]?.disk);
 
   return (
     <div className={MODAL_OVERLAY} onClick={handleOverlayClick}>
@@ -66,7 +96,7 @@ export default function RunPlanModal({
             </p>
           </div>
           <button
-            onClick={onClose}
+            onClick={close}
             className="p-1 rounded text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200"
             aria-label="Close"
             title={running ? 'Hide — the plan keeps running in the background' : 'Close'}
@@ -81,6 +111,26 @@ export default function RunPlanModal({
             <div className="text-xs">
               <span className="font-semibold">Outside migration window</span> — this is a manual run and will execute anyway. Auto-migration scheduling is unaffected.
             </div>
+          </div>
+        )}
+
+        {phase === 'confirm' && (restartCount > 0 || blockedSteps.length > 0 || diskSteps.length > 0) && (
+          <div className="mb-3 space-y-1 text-xs" role="alert">
+            {blockedSteps.length > 0 && (
+              <p className="text-red-700 dark:text-red-300 font-medium">
+                {blockedSteps.length} step{blockedSteps.length === 1 ? " can't" : "s can't"} run ({blockedSteps.map(s => s.name || s.vmid).join(', ')}): see the reason on each. Defer or deselect {blockedSteps.length === 1 ? 'it' : 'them'} first.
+              </p>
+            )}
+            {restartCount > 0 && (
+              <p className="text-amber-800 dark:text-amber-200">
+                {restartCount} running container{restartCount === 1 ? '' : 's'} will stop and restart on the new node (a short outage each); VMs move live.
+              </p>
+            )}
+            {diskSteps.length > 0 && (
+              <p className="text-red-700 dark:text-red-300">
+                {diskSteps.length} step{diskSteps.length === 1 ? ' goes' : 's go'} to a node with a disk that failed SMART ({[...new Set(diskSteps.map(s => s.target_node))].join(', ')}).
+              </p>
+            )}
           </div>
         )}
 
@@ -143,6 +193,14 @@ export default function RunPlanModal({
                     <span className="text-pb-text2 dark:text-pb-text3-dark truncate">
                       {step.source_node} <ArrowRight size={10} className="inline" /> {step.target_node}
                     </span>
+                    {phase === 'confirm' && facts[String(step.vmid)]?.restarts && (
+                      <span className="shrink-0 text-[11px] font-medium text-amber-700 dark:text-amber-300" title="A running container stops, moves and starts again">restarts</span>
+                    )}
+                    {phase === 'confirm' && facts[String(step.vmid)]?.blocks.length > 0 && (
+                      <span className="shrink-0 text-[11px] font-medium text-red-600 dark:text-red-400" title={facts[String(step.vmid)].blocks.join('\n')}>
+                        {facts[String(step.vmid)].blocks[0]}
+                      </span>
+                    )}
                     <span className="ml-auto shrink-0 text-[11px] text-pb-text2 dark:text-pb-text3-dark">
                       {st.status === 'running' && prog?.percentage != null && `${prog.percentage}%`}
                       {st.status === 'failed' && (st.error || 'failed')}
@@ -161,7 +219,8 @@ export default function RunPlanModal({
           {phase === 'confirm' && (
             <>
               <button onClick={onClose} className={BTN_SECONDARY}>Cancel</button>
-              <button onClick={onStart} className={BTN_PRIMARY}>
+              <button onClick={onStart} disabled={blockedSteps.length > 0} className={BTN_PRIMARY}
+                title={blockedSteps.length ? 'Some steps cannot run; defer or deselect them first' : undefined}>
                 <Play size={14} /> Run {steps.length} migration{steps.length !== 1 ? 's' : ''}
               </button>
             </>

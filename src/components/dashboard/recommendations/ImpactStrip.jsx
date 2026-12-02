@@ -37,7 +37,7 @@ function MetricBar({ label, before, after, limit, over }) {
           <div className="absolute inset-y-0 w-0.5 bg-slate-700 dark:bg-white/80" style={{ left: `calc(${Math.min(100, before)}% - 1px)` }} title={`Now ${before.toFixed(0)}%`} />
         )}
         {limit != null && (
-          <div className="absolute inset-y-0 w-px bg-red-500/70" style={{ left: `${Math.min(100, limit)}%` }} title={`Limit ${limit}%`} />
+          <div className="absolute inset-y-0 w-px bg-red-500/70" style={{ left: `${Math.min(100, limit)}%` }} title={`Safety cap ${limit}%: a move may not leave a node above it (the trigger that starts moves is lower)`} />
         )}
       </div>
     </div>
@@ -67,18 +67,19 @@ export default function ImpactStrip({ impact, summary, scopeLabel }) {
         {healthBefore != null && (
           <span className="text-pb-text2 dark:text-gray-400">
             Health {Math.round(healthBefore)} → {healthAfter != null ? Math.round(healthAfter) : '?'}
-            {delta != null && delta > 0.05 && (
+            {/* No green gain while the same plan pushes nodes past their cap. */}
+            {delta != null && delta > 0.05 && overNodes.length === 0 && (
               <span className="text-green-600 dark:text-green-400 font-medium ml-1">(+{delta.toFixed(1)})</span>
             )}
           </span>
         )}
         {overNodes.length > 0 ? (
           <span className="inline-flex items-center gap-1 text-red-600 dark:text-red-400 font-medium">
-            <AlertTriangle size={12} /> {overNodes.map(n => n.name).join(', ')} over limit
+            <AlertTriangle size={12} /> {overNodes.map(n => n.name).join(', ')} {overNodes.length === 1 ? 'ends' : 'end'} over the safety cap
           </span>
         ) : limits ? (
           <span className="inline-flex items-center gap-1 text-green-600 dark:text-green-400">
-            <CheckCircle size={12} /> Every node stays under its limits
+            <CheckCircle size={12} /> Every node stays under its safety cap
           </span>
         ) : null}
         {!resimulated && (
@@ -87,7 +88,7 @@ export default function ImpactStrip({ impact, summary, scopeLabel }) {
           </span>
         )}
         <span className="text-pb-text2 dark:text-pb-text3-dark ml-auto hidden sm:inline">
-          bar = after · tick = now{limits ? ` · red line = limit (CPU ${limits.cpu}%, mem ${limits.mem}%)` : ''}
+          bar = after · tick = now{limits ? ` · red line = safety cap (CPU ${limits.cpu}%, mem ${limits.mem}%)` : ''}
         </span>
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">

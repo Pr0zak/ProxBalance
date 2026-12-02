@@ -2,7 +2,7 @@ import { ChevronDown, ArrowRight } from '../Icons.jsx';
 import { statusBadge } from '../../utils/designTokens.js';
 import { Loading, Failed } from './shared.jsx';
 import { fmtGb } from './failureModel.js';
-import { stepChip, stepSummary, stepOpenByDefault, quorumTone, maintenanceHref } from './rollingModel.js';
+import { stepChip, stepSummary, stepOpenByDefault, quorumTone, maintenanceHref, planVerdict } from './rollingModel.js';
 
 const { useState, useEffect } = React;
 
@@ -121,10 +121,12 @@ export default function RollingUpdate({ state }) {
   if (!plan || !plan.steps) return <p className="text-sm text-pb-text2 dark:text-gray-400">—</p>;
   const q = plan.quorum;
   const selfLast = plan.self && plan.order[plan.order.length - 1] === plan.self.node;
+  const verdict = planVerdict(plan);
   return (
     <div className="space-y-3">
       <div className="-mt-2 space-y-0.5">
-        {q && <p className={`text-sm font-medium ${TONE_TEXT[quorumTone(q)]}`}>{q.verdict}</p>}
+        {verdict && <p className={`text-sm font-semibold ${TONE_TEXT[verdict.tone]}`}>{verdict.text}</p>}
+        {q && <p className={`text-xs ${TONE_TEXT[quorumTone(q)]}`}>Quorum: {q.verdict}</p>}
         {(q?.flags || []).map(f => <p key={f} className="text-xs text-amber-700 dark:text-amber-300">{f}</p>)}
         <p className="text-xs text-pb-text2 dark:text-gray-400">
           {plan.order.join(' → ')}{selfLast ? ` (${plan.self.node} runs ProxBalance, so it goes last)` : ''}.

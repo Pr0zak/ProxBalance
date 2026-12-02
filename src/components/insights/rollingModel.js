@@ -36,6 +36,24 @@ export function stepOpenByDefault(step) {
   return !!step && (step.status === 'short' || step.status === 'no_quorum');
 }
 
+/**
+ * One verdict for the whole plan, before the quorum line: whether every step
+ * fits, and if not, which steps leave guests without a place.
+ * @returns {{ text: string, tone: 'green'|'red' } | null}
+ */
+export function planVerdict(plan) {
+  const steps = plan?.steps || [];
+  if (!steps.length) return null;
+  const blocked = steps.map((s, i) => ({ s, i })).filter(({ s }) => s.status === 'short' || s.status === 'no_quorum');
+  if (!blocked.length) return { text: 'Every step fits: each node can be emptied in turn.', tone: 'green' };
+  const guests = blocked.reduce((n, { s }) => n + (s.doesnt_fit || []).length, 0);
+  const at = blocked.map(({ i }) => i + 1).join(' and ');
+  return {
+    text: `Plan blocked at step${blocked.length === 1 ? '' : 's'} ${at}${guests ? `: ${guests} guest${guests === 1 ? '' : 's'} don't fit` : ''}.`,
+    tone: 'red',
+  };
+}
+
 /** Tone for the quorum line. */
 export function quorumTone(quorum) {
   if (!quorum) return 'gray';

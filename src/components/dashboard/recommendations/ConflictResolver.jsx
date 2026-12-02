@@ -42,8 +42,8 @@ export default function ConflictResolver({
           <div className="min-w-0">
             <div className="font-semibold text-pb-text dark:text-gray-100">
               {st.fits
-                ? `${conflict.target_node} fits its ${label} limit`
-                : `${conflict.target_node} over its ${label} limit`}
+                ? `${conflict.target_node} fits its ${label} safety cap`
+                : `${conflict.target_node} over its ${label} safety cap`}
             </div>
             <div
               className="text-xs text-pb-text2 dark:text-gray-400 tabular-nums"
@@ -61,7 +61,7 @@ export default function ConflictResolver({
 
       {/* Stacked load bar: today (net of departures) + each incoming guest, limit marked */}
       <div className="relative h-3 rounded-full bg-slate-200 dark:bg-pb-track-dark overflow-hidden flex" role="img"
-        aria-label={`${conflict.target_node} ${label}: ${st.total.toFixed(1)}% of a ${st.limit}% limit`}>
+        aria-label={`${conflict.target_node} ${label}: ${st.total.toFixed(1)}% of a ${st.limit}% safety cap`}>
         <div className="h-full bg-slate-400 dark:bg-slate-500" style={{ width: pct(st.base) }} title={`Before incoming ${st.base.toFixed(1)}%`} />
         {st.active.map(g => (
           <div
@@ -71,10 +71,10 @@ export default function ConflictResolver({
             title={`${g.name} +${g.impact.toFixed(1)}%`}
           />
         ))}
-        <div className="absolute inset-y-0 w-0.5 bg-red-600 dark:bg-red-400" style={{ left: pct(st.limit) }} title={`Limit ${st.limit}%`} />
+        <div className="absolute inset-y-0 w-0.5 bg-red-600 dark:bg-red-400" style={{ left: pct(st.limit) }} title={`Safety cap ${st.limit}%`} />
       </div>
       <div className="relative h-4 text-[11px] text-red-600 dark:text-red-400">
-        <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: pct(st.limit) }}>limit {st.limit}%</span>
+        <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: pct(st.limit) }}>cap {st.limit}%</span>
       </div>
 
       <div className="text-xs text-pb-text2 dark:text-gray-400 mb-1.5">

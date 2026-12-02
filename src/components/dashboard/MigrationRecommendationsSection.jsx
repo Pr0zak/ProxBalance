@@ -1,7 +1,7 @@
 import {
   Activity, RefreshCw, CheckCircle, ChevronDown, Moon, Play, X
 } from '../Icons.jsx';
-import { GLASS_CARD, iconBadge, BTN_PRIMARY, ICON, statusBadge, TAP_TARGET } from '../../utils/designTokens.js';
+import { GLASS_CARD, iconBadge, BTN_PRIMARY, BTN_SECONDARY, ICON, statusBadge, TAP_TARGET } from '../../utils/designTokens.js';
 
 import { formatLocalTime } from '../../utils/formatters.js';
 
@@ -218,6 +218,8 @@ export default function MigrationRecommendationsSection({
     openRunPlan({
       plan: subsetPlan(enginePlan, recs),
       recommendations: recs,
+      // For the confirm list: which steps restart a container, or can't run.
+      guests: data?.guests, nodes: data?.nodes,
       maxConcurrent: automationConfig?.rules?.max_concurrent_migrations ?? 3,
       outsideWindow,
     });
@@ -546,15 +548,23 @@ export default function MigrationRecommendationsSection({
                       {plannedWaves > 1 ? ` in ${plannedWaves} waves; each wave waits for the one before` : ''}
                     </span>
                   </div>
-                  {canRunAll && (
-                    <button
-                      onClick={() => openPlanFor(runnableRecs)}
-                      className={BTN_PRIMARY}
-                      title="Review, then run every suggestion wave by wave; halts on the first failure"
-                    >
-                      <Play size={14} /> Run all {runnableRecs.length} in order
-                    </button>
-                  )}
+                  {canRunAll && (() => {
+                    // When the whole plan ends with nodes over their safety cap it
+                    // isn't the obvious next step, so it stops being the main button.
+                    const over = selectedRecs.length ? 0 : overTargets.size;
+                    return (
+                      <button
+                        onClick={() => openPlanFor(runnableRecs)}
+                        className={over ? BTN_SECONDARY : BTN_PRIMARY}
+                        title={over
+                          ? `Running every suggestion leaves ${[...overTargets].join(', ')} over the safety cap; defer or deselect some first`
+                          : 'Review, then run every suggestion wave by wave; halts on the first failure'}
+                      >
+                        <Play size={14} /> Run all {runnableRecs.length} in order
+                        {over > 0 && <span className="text-red-600 dark:text-red-400">({over} node{over === 1 ? '' : 's'} end over the cap)</span>}
+                      </button>
+                    );
+                  })()}
                 </div>
 
                 <SelectionToolbar

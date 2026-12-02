@@ -46,3 +46,11 @@ test('quorum tone, maintenance link, busiest target', () => {
   assert.equal(M.busiestTarget(step).node, 'c');
   assert.equal(M.busiestTarget({ targets: [] }), null);
 });
+
+test('plan verdict names the blocked steps', () => {
+  assert.equal(M.planVerdict({ steps: [] }), null);
+  assert.equal(M.planVerdict({ steps: [{ status: 'ok' }, { status: 'ok' }] }).tone, 'green');
+  const v = M.planVerdict({ steps: [{ status: 'ok' }, { status: 'short', doesnt_fit: [1] }, { status: 'short', doesnt_fit: [2] }] });
+  assert.equal(v.tone, 'red');
+  assert.equal(v.text, "Plan blocked at steps 2 and 3: 2 guests don't fit.");
+});
