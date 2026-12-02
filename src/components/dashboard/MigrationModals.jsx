@@ -99,6 +99,8 @@ function TargetStorageNotes({ vmid, target, provided, onFull }) {
 }
 
 export default function MigrationModals({
+  // Current headroom per node (0-100), shown beside each target
+  nodeScores,
   showMigrationDialog, setShowMigrationDialog,
   selectedGuest,
   canMigrate,
@@ -163,15 +165,19 @@ export default function MigrationModals({
               <option value="">Select target node...</option>
               {data && data.nodes && Object.values(data.nodes)
                 .filter(node => node.name !== (selectedGuest.currentNode || selectedGuest.node) && node.status === 'online')
+                // Most room first, so the likely choice is at the top.
+                .sort((a, b) => (nodeScores?.[b.name]?.suitability_rating ?? -1) - (nodeScores?.[a.name]?.suitability_rating ?? -1))
                 .map(node => {
                   const blocked = haBlocked(data, selectedGuest.vmid, node.name);
+                  const room = nodeScores?.[node.name]?.suitability_rating;
                   return (
                     <option key={node.name} value={node.name}>
-                      {node.name}{blocked ? ' (blocked by HA rule)' : ''}
+                      {node.name}{typeof room === 'number' ? ` · headroom ${Math.round(room)} now` : ''}{blocked ? ' (blocked by HA rule)' : ''}
                     </option>
                   );
                 })}
             </select>
+            <p className="text-xs text-pb-text2 dark:text-gray-400 mt-1">Headroom is each node's room right now (100 = idle), before this guest moves; most room first.</p>
             <HaRuleNotes data={data} vmid={selectedGuest.vmid} target={migrationTarget} />
             <TargetStorageNotes vmid={selectedGuest.vmid} target={migrationTarget} onFull={setDialogStorageFull} />
           </div>

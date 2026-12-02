@@ -467,6 +467,7 @@ export default function DashboardPage({
 
 
     <MigrationModals
+      nodeScores={nodeScores}
       showMigrationDialog={showMigrationDialog}
       setShowMigrationDialog={setShowMigrationDialog}
       selectedGuest={selectedGuest}

@@ -171,7 +171,15 @@ export default function SettingsPage(props) {
   useEffect(() => {
     register('general', generalCount, async () => {
       const ok = await saveSettings();
-      if (ok) setGeneralBaseline(generalNowRef.current);
+      if (ok) {
+        // The server keeps a new secret and shows it only as '***' from now
+        // on; mask it here too, or the field stays open and Cancel on it
+        // would count as an unsaved change.
+        const sec = generalNowRef.current.proxmox_api_token_secret;
+        const masked = sec && sec !== '***' ? '***' : sec;
+        if (masked !== sec) setProxmoxTokenSecret(masked);
+        setGeneralBaseline({ ...generalNowRef.current, proxmox_api_token_secret: masked });
+      }
     }, discardGeneral, -1); // before Collection, whose save reloads config
   });
 

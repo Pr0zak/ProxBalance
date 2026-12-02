@@ -28,3 +28,67 @@ export function useModalEscape() {
     return () => window.removeEventListener('keydown', onKey, true);
   }, []);
 }
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const visible = (e) => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
+
+/**
+ * Focus for every modal built on MODAL_OVERLAY: when one opens, focus moves
+ * into it; Tab and Shift+Tab stay inside the top one; when it closes, focus
+ * goes back to the control that opened it. Overlays marked data-own-escape
+ * (Quick Search) manage their own focus. Mount once, in the app root.
+ */
+export function useModalFocus() {
+  useEffect(() => {
+    const openers = new Map();
+    const topOverlay = () => {
+      const all = document.querySelectorAll('.pb-modal-overlay:not([data-own-escape])');
+      return all[all.length - 1] || null;
+    };
+    const onAdded = (ov) => {
+      openers.set(ov, document.activeElement);
+      // Let the dialog render its contents first.
+      requestAnimationFrame(() => {
+        if (!document.contains(ov) || ov.contains(document.activeElement)) return;
+        const dialog = ov.querySelector('[role=dialog]') || ov;
+        const first = [...dialog.querySelectorAll(FOCUSABLE)].find(visible);
+        if (first) first.focus();
+        else { dialog.setAttribute('tabindex', '-1'); dialog.focus(); }
+      });
+    };
+    const onRemoved = (ov) => {
+      const back = openers.get(ov);
+      openers.delete(ov);
+      if (back && document.contains(back) && !topOverlay()) back.focus();
+    };
+    const obs = new MutationObserver((muts) => {
+      muts.forEach(m => {
+        m.addedNodes.forEach(n => {
+          if (n.nodeType !== 1) return;
+          const list = n.matches?.('.pb-modal-overlay') ? [n] : [...(n.querySelectorAll?.('.pb-modal-overlay') || [])];
+          list.filter(o => !o.hasAttribute('data-own-escape')).forEach(onAdded);
+        });
+        m.removedNodes.forEach(n => {
+          if (n.nodeType !== 1) return;
+          const list = n.matches?.('.pb-modal-overlay') ? [n] : [...(n.querySelectorAll?.('.pb-modal-overlay') || [])];
+          list.forEach(onRemoved);
+        });
+      });
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+    const onKey = (e) => {
+      if (e.key !== 'Tab') return;
+      const ov = topOverlay();
+      if (!ov) return;
+      const items = [...ov.querySelectorAll(FOCUSABLE)].filter(visible);
+      if (!items.length) { e.preventDefault(); return; }
+      const first = items[0], last = items[items.length - 1];
+      const inside = ov.contains(document.activeElement);
+      if (!inside) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => { obs.disconnect(); document.removeEventListener('keydown', onKey, true); };
+  }, []);
+}

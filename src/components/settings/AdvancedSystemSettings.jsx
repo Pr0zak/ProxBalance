@@ -527,6 +527,8 @@ function ConnectionSettings({
   const [replacing, setReplacing] = useState(false);
   // A reload after saving closes the replace field again.
   useEffect(() => { setReplacing(false); }, [storedSecret]);
+  // ...and so does saving a replacement, which sets the field back to the mask.
+  useEffect(() => { if (proxmoxTokenSecret === '***') setReplacing(false); }, [proxmoxTokenSecret]);
   const showSecretInput = !secretSaved || replacing || proxmoxTokenSecret !== storedSecret;
 
   // Last validation outcome survives reloads (kept in this browser only).
