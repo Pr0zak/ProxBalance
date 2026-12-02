@@ -350,7 +350,19 @@ def get_automigrate_status():
         last_run = history.get('state', {}).get('last_run')
         check_interval_minutes = auto_config.get('check_interval_minutes', 5)
 
-        if last_run and auto_config.get('enabled', False) and timer_active:
+        # The timer's own schedule is the truth: its interval can differ from
+        # check_interval_minutes (an interval drop-in not yet rewritten), and
+        # last run + interval then reads "now" for as long as the gap lasts.
+        if auto_config.get('enabled', False) and timer_active:
+            try:
+                from proxbalance.routes.system import timer_next_run
+                timer_next = timer_next_run('proxmox-balance-automigrate.timer')
+                if timer_next:
+                    next_check = timer_next.replace('+00:00', 'Z')
+            except Exception:
+                pass
+
+        if next_check is None and last_run and auto_config.get('enabled', False) and timer_active:
             try:
                 # last_run is a dict with 'timestamp' field
                 timestamp = last_run.get('timestamp') if isinstance(last_run, dict) else last_run

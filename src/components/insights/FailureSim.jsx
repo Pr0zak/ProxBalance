@@ -211,6 +211,9 @@ export default function FailureSim({ storage, routedNode, summaryState }) {
         label="How the failure is simulated"
         detail={`${summary.verdict}.\nGuests restart largest first on the survivor with the most free memory, up to ${summary.mem_ceiling}% memory, respecting anti-affinity tags and Proxmox HA rules.`}
       >
+        {/* The summary and the node chips are always the capacity view; say so
+            when the picker shows an unplanned failure for the selected node. */}
+        {storage === 'strict' ? 'Capacity view, all nodes: ' : ''}
         {summary.n1_ok || !(summary.can_lose || []).length
           ? (summary.n1_ok ? summary.verdict : 'No node can fail without leaving guests behind')
           : `Can lose ${summary.can_lose.join(' or ')}; the others leave guests behind`}

@@ -176,10 +176,25 @@ export default function SettingsPage(props) {
         // The server keeps a new secret and shows it only as '***' from now
         // on; mask it here too, or the field stays open and Cancel on it
         // would count as an unsaved change.
-        const sec = generalNowRef.current.proxmox_api_token_secret;
-        const masked = sec && sec !== '***' ? '***' : sec;
+        // The same goes for the AI keys.
+        const mask = (v) => (v && v !== '***' ? '***' : v);
+        const now = generalNowRef.current;
+        const sec = now.proxmox_api_token_secret;
+        const masked = mask(sec);
         if (masked !== sec) setProxmoxTokenSecret(masked);
-        setGeneralBaseline({ ...generalNowRef.current, proxmox_api_token_secret: masked });
+        const ai = now.ai_config || {};
+        const oKey = mask(ai.openai?.api_key), aKey = mask(ai.anthropic?.api_key);
+        if (oKey !== ai.openai?.api_key) setOpenaiKey(oKey);
+        if (aKey !== ai.anthropic?.api_key) setAnthropicKey(aKey);
+        setGeneralBaseline({
+          ...now,
+          proxmox_api_token_secret: masked,
+          ai_config: {
+            ...ai,
+            openai: { ...(ai.openai || {}), api_key: oKey },
+            anthropic: { ...(ai.anthropic || {}), api_key: aKey },
+          },
+        });
       }
     }, discardGeneral, -1); // before Collection, whose save reloads config
   });
@@ -210,7 +225,13 @@ export default function SettingsPage(props) {
   useEffect(() => {
     if (!setNavGuard) return;
     setNavGuard(registry.total > 0
-      ? () => window.confirm(`Discard ${registry.total} unsaved change${registry.total !== 1 ? 's' : ''} in Settings?`)
+      ? () => {
+          // Leaving discards, the same way as the bar's Discard: some edits live in
+          // app-wide state and would otherwise still be there on return.
+          const ok = window.confirm(`Discard ${registry.total} unsaved change${registry.total !== 1 ? 's' : ''} in Settings?`);
+          if (ok) registry.discardAll();
+          return ok;
+        }
       : null);
     return () => setNavGuard(null);
   }, [registry.total]);

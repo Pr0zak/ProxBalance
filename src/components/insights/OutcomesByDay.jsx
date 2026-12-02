@@ -17,10 +17,11 @@ const DAYS_SHOWN = 14;
  */
 function afterReading(o) {
   const ok = (s) => s && !s.late && typeof s.source_node?.cpu === 'number';
-  if (ok(o.post_24h)) return { cpu: o.post_24h.source_node.cpu, window: '24 h' };
-  if (ok(o.post_1h)) return { cpu: o.post_1h.source_node.cpu, window: '1 h' };
+  const read = (s, window) => ({ cpu: s.source_node.cpu, mem: typeof s.source_node.mem === 'number' ? s.source_node.mem : null, window });
+  if (ok(o.post_24h)) return read(o.post_24h, '24 h');
+  if (ok(o.post_1h)) return read(o.post_1h, '1 h');
   const p5 = o.post_5min || o.post_migration;
-  if (ok(p5) && isReliableOutcome(o)) return { cpu: p5.source_node.cpu, window: '5 min' };
+  if (ok(p5) && isReliableOutcome(o)) return read(p5, '5 min');
   return null;
 }
 
@@ -34,6 +35,12 @@ function afterReading(o) {
 function dayVerdict(moves) {
   const measured = moves.filter(m => m.before != null && m.after != null);
   if (!measured.length) return { key: 'measuring', measured };
+  // One move: its own result, not "mixed" by arithmetic.
+  if (measured.length === 1 && measured[0].verdict) {
+    const m = measured[0];
+    const key = m.verdict === 'beneficial' ? 'effective' : m.verdict === 'harmful' ? 'not effective' : 'neutral';
+    return { key, measured, before: m.before, after: m.after.cpu, helped: m.helped ? 1 : 0 };
+  }
   const avg = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
   const before = avg(measured.map(m => m.before));
   const after = avg(measured.map(m => m.after.cpu));
@@ -43,7 +50,7 @@ function dayVerdict(moves) {
   return { key, measured, before, after, helped };
 }
 
-const VERDICT_TONE = { effective: 'green', 'not effective': 'red', mixed: 'yellow', measuring: 'gray' };
+const VERDICT_TONE = { effective: 'green', 'not effective': 'red', mixed: 'yellow', neutral: 'gray', measuring: 'gray' };
 
 const pct = (v) => (typeof v === 'number' ? `${Math.round(v)}%` : '—');
 const dayKey = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -66,6 +73,10 @@ function CpuChange({ m }) {
         <span className={`font-medium ${m.after.cpu < m.before ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>{pct(m.after.cpu)}</span>
       ) : <span className="text-pb-text3 dark:text-pb-text3-dark">—</span>}
       {m.after && <span className="text-[11px] text-pb-text3 dark:text-pb-text3-dark">{m.after.window}</span>}
+      {/* Memory too: a move made for memory is judged by eye here, not by the CPU verdict. */}
+      {m.after && m.memBefore != null && m.after.mem != null && (
+        <span className="text-[11px] text-pb-text2 dark:text-gray-400">· mem {pct(m.memBefore)} → {pct(m.after.mem)}</span>
+      )}
     </span>
   );
 }
@@ -103,7 +114,7 @@ function DayGroup({ day, open, onToggle }) {
                 <th className={`${TABLE_HEADER} !py-1.5`}>Time</th>
                 <th className={`${TABLE_HEADER} !py-1.5`}>Guest</th>
                 <th className={`${TABLE_HEADER} !py-1.5`}>Move</th>
-                <th className={`${TABLE_HEADER} !py-1.5`}>Source CPU before → after</th>
+                <th className={`${TABLE_HEADER} !py-1.5`}>Source CPU (memory) before → after</th>
                 <th className={`${TABLE_HEADER} !py-1.5`}>Result</th>
               </tr>
             </thead>
@@ -189,6 +200,7 @@ export default function OutcomesByDay() {
         name: o.guest_name || names[String(o.vmid)] || `${o.guest_type || 'guest'} ${o.vmid}`,
         source: o.source_node, target: o.target_node,
         before: typeof before === 'number' ? before : null, after,
+        memBefore: typeof o.pre_migration?.source_node?.mem === 'number' ? o.pre_migration.source_node.mem : null,
         pending: !!o.status?.startsWith('pending_'), verdict: o.verdict,
         helped: o.verdict ? o.verdict === 'beneficial' : (after && typeof before === 'number' ? after.cpu < before : false),
       };
@@ -221,7 +233,7 @@ export default function OutcomesByDay() {
       <MoreInfo
         className="text-[11px] text-pb-text3 dark:text-pb-text3-dark"
         label="How outcomes are measured"
-        detail={'CPU = average source-node CPU before → after. After is 24 h after the move, else 1 h, else 5 min. Day verdict: effective if the average dropped 5+ points and most moves helped; not effective if it didn\'t drop.'
+        detail={'CPU = average source-node CPU before → after. After is 24 h after the move, else 1 h, else 5 min. Day verdict: effective if the average dropped 5+ points and most moves helped; not effective if it didn\'t drop; a day with one move shows that move\'s own result. The verdict is about CPU only: a move made for memory or a placement rule can read as not effective while doing its job, so check its memory figures.'
           + (hidden > 0 ? ` ${hidden} older record${hidden !== 1 ? 's' : ''} hidden: their after-move metrics were captured long after the move.` : '')}
       >
         CPU = source node, before → after the move.

@@ -406,7 +406,8 @@ function AutomationWidget({ ctx }) {
   const next = st?.enabled ? getNextCheck(st) : null;
   const old = staleAgo(ctx);
   // Automation decides from the collected snapshot, so an old one is worth saying here.
-  const tone = !st?.enabled ? 'none' : s.color === 'green' && !old ? 'ok' : 'warn';
+  const overdue = typeof next === 'string' && next.startsWith('overdue');
+  const tone = !st?.enabled ? 'none' : s.color === 'green' && !old && !overdue ? 'ok' : 'warn';
   const runs = ctx.runHistory?.length ? ctx.runHistory : (last && typeof last === 'object' ? [last] : []);
   return (
     <Card title="Automation" href="#/automation">
@@ -417,7 +418,8 @@ function AutomationWidget({ ctx }) {
       <p className={`text-sm ${TEXT.muted}`}>
         {[
           lastLabel ? `Last check ${agoText(last.timestamp)}: ${lastLabel.label.toLowerCase()}` : 'No check yet',
-          next ? (next === 'now' ? 'next check now' : next.startsWith('every') ? `checks ${next}` : `next in ${next}`) : null,
+          next ? (next === 'now' ? 'next check now' : next.startsWith('every') ? `checks ${next}`
+            : next.startsWith('overdue') ? `next check ${next}` : `next in ${next}`) : null,
         ].filter(Boolean).join(' · ')}
       </p>
       {st?.enabled && old && (

@@ -420,7 +420,7 @@ export default function ClusterMap({
               <button
                 onClick={() => setShowPlan(!showPlan)}
                 className={`${TAP_TARGET} px-3 py-1 text-sm rounded-lg transition-colors flex items-center gap-1.5 ${
-                  showPlan ? 'bg-amber-500 text-white' : 'bg-pb-surface2 dark:bg-slate-700 text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200'
+                  showPlan ? 'bg-amber-400 text-amber-950' : 'bg-pb-surface2 dark:bg-slate-700 text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200'
                 }`}
                 title={`${showPlan ? 'Hide' : 'Show'} planned moves on the map`}
               >
@@ -861,7 +861,7 @@ export default function ClusterMap({
 
                           {/* Migration status badge */}
                           {isMigrating && (
-                            <div className="absolute -top-1 -right-1 bg-yellow-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-lg">
+                            <div className="absolute -top-1 -right-1 bg-amber-400 text-amber-950 text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-lg">
                               <RefreshCw size={12} className="animate-spin" />
                             </div>
                           )}

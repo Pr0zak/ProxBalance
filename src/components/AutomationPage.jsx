@@ -125,7 +125,13 @@ export default function AutomationPage(props) {
   useEffect(() => {
     if (!setNavGuard) return;
     setNavGuard(registry.total > 0
-      ? () => window.confirm(`Discard ${registry.total} unsaved change${registry.total !== 1 ? 's' : ''} on Automation?`)
+      ? () => {
+          // Leaving discards, the same way as the bar's Discard: some edits live in
+          // app-wide state and would otherwise still be there on return.
+          const ok = window.confirm(`Discard ${registry.total} unsaved change${registry.total !== 1 ? 's' : ''} on Automation?`);
+          if (ok) registry.discardAll();
+          return ok;
+        }
       : null);
     return () => setNavGuard(null);
   }, [registry.total]);

@@ -31,7 +31,7 @@ export default function DistributionBalancingSection({
               onChange={(e) => {
                 const enabled = e.target.checked;
                 const newConfig = { ...config };
-                if (!newConfig.distribution_balancing) newConfig.distribution_balancing = {};
+                newConfig.distribution_balancing = { ...(newConfig.distribution_balancing || {}) }; // a copy: never edit the saved config in place
                 newConfig.distribution_balancing.enabled = enabled;
                 setConfig(newConfig);
                 saveAutomationConfig({ distribution_balancing: { ...newConfig.distribution_balancing } });
@@ -51,7 +51,7 @@ export default function DistributionBalancingSection({
                   value={config.distribution_balancing?.guest_count_threshold ?? 2}
                   onCommit={(val) => {
                     const newConfig = { ...config };
-                    if (!newConfig.distribution_balancing) newConfig.distribution_balancing = {};
+                    newConfig.distribution_balancing = { ...(newConfig.distribution_balancing || {}) }; // a copy: never edit the saved config in place
                     newConfig.distribution_balancing.guest_count_threshold = val;
                     setConfig(newConfig);
                     saveAutomationConfig({ distribution_balancing: { ...newConfig.distribution_balancing } });
@@ -74,7 +74,7 @@ export default function DistributionBalancingSection({
                   value={config.distribution_balancing?.max_cpu_cores ?? 2}
                   onCommit={(val) => {
                     const newConfig = { ...config };
-                    if (!newConfig.distribution_balancing) newConfig.distribution_balancing = {};
+                    newConfig.distribution_balancing = { ...(newConfig.distribution_balancing || {}) }; // a copy: never edit the saved config in place
                     newConfig.distribution_balancing.max_cpu_cores = val;
                     setConfig(newConfig);
                     saveAutomationConfig({ distribution_balancing: { ...newConfig.distribution_balancing } });
@@ -97,7 +97,7 @@ export default function DistributionBalancingSection({
                   value={config.distribution_balancing?.max_memory_gb ?? 4}
                   onCommit={(val) => {
                     const newConfig = { ...config };
-                    if (!newConfig.distribution_balancing) newConfig.distribution_balancing = {};
+                    newConfig.distribution_balancing = { ...(newConfig.distribution_balancing || {}) }; // a copy: never edit the saved config in place
                     newConfig.distribution_balancing.max_memory_gb = val;
                     setConfig(newConfig);
                     saveAutomationConfig({ distribution_balancing: { ...newConfig.distribution_balancing } });

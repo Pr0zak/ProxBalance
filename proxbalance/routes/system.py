@@ -1039,6 +1039,38 @@ def _systemctl_show(units: list, props: str) -> dict:
     return out
 
 
+def next_from_timer_list(raw: str, unit: str) -> Optional[str]:
+    """Next start of `unit` from `systemctl list-timers --output=json` text.
+
+    Args:
+        raw: JSON text from list-timers.
+        unit: timer unit name, e.g. 'proxmox-balance-automigrate.timer'.
+
+    Returns:
+        UTC ISO time, or None when the timer is absent, idle or unparsable.
+    """
+    try:
+        rows = json.loads(raw or '[]')
+    except ValueError:
+        return None
+    for t in rows if isinstance(rows, list) else []:
+        if isinstance(t, dict) and t.get('unit') == unit:
+            return _usec_to_iso(t.get('next'))
+    return None
+
+
+def timer_next_run(unit: str) -> Optional[str]:
+    """When systemd will next start `unit`, or None if that can't be read."""
+    if not os.path.exists(_SYSTEMCTL):
+        return None
+    try:
+        lt = subprocess.run([_SYSTEMCTL, 'list-timers', '--all', '--output=json'],
+                            capture_output=True, text=True, timeout=10)
+    except (subprocess.SubprocessError, OSError):
+        return None
+    return next_from_timer_list(lt.stdout, unit)
+
+
 def services_snapshot() -> dict:
     """State of each ProxBalance service and timer, keyed by unit name.
 

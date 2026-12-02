@@ -43,6 +43,9 @@ export function getNextCheck(automationStatus) {
   if (!next) return null;
   const diffMins = Math.floor((next - new Date()) / 60000);
   if (diffMins > 0) return `${diffMins}m`;
+  // The time comes from the timer's own schedule, so a check more than a few
+  // minutes late means the run is stuck or the timer stopped firing.
+  if (diffMins < -5) return `overdue by ${-diffMins}m`;
   return 'now';
 }
 
