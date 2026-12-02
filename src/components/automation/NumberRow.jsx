@@ -21,6 +21,7 @@ export default function NumberRow({ label, description, detail, value, onCommit,
             isFloat={isFloat}
             value={value}
             onCommit={onCommit}
+            aria-label={typeof label === 'string' ? (unit ? `${label} (${unit})` : label) : undefined}
             className={`${INPUT_FIELD} !w-20 text-right tabular-nums`}
           />
           {unit && <span className="text-xs text-pb-text2 dark:text-gray-400 w-8">{unit}</span>}

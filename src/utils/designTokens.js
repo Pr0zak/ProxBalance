@@ -173,8 +173,10 @@ export const EMPTY_STATE =
 
 // z-[60]: above the phone tab bar (MobileTabBar, z-50) so dialogs are never
 // covered by it and it can't catch their taps. Toasts sit above at z-[80].
+// `pb-modal-overlay` is a marker, not a style: the app-wide Escape handler
+// (useModalEscape in src/utils/useModalEscape.js) finds the top overlay by it.
 export const MODAL_OVERLAY =
-  'fixed inset-0 bg-slate-900/45 dark:bg-black/65 backdrop-blur-sm flex items-center justify-center z-[60] p-4';
+  'pb-modal-overlay fixed inset-0 bg-slate-900/45 dark:bg-black/65 backdrop-blur-sm flex items-center justify-center z-[60] p-4';
 
 // On phones the dialog is capped to the dynamic viewport minus the overlay's
 // padding and scrolls internally, so its buttons stay reachable.

@@ -673,6 +673,8 @@ export default function ClusterMap({
                     <div
                       ref={el => { if (el) nodeRefs.current[node.name] = el; }}
                       onClick={() => setSelectedNode(node)}
+                      role="button" tabIndex={0} aria-label={`Node ${node.name}: open details`}
+                      onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setSelectedNode(node); } }}
                       style={isDropTarget
                         ? { borderColor: '#38bdf8', boxShadow: '0 0 0 3px rgba(56,189,248,0.35)' }
                         : scored ? { borderColor: `${sc}55`, boxShadow: `0 0 14px -4px ${sc}66, inset 0 0 26px -12px ${sc}99` } : undefined}
@@ -845,7 +847,13 @@ export default function ClusterMap({
                               if (isTouch) setTouchGuest(guest.vmid);
                               else setSelectedGuestDetails({...guest, currentNode: node.name});
                             }}
-                            aria-label={guest.name || `Guest ${guest.vmid}`}
+                            role="button" tabIndex={0}
+                            onKeyDown={(e) => {
+                              if (isMigrating || (e.key !== 'Enter' && e.key !== ' ')) return;
+                              e.preventDefault();
+                              setSelectedGuestDetails({...guest, currentNode: node.name});
+                            }}
+                            aria-label={`${guest.name || `Guest ${guest.vmid}`} (${guest.vmid}): open details`}
                           >
                             {guest.vmid}
                             {!isMigrating && !isCompleted && <GuestFlagTray guest={guest} />}

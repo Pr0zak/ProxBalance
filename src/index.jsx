@@ -28,6 +28,7 @@ import RunPlanModal from './components/dashboard/recommendations/insights/RunPla
 import { API_BASE, RECOMMENDATIONS_REFRESH_INTERVAL, AUTOMATION_STATUS_REFRESH_INTERVAL } from './utils/constants.js';
 import { GLASS_CARD, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, BTN_ICON, ICON, PAGE_BG, TAP_TARGET } from './utils/designTokens.js';
 import MobileTabBar from './components/MobileTabBar.jsx';
+import { useModalEscape } from './utils/useModalEscape.js';
 import { Toaster, notifyError } from './components/Toast.jsx';
 import { AppStatusContext } from './components/AppStatus.jsx';
 
@@ -282,6 +283,7 @@ const ProxmoxBalanceManager = () => {
       migrations.setSelectedNode(target);
     }
   };
+  useModalEscape();
   const withShell = (page) => (
     <AppStatusContext.Provider value={appStatus}>
       {page}

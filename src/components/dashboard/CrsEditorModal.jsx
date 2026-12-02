@@ -86,7 +86,7 @@ export default function CrsEditorModal({ pveCrs, automationEnabled, onClose, onS
 
   return (
     <div className={MODAL_OVERLAY} onClick={onClose}>
-      <div className={MODAL_CONTAINER.replace('max-w-md', 'max-w-lg')} onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" className={MODAL_CONTAINER.replace('max-w-md', 'max-w-lg')} onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between p-4 sm:p-6 border-b border-pb-border dark:border-slate-700">
           <h3 className="text-lg font-bold text-pb-text dark:text-white">Edit PVE Cluster Resource Scheduler</h3>
           <button onClick={onClose} aria-label="Close" className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200">

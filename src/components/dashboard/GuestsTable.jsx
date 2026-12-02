@@ -674,7 +674,10 @@ export default function GuestsTable({
                 <tr
                   key={g.vmid}
                   onClick={() => onGuestClick?.(g)}
-                  className={`${TABLE_ROW} ${rowBg} cursor-pointer`}
+                  tabIndex={0}
+                  aria-label={`${g.name || `Guest ${g.vmid}`}: open details`}
+                  onKeyDown={(e) => { if (e.target === e.currentTarget && e.key === 'Enter') { e.preventDefault(); onGuestClick?.(g); } }}
+                  className={`${TABLE_ROW} ${rowBg} cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500`}
                 >
                   <td className={`${cell} whitespace-nowrap`}>
                     <TypeBadge type={g.type} />

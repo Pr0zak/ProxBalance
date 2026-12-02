@@ -140,13 +140,14 @@ export default function TopNav({
             )}
 
             {/* Refresh */}
-            <button onClick={onRefresh} className={BTN_ICON} title="Refresh">
+            <button onClick={onRefresh} className={BTN_ICON} title="Refresh" aria-label="Refresh cluster data">
               <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
             </button>
 
             {/* GitHub */}
             <a
               href="https://github.com/Pr0zak/ProxBalance"
+              aria-label="ProxBalance on GitHub"
               target="_blank"
               rel="noopener noreferrer"
               className={`${BTN_ICON} hidden lg:flex`}

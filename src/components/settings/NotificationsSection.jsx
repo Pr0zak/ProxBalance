@@ -1,5 +1,5 @@
 import {
-  Bell, CheckCircle, AlertCircle, AlertTriangle, RefreshCw
+  Bell, CheckCircle, AlertCircle, AlertTriangle, RefreshCw, ChevronDown
 } from '../Icons.jsx';
 import NumberField from '../NumberField.jsx';
 import { API_BASE } from '../../utils/constants.js';
@@ -77,6 +77,21 @@ function ChannelStatus({ conf, ready, result, sent, dirty }) {
 }
 
 export default function NotificationsSection({ automationConfig, saveAutomationConfig, collapsedSections, setCollapsedSections, testDisabledReason }) {
+  // Which channel's settings are open. Turning a channel on opens it, so the
+  // fields it needs are in front of the user instead of behind an unmarked row.
+  const [openChannels, setOpenChannels] = useState({});
+  const channelToggle = (id, name) => (
+    <button
+      type="button"
+      onClick={() => setOpenChannels(o => ({ ...o, [id]: !o[id] }))}
+      aria-expanded={!!openChannels[id]}
+      aria-controls={`settings-notif-${id}`}
+      className={`${TAP_TARGET} inline-flex items-center gap-1.5 -my-1 text-left font-medium text-pb-text dark:text-gray-300 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500`}
+    >
+      <ChevronDown size={14} className={`shrink-0 text-pb-text2 dark:text-gray-400 transition-transform duration-200 ${openChannels[id] ? 'rotate-180' : ''}`} />
+      {name}
+    </button>
+  );
   const [tests, setTests] = useState({});        // channel -> { success, error, skipped, reason, at }
   const [readiness, setReadiness] = useState({}); // channel -> { ready, reason } for the saved settings
   const [testing, setTesting] = useState(null);   // channel name, 'all', or null
@@ -182,7 +197,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                             checked={automationConfig.notifications?.enabled || false}
                             onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, enabled: e.target.checked } })}
                             className="sr-only peer" />
-                          <div className="w-11 h-6 bg-slate-300 dark:bg-gray-600 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-200 dark:peer-focus:ring-blue-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
+                          <div className="w-11 h-6 bg-slate-300 dark:bg-gray-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-slate-900 peer-focus:ring-4 peer-focus:ring-blue-200 dark:peer-focus:ring-blue-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
                         </label>
                       </div>
 
@@ -296,26 +311,26 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
 
                         {/* Pushover */}
                         <div className={`${INNER_CARD} !p-0 overflow-hidden`}>
-                          <div className="flex items-center justify-between gap-3 p-3 cursor-pointer"
-                            onClick={() => { const el = document.getElementById('settings-notif-pushover'); if (el) el.classList.toggle('hidden'); }}>
+                          <div className="flex items-center justify-between gap-3 p-3">
                             <div className="flex items-center gap-2 flex-wrap min-w-0 flex-1">
-                              <span className="font-medium text-pb-text dark:text-gray-300">Pushover</span>
+                              {channelToggle('pushover', 'Pushover')}
                               {status('pushover')}
                             </div>
                             <div className="flex items-center gap-3 shrink-0">
                               {testButton('pushover')}
                               <label className="relative inline-flex items-center cursor-pointer" onClick={(e) => e.stopPropagation()}>
-                              <input type="checkbox" checked={automationConfig.notifications?.providers?.pushover?.enabled || false}
+                              <input type="checkbox" checked={automationConfig.notifications?.providers?.pushover?.enabled || false} aria-label="Send notifications through Pushover"
                                 onChange={(e) => {
                                   const providers = { ...(automationConfig.notifications?.providers || {}) };
                                   providers.pushover = { ...(providers.pushover || {}), enabled: e.target.checked };
                                   saveAutomationConfig({ notifications: { ...automationConfig.notifications, providers } });
+                                  if (e.target.checked) setOpenChannels(o => ({ ...o, pushover: true }));
                                 }} className="sr-only peer" />
-                              <div className="w-9 h-5 bg-slate-300 dark:bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
+                              <div className="w-9 h-5 bg-slate-300 dark:bg-gray-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-slate-900 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
                             </label>
                             </div>
                           </div>
-                          <div id="settings-notif-pushover" className="hidden p-3 pt-0 space-y-3">
+                          <div id="settings-notif-pushover" hidden={!openChannels.pushover} className="p-3 pt-0 space-y-3">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
                                 <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">API Token</label>
@@ -397,26 +412,26 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
 
                         {/* Email (SMTP) */}
                         <div className={`${INNER_CARD} !p-0 overflow-hidden`}>
-                          <div className="flex items-center justify-between gap-3 p-3 cursor-pointer"
-                            onClick={() => { const el = document.getElementById('settings-notif-email'); if (el) el.classList.toggle('hidden'); }}>
+                          <div className="flex items-center justify-between gap-3 p-3">
                             <div className="flex items-center gap-2 flex-wrap min-w-0 flex-1">
-                              <span className="font-medium text-pb-text dark:text-gray-300">Email (SMTP)</span>
+                              {channelToggle('email', 'Email (SMTP)')}
                               {status('email')}
                             </div>
                             <div className="flex items-center gap-3 shrink-0">
                               {testButton('email')}
                               <label className="relative inline-flex items-center cursor-pointer" onClick={(e) => e.stopPropagation()}>
-                              <input type="checkbox" checked={automationConfig.notifications?.providers?.email?.enabled || false}
+                              <input type="checkbox" checked={automationConfig.notifications?.providers?.email?.enabled || false} aria-label="Send notifications through Email (SMTP)"
                                 onChange={(e) => {
                                   const providers = { ...(automationConfig.notifications?.providers || {}) };
                                   providers.email = { ...(providers.email || {}), enabled: e.target.checked };
                                   saveAutomationConfig({ notifications: { ...automationConfig.notifications, providers } });
+                                  if (e.target.checked) setOpenChannels(o => ({ ...o, email: true }));
                                 }} className="sr-only peer" />
-                              <div className="w-9 h-5 bg-slate-300 dark:bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
+                              <div className="w-9 h-5 bg-slate-300 dark:bg-gray-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-slate-900 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
                             </label>
                             </div>
                           </div>
-                          <div id="settings-notif-email" className="hidden p-3 pt-0 space-y-3">
+                          <div id="settings-notif-email" hidden={!openChannels.email} className="p-3 pt-0 space-y-3">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
                                 <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">SMTP Host</label>
@@ -504,26 +519,26 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
 
                         {/* Telegram */}
                         <div className={`${INNER_CARD} !p-0 overflow-hidden`}>
-                          <div className="flex items-center justify-between gap-3 p-3 cursor-pointer"
-                            onClick={() => { const el = document.getElementById('settings-notif-telegram'); if (el) el.classList.toggle('hidden'); }}>
+                          <div className="flex items-center justify-between gap-3 p-3">
                             <div className="flex items-center gap-2 flex-wrap min-w-0 flex-1">
-                              <span className="font-medium text-pb-text dark:text-gray-300">Telegram</span>
+                              {channelToggle('telegram', 'Telegram')}
                               {status('telegram')}
                             </div>
                             <div className="flex items-center gap-3 shrink-0">
                               {testButton('telegram')}
                               <label className="relative inline-flex items-center cursor-pointer" onClick={(e) => e.stopPropagation()}>
-                              <input type="checkbox" checked={automationConfig.notifications?.providers?.telegram?.enabled || false}
+                              <input type="checkbox" checked={automationConfig.notifications?.providers?.telegram?.enabled || false} aria-label="Send notifications through Telegram"
                                 onChange={(e) => {
                                   const providers = { ...(automationConfig.notifications?.providers || {}) };
                                   providers.telegram = { ...(providers.telegram || {}), enabled: e.target.checked };
                                   saveAutomationConfig({ notifications: { ...automationConfig.notifications, providers } });
+                                  if (e.target.checked) setOpenChannels(o => ({ ...o, telegram: true }));
                                 }} className="sr-only peer" />
-                              <div className="w-9 h-5 bg-slate-300 dark:bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
+                              <div className="w-9 h-5 bg-slate-300 dark:bg-gray-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-slate-900 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
                             </label>
                             </div>
                           </div>
-                          <div id="settings-notif-telegram" className="hidden p-3 pt-0 space-y-3">
+                          <div id="settings-notif-telegram" hidden={!openChannels.telegram} className="p-3 pt-0 space-y-3">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
                                 <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">Bot Token</label>
@@ -554,26 +569,26 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
 
                         {/* Discord */}
                         <div className={`${INNER_CARD} !p-0 overflow-hidden`}>
-                          <div className="flex items-center justify-between gap-3 p-3 cursor-pointer"
-                            onClick={() => { const el = document.getElementById('settings-notif-discord'); if (el) el.classList.toggle('hidden'); }}>
+                          <div className="flex items-center justify-between gap-3 p-3">
                             <div className="flex items-center gap-2 flex-wrap min-w-0 flex-1">
-                              <span className="font-medium text-pb-text dark:text-gray-300">Discord</span>
+                              {channelToggle('discord', 'Discord')}
                               {status('discord')}
                             </div>
                             <div className="flex items-center gap-3 shrink-0">
                               {testButton('discord')}
                               <label className="relative inline-flex items-center cursor-pointer" onClick={(e) => e.stopPropagation()}>
-                              <input type="checkbox" checked={automationConfig.notifications?.providers?.discord?.enabled || false}
+                              <input type="checkbox" checked={automationConfig.notifications?.providers?.discord?.enabled || false} aria-label="Send notifications through Discord"
                                 onChange={(e) => {
                                   const providers = { ...(automationConfig.notifications?.providers || {}) };
                                   providers.discord = { ...(providers.discord || {}), enabled: e.target.checked };
                                   saveAutomationConfig({ notifications: { ...automationConfig.notifications, providers } });
+                                  if (e.target.checked) setOpenChannels(o => ({ ...o, discord: true }));
                                 }} className="sr-only peer" />
-                              <div className="w-9 h-5 bg-slate-300 dark:bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
+                              <div className="w-9 h-5 bg-slate-300 dark:bg-gray-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-slate-900 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
                             </label>
                             </div>
                           </div>
-                          <div id="settings-notif-discord" className="hidden p-3 pt-0 space-y-3">
+                          <div id="settings-notif-discord" hidden={!openChannels.discord} className="p-3 pt-0 space-y-3">
                             <div>
                               <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">Webhook URL</label>
                               <TextField type="url" placeholder="https://discord.com/api/webhooks/..."
@@ -591,26 +606,26 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
 
                         {/* Slack */}
                         <div className={`${INNER_CARD} !p-0 overflow-hidden`}>
-                          <div className="flex items-center justify-between gap-3 p-3 cursor-pointer"
-                            onClick={() => { const el = document.getElementById('settings-notif-slack'); if (el) el.classList.toggle('hidden'); }}>
+                          <div className="flex items-center justify-between gap-3 p-3">
                             <div className="flex items-center gap-2 flex-wrap min-w-0 flex-1">
-                              <span className="font-medium text-pb-text dark:text-gray-300">Slack</span>
+                              {channelToggle('slack', 'Slack')}
                               {status('slack')}
                             </div>
                             <div className="flex items-center gap-3 shrink-0">
                               {testButton('slack')}
                               <label className="relative inline-flex items-center cursor-pointer" onClick={(e) => e.stopPropagation()}>
-                              <input type="checkbox" checked={automationConfig.notifications?.providers?.slack?.enabled || false}
+                              <input type="checkbox" checked={automationConfig.notifications?.providers?.slack?.enabled || false} aria-label="Send notifications through Slack"
                                 onChange={(e) => {
                                   const providers = { ...(automationConfig.notifications?.providers || {}) };
                                   providers.slack = { ...(providers.slack || {}), enabled: e.target.checked };
                                   saveAutomationConfig({ notifications: { ...automationConfig.notifications, providers } });
+                                  if (e.target.checked) setOpenChannels(o => ({ ...o, slack: true }));
                                 }} className="sr-only peer" />
-                              <div className="w-9 h-5 bg-slate-300 dark:bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
+                              <div className="w-9 h-5 bg-slate-300 dark:bg-gray-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-slate-900 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
                             </label>
                             </div>
                           </div>
-                          <div id="settings-notif-slack" className="hidden p-3 pt-0 space-y-3">
+                          <div id="settings-notif-slack" hidden={!openChannels.slack} className="p-3 pt-0 space-y-3">
                             <div>
                               <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">Webhook URL</label>
                               <TextField type="url" placeholder="https://hooks.slack.com/services/T.../B.../..."
@@ -628,26 +643,26 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
 
                         {/* Generic Webhook */}
                         <div className={`${INNER_CARD} !p-0 overflow-hidden`}>
-                          <div className="flex items-center justify-between gap-3 p-3 cursor-pointer"
-                            onClick={() => { const el = document.getElementById('settings-notif-webhook'); if (el) el.classList.toggle('hidden'); }}>
+                          <div className="flex items-center justify-between gap-3 p-3">
                             <div className="flex items-center gap-2 flex-wrap min-w-0 flex-1">
-                              <span className="font-medium text-pb-text dark:text-gray-300">Generic Webhook</span>
+                              {channelToggle('webhook', 'Generic Webhook')}
                               {status('webhook')}
                             </div>
                             <div className="flex items-center gap-3 shrink-0">
                               {testButton('webhook')}
                               <label className="relative inline-flex items-center cursor-pointer" onClick={(e) => e.stopPropagation()}>
-                              <input type="checkbox" checked={automationConfig.notifications?.providers?.webhook?.enabled || false}
+                              <input type="checkbox" checked={automationConfig.notifications?.providers?.webhook?.enabled || false} aria-label="Send notifications through Generic Webhook"
                                 onChange={(e) => {
                                   const providers = { ...(automationConfig.notifications?.providers || {}) };
                                   providers.webhook = { ...(providers.webhook || {}), enabled: e.target.checked };
                                   saveAutomationConfig({ notifications: { ...automationConfig.notifications, providers } });
+                                  if (e.target.checked) setOpenChannels(o => ({ ...o, webhook: true }));
                                 }} className="sr-only peer" />
-                              <div className="w-9 h-5 bg-slate-300 dark:bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
+                              <div className="w-9 h-5 bg-slate-300 dark:bg-gray-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-slate-900 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
                             </label>
                             </div>
                           </div>
-                          <div id="settings-notif-webhook" className="hidden p-3 pt-0 space-y-3">
+                          <div id="settings-notif-webhook" hidden={!openChannels.webhook} className="p-3 pt-0 space-y-3">
                             <div>
                               <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">Webhook URL</label>
                               <TextField type="url" placeholder="https://your-server.com/webhook"

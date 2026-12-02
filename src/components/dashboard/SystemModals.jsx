@@ -21,8 +21,8 @@ const SystemModals = ({
   return (
     <>
     {showUpdateModal && (
-      <div className={MODAL_OVERLAY}>
-        <div className={MODAL_CONTAINER.replace('max-w-md', 'max-w-2xl')}>
+      <div className={MODAL_OVERLAY} onClick={() => { if (!updating) { setShowUpdateModal(false); setUpdateLog([]); setUpdateResult(null); } }}>
+        <div role="dialog" aria-modal="true" aria-label="ProxBalance updates" className={MODAL_CONTAINER.replace('max-w-md', 'max-w-2xl')} onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
               <div className={`p-2.5 bg-gradient-to-br from-blue-600 to-cyan-600 rounded-lg shadow-md ${updating ? 'animate-pulse' : ''}`}>

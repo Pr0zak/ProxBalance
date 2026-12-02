@@ -127,7 +127,7 @@ export default function MigrationModals({
     {/* Migration Dialog Modal */}
     {showMigrationDialog && selectedGuest && canMigrate && (
       <div className={MODAL_OVERLAY} onClick={() => setShowMigrationDialog(false)}>
-        <div className={MODAL_CONTAINER} onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" className={MODAL_CONTAINER} onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center gap-3 mb-6">
             <div className="p-2.5 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-lg shadow-md">
               <Activity size={24} className="text-pb-text dark:text-white" />
@@ -210,7 +210,7 @@ export default function MigrationModals({
     {/* Tag Management Modal */}
     {showTagModal && tagModalGuest && (
       <div className={MODAL_OVERLAY} onClick={() => { setShowTagModal(false); setNewTag(''); setTagModalGuest(null); }}>
-        <div className={MODAL_CONTAINER} onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" className={MODAL_CONTAINER} onClick={(e) => e.stopPropagation()}>
           {/* Modal Header */}
           <div className="flex items-center justify-between p-4 sm:p-6 border-b border-pb-border dark:border-slate-700">
             <h3 className="text-lg sm:text-xl font-semibold text-pb-text dark:text-white">Add Tag</h3>
@@ -420,7 +420,7 @@ export default function MigrationModals({
     {/* Remove Tag Confirmation Modal */}
     {confirmRemoveTag && (
       <div className={MODAL_OVERLAY} onClick={() => setConfirmRemoveTag(null)}>
-        <div className={MODAL_CONTAINER} onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" className={MODAL_CONTAINER} onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between p-4 sm:p-6 border-b border-pb-border dark:border-slate-700">
             <h3 className="text-lg sm:text-xl font-semibold text-pb-text dark:text-white">Confirm Tag Removal</h3>
             <button onClick={() => setConfirmRemoveTag(null)} aria-label="Close">
@@ -455,7 +455,7 @@ export default function MigrationModals({
     {/* Migration Confirmation Modal */}
     {confirmMigration && (
       <div className={MODAL_OVERLAY} onClick={() => setConfirmMigration(null)}>
-        <div className={MODAL_CONTAINER.replace('max-w-md', 'max-w-lg')} onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" className={MODAL_CONTAINER.replace('max-w-md', 'max-w-lg')} onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between p-4 sm:p-6 border-b border-pb-border dark:border-slate-700">
             <h3 className="text-lg sm:text-xl font-semibold text-pb-text dark:text-white">Confirm Migration</h3>
             <button onClick={() => setConfirmMigration(null)} aria-label="Close">
@@ -537,7 +537,7 @@ export default function MigrationModals({
     {/* Cancel Migration Confirmation Modal */}
     {cancelMigrationModal && (
       <div className={MODAL_OVERLAY} onClick={() => setCancelMigrationModal(null)}>
-        <div className={MODAL_CONTAINER} onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" className={MODAL_CONTAINER} onClick={(e) => e.stopPropagation()}>
           <div className="flex items-start gap-3 mb-4">
             <div className="p-2 bg-red-50 dark:bg-red-900/30 rounded-lg">
               <AlertTriangle className="text-red-600 dark:text-red-400" size={24} />

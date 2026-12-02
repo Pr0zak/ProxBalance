@@ -112,6 +112,7 @@ export default function QuickSetupSection({
           </div>
           <Toggle
             className="ml-0"
+            label="Automated migrations"
             checked={enabled}
             onChange={(e) => {
               if (e.target.checked) {
@@ -132,6 +133,7 @@ export default function QuickSetupSection({
           </div>
           <Toggle
             className="ml-0"
+            label="Dry run"
             checked={dryRun}
             color="yellow"
             onChange={(e) => {

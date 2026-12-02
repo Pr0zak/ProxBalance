@@ -203,7 +203,7 @@ export default function EvacuationModals({
       {/* Global Evacuation Plan Modal */}
       {evacuationPlan && planNode && (
         <div className={MODAL_OVERLAY} onClick={closePlan}>
-          <div className={MODAL_CONTAINER.replace('max-w-md', 'max-w-4xl').replace('overflow-y-auto', 'overflow-hidden')} onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" className={MODAL_CONTAINER.replace('max-w-md', 'max-w-4xl').replace('overflow-y-auto', 'overflow-hidden')} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-4 sm:p-6 border-b border-pb-border dark:border-slate-700">
               <h3 className="text-lg sm:text-xl font-bold text-pb-text dark:text-white">
                 Evacuation Plan for {evacuationPlan.source_node}
