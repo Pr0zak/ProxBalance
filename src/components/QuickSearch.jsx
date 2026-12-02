@@ -144,7 +144,7 @@ export default function QuickSearch({ open, setOpen, data, onSelect }) {
                 ? 'bg-blue-50 dark:bg-blue-500/15'
                 : 'hover:bg-slate-50 dark:hover:bg-pb-hover-dark'}`}
             >
-              <span className="shrink-0 w-10 text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-pb-text3-dark">
+              <span className="shrink-0 w-10 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-pb-text3-dark">
                 {typeLabel(item)}
               </span>
               <span className="flex-1 min-w-0 truncate font-medium text-slate-900 dark:text-pb-text-dark">{item.name}</span>

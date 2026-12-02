@@ -472,7 +472,7 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
       <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
         <div className="min-w-0">
           <h3 className="text-base font-bold text-pb-text dark:text-white">Average headroom over time</h3>
-          <p className="text-[11px] text-pb-text2 dark:text-gray-500">
+          <p className="text-[11px] text-pb-text2 dark:text-pb-text3-dark">
             {new Date(tStart).toLocaleDateString()} → {new Date(tEnd).toLocaleDateString()}
             {rawMarkers.length > 0 && ` · ${rawMarkers.length} migration${rawMarkers.length !== 1 ? 's' : ''}`}
           </p>
@@ -516,7 +516,7 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
           </defs>
 
           {!hasData && (
-            <text x={w / 2} y={h / 2} textAnchor="middle" className="fill-gray-600" fontSize="10">No samples in this period</text>
+            <text x={w / 2} y={h / 2} textAnchor="middle" className="fill-gray-500" fontSize="11">No samples in this period</text>
           )}
 
           {/* Day gridlines (behind the data) */}
@@ -597,7 +597,7 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
             {dayMarks.map((m, i) => (
               <span
                 key={`dl-${i}`}
-                className="absolute top-0 text-[8px] leading-none text-pb-text2 dark:text-gray-500 tabular-nums whitespace-nowrap"
+                className="absolute top-0 text-[11px] leading-none text-pb-text2 dark:text-pb-text3-dark tabular-nums whitespace-nowrap"
                 style={{ left: `${(m.x / w) * 100}%`, transform: 'translateX(-50%)' }}
               >
                 {dayLabel(m.t)}
@@ -610,7 +610,7 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
         {gapBoxes.filter(g => (g.x1 - g.x0) >= 36).map((g, i) => (
           <span
             key={`gl-${i}`}
-            className="absolute pointer-events-none text-[10px] leading-none text-pb-text2 dark:text-gray-500 whitespace-nowrap"
+            className="absolute pointer-events-none text-[11px] leading-none text-pb-text2 dark:text-pb-text3-dark whitespace-nowrap"
             style={{ left: `${(((g.x0 + g.x1) / 2) / w) * 100}%`, top: '38px', transform: 'translateX(-50%)' }}
           >
             no data
@@ -627,7 +627,7 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
               className="absolute pointer-events-none flex items-center justify-center rounded-full font-bold leading-none"
               style={{
                 left: `${(b.x / w) * 100}%`, top: `${topPx}px`, transform: 'translate(-50%, -100%)',
-                background: binColor(b.items), color: 'rgba(17,24,39,0.92)', fontSize: '9px',
+                background: binColor(b.items), color: 'rgba(17,24,39,0.92)', fontSize: '11px',
                 minWidth: '14px', height: '14px', padding: '0 3px', boxShadow: '0 0 0 1px rgba(255,255,255,0.9)',
               }}
             >
@@ -668,11 +668,11 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
                   {hoverBin.items.length > 4 && (
                     <div className="text-pb-text2 dark:text-gray-400">+{hoverBin.items.length - 4} more</div>
                   )}
-                  <div className="text-[10px] text-pb-text2 dark:text-gray-500">Click to pin · ←/→ steps between migrations</div>
+                  <div className="text-[11px] text-pb-text2 dark:text-pb-text3-dark">Click to pin · ←/→ steps between migrations</div>
                 </div>
               )}
               {view === 'cluster' ? (
-                <div className="font-semibold text-pb-text dark:text-white tabular-nums">{clusterVals[i] != null ? clusterVals[i].toFixed(1) : '—'} <span className="font-normal text-pb-text2 dark:text-gray-500">cluster</span></div>
+                <div className="font-semibold text-pb-text dark:text-white tabular-nums">{clusterVals[i] != null ? clusterVals[i].toFixed(1) : '—'} <span className="font-normal text-pb-text2 dark:text-pb-text3-dark">cluster</span></div>
               ) : (
                 <div className="space-y-0.5">
                   {nodeNames
@@ -697,7 +697,7 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
         <div className={`${INNER_CARD} mt-2 text-xs`}>
           <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
             <div className="flex items-baseline gap-x-2 gap-y-0.5 flex-wrap min-w-0">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">Pinned</span>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">Pinned</span>
               <span className="font-semibold text-pb-text dark:text-white">{fmtHoverTime(pin.e.t)}</span>
               <span className="text-pb-text2 dark:text-gray-400">
                 cluster <span className="font-semibold tabular-nums text-pb-text dark:text-white">{pin.e.cluster.toFixed(1)}</span>
@@ -708,7 +708,7 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
               <button type="button" className={`${BTN_ICON} !p-1 disabled:opacity-40`} disabled={prevMigT == null} onClick={() => setPinnedT(prevMigT)} title="Jump to the previous migration" aria-label="Previous migration">
                 <ChevronLeft size={ICON.inline} />
               </button>
-              <span className="text-[10px] text-pb-text2 dark:text-gray-500 px-0.5">migration</span>
+              <span className="text-[11px] text-pb-text2 dark:text-pb-text3-dark px-0.5">migration</span>
               <button type="button" className={`${BTN_ICON} !p-1 disabled:opacity-40`} disabled={nextMigT == null} onClick={() => setPinnedT(nextMigT)} title="Jump to the next migration" aria-label="Next migration">
                 <ChevronRight size={ICON.inline} />
               </button>
@@ -725,17 +725,17 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
                   <span className="flex items-center gap-1 font-medium text-pb-text dark:text-gray-200">
                     <span className="inline-block w-2 h-2 rounded-sm" style={{ background: n.color }} />{n.name}
                   </span>
-                  {n.name === pin.lowest && <span className="text-[9px] font-semibold uppercase tracking-wide text-orange-600 dark:text-orange-400">lowest</span>}
+                  {n.name === pin.lowest && <span className="text-[11px] font-semibold uppercase tracking-wide text-orange-600 dark:text-orange-400">lowest</span>}
                 </div>
                 <div className="flex flex-wrap items-baseline gap-x-1.5 mt-0.5">
                   <span className="text-base font-bold tabular-nums" style={{ color: n.headroom != null ? healthColor(n.headroom) : undefined }}>
                     {n.headroom != null ? n.headroom.toFixed(1) : '—'}
                   </span>
-                  <span className="hidden sm:inline text-[10px] text-pb-text2 dark:text-gray-500">headroom</span>
+                  <span className="hidden sm:inline text-[11px] text-pb-text2 dark:text-pb-text3-dark">headroom</span>
                   {n.delta != null && <Delta v={n.delta} />}
                 </div>
                 {(typeof n.cpu === 'number' || typeof n.mem === 'number') && (
-                  <div className="text-[10px] text-pb-text2 dark:text-gray-500 tabular-nums">
+                  <div className="text-[11px] text-pb-text2 dark:text-pb-text3-dark tabular-nums">
                     CPU {typeof n.cpu === 'number' ? `${n.cpu.toFixed(0)}%` : '—'} · Mem {typeof n.mem === 'number' ? `${n.mem.toFixed(0)}%` : '—'}
                   </div>
                 )}
@@ -743,11 +743,11 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
             ))}
           </div>
 
-          <div className="text-[10px] font-medium text-pb-text2 dark:text-gray-400 mb-1">
+          <div className="text-[11px] font-medium text-pb-text2 dark:text-gray-400 mb-1">
             Migrations within ±{pin.nearMs >= 2 * 86400000 ? `${Math.round(pin.nearMs / 86400000)}d` : `${Math.round(pin.nearMs / 3600000)}h`}
           </div>
           {pin.migs.length === 0 ? (
-            <div className="text-pb-text2 dark:text-gray-500">No migrations near this point.</div>
+            <div className="text-pb-text2 dark:text-pb-text3-dark">No migrations near this point.</div>
           ) : (
             <ul className="space-y-1">
               {pin.migs.slice(0, 8).map(({ m, t }) => (
@@ -758,16 +758,16 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
                       <span className="tabular-nums text-pb-text2 dark:text-gray-400">{new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
                       {' '}<span className="font-semibold">{m.name || `VM/CT ${m.vmid}`}</span>
                       {m.source_node && m.target_node && <span> {m.source_node} → {m.target_node}</span>}
-                      <span className="text-pb-text2 dark:text-gray-500"> · {m.status}</span>
+                      <span className="text-pb-text2 dark:text-pb-text3-dark"> · {m.status}</span>
                     </div>
-                    {m.reason && <div className="text-[10px] text-pb-text2 dark:text-gray-500 truncate" title={m.reason}>{m.reason}</div>}
+                    {m.reason && <div className="text-[11px] text-pb-text2 dark:text-pb-text3-dark truncate" title={m.reason}>{m.reason}</div>}
                   </div>
                 </li>
               ))}
-              {pin.migs.length > 8 && <li className="text-pb-text2 dark:text-gray-500">…and {pin.migs.length - 8} more</li>}
+              {pin.migs.length > 8 && <li className="text-pb-text2 dark:text-pb-text3-dark">…and {pin.migs.length - 8} more</li>}
             </ul>
           )}
-          <div className="text-[10px] text-pb-text2 dark:text-gray-500 mt-1.5">
+          <div className="text-[11px] text-pb-text2 dark:text-pb-text3-dark mt-1.5">
             {periodCfg.bucket > 0 ? `${periodCfg.bucket >= 60 ? `${periodCfg.bucket / 60}h` : `${periodCfg.bucket}-min`} average` : 'Raw sample'} at this time (the chart line is smoothed)
             {' · '}{pin.hasDayAgo ? 'arrows = change vs ~24h earlier' : 'no sample ~24h earlier to compare'}
           </div>
@@ -775,7 +775,7 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
       )}
 
       {(hasData || showLegend || (showMarkers && rawMarkers.length > 0)) && (
-        <div className="flex items-center gap-x-3 gap-y-1 flex-wrap mt-1.5 text-[10px] text-pb-text2 dark:text-gray-400">
+        <div className="flex items-center gap-x-3 gap-y-1 flex-wrap mt-1.5 text-[11px] text-pb-text2 dark:text-gray-400">
           {view === 'cluster' && hasData && HEALTH_BANDS.map((b) => (
             <span key={b.label} className="flex items-center gap-1">
               <span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: b.color }} />
@@ -813,9 +813,9 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
 
 // Signed change; for headroom/health higher is better, so up is green.
 function Delta({ v }) {
-  if (Math.abs(v) < 0.05) return <span className="ml-1 text-[10px] text-pb-text2 dark:text-gray-500 tabular-nums">±0</span>;
+  if (Math.abs(v) < 0.05) return <span className="ml-1 text-[11px] text-pb-text2 dark:text-pb-text3-dark tabular-nums">±0</span>;
   return (
-    <span className={`ml-1 text-[10px] font-semibold tabular-nums ${v > 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+    <span className={`ml-1 text-[11px] font-semibold tabular-nums ${v > 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
       {v > 0 ? '↑' : '↓'}{Math.abs(v).toFixed(1)}
     </span>
   );
@@ -842,7 +842,7 @@ function Pills({ options, value, onChange }) {
 function LabeledPills({ label, options, value, onChange }) {
   return (
     <div className="flex items-center gap-1.5">
-      <span className="text-pb-text2 dark:text-gray-500">{label}</span>
+      <span className="text-pb-text2 dark:text-pb-text3-dark">{label}</span>
       <Pills options={options} value={value} onChange={onChange} />
     </div>
   );

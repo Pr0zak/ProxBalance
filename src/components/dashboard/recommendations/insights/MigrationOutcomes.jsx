@@ -115,10 +115,10 @@ function OutcomeRow({ o }) {
         className={`${ROW_GRID} w-full py-1 text-left text-xs rounded hover:bg-pb-surface2/60 dark:hover:bg-slate-700/30`}>
         <span className="min-w-0 truncate">
           <span className="text-pb-text dark:text-gray-200">{name}</span>
-          <span className="sm:hidden text-pb-text2 dark:text-gray-500"> · {o.source_node}→{o.target_node} · {day}</span>
+          <span className="sm:hidden text-pb-text2 dark:text-pb-text3-dark"> · {o.source_node}→{o.target_node} · {day}</span>
         </span>
         <span className="hidden sm:block font-mono text-pb-text2 dark:text-gray-400 truncate">{o.source_node} → {o.target_node}</span>
-        <span className="hidden sm:block text-pb-text2 dark:text-gray-500">{day}</span>
+        <span className="hidden sm:block text-pb-text2 dark:text-pb-text3-dark">{day}</span>
         <span className="tabular-nums text-right text-pb-text dark:text-gray-300">{nums}</span>
         <span className={`tabular-nums text-right font-medium ${TONE_TEXT[h.tone] || TONE_TEXT.gray}`}>{changeText(change, h)}</span>
       </button>
@@ -164,7 +164,7 @@ export default function MigrationOutcomes({ active, limit = 5, onOpenInsights })
   return (
     <div>
       {shown.length === 0 ? (
-        <p className="text-xs text-pb-text2 dark:text-gray-500">No measured moves yet.</p>
+        <p className="text-xs text-pb-text2 dark:text-pb-text3-dark">No measured moves yet.</p>
       ) : (
         <>
           {tally.total > 0 && (
@@ -178,7 +178,7 @@ export default function MigrationOutcomes({ active, limit = 5, onOpenInsights })
             </button>
           )}
           {showRows && <>
-          <div className={`${ROW_GRID} text-[10px] text-pb-text2 dark:text-gray-500 pb-0.5 border-b border-pb-border dark:border-slate-700/50`}>
+          <div className={`${ROW_GRID} text-[11px] text-pb-text2 dark:text-pb-text3-dark pb-0.5 border-b border-pb-border dark:border-slate-700/50`}>
             <span>Guest moved</span>
             <span className="hidden sm:block">From → to</span>
             <span className="hidden sm:block">When</span>
@@ -191,7 +191,7 @@ export default function MigrationOutcomes({ active, limit = 5, onOpenInsights })
           </>}
         </>
       )}
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-pb-text2 dark:text-gray-500">
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-pb-text2 dark:text-pb-text3-dark">
         {onOpenInsights && (
           <button type="button" onClick={onOpenInsights} className="text-pb-accent dark:text-pb-accent-dark hover:underline">
             All outcomes → Insights

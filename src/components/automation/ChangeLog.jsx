@@ -115,7 +115,7 @@ export default function ChangeLog({ active }) {
                 <span className={`flex-1 min-w-0 text-sm break-words ${bad ? 'text-red-700 dark:text-red-400' : 'text-pb-text dark:text-gray-200'}`}>
                   {ev.summary}
                 </span>
-                <ChevronDown size={14} className={`shrink-0 mt-0.5 text-pb-text2 dark:text-gray-500 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown size={14} className={`shrink-0 mt-0.5 text-pb-text2 dark:text-pb-text3-dark transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
               </button>
               {isOpen && (
                 <dl className="ml-[5.5rem] sm:ml-[7.5rem] mb-2 grid grid-cols-[auto,1fr] gap-x-3 gap-y-0.5 text-xs">

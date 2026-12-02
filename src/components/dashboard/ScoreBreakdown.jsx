@@ -55,7 +55,7 @@ export function ScoreBreakdown({ score, compact = false }) {
               <span className="min-w-0 text-pb-text dark:text-gray-200">
                 {penaltyItemText(item)}
                 {item.adjustments?.length > 0 && (
-                  <span className="block text-[10px] text-pb-text2 dark:text-gray-400">
+                  <span className="block text-[11px] text-pb-text2 dark:text-gray-400">
                     {item.base_points} pts {item.adjustments.join(', ')}
                   </span>
                 )}
@@ -124,7 +124,7 @@ export function SpreadFigure({ spread }) {
       {row('Memory', spread?.memory)}
       {row('CPU', spread?.cpu)}
       <MoreInfo
-        className="text-[11px] text-pb-text2 dark:text-gray-500"
+        className="text-[11px] text-pb-text2 dark:text-pb-text3-dark"
         label="How spread is measured"
         detail="Spread = highest minus lowest node. CPU uses the 15-minute average. CV = standard deviation ÷ mean; lower means more even."
       >

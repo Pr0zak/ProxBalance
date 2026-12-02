@@ -251,13 +251,13 @@ export default function SettingsPage(props) {
                         <span className="truncate">{s.label}</span>
                         {st && !pending && <span className={`md:hidden w-1.5 h-1.5 rounded-full shrink-0 ${DOT[st.tone]}`} />}
                         {pending > 0 && (
-                          <span className={`${statusBadge('yellow')} md:ml-auto !px-1.5 !py-0 text-[10px]`} title={`${pending} unsaved change${pending !== 1 ? 's' : ''} here`}>
+                          <span className={`${statusBadge('yellow')} md:ml-auto !px-1.5 !py-0 text-[11px]`} title={`${pending} unsaved change${pending !== 1 ? 's' : ''} here`}>
                             {pending}<span className="hidden md:inline">unsaved</span>
                           </span>
                         )}
                       </span>
                       {st && (
-                        <span className={`hidden md:flex items-center gap-1.5 mt-0.5 text-xs font-normal truncate ${isActive ? 'text-blue-100' : 'text-pb-text3 dark:text-gray-500'}`}>
+                        <span className={`hidden md:flex items-center gap-1.5 mt-0.5 text-xs font-normal truncate ${isActive ? 'text-blue-100' : 'text-pb-text3 dark:text-pb-text3-dark'}`}>
                           <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${DOT[st.tone]}`} />
                           <span className="truncate">{st.text}</span>
                         </span>

@@ -94,7 +94,7 @@ export default function QuickSetupSection({
         </span>
         <span className="flex-1 sm:flex-none min-w-0 text-xs sm:text-sm text-pb-text2 dark:text-gray-400">{status.detail}</span>
         {meta && (
-          <span className="hidden sm:inline w-full lg:w-auto lg:ml-auto text-xs text-pb-text2 dark:text-gray-500 tabular-nums">{meta}</span>
+          <span className="hidden sm:inline w-full lg:w-auto lg:ml-auto text-xs text-pb-text2 dark:text-pb-text3-dark tabular-nums">{meta}</span>
         )}
       </div>
 

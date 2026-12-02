@@ -113,8 +113,8 @@ export default function RunPlanModal({
         <div className="max-h-80 overflow-y-auto space-y-1.5 pr-1">
           {groups.map(([groupKey, groupSteps]) => (
             <div key={groupKey}>
-              <div className="text-[10px] uppercase tracking-wider text-pb-text2 dark:text-gray-500 px-1 py-1">
-                Wave {groupKey} {groupSteps.length > 1 && <span className="text-pb-text3 dark:text-gray-600">· {groupSteps.length} in parallel</span>}
+              <div className="text-[11px] uppercase tracking-wider text-pb-text2 dark:text-pb-text3-dark px-1 py-1">
+                Wave {groupKey} {groupSteps.length > 1 && <span className="text-pb-text3 dark:text-pb-text3-dark">· {groupSteps.length} in parallel</span>}
               </div>
               {groupSteps.map(step => {
                 const st = stepStatus[step.vmid] || { status: 'pending' };
@@ -129,21 +129,21 @@ export default function RunPlanModal({
                       st.status === 'skipped' ? 'border-l-4 border-l-gray-400 opacity-60' : ''
                     }`}
                   >
-                    <span className="shrink-0 w-5 text-center text-[10px] font-bold text-pb-text2 dark:text-gray-500">{step.step}</span>
+                    <span className="shrink-0 w-5 text-center text-[11px] font-bold text-pb-text2 dark:text-pb-text3-dark">{step.step}</span>
                     <span className="shrink-0">
-                      {st.status === 'pending' && <span className="text-pb-text3 dark:text-gray-600">○</span>}
+                      {st.status === 'pending' && <span className="text-pb-text3 dark:text-pb-text3-dark">○</span>}
                       {st.status === 'running' && <Loader size={12} className="animate-spin text-blue-600 dark:text-blue-400" />}
                       {st.status === 'success' && <CheckCircle size={12} className="text-emerald-600 dark:text-emerald-400" />}
                       {(st.status === 'failed' || st.status === 'cancelled') && <XCircle size={12} className="text-red-600 dark:text-red-400" />}
-                      {st.status === 'skipped' && <span className="text-pb-text3 dark:text-gray-600">⊘</span>}
+                      {st.status === 'skipped' && <span className="text-pb-text3 dark:text-pb-text3-dark">⊘</span>}
                     </span>
                     <span className="font-medium text-pb-text dark:text-gray-200 truncate">
                       [{step.vmid}] {step.name}
                     </span>
-                    <span className="text-pb-text2 dark:text-gray-500 truncate">
+                    <span className="text-pb-text2 dark:text-pb-text3-dark truncate">
                       {step.source_node} <ArrowRight size={10} className="inline" /> {step.target_node}
                     </span>
-                    <span className="ml-auto shrink-0 text-[10px] text-pb-text2 dark:text-gray-500">
+                    <span className="ml-auto shrink-0 text-[11px] text-pb-text2 dark:text-pb-text3-dark">
                       {st.status === 'running' && prog?.percentage != null && `${prog.percentage}%`}
                       {st.status === 'failed' && (st.error || 'failed')}
                       {st.status === 'success' && 'done'}

@@ -13,7 +13,7 @@ function BeforeAfter({ before, after, limit, overClass = 'text-red-600 dark:text
   return (
     <span className="tabular-nums whitespace-nowrap">
       <span className="text-pb-text2 dark:text-gray-400">{pct(before)}</span>
-      <span className="mx-1 text-pb-text2 dark:text-gray-500">→</span>
+      <span className="mx-1 text-pb-text2 dark:text-pb-text3-dark">→</span>
       <span className={`font-semibold ${over ? overClass : 'text-pb-text dark:text-gray-100'}`}>{pct(after)}</span>
     </span>
   );
@@ -65,7 +65,7 @@ export function MovePreviewPanel({
         <MoveRight size={ICON.action} className="text-sky-600 dark:text-sky-400" />
         {showGuest && <span>Move {guest.vmid} {guest.name}</span>}
         <span className={showGuest ? 'font-normal text-pb-text2 dark:text-gray-400' : ''}>{source.name} → {target.name}</span>
-        <span className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300">Estimate</span>
+        <span className="text-[11px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300">Estimate</span>
       </div>
 
       <div className="mt-3 space-y-2">
@@ -73,7 +73,7 @@ export function MovePreviewPanel({
           <div key={r.name} className="text-xs">
             <div>
               <span className="font-semibold text-pb-text dark:text-gray-200">{r.name}</span>
-              <span className="ml-1 text-pb-text2 dark:text-gray-500">{r.role}</span>
+              <span className="ml-1 text-pb-text2 dark:text-pb-text3-dark">{r.role}</span>
             </div>
             <div className="mt-0.5 grid grid-cols-3 gap-2 sm:max-w-xl">
               {[
@@ -83,11 +83,11 @@ export function MovePreviewPanel({
                   label: 'Committed',
                   el: r.p.committedPct != null
                     ? <BeforeAfter before={committedPct(r.node)} after={r.p.committedPct} limit={100} overClass="text-orange-600 dark:text-orange-400" />
-                    : <span className="text-pb-text2 dark:text-gray-500">—</span>,
+                    : <span className="text-pb-text2 dark:text-pb-text3-dark">—</span>,
                 },
               ].map(c => (
                 <div key={c.label} className="min-w-0">
-                  <div className="text-[10px] uppercase tracking-wide text-pb-text2 dark:text-gray-500">{c.label}</div>
+                  <div className="text-[11px] uppercase tracking-wide text-pb-text2 dark:text-pb-text3-dark">{c.label}</div>
                   {c.el}
                 </div>
               ))}
@@ -98,7 +98,7 @@ export function MovePreviewPanel({
 
       <CheckList checks={tp.checks} />
 
-      <p className="mt-3 text-[11px] text-pb-text2 dark:text-gray-500">
+      <p className="mt-3 text-[11px] text-pb-text2 dark:text-pb-text3-dark">
         Estimate from current usage only. Storage, affinity, Proxmox HA rule and scoring checks run again when the migration starts.
       </p>
 
@@ -183,7 +183,7 @@ export function MoveToSheet({
             {/* A pinned guest's flag row above already says it can't move and
                 why, so there is no "Move to…" list to show. */}
             {!pinned && (
-              <div className="text-xs font-semibold uppercase tracking-wide text-pb-text2 dark:text-gray-500 mb-1.5">
+              <div className="text-xs font-semibold uppercase tracking-wide text-pb-text2 dark:text-pb-text3-dark mb-1.5">
                 Move to… <span className="normal-case font-normal">(estimate)</span>
               </div>
             )}

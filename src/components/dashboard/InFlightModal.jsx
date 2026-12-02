@@ -70,7 +70,7 @@ export default function InFlightModal({ open, onClose, migrations, canMigrate, s
         <div className="flex items-start justify-between gap-3 mb-3">
           <div>
             <h3 className="text-base font-bold text-pb-text dark:text-white">In flight</h3>
-            <p className="text-[11px] text-pb-text2 dark:text-gray-500 mt-0.5">
+            <p className="text-[11px] text-pb-text2 dark:text-pb-text3-dark mt-0.5">
               Migrations Proxmox reports as running right now
             </p>
           </div>
@@ -80,7 +80,7 @@ export default function InFlightModal({ open, onClose, migrations, canMigrate, s
         </div>
 
         {migrations.length === 0 ? (
-          <div className="text-sm text-pb-text2 dark:text-gray-500 text-center py-6">No migrations running.</div>
+          <div className="text-sm text-pb-text2 dark:text-pb-text3-dark text-center py-6">No migrations running.</div>
         ) : (
           <ul className="space-y-2">
             {migrations.map(m => {
@@ -92,13 +92,13 @@ export default function InFlightModal({ open, onClose, migrations, canMigrate, s
                       <div className="flex items-center gap-2 min-w-0">
                         <Loader size={12} className="animate-spin text-blue-500 dark:text-blue-400 shrink-0" />
                         <span className="text-sm font-medium text-pb-text dark:text-gray-100 truncate">{m.name}</span>
-                        <span className="text-[10px] text-pb-text2 dark:text-gray-500 tabular-nums shrink-0">{m.type ? `${m.type} ` : ''}{m.vmid}</span>
+                        <span className="text-[11px] text-pb-text2 dark:text-pb-text3-dark tabular-nums shrink-0">{m.type ? `${m.type} ` : ''}{m.vmid}</span>
                       </div>
                       <div className="flex items-center gap-1.5 mt-0.5 text-xs font-mono text-pb-text2 dark:text-gray-400">
                         <span>{m.source || '?'}</span>
                         <ArrowRight size={12} />
                         <span>{m.target || 'starting…'}</span>
-                        {m.initiatedBy && <span className="font-sans text-[10px] text-pb-text2 dark:text-gray-500">· {m.initiatedBy}</span>}
+                        {m.initiatedBy && <span className="font-sans text-[11px] text-pb-text2 dark:text-pb-text3-dark">· {m.initiatedBy}</span>}
                       </div>
                     </div>
                     {canCancel(m) && (
@@ -115,7 +115,7 @@ export default function InFlightModal({ open, onClose, migrations, canMigrate, s
                         </div>
                       )}
                       {m.progress.human_readable && (
-                        <div className="text-[11px] text-pb-text2 dark:text-gray-500 mt-1 tabular-nums">{m.progress.human_readable}</div>
+                        <div className="text-[11px] text-pb-text2 dark:text-pb-text3-dark mt-1 tabular-nums">{m.progress.human_readable}</div>
                       )}
                     </div>
                   )}

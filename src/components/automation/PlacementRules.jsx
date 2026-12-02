@@ -24,7 +24,7 @@ const TONE = {
   ok: 'text-emerald-700 dark:text-emerald-400',
   bad: 'text-red-700 dark:text-red-400',
   warn: 'text-amber-700 dark:text-amber-400',
-  muted: 'text-pb-text2 dark:text-gray-500',
+  muted: 'text-pb-text2 dark:text-pb-text3-dark',
 };
 
 function RuleRow({ rule }) {
@@ -39,7 +39,7 @@ function RuleRow({ rule }) {
         </span>
         <span className={`${statusBadge(rule.hard ? 'purple' : 'gray')} shrink-0`}>{rule.hard ? 'Hard' : 'Soft'}</span>
         <span className={`ml-auto text-xs text-right shrink-0 ${TONE[state.tone]}`}>{state.text}</span>
-        <ChevronDown size={14} className={`shrink-0 text-pb-text2 dark:text-gray-500 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown size={14} className={`shrink-0 text-pb-text2 dark:text-pb-text3-dark transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <ul className="pb-2 pl-1 space-y-0.5">
@@ -97,13 +97,13 @@ function EnforceModal({ onClose, onDone }) {
                   <li key={m.vmid} className={`${INNER_CARD} !p-2.5`}>
                     <div className="flex items-center justify-between gap-2 min-w-0">
                       <span className="text-sm font-medium text-pb-text dark:text-gray-100 truncate min-w-0">
-                        {m.name} <span className="text-[11px] text-pb-text2 dark:text-gray-500 tabular-nums">{m.vmid}</span>
+                        {m.name} <span className="text-[11px] text-pb-text2 dark:text-pb-text3-dark tabular-nums">{m.vmid}</span>
                       </span>
                       <span className="flex items-center gap-1 text-xs font-mono text-pb-text2 dark:text-gray-400 shrink-0">
                         {m.source_node}<ArrowRight size={12} />{m.target_node}
                       </span>
                     </div>
-                    <div className="text-[11px] font-mono text-pb-text2 dark:text-gray-500 truncate">{m.rule}</div>
+                    <div className="text-[11px] font-mono text-pb-text2 dark:text-pb-text3-dark truncate">{m.rule}</div>
                   </li>
                 ))}
               </ul>
@@ -157,7 +157,7 @@ export default function PlacementRules() {
 
   if (!data) return null;
   if (data.error || data.success === false) {
-    return <p className="text-xs text-pb-text2 dark:text-gray-500">Rules unavailable: {data.message || data.error}</p>;
+    return <p className="text-xs text-pb-text2 dark:text-pb-text3-dark">Rules unavailable: {data.message || data.error}</p>;
   }
   const rules = data.rules || [];
 
@@ -172,12 +172,12 @@ export default function PlacementRules() {
         )}
       </div>
       {rules.length === 0 ? (
-        <p className="text-xs text-pb-text2 dark:text-gray-500">None. Tag guests exclude_&lt;name&gt; or affinity_&lt;name&gt;.</p>
+        <p className="text-xs text-pb-text2 dark:text-pb-text3-dark">None. Tag guests exclude_&lt;name&gt; or affinity_&lt;name&gt;.</p>
       ) : (
         <ul>{rules.map(r => <RuleRow key={r.id} rule={r} />)}</ul>
       )}
       <MoreInfo
-        className="mt-2 text-[11px] text-pb-text2 dark:text-gray-500"
+        className="mt-2 text-[11px] text-pb-text2 dark:text-pb-text3-dark"
         label="About hard and soft rules"
         detail={`Hard: the target is skipped, or the group moves together. Soft: a split adds ${data.soft_penalty} to the target score. Tag affinity_req_<name> to make an affinity group hard.`}
       >

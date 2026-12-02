@@ -66,7 +66,7 @@ function MoveBar({ side, role, limit }) {
         {limit != null && <span className="absolute inset-y-0 w-px bg-slate-600 dark:bg-slate-300" style={{ left: `${Math.min(99.5, limit)}%` }} />}
       </span>
       <span className={`text-xs tabular-nums whitespace-nowrap ${over ? 'text-red-600 dark:text-red-400' : 'text-pb-text dark:text-gray-300'}`}>
-        {fmtPct(before)}{hasAfter && <> <span className="text-pb-text2 dark:text-gray-500">→</span> {fmtPct(after)}</>}
+        {fmtPct(before)}{hasAfter && <> <span className="text-pb-text2 dark:text-pb-text3-dark">→</span> {fmtPct(after)}</>}
       </span>
     </div>
   );
@@ -290,7 +290,7 @@ export default function RecommendationCard({
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
           <MoveBar side={bars.source} role="source" limit={bars.limit} />
           <MoveBar side={bars.target} role="target" limit={bars.limit} />
-          <span className="text-[11px] text-pb-text2 dark:text-gray-500">
+          <span className="text-[11px] text-pb-text2 dark:text-pb-text3-dark">
             {bars.source.after != null || bars.target.after != null ? `${bars.label} after move` : `${bars.label} now`}
           </span>
         </div>
@@ -325,7 +325,7 @@ export default function RecommendationCard({
             {rec.ai_confidence_adjustment ? (
               <span className="text-pb-text2 dark:text-gray-400"> (AI {rec.ai_confidence_adjustment > 0 ? '+' : ''}{rec.ai_confidence_adjustment})</span>
             ) : null}
-            <span className="text-pb-text2 dark:text-gray-500"> · </span>
+            <span className="text-pb-text2 dark:text-pb-text3-dark"> · </span>
             <span
               className={risk === 'high' || risk === 'very high' ? 'text-red-600 dark:text-red-400 font-medium' : risk === 'medium' ? 'text-amber-700 dark:text-amber-400' : ''}
               title={rec.risk_factors?.map(f => f.detail).filter(Boolean).join('\n') || undefined}

@@ -33,7 +33,7 @@ export function NodeRoleLegend({ roles, className = '' }) {
   const present = Object.keys(NODE_ROLE).filter(k => Object.values(roles || {}).some(r => r && r.kind === k));
   if (present.length === 0) return null;
   return (
-    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-pb-text2 dark:text-gray-500 ${className}`}>
+    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-pb-text2 dark:text-pb-text3-dark ${className}`}>
       {present.map(k => {
         const Icon = ROLE_ICON[k];
         return (

@@ -43,12 +43,12 @@ export default function TopNav({
             {systemInfo?.version && (
               <button
                 onClick={onShowUpdate}
-                className="hidden md:inline-flex items-center text-[10px] font-mono px-1.5 py-0.5 rounded text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200 hover:bg-pb-surface2 dark:hover:bg-slate-700/40 transition-colors"
+                className="hidden md:inline-flex items-center text-[11px] font-mono px-1.5 py-0.5 rounded text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200 hover:bg-pb-surface2 dark:hover:bg-slate-700/40 transition-colors"
                 title={systemInfo.on_release
                   ? `Running ${systemInfo.version} (${systemInfo.commit || ''}) on ${systemInfo.branch || 'main'}`
                   : `Running ${systemInfo.commit || systemInfo.current_version || systemInfo.version} on ${systemInfo.branch || 'main'} — ahead of tag ${systemInfo.version}`}
               >
-                {systemInfo.version}{!systemInfo.on_release && <span className="text-pb-text3 dark:text-gray-500">+</span>}
+                {systemInfo.version}{!systemInfo.on_release && <span className="text-pb-text3 dark:text-pb-text3-dark">+</span>}
               </button>
             )}
           </div>

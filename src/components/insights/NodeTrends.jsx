@@ -7,7 +7,7 @@ const DIRECTION_ICON = {
   rising: <TrendingUp size={14} className="text-orange-500" />,
   sustained_increase: <TrendingUp size={14} className="text-red-500" />,
   falling: <TrendingDown size={14} className="text-green-500" />,
-  stable: <Minus size={14} className="text-pb-text3 dark:text-gray-500" />,
+  stable: <Minus size={14} className="text-pb-text3 dark:text-pb-text3-dark" />,
 };
 
 // Same per-metric colours as the Dashboard node charts; `key` indexes RRD trend_data.
@@ -78,7 +78,7 @@ function Spark({ series, threshold, rgb, label, windowLabel }) {
           <line x1="0" x2={SPARK_W} y1={y(threshold)} y2={y(threshold)} stroke="rgb(239, 68, 68)" strokeOpacity="0.75" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
         )}
       </svg>
-      <span className="text-[10px] leading-tight whitespace-nowrap text-pb-text3 dark:text-gray-500 tabular-nums">
+      <span className="text-[11px] leading-tight whitespace-nowrap text-pb-text3 dark:text-pb-text3-dark tabular-nums">
         <span className={over ? 'font-semibold text-red-600 dark:text-red-400' : ''}>peak {Math.round(series.peak)}%</span>
         {threshold > 0 && <><br />of {threshold}%</>}
       </span>
@@ -143,7 +143,7 @@ function MetricCell({ node, metricKey, label, m, threshold, trendData, days }) {
       <div className="flex items-center gap-1.5 tabular-nums text-pb-text dark:text-gray-200">
         {DIRECTION_ICON[m.direction] || DIRECTION_ICON.stable}
         <span className="font-medium">{m.current_avg != null ? `${Math.round(m.current_avg)}%` : '—'}</span>
-        <span className={`text-xs ${noTrend ? 'text-pb-text3/70 dark:text-gray-600' : 'text-pb-text2 dark:text-gray-400'}`} title={rateTitle}>
+        <span className={`text-xs ${noTrend ? 'text-pb-text3/70 dark:text-pb-text3-dark' : 'text-pb-text2 dark:text-gray-400'}`} title={rateTitle}>
           {m.rate_display}
         </span>
       </div>
@@ -201,7 +201,7 @@ export default function NodeTrends({ state, days, thresholds, clusterNodes }) {
           <div key={n.node} className="py-2.5 first:pt-0">
             <div className="flex items-baseline justify-between gap-2 mb-1.5">
               <span className="font-medium text-pb-text dark:text-white">{n.node}</span>
-              <span className="text-[11px] text-pb-text3 dark:text-gray-500">{showSwing && <>CPU <Swing n={n} /> · </>}{n.data_quality?.coverage_days} d of data</span>
+              <span className="text-[11px] text-pb-text3 dark:text-pb-text3-dark">{showSwing && <>CPU <Swing n={n} /> · </>}{n.data_quality?.coverage_days} d of data</span>
             </div>
             <div className="space-y-2">
               {METRICS.map(([k, label]) => (
@@ -234,7 +234,7 @@ export default function NodeTrends({ state, days, thresholds, clusterNodes }) {
                 {showSwing && (
                   <td className="px-2 py-2 hidden md:table-cell text-xs text-pb-text2 dark:text-gray-400">
                     <Swing n={n} />
-                    <div className="text-pb-text3 dark:text-gray-500">{n.data_quality?.coverage_days} days of data</div>
+                    <div className="text-pb-text3 dark:text-pb-text3-dark">{n.data_quality?.coverage_days} days of data</div>
                   </td>
                 )}
               </tr>
@@ -243,7 +243,7 @@ export default function NodeTrends({ state, days, thresholds, clusterNodes }) {
         </table>
       </div>
 
-      <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-pb-text3 dark:text-gray-500">
+      <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-pb-text3 dark:text-pb-text3-dark">
         <span>Sparklines: last {RANGE_LABEL[days]}{bucket ? `, ${bucket} averages` : ''}</span>
         <span className="inline-flex items-center gap-1.5"><span className="inline-block w-4 border-t border-dashed border-red-500/70" /> recommendation threshold</span>
         <MoreInfo

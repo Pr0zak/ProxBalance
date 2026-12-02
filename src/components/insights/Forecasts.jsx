@@ -46,7 +46,7 @@ function Crossing({ c, range, chartReady, days }) {
     <div className={`${INNER_CARD} p-3 space-y-2`}>
       <div className="text-sm font-medium text-pb-text dark:text-white">
         {text}
-        {c.rough && <span className="font-normal text-pb-text3 dark:text-gray-500"> · rough estimate</span>}
+        {c.rough && <span className="font-normal text-pb-text3 dark:text-pb-text3-dark"> · rough estimate</span>}
       </div>
       <ForecastChart metric={c.metric} forecast={c.forecast} range={range} chartReady={chartReady} label={text} />
       <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} className={LINK_BTN}>
@@ -117,7 +117,7 @@ export default function Forecasts({ trendsState, days, engineState, chartReady, 
               {beyond.map(b => <li key={`${b.node}-${b.metric}`}>{beyondText(b)}.</li>)}
             </ul>
           )}
-          {weak && <p className="text-xs text-pb-text3 dark:text-gray-500">{weak}.</p>}
+          {weak && <p className="text-xs text-pb-text3 dark:text-pb-text3-dark">{weak}.</p>}
         </>
       )}
 

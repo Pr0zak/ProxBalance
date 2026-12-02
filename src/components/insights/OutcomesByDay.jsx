@@ -51,21 +51,21 @@ const dayLabel = (d) => d.toLocaleDateString([], { day: 'numeric', month: 'short
 const timeLabel = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
 function MoveResult({ m }) {
-  if (m.pending && !m.after) return <span className="text-pb-text3 dark:text-gray-500">measuring</span>;
+  if (m.pending && !m.after) return <span className="text-pb-text3 dark:text-pb-text3-dark">measuring</span>;
   if (m.verdict) return <span className={statusBadge(m.verdict === 'beneficial' ? 'green' : m.verdict === 'harmful' ? 'red' : 'gray')}>{m.verdict}</span>;
-  if (m.pending) return <span className="text-pb-text3 dark:text-gray-500">measuring 24 h</span>;
-  return <span className="text-pb-text3 dark:text-gray-500">—</span>;
+  if (m.pending) return <span className="text-pb-text3 dark:text-pb-text3-dark">measuring 24 h</span>;
+  return <span className="text-pb-text3 dark:text-pb-text3-dark">—</span>;
 }
 
 function CpuChange({ m }) {
   return (
     <span className="inline-flex items-center gap-1 tabular-nums whitespace-nowrap">
       <span className="text-pb-text2 dark:text-gray-400">{pct(m.before)}</span>
-      <ArrowRight size={10} className="text-pb-text3 dark:text-gray-500" />
+      <ArrowRight size={10} className="text-pb-text3 dark:text-pb-text3-dark" />
       {m.after ? (
         <span className={`font-medium ${m.after.cpu < m.before ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>{pct(m.after.cpu)}</span>
-      ) : <span className="text-pb-text3 dark:text-gray-500">—</span>}
-      {m.after && <span className="text-[10px] text-pb-text3 dark:text-gray-500">{m.after.window}</span>}
+      ) : <span className="text-pb-text3 dark:text-pb-text3-dark">—</span>}
+      {m.after && <span className="text-[11px] text-pb-text3 dark:text-pb-text3-dark">{m.after.window}</span>}
     </span>
   );
 }
@@ -83,13 +83,13 @@ function DayGroup({ day, open, onToggle }) {
         aria-expanded={open}
         className={`w-full flex items-center gap-2 px-3 py-2 text-left text-sm ${flagged ? 'bg-red-50/60 dark:bg-red-500/10' : 'bg-pb-surface2/60 dark:bg-slate-800/40'} hover:bg-pb-surface2 dark:hover:bg-slate-800/70`}
       >
-        <ChevronDown size={14} className={`shrink-0 text-pb-text3 dark:text-gray-500 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown size={14} className={`shrink-0 text-pb-text3 dark:text-pb-text3-dark transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
         <span className="min-w-0 flex-1 text-pb-text dark:text-gray-200">
           <span className="font-semibold">{dayLabel(date)}</span>
           <span className="text-pb-text2 dark:text-gray-400">
             {' · '}{moves.length} move{moves.length !== 1 ? 's' : ''} {where}
             {verdict.measured.length > 0 && <> · CPU <span className="tabular-nums">{pct(verdict.before)} → {pct(verdict.after)}</span></>}
-            {verdict.measured.length > 0 && verdict.measured.length < moves.length && <span className="text-pb-text3 dark:text-gray-500"> ({verdict.measured.length} measured)</span>}
+            {verdict.measured.length > 0 && verdict.measured.length < moves.length && <span className="text-pb-text3 dark:text-pb-text3-dark"> ({verdict.measured.length} measured)</span>}
           </span>
         </span>
         <span className={`${statusBadge(VERDICT_TONE[verdict.key])} shrink-0`}>{verdict.key}</span>
@@ -113,7 +113,7 @@ function DayGroup({ day, open, onToggle }) {
                   <td className="px-3 py-1.5 tabular-nums text-pb-text2 dark:text-gray-400">{timeLabel(m.when)}</td>
                   <td className="px-3 py-1.5">
                     <span className="font-medium text-pb-text dark:text-gray-200">{m.name}</span>
-                    <span className="ml-1.5 text-pb-text3 dark:text-gray-500">{m.type} {m.vmid}</span>
+                    <span className="ml-1.5 text-pb-text3 dark:text-pb-text3-dark">{m.type} {m.vmid}</span>
                   </td>
                   <td className="px-3 py-1.5 text-pb-text2 dark:text-gray-400 whitespace-nowrap">{m.source} → {m.target}</td>
                   <td className="px-3 py-1.5"><CpuChange m={m} /></td>
@@ -129,7 +129,7 @@ function DayGroup({ day, open, onToggle }) {
                 <div className="flex items-center justify-between gap-2">
                   <span className="min-w-0 truncate">
                     <span className="font-medium text-pb-text dark:text-gray-200">{m.name}</span>
-                    <span className="ml-1.5 text-pb-text3 dark:text-gray-500">{m.type} {m.vmid}</span>
+                    <span className="ml-1.5 text-pb-text3 dark:text-pb-text3-dark">{m.type} {m.vmid}</span>
                   </span>
                   <MoveResult m={m} />
                 </div>
@@ -219,7 +219,7 @@ export default function OutcomesByDay() {
     <div className="space-y-2">
       {days.map(d => <DayGroup key={d.key} day={d} open={isOpen(d.key)} onToggle={() => toggle(d.key)} />)}
       <MoreInfo
-        className="text-[11px] text-pb-text3 dark:text-gray-500"
+        className="text-[11px] text-pb-text3 dark:text-pb-text3-dark"
         label="How outcomes are measured"
         detail={'CPU = average source-node CPU before → after. After is 24 h after the move, else 1 h, else 5 min. Day verdict: effective if the average dropped 5+ points and most moves helped; not effective if it didn\'t drop.'
           + (hidden > 0 ? ` ${hidden} older record${hidden !== 1 ? 's' : ''} hidden: their after-move metrics were captured long after the move.` : '')}

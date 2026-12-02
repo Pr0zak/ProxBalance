@@ -14,7 +14,7 @@ const TONE_TEXT = {
 
 const GuestName = ({ g }) => (
   <span className="min-w-0 truncate text-pb-text dark:text-gray-200">
-    {g.name} <span className="text-pb-text3 dark:text-gray-500">{g.type} {g.vmid}</span>
+    {g.name} <span className="text-pb-text3 dark:text-pb-text3-dark">{g.type} {g.vmid}</span>
   </span>
 );
 
@@ -72,7 +72,7 @@ function StepDetails({ step, selfGuest }) {
             {step.targets.map(t => (
               <span key={t.node} className="whitespace-nowrap text-pb-text2 dark:text-gray-400">
                 <span className="font-semibold text-pb-text dark:text-gray-200">{t.node}</span>{' '}
-                {Math.round(t.mem_before)}%<ArrowRight size={10} className="inline mx-0.5 text-pb-text3 dark:text-gray-500" />
+                {Math.round(t.mem_before)}%<ArrowRight size={10} className="inline mx-0.5 text-pb-text3 dark:text-pb-text3-dark" />
                 <span className={t.mem_after > 85 ? 'font-semibold text-amber-700 dark:text-amber-300' : 'text-pb-text dark:text-gray-200'}>{Math.round(t.mem_after)}%</span>
               </span>
             ))}
@@ -98,8 +98,8 @@ function Step({ index, step, selfGuest }) {
   return (
     <li className="border-t border-pb-border dark:border-slate-700/70 pt-2">
       <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} className="w-full flex flex-wrap sm:flex-nowrap items-center gap-x-2 gap-y-0.5 text-left text-sm">
-        <ChevronDown size={14} className={`shrink-0 text-pb-text3 dark:text-gray-500 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
-        <span className="tabular-nums text-pb-text3 dark:text-gray-500 w-4 shrink-0">{index + 1}</span>
+        <ChevronDown size={14} className={`shrink-0 text-pb-text3 dark:text-pb-text3-dark transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+        <span className="tabular-nums text-pb-text3 dark:text-pb-text3-dark w-4 shrink-0">{index + 1}</span>
         <span className="font-semibold text-pb-text dark:text-gray-100 shrink-0">{step.node}</span>
         <span className={`${statusBadge(chip.tone)} !px-2 !py-0 shrink-0 whitespace-nowrap ml-auto sm:order-last`}>{chip.label}</span>
         <span className="basis-full sm:basis-auto min-w-0 sm:flex-1 sm:truncate pl-[2.375rem] sm:pl-0 text-xs text-pb-text2 dark:text-gray-400">{stepSummary(step)}</span>

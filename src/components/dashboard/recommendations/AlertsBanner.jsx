@@ -58,7 +58,7 @@ export default function AlertsBanner({
             <ChevronDown size={16} className={`transition-transform ${collapsedSections.forecastAlerts ? '' : 'rotate-180'}`} />
             <Zap size={14} className="text-amber-500" />
             Trend Forecasts ({recommendationData.forecasts.length})
-            <span className="text-xs text-pb-text2 dark:text-gray-500">— Projected threshold crossings</span>
+            <span className="text-xs text-pb-text2 dark:text-pb-text3-dark">— Projected threshold crossings</span>
           </button>
           {!collapsedSections.forecastAlerts && (
             <div className="space-y-2">
@@ -78,13 +78,13 @@ export default function AlertsBanner({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="font-semibold text-sm text-pb-text dark:text-white">{fc.node}</span>
-                      <span className={`px-1.5 py-0.5 text-[10px] font-bold rounded uppercase ${
+                      <span className={`px-1.5 py-0.5 text-[11px] font-bold rounded uppercase ${
                         fc.severity === 'critical' ? 'bg-red-600 text-white' : fc.severity === 'warning' ? 'bg-amber-500 text-white' : 'bg-blue-500 text-white'
                       }`}>{fc.severity}</span>
-                      <span className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-pb-surface2 dark:bg-slate-700 text-pb-text2 dark:text-gray-400 uppercase">{fc.metric}</span>
+                      <span className="px-1.5 py-0.5 text-[11px] font-medium rounded bg-pb-surface2 dark:bg-slate-700 text-pb-text2 dark:text-gray-400 uppercase">{fc.metric}</span>
                     </div>
                     <p className="text-xs text-pb-text2 dark:text-gray-400 mb-1">{fc.message}</p>
-                    <div className="flex flex-wrap gap-3 text-[10px] text-pb-text2 dark:text-gray-500">
+                    <div className="flex flex-wrap gap-3 text-[11px] text-pb-text2 dark:text-pb-text3-dark">
                       <span>Current: <strong className="text-pb-text dark:text-gray-300">{fc.current_value?.toFixed(1)}%</strong></span>
                       <span>Threshold: <strong className="text-pb-text dark:text-gray-300">{fc.threshold}%</strong></span>
                       <span>Projected: <strong className="text-pb-text dark:text-gray-300">{fc.projected_value?.toFixed(1)}%</strong></span>

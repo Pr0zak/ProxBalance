@@ -27,7 +27,7 @@ export default function MobileTabBar({ activePage, onNavigate, collectedAt, coll
         style={{ height: MOBILE_TABBAR_HEIGHT, paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <div
-          className={`h-4 leading-4 text-center text-[11px] truncate px-3 ${!connected ? 'font-medium text-red-600 dark:text-red-400' : dataAge ? DATA_AGE_TONE[dataAge.tone] : 'text-pb-text3 dark:text-gray-600'}`}
+          className={`h-4 leading-4 text-center text-[11px] truncate px-3 ${!connected ? 'font-medium text-red-600 dark:text-red-400' : dataAge ? DATA_AGE_TONE[dataAge.tone] : 'text-pb-text3 dark:text-pb-text3-dark'}`}
           title={dataAge?.title}
           role={!connected ? 'status' : undefined}
         >
@@ -42,11 +42,11 @@ export default function MobileTabBar({ activePage, onNavigate, collectedAt, coll
               className={`flex flex-col items-center justify-center gap-0.5 px-4 transition-colors ${
                 activePage === id
                   ? 'text-blue-600 dark:text-blue-400'
-                  : 'text-pb-text2 dark:text-gray-500'
+                  : 'text-pb-text2 dark:text-pb-text3-dark'
               }`}
             >
               <Icon size={18} />
-              <span className="text-[10px] font-medium">{label}</span>
+              <span className="text-[11px] font-medium">{label}</span>
             </button>
           ))}
         </div>

@@ -342,7 +342,7 @@ export default function MigrationRecommendationsSection({
                     </span>
                   )}
                   {recommendationData?.generated_at && (
-                    <span className="text-xs text-pb-text2 dark:text-gray-500">
+                    <span className="text-xs text-pb-text2 dark:text-pb-text3-dark">
                       • Generated: {(() => {
                         const genTime = new Date(recommendationData.generated_at);
                         return formatLocalTime(genTime);
@@ -395,7 +395,7 @@ export default function MigrationRecommendationsSection({
             </span>
           )}
           {recommendationData?.generated_at && (
-            <span className="text-xs text-pb-text2 dark:text-gray-500 mr-auto">
+            <span className="text-xs text-pb-text2 dark:text-pb-text3-dark mr-auto">
               Generated: {formatLocalTime(new Date(recommendationData.generated_at))}
             </span>
           )}

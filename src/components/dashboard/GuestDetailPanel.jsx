@@ -86,7 +86,7 @@ function TargetList({ opts, canMove, hostNode, hostRating, onMove }) {
       })}
       {blocked.map(opt => (
         <div key={opt.node} className="flex items-center gap-1.5 text-[11px] text-pb-text2 dark:text-gray-400 px-1">
-          <XCircle size={12} className="text-pb-text3 dark:text-gray-500 shrink-0" />
+          <XCircle size={12} className="text-pb-text3 dark:text-pb-text3-dark shrink-0" />
           <span className="font-medium text-pb-text dark:text-gray-300">{opt.node}</span> — {opt.reason}
         </div>
       ))}
@@ -439,7 +439,7 @@ export default function GuestDetailPanel({
                 {profile.peak_multiplier > 1.5 ? <span className="text-pb-text2 dark:text-gray-400"> · peaks {profile.peak_multiplier.toFixed(1)}× its average</span> : null}
               </span>
             );
-          })() : <span className="text-pb-text2 dark:text-gray-500">No profile yet</span>}
+          })() : <span className="text-pb-text2 dark:text-pb-text3-dark">No profile yet</span>}
         </FactRow>
 
         {panelParts(rightsizing) && (

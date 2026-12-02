@@ -49,7 +49,7 @@ function DecisionsList({ decisions, dry }) {
     <div className="overflow-x-auto">
       <table className="text-[11px] tabular-nums">
         <thead>
-          <tr className="text-left text-pb-text2 dark:text-gray-500">
+          <tr className="text-left text-pb-text2 dark:text-pb-text3-dark">
             <th className="font-normal pr-3 pb-0.5">Guest</th>
             <th className="font-normal pr-3 pb-0.5">From → to</th>
             <th className="font-normal pr-3 pb-0.5">Result</th>
@@ -87,7 +87,7 @@ function ActivityLogList({ log }) {
           const ts = entry.timestamp ? new Date(entry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
           return (
             <div key={i} className="flex gap-2">
-              {ts && <span className="text-pb-text2 dark:text-gray-600 shrink-0">{ts}</span>}
+              {ts && <span className="text-pb-text2 dark:text-pb-text3-dark shrink-0">{ts}</span>}
               <span className={`uppercase shrink-0 ${colorFor(entry.level)}`}>{(entry.level || 'info').padEnd(5)}</span>
               <span className="text-pb-text dark:text-gray-300 break-words min-w-0">{entry.message || [entry.name, entry.reason].filter(Boolean).join(': ')}</span>
             </div>
@@ -160,7 +160,7 @@ export function GuestRows({ run, ctx = {}, headerChip = null }) {
           {r.why && <span className="text-pb-text2 dark:text-gray-400 min-w-0 break-words">{r.why}</span>}
         </li>
       ))}
-      {rows.length > shown.length && <li className="text-[11px] text-pb-text2 dark:text-gray-500">+{rows.length - shown.length} more in Details</li>}
+      {rows.length > shown.length && <li className="text-[11px] text-pb-text2 dark:text-pb-text3-dark">+{rows.length - shown.length} more in Details</li>}
     </ul>
   );
 }
@@ -172,7 +172,7 @@ export function GuestRows({ run, ctx = {}, headerChip = null }) {
  */
 export default function RunDetailBlock({ run, compact = false, ctx = {}, headerChip = null, showTime = true }) {
   const [showDetails, setShowDetails] = useState(!compact);
-  if (!run) return <div className="text-sm text-pb-text2 dark:text-gray-500 italic p-4">No run selected.</div>;
+  if (!run) return <div className="text-sm text-pb-text2 dark:text-pb-text3-dark italic p-4">No run selected.</div>;
   const dry = isDryRun(run);
   const meta = [
     showTime && run.timestamp && `${shortDateTime(run.timestamp)} (${agoText(run.timestamp)})`,

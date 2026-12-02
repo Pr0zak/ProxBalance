@@ -84,13 +84,13 @@ function memPercent(g) {
 /** Compact usage cell: thin bar (hidden on phones) + % + muted allocation. */
 function UsageCell({ pct, sub, title }) {
   const subEl = sub && (
-    <span className="text-pb-text2 dark:text-gray-500 hidden xl:inline whitespace-nowrap" title={title}>{sub}</span>
+    <span className="text-pb-text2 dark:text-pb-text3-dark hidden xl:inline whitespace-nowrap" title={title}>{sub}</span>
   );
   if (pct == null) {
     return (
       <div className="flex items-center gap-2">
         <span className="hidden sm:block w-12 shrink-0" />
-        <span className="w-9 text-right text-pb-text2 dark:text-gray-600">—</span>
+        <span className="w-9 text-right text-pb-text2 dark:text-pb-text3-dark">—</span>
         {subEl}
       </div>
     );
@@ -109,7 +109,7 @@ function UsageCell({ pct, sub, title }) {
 
 function TypeBadge({ type }) {
   return (
-    <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${
+    <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded ${
       guestTypeBadge(type === 'VM')
     }`}>{type}</span>
   );
@@ -136,7 +136,7 @@ function WorkloadBadge({ profile, running }) {
   if (!cls) return null;
   return (
     <span
-      className={`px-1.5 py-0.5 rounded text-[9px] font-semibold ${cls}`}
+      className={`px-1.5 py-0.5 rounded text-[11px] font-semibold ${cls}`}
       title={behaviorTitle(profile)}
     >
       {profile.behavior.charAt(0).toUpperCase() + profile.behavior.slice(1)}
@@ -157,7 +157,7 @@ const MATCH_RING = 'ring-1 ring-pb-accent dark:ring-pb-accent-dark';
 function PlainTag({ tag, matched }) {
   return (
     <span
-      className={`text-[10px] px-1.5 py-0.5 rounded whitespace-nowrap truncate max-w-[7rem] bg-slate-100 dark:bg-slate-700/40 text-slate-600 dark:text-slate-400 ${IPV4.test(tag) ? 'font-mono' : ''} ${matched ? MATCH_RING : ''}`}
+      className={`text-[11px] px-1.5 py-0.5 rounded whitespace-nowrap truncate max-w-[7rem] bg-slate-100 dark:bg-slate-700/40 text-slate-600 dark:text-slate-400 ${IPV4.test(tag) ? 'font-mono' : ''} ${matched ? MATCH_RING : ''}`}
       title={matched ? `${tag} — matches your search` : tag}
     >
       {tag}
@@ -186,7 +186,7 @@ function TagChips({ guest, canMigrate, handleRemoveTag, hits }) {
 
   // ProxBalance rule tags: coloured, removable. `tag` is the real Proxmox tag.
   const Chip = ({ tag, label, color }) => (
-    <span className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded font-medium whitespace-nowrap ${color} ${hitSet.has(tag) ? MATCH_RING : ''}`}>
+    <span className={`inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded font-medium whitespace-nowrap ${color} ${hitSet.has(tag) ? MATCH_RING : ''}`}>
       {label || tag}
       {canMigrate && handleRemoveTag && (
         <button
@@ -208,7 +208,7 @@ function TagChips({ guest, canMigrate, handleRemoveTag, hits }) {
       {exclude.map(tag => <Chip key={`e-${tag}`} tag={tag} color="bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300" />)}
       {shown.map(tag => <PlainTag key={`p-${tag}`} tag={tag} matched={hitSet.has(tag)} />)}
       {hidden.length > 0 && (
-        <span className="text-[10px] px-1 py-0.5 whitespace-nowrap text-pb-text2 dark:text-gray-500" title={hidden.join(', ')}>
+        <span className="text-[11px] px-1 py-0.5 whitespace-nowrap text-pb-text2 dark:text-pb-text3-dark" title={hidden.join(', ')}>
           +{hidden.length}
         </span>
       )}
@@ -262,11 +262,11 @@ function MiniBar({ label, pct, title }) {
   const clamped = has ? Math.max(0, Math.min(100, pct)) : 0;
   return (
     <div className="flex items-center gap-1.5 min-w-0" title={title}>
-      <span className="text-[10px] font-medium text-pb-text2 dark:text-gray-500 shrink-0">{label}</span>
+      <span className="text-[11px] font-medium text-pb-text2 dark:text-pb-text3-dark shrink-0">{label}</span>
       <div className={`${PROGRESS_BAR_BG} flex-1 min-w-[1.5rem]`}>
         {has && <div className={`h-full rounded-full ${metricColor(pct)}`} style={{ width: `${clamped > 0 ? Math.max(clamped, 3) : 0}%` }} />}
       </div>
-      <span className={`text-[11px] font-mono tabular-nums w-8 text-right shrink-0 ${has ? metricTextColor(pct) : 'text-pb-text2 dark:text-gray-600'}`}>
+      <span className={`text-[11px] font-mono tabular-nums w-8 text-right shrink-0 ${has ? metricTextColor(pct) : 'text-pb-text2 dark:text-pb-text3-dark'}`}>
         {has ? `${pct.toFixed(0)}%` : '—'}
       </span>
     </div>
@@ -308,7 +308,7 @@ function GuestCard({ g, verdict, hits, onOpen, canMigrate, setConfirmMigration }
             />
           </div>
         ) : (
-          <span className="flex-1 min-w-0 truncate text-xs text-pb-text2 dark:text-gray-500">
+          <span className="flex-1 min-w-0 truncate text-xs text-pb-text2 dark:text-pb-text3-dark">
             Powered off{g.cpu_cores || g.mem_max_gb ? ` · ${[g.cpu_cores && `${g.cpu_cores} vCPU`, g.mem_max_gb && formatMem(g.mem_max_gb)].filter(Boolean).join(' · ')}` : ''}
           </span>
         )}
@@ -500,13 +500,13 @@ export default function GuestsTable({
         className={`${FILTER_CHIP} ${isOn ? FILTER_CHIP_ACTIVE : FILTER_CHIP_INACTIVE} inline-flex items-center gap-1.5 ${!isOn && n === 0 ? 'opacity-40' : ''}`}
       >
         {option.label}
-        <span className={`tabular-nums text-[10px] ${isOn ? '' : 'text-pb-text2 dark:text-gray-500'}`}>{n}</span>
+        <span className={`tabular-nums text-[11px] ${isOn ? '' : 'text-pb-text2 dark:text-pb-text3-dark'}`}>{n}</span>
       </button>
     );
   };
 
   const narrowed = activeCount > 0 || !!q;
-  const sep = <span className="text-pb-text2/60 dark:text-gray-600" aria-hidden="true">·</span>;
+  const sep = <span className="text-pb-text2/60 dark:text-pb-text3-dark" aria-hidden="true">·</span>;
 
   return (
     <div>
@@ -580,7 +580,7 @@ export default function GuestsTable({
             </button>
           )}
           {narrowed && (
-            <span className="text-xs text-pb-text2 dark:text-gray-500 ml-auto tabular-nums whitespace-nowrap">
+            <span className="text-xs text-pb-text2 dark:text-pb-text3-dark ml-auto tabular-nums whitespace-nowrap">
               {sorted.length} of {scoped.length}
             </span>
           )}
@@ -595,7 +595,7 @@ export default function GuestsTable({
         <div className="flex flex-wrap items-start gap-x-5 gap-y-2 mb-2">
           {chipFacets.map(f => (
             <div key={f.id} className="flex flex-wrap items-center gap-1.5 max-w-full">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-pb-text2 dark:text-gray-500 mr-0.5">{f.label}</span>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-pb-text2 dark:text-pb-text3-dark mr-0.5">{f.label}</span>
               {f.options.map(o => <FacetChip key={o.value} facetId={f.id} option={o} />)}
             </div>
           ))}
@@ -603,7 +603,7 @@ export default function GuestsTable({
 
         {/* Balancer verdict strip — counts per verdict; click to filter */}
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mb-3 text-xs">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-pb-text2 dark:text-gray-500 mr-0.5">Can ProxBalance move it?</span>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-pb-text2 dark:text-pb-text3-dark mr-0.5">Can ProxBalance move it?</span>
           {balancerFacet.options.map(o => {
             const k = o.value;
             const isOn = selected.balancer.includes(k);
@@ -746,7 +746,7 @@ export default function GuestsTable({
       </div>
 
       {sorted.length === 0 && (
-        <div className="text-center py-6 text-pb-text2 dark:text-gray-500 text-sm">
+        <div className="text-center py-6 text-pb-text2 dark:text-pb-text3-dark text-sm">
           No {showStopped ? '' : 'running '}guests match your filters.{' '}
           {narrowed && (
             <button type="button" onClick={clearFilters} className="underline hover:text-pb-text dark:hover:text-gray-200">
@@ -757,7 +757,7 @@ export default function GuestsTable({
       )}
 
       {hiddenStoppedHits > 0 && (
-        <div className="text-center pt-2 text-xs text-pb-text2 dark:text-gray-500">
+        <div className="text-center pt-2 text-xs text-pb-text2 dark:text-pb-text3-dark">
           {hiddenStoppedHits} stopped guest{hiddenStoppedHits !== 1 ? 's' : ''} also match{hiddenStoppedHits === 1 ? 'es' : ''}.{' '}
           <button type="button" onClick={() => setShowStopped(true)} className="underline hover:text-pb-text dark:hover:text-gray-200">
             Show stopped

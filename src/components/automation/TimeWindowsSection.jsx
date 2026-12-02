@@ -15,8 +15,8 @@ function WindowTypeButtons({ currentType, onSelect }) {
         onClick={() => onSelect('migration')}
         className={`px-3 py-2 rounded text-sm font-semibold flex items-center gap-1 ${
           currentType === 'migration'
-            ? 'bg-green-600 text-white'
-            : 'bg-gray-600 text-pb-text dark:text-gray-300'
+            ? 'bg-green-700 text-white'
+            : 'bg-pb-surface2 dark:bg-gray-600 text-pb-text dark:text-gray-300 border border-pb-border dark:border-transparent'
         }`}
       >
         <Calendar size={14} />
@@ -27,7 +27,7 @@ function WindowTypeButtons({ currentType, onSelect }) {
         className={`px-3 py-2 rounded text-sm font-semibold flex items-center gap-1 ${
           currentType === 'blackout'
             ? 'bg-red-600 text-white'
-            : 'bg-gray-600 text-pb-text dark:text-gray-300'
+            : 'bg-pb-surface2 dark:bg-gray-600 text-pb-text dark:text-gray-300 border border-pb-border dark:border-transparent'
         }`}
       >
         <Moon size={14} />
@@ -125,7 +125,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
               return (
                 <div className={EMPTY_STATE + ' mb-3'}>
                   <div className="p-4 bg-gradient-to-br from-gray-700/50 to-gray-800/50 rounded-2xl mb-4">
-                    <Clock size={32} className="text-pb-text2 dark:text-gray-500" />
+                    <Clock size={32} className="text-pb-text2 dark:text-pb-text3-dark" />
                   </div>
                   <p className="text-sm font-medium text-pb-text dark:text-gray-300 mb-1">No time windows configured</p>
                   <p className="text-xs text-pb-text2 dark:text-gray-400 max-w-xs">Add migration or blackout windows to control when automated migrations can run.</p>
@@ -390,8 +390,8 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                           {/* Window Info: badge + name on one line, schedule below */}
                           <div className="flex-1 min-w-0">
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                              <span className={`px-1.5 py-0.5 rounded text-[10px] sm:text-xs font-semibold tracking-wide ${
-                                isMigration ? 'bg-green-600 text-white' : 'bg-red-600 text-white'
+                              <span className={`px-1.5 py-0.5 rounded text-[11px] sm:text-xs font-semibold tracking-wide ${
+                                isMigration ? 'bg-green-700 text-white' : 'bg-red-600 text-white'
                               }`}>
                                 {isMigration ? 'MIGRATION' : 'BLACKOUT'}
                               </span>
@@ -448,7 +448,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                                 setConfirmRemoveWindow({ id: windowId, type: isMigration ? 'migration' : 'blackout' });
                               }
                             }}
-                            className={`${TAP_TARGET} shrink-0 px-2 py-1 text-pb-text dark:text-white rounded text-sm flex items-center justify-center gap-1 ${
+                            className={`${TAP_TARGET} shrink-0 px-2 py-1 text-white rounded text-sm flex items-center justify-center gap-1 ${
                               confirmRemoveWindow?.id === `${isMigration ? 'migration' : 'blackout'}-${window.originalIndex}`
                                 ? 'bg-orange-600 hover:bg-orange-700'
                                 : 'bg-red-600 hover:bg-red-700'
@@ -695,7 +695,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                       setNewWindowData({ name: '', type: 'migration', days: [], start_time: '00:00', end_time: '00:00' });
                       setShowTimeWindowForm(false);
                     }}
-                    className="px-4 py-2 bg-gray-600 hover:bg-gray-500 text-pb-text dark:text-gray-200 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5"
+                    className={BTN_SECONDARY}
                   >
                     <X size={14} />
                     Cancel

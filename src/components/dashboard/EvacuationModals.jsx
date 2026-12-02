@@ -347,7 +347,7 @@ export default function EvacuationModals({
                               {item.storage_volumes.join(', ')}
                             </span>
                           ) : (
-                            <span className="text-xs text-pb-text2 dark:text-gray-500 italic">none</span>
+                            <span className="text-xs text-pb-text2 dark:text-pb-text3-dark italic">none</span>
                           )}
                         </td>
                         <td className="px-4 py-3">
@@ -371,7 +371,7 @@ export default function EvacuationModals({
                         </td>
                         <td className="px-4 py-3">
                           {item.skipped ? (
-                            <span className="text-xs text-pb-text2 dark:text-gray-500 italic">N/A</span>
+                            <span className="text-xs text-pb-text2 dark:text-pb-text3-dark italic">N/A</span>
                           ) : actionSelect(item)}
                         </td>
                       </tr>

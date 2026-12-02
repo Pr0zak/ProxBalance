@@ -52,7 +52,7 @@ function BigNumber({ value, tone = 'none', sub, size = 64 }) {
   return (
     <div className="flex flex-col items-center justify-center leading-none" style={{ width: size, height: size }}>
       <span className={`text-2xl font-bold tabular-nums ${color}`}>{value}</span>
-      {sub && <span className={`text-[10px] mt-1 ${TEXT.muted}`}>{sub}</span>}
+      {sub && <span className={`text-[11px] mt-1 ${TEXT.muted}`}>{sub}</span>}
     </div>
   );
 }
@@ -138,7 +138,7 @@ function AttentionWidget({ ctx }) {
               <li key={n.id}>
                 <a href={n.href} className={`flex items-center gap-2.5 text-sm rounded-md -mx-1.5 px-1.5 py-1 hover:bg-slate-100 dark:hover:bg-slate-700/40 border-l-4 ${n.tone === 'bad' ? 'border-red-500' : 'border-amber-500'} ${TAP_TARGET}`}>
                   <span className="min-w-0 flex-1 text-pb-text dark:text-gray-200">{n.text}</span>
-                  <ChevronRight size={14} className="shrink-0 text-pb-text3 dark:text-gray-500" />
+                  <ChevronRight size={14} className="shrink-0 text-pb-text3 dark:text-pb-text3-dark" />
                 </a>
               </li>
             ))}
@@ -176,7 +176,7 @@ function NodeTile({ r, node, ctx }) {
         <div>
           <Spark height={36} label={`${r.name}, last 24 hours`}
             series={[{ values: mem, tone: 'mem', area: 'fill-violet-500/15' }, { values: cpu, tone: 'cpu' }]} />
-          <div className={`flex justify-between text-[10px] ${TEXT.muted}`}><span>24 h ago</span><span>now</span></div>
+          <div className={`flex justify-between text-[11px] ${TEXT.muted}`}><span>24 h ago</span><span>now</span></div>
         </div>
       )}
     </a>
@@ -302,7 +302,7 @@ function ForecastLine({ forecast, metric, height = 72 }) {
         <polyline points={line(hist)} fill="none" strokeWidth="1.5" vectorEffect="non-scaling-stroke" className={STROKE[tone]} />
         {proj.length > 1 && <polyline points={line(proj)} fill="none" strokeWidth="1.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" className={STROKE[tone]} />}
       </svg>
-      <div className={`relative h-3.5 text-[10px] tabular-nums ${TEXT.muted}`}>
+      <div className={`relative h-3.5 text-[11px] tabular-nums ${TEXT.muted}`}>
         <span className="absolute left-0">{Math.round(-x0)} d ago</span>
         <span className="absolute -translate-x-1/2" style={{ left: `${X(0)}%` }}>now</span>
         <span className="absolute right-0">+{Math.round(x1)} d</span>
@@ -447,7 +447,7 @@ function DayTrack({ events, nowMs }) {
     <div className="relative h-8" role="img" aria-label={`${events.length} events in the last 24 hours`}>
       <div className="absolute left-0 right-0 top-3 h-1.5 rounded-full bg-slate-100 dark:bg-slate-700/60" />
       {[0, 0.25, 0.5, 0.75, 1].map(f => (
-        <span key={f} className={`absolute top-5 text-[10px] tabular-nums ${TEXT.muted} ${f === 0 ? '' : f === 1 ? '-translate-x-full' : '-translate-x-1/2'}`}
+        <span key={f} className={`absolute top-5 text-[11px] tabular-nums ${TEXT.muted} ${f === 0 ? '' : f === 1 ? '-translate-x-full' : '-translate-x-1/2'}`}
           style={{ left: `${f * 100}%` }}>{f === 1 ? 'now' : `-${Math.round((1 - f) * 24)} h`}</span>
       ))}
       {events.map((e, i) => (

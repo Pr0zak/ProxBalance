@@ -56,8 +56,8 @@ export default function SkippedGuests({
                   className="inline-flex items-baseline gap-1 px-2 py-0.5 rounded-md bg-pb-surface2 dark:bg-slate-800/70 border border-pb-border dark:border-slate-700 text-xs cursor-help"
                 >
                   <span className="text-pb-text dark:text-gray-200">{g.name}</span>
-                  <span className="text-pb-text3 dark:text-gray-500 tabular-nums">{g.vmid}</span>
-                  <span className="text-pb-text3 dark:text-gray-500">· {g.node}</span>
+                  <span className="text-pb-text3 dark:text-pb-text3-dark tabular-nums">{g.vmid}</span>
+                  <span className="text-pb-text3 dark:text-pb-text3-dark">· {g.node}</span>
                   {g.score_improvement !== undefined && (
                     <span className="text-yellow-600 dark:text-yellow-400 tabular-nums">
                       +{g.score_improvement}/{penaltyConfig?.min_score_improvement || 15} pts

@@ -73,7 +73,7 @@ function SurvivorRow({ n, ceiling }) {
       </div>
       <span className="tabular-nums text-right whitespace-nowrap">
         <span className="text-pb-text2 dark:text-gray-400">{Math.round(bar.before)}%</span>
-        <ArrowRight size={10} className="inline mx-0.5 text-pb-text3 dark:text-gray-500" />
+        <ArrowRight size={10} className="inline mx-0.5 text-pb-text3 dark:text-pb-text3-dark" />
         <span className={`font-semibold ${hot ? 'text-amber-700 dark:text-amber-300' : 'text-pb-text dark:text-gray-100'}`}>{Math.round(bar.after)}%</span>
       </span>
       <span className="col-start-2 col-span-2 sm:col-start-auto sm:col-span-1 tabular-nums text-pb-text2 dark:text-gray-400 sm:text-right whitespace-nowrap">
@@ -92,7 +92,7 @@ function GuestList({ title, items, render, tone = 'gray', defaultOpen = false })
   return (
     <div className="border-t border-pb-border dark:border-slate-700/70 pt-2">
       <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} className="w-full flex items-center gap-2 text-left text-xs font-semibold text-pb-text dark:text-gray-200">
-        <ChevronDown size={14} className={`shrink-0 text-pb-text3 dark:text-gray-500 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown size={14} className={`shrink-0 text-pb-text3 dark:text-pb-text3-dark transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
         <span className="flex-1">{title}</span>
         <span className={`${statusBadge(tone)} !px-2 !py-0`}>{items.length}</span>
       </button>
@@ -103,7 +103,7 @@ function GuestList({ title, items, render, tone = 'gray', defaultOpen = false })
 
 const GuestName = ({ g }) => (
   <span className="min-w-0 truncate text-pb-text dark:text-gray-200">
-    {g.name} <span className="text-pb-text3 dark:text-gray-500">{g.type} {g.vmid}</span>
+    {g.name} <span className="text-pb-text3 dark:text-pb-text3-dark">{g.type} {g.vmid}</span>
   </span>
 );
 

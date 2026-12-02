@@ -108,7 +108,7 @@ export const BTN_DANGER =
 
 /** Add to small controls (segmented buttons, inline actions) so they are at
  *  least 40 px tall on phones; desktop keeps the compact size. */
-export const TAP_TARGET = 'min-h-[40px] sm:min-h-0';
+export const TAP_TARGET = 'min-h-[44px] sm:min-h-0';
 
 export const BTN_ICON =
   'inline-flex items-center justify-center p-2 rounded-lg bg-white dark:bg-transparent hover:bg-slate-100 dark:hover:bg-pb-hover-dark border border-slate-200 dark:border-pb-border-dark text-slate-600 dark:text-pb-text2-dark hover:text-slate-900 dark:hover:text-pb-text-dark transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-pb-accent/30';
@@ -281,7 +281,7 @@ export const headroomTextColor = (r) => ({
   crit: 'text-red-600 dark:text-red-400',
   warn: 'text-amber-600 dark:text-amber-400',
   ok: 'text-pb-text dark:text-pb-text-dark',
-}[headroomLevel(r)] || 'text-pb-text2 dark:text-gray-500');
+}[headroomLevel(r)] || 'text-pb-text2 dark:text-pb-text3-dark');
 
 /** statusBadge() colour key for a headroom value. */
 export const headroomBadge = (r) => ({ crit: 'red', warn: 'yellow', ok: 'gray' }[headroomLevel(r)] || 'gray');
@@ -294,7 +294,7 @@ export const levelTextColor = (level) => ({
   crit: 'text-red-600 dark:text-red-400',
   warn: 'text-amber-600 dark:text-amber-400',
   ok: 'text-pb-text dark:text-pb-text-dark',
-}[level] || 'text-pb-text2 dark:text-gray-500');
+}[level] || 'text-pb-text2 dark:text-pb-text3-dark');
 
 /** Tailwind background classes for a level's status dot. */
 export const levelDotColor = (level) => ({

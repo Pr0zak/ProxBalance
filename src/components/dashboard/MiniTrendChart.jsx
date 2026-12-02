@@ -27,7 +27,7 @@ export default function MiniTrendChart({ points = [], series = [], height = 90, 
   }
 
   if (data.length < 2) {
-    return <div className="text-xs text-pb-text2 dark:text-gray-500 italic py-6 text-center">Not enough history for this period yet</div>;
+    return <div className="text-xs text-pb-text2 dark:text-pb-text3-dark italic py-6 text-center">Not enough history for this period yet</div>;
   }
 
   const peak = Math.max(0, ...data.flatMap(p => series.map(s => (typeof p[s.key] === 'number' ? p[s.key] : 0))));
@@ -67,7 +67,7 @@ export default function MiniTrendChart({ points = [], series = [], height = 90, 
           <polyline key={`${s.key}-${i}`} points={r.join(' ')} fill="none" stroke={s.color} strokeWidth="1.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         )))}
       </svg>
-      <div className="flex justify-between text-[10px] text-pb-text3 dark:text-gray-500 tabular-nums">
+      <div className="flex justify-between text-[11px] text-pb-text3 dark:text-pb-text3-dark tabular-nums">
         <span>{startLabel}</span>
         {top !== 100 && <span>max {top}{unit}</span>}
         <span>now</span>

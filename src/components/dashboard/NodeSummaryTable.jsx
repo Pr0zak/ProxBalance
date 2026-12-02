@@ -34,7 +34,7 @@ function MetricBar({ pct, detail, title }) {
         <span className={`text-xs font-mono tabular-nums ${metricTextColor(clampedPct)}`}>
           {Math.round(clampedPct)}%
         </span>
-        {detail && <span className="text-[10px] text-pb-text2 dark:text-gray-500 ml-1 hidden xl:inline">{detail}</span>}
+        {detail && <span className="text-[11px] text-pb-text2 dark:text-pb-text3-dark ml-1 hidden xl:inline">{detail}</span>}
       </div>
       <div className={PROGRESS_BAR_BG}>
         <div
@@ -64,8 +64,8 @@ function CpuBar({ pct, anchored, anchoredGuests, detail, nodeName }) {
       <div className="flex items-center justify-between mb-0.5">
         <span className={`text-xs font-mono tabular-nums ${metricTextColor(total)}`}>{Math.round(total)}%</span>
         {fixed >= 0.5
-          ? <span className="text-[10px] text-pb-text2 dark:text-gray-500 ml-1 hidden xl:inline tabular-nums">{Math.round(fixed)}% fixed</span>
-          : detail && <span className="text-[10px] text-pb-text2 dark:text-gray-500 ml-1 hidden xl:inline">{detail}</span>}
+          ? <span className="text-[11px] text-pb-text2 dark:text-pb-text3-dark ml-1 hidden xl:inline tabular-nums">{Math.round(fixed)}% fixed</span>
+          : detail && <span className="text-[11px] text-pb-text2 dark:text-pb-text3-dark ml-1 hidden xl:inline">{detail}</span>}
       </div>
       <div className={`${PROGRESS_BAR_BG} flex`}>
         {fixed > 0 && (
@@ -137,7 +137,7 @@ function CpuSparkline({ trendData, nodeName }) {
           </>
         )}
       </svg>
-      <span className="text-[10px] tabular-nums text-pb-text2 dark:text-gray-500 w-14 leading-tight">
+      <span className="text-[11px] tabular-nums text-pb-text2 dark:text-pb-text3-dark w-14 leading-tight">
         {h ? <>{fmt(h.time)}<br /><span className="text-pb-text dark:text-gray-300">{Math.round(h.cpu)}%</span></> : <>peak<br /><span className="text-pb-text dark:text-gray-300">{Math.round(max)}%</span></>}
       </span>
     </div>
@@ -190,7 +190,7 @@ function IOWaitCell({ pct, avg, exempt, exemptGuests, ioPressure }) {
       </span>
       {exempt && (
         <span
-          className="text-[9px] font-semibold px-1 rounded bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300"
+          className="text-[11px] font-semibold px-1 rounded bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300"
           title={`Not counted against this node: the IOWait comes from ${who}, which has its own disks.`}
         >exempt</span>
       )}
@@ -267,7 +267,7 @@ function TagChips({ guest, canMigrate, handleRemoveTag }) {
   if (!hasIgnore && !hasAutoMigrate && exclude.length === 0 && affinity.length === 0) return null;
 
   const Chip = ({ label, color, onRemove }) => (
-    <span className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded font-medium ${color}`}>
+    <span className={`inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded font-medium ${color}`}>
       {label}
       {canMigrate && onRemove && (
         <button
@@ -311,7 +311,7 @@ function WorkloadBadge({ profile, running }) {
   if (!cls) return null;
   return (
     <span
-      className={`px-1.5 py-0.5 rounded text-[9px] font-semibold ${cls}`}
+      className={`px-1.5 py-0.5 rounded text-[11px] font-semibold ${cls}`}
       title={`${profile.behavior} workload (${profile.confidence} confidence, ${profile.data_points} samples)`}
     >
       {profile.behavior.charAt(0).toUpperCase() + profile.behavior.slice(1)}
@@ -361,7 +361,7 @@ function ShareCell({ pct, label, title }) {
 
 function TypeBadge({ type }) {
   return (
-    <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded justify-self-start ${
+    <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded justify-self-start ${
       type === 'VM'
         ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800/30'
         : 'bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 border border-orange-200 dark:border-orange-800/30'
@@ -409,7 +409,7 @@ function GuestList({
   }, [guests, sortKey, nodeCores, nodeMemGB]);
 
   if (!guests || guests.length === 0) {
-    return <div className="text-xs text-pb-text2 dark:text-gray-600 italic px-3 py-2">No guests on this node</div>;
+    return <div className="text-xs text-pb-text2 dark:text-pb-text3-dark italic px-3 py-2">No guests on this node</div>;
   }
 
   const stoppedOpen = showStopped || forceShowStopped;
@@ -421,7 +421,7 @@ function GuestList({
       <div className="flex items-center gap-1.5 min-w-0 md:flex-wrap">
         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${g.status === 'running' ? 'bg-green-400' : 'bg-gray-500'}`} />
         <span className="text-sm text-pb-text dark:text-gray-200 truncate min-w-0 max-w-[14rem]">{g.name || `guest-${g.vmid}`}</span>
-        <span className="text-[10px] text-pb-text2 dark:text-gray-500 tabular-nums shrink-0">{g.vmid}</span>
+        <span className="text-[11px] text-pb-text2 dark:text-pb-text3-dark tabular-nums shrink-0">{g.vmid}</span>
         <span className="hidden md:inline-flex shrink-0"><TypeBadge type={g.type} /></span>
         <span className="hidden md:inline-flex"><WorkloadBadge profile={guestProfiles?.[String(g.vmid)]} running={g.status === 'running'} /></span>
         {rec && (
@@ -430,7 +430,7 @@ function GuestList({
             onClick={(e) => { e.stopPropagation(); if (clickable) setConfirmMigration(rec); }}
             disabled={!clickable}
             title={recBadgeTooltip(rec)}
-            className={`text-[10px] px-1.5 py-0.5 rounded bg-orange-50 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800/40 ${clickable ? 'hover:bg-orange-100 dark:hover:bg-orange-800/60 cursor-pointer' : 'cursor-default'}`}
+            className={`text-[11px] px-1.5 py-0.5 rounded bg-orange-50 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800/40 ${clickable ? 'hover:bg-orange-100 dark:hover:bg-orange-800/60 cursor-pointer' : 'cursor-default'}`}
           >
             ↗ {rec.target_node}
           </button>
@@ -461,7 +461,7 @@ function GuestList({
     <div className="border-l border-pb-border dark:border-slate-700/40 ml-2">
       {/* Caption: what the running guests add up to on this node */}
       <div
-        className="px-3 pt-1 pb-1.5 text-[11px] text-pb-text2 dark:text-gray-500 tabular-nums"
+        className="px-3 pt-1 pb-1.5 text-[11px] text-pb-text2 dark:text-pb-text3-dark tabular-nums"
         title={running.length > 0 && nodeCores > 0 ? `What the running guests use together, as a share of ${node?.name || 'the node'}` : undefined}
       >
         {running.length} running{stopped.length > 0 && ` · ${stopped.length} stopped`}
@@ -472,7 +472,7 @@ function GuestList({
       </div>
 
       {/* Sortable column header */}
-      <div className={`${GUEST_GRID} px-3 pb-1 text-[10px] uppercase tracking-wider text-pb-text2 dark:text-gray-500 select-none`}>
+      <div className={`${GUEST_GRID} px-3 pb-1 text-[11px] uppercase tracking-wider text-pb-text2 dark:text-pb-text3-dark select-none`}>
         <span>Guest <span className="normal-case tracking-normal">· sorted by {(GUEST_SORTS.find(s => s.id === sortKey) || GUEST_SORTS[0]).label.toLowerCase()}</span></span>
         {GUEST_SORTS.map(s => (
           <button
@@ -502,13 +502,13 @@ function GuestList({
             title={`${formatMem(g.mem_used_gb)} in use of ${formatMem(g.mem_max_gb)} allocated · ${memShare.toFixed(1)}% of the node's RAM`}
           />
           <span
-            className={`hidden md:block text-xs tabular-nums ${disk > 0 ? 'text-pb-text dark:text-gray-300' : 'text-pb-text2 dark:text-gray-600'}`}
+            className={`hidden md:block text-xs tabular-nums ${disk > 0 ? 'text-pb-text dark:text-gray-300' : 'text-pb-text2 dark:text-pb-text3-dark'}`}
             title={`Read ${formatRate(g.disk_read_bps)} · Write ${formatRate(g.disk_write_bps)}`}
           >
             {formatRate(disk)}
           </span>
           <span
-            className={`hidden md:block text-xs tabular-nums ${net > 0 ? 'text-pb-text dark:text-gray-300' : 'text-pb-text2 dark:text-gray-600'}`}
+            className={`hidden md:block text-xs tabular-nums ${net > 0 ? 'text-pb-text dark:text-gray-300' : 'text-pb-text2 dark:text-pb-text3-dark'}`}
             title={`In ${formatRate(g.net_in_bps)} · Out ${formatRate(g.net_out_bps)}`}
           >
             {formatRate(net)}
@@ -522,12 +522,12 @@ function GuestList({
             type="button"
             onClick={(e) => { e.stopPropagation(); setShowStopped(v => !v); }}
             disabled={forceShowStopped}
-            className="w-full flex items-center gap-1.5 px-3 py-1.5 mt-0.5 text-xs text-pb-text2 dark:text-gray-500 hover:text-pb-text dark:hover:text-gray-300 text-left disabled:cursor-default"
+            className="w-full flex items-center gap-1.5 px-3 py-1.5 mt-0.5 text-xs text-pb-text2 dark:text-pb-text3-dark hover:text-pb-text dark:hover:text-gray-300 text-left disabled:cursor-default"
           >
             <ChevronDown size={12} className={`transition-transform duration-200 ${stoppedOpen ? '' : '-rotate-90'}`} />
             {stopped.length} stopped guest{stopped.length !== 1 ? 's' : ''}
             {!stoppedOpen && (
-              <span className="truncate text-pb-text2/80 dark:text-gray-600">
+              <span className="truncate text-pb-text2/80 dark:text-pb-text3-dark">
                 — {stopped.slice(0, 4).map(r => r.g.name || r.g.vmid).join(', ')}{stopped.length > 4 ? ` +${stopped.length - 4}` : ''}
               </span>
             )}
@@ -535,7 +535,7 @@ function GuestList({
           {stoppedOpen && stopped.map(({ g }) => (
             <div key={g.vmid} onClick={(e) => { e.stopPropagation(); onGuestClick?.(g); }} className={`${rowClass(g)} opacity-70`}>
               {renderName(g)}
-              <span className="col-span-2 md:col-span-4 text-xs text-pb-text2 dark:text-gray-500">
+              <span className="col-span-2 md:col-span-4 text-xs text-pb-text2 dark:text-pb-text3-dark">
                 stopped<span className="hidden md:inline"> · {formatMem(g.mem_max_gb)} allocated when started</span>
               </span>
             </div>
@@ -718,9 +718,9 @@ export default function NodeSummaryTable({
                 <span className="font-medium text-pb-text dark:text-gray-200">{node.name}</span>
                 {node.online ? (
                   <>
-                    <span className="text-pb-text2 dark:text-gray-500">CPU</span>
+                    <span className="text-pb-text2 dark:text-pb-text3-dark">CPU</span>
                     <span className={`tabular-nums ${metricTextColor(node.cpuPct)}`}>{Math.round(node.cpuPct)}%</span>
-                    <span className="text-pb-text2 dark:text-gray-500">Mem</span>
+                    <span className="text-pb-text2 dark:text-pb-text3-dark">Mem</span>
                     <span className={`tabular-nums ${metricTextColor(node.memPct)}`}>{Math.round(node.memPct)}%</span>
                     {node.score != null && (
                       <span className={`font-bold tabular-nums ${scoreColor(node.score)}`} title={HEADROOM_HINT}>
@@ -776,7 +776,7 @@ export default function NodeSummaryTable({
                           >
                             <ChevronDown
                               size={14}
-                              className={`text-pb-text2 dark:text-gray-500 transition-transform duration-200 ${isExpanded ? '' : '-rotate-90'}`}
+                              className={`text-pb-text2 dark:text-pb-text3-dark transition-transform duration-200 ${isExpanded ? '' : '-rotate-90'}`}
                             />
                           </button>
                         </td>
@@ -815,7 +815,7 @@ export default function NodeSummaryTable({
                           {node.disk ? (
                             <MetricBar pct={node.disk.pct} detail={node.disk.name} title={node.disk.title} />
                           ) : (
-                            <span className="text-xs text-pb-text2 dark:text-gray-500" title="This node has no local storage pool; only shared storage">shared only</span>
+                            <span className="text-xs text-pb-text2 dark:text-pb-text3-dark" title="This node has no local storage pool; only shared storage">shared only</span>
                           )}
                         </td>
                         <td className="px-2 py-3 md:p-3">
@@ -824,7 +824,7 @@ export default function NodeSummaryTable({
                               {Math.round(node.score)}
                             </span>
                           ) : (
-                            <span className="text-xs text-pb-text2 dark:text-gray-600">—</span>
+                            <span className="text-xs text-pb-text2 dark:text-pb-text3-dark">—</span>
                           )}
                         </td>
                         <td className="p-3 hidden md:table-cell text-xs text-pb-text2 dark:text-gray-400 tabular-nums text-center">{node.vms}</td>
@@ -859,7 +859,7 @@ export default function NodeSummaryTable({
           </div>
           <NodeRoleLegend roles={roles} className="pt-2" />
           {nodes.some(n => (n.raw.anchored_cpu || 0) >= 0.5) && (
-            <div className="flex items-center gap-1.5 pt-2 text-[11px] text-pb-text2 dark:text-gray-500">
+            <div className="flex items-center gap-1.5 pt-2 text-[11px] text-pb-text2 dark:text-pb-text3-dark">
               <span className="inline-block w-4 h-1.5 rounded-full bg-slate-400 dark:bg-slate-500" style={{ backgroundImage: HATCH }} />
               <MoreInfo as="span" detail="Guests ProxBalance won't move: ignored ones, or ones tied to the host's hardware (passthrough or local-only disks). On desktop, hover a bar for their names.">
                 CPU of guests that stay put

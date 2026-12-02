@@ -25,14 +25,14 @@ function Row({ g }) {
     <li className="py-2 flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-4 text-sm">
       <div className="sm:w-56 shrink-0 min-w-0 truncate">
         <span className="font-medium text-pb-text dark:text-white">{g.name}</span>
-        <span className="text-pb-text3 dark:text-gray-500"> · {g.node || '—'}</span>
-        {g.ignored && <span className="text-pb-text3 dark:text-gray-500" title="Tagged ignore: ProxBalance won't migrate it, but the sizing hint still applies"> · ignore</span>}
+        <span className="text-pb-text3 dark:text-pb-text3-dark"> · {g.node || '—'}</span>
+        {g.ignored && <span className="text-pb-text3 dark:text-pb-text3-dark" title="Tagged ignore: ProxBalance won't migrate it, but the sizing hint still applies"> · ignore</span>}
       </div>
       <div className="min-w-0 text-pb-text2 dark:text-gray-300 tabular-nums">
         {g.hints.map((h, i) => (
           // One hint per line on phones; side by side, never broken inside, from sm up.
-          <span key={i} className={`block sm:inline sm:whitespace-nowrap ${h.kind === 'stopped' ? 'text-pb-text3 dark:text-gray-500' : ''}`}>
-            {i > 0 && <span className="hidden sm:inline text-pb-text3 dark:text-gray-500"> · </span>}
+          <span key={i} className={`block sm:inline sm:whitespace-nowrap ${h.kind === 'stopped' ? 'text-pb-text3 dark:text-pb-text3-dark' : ''}`}>
+            {i > 0 && <span className="hidden sm:inline text-pb-text3 dark:text-pb-text3-dark"> · </span>}
             {hintText(h)}
           </span>
         ))}
@@ -94,7 +94,7 @@ export default function Rightsizing({ state }) {
           </button>
           {showCts && (
             <>
-              <p className="text-xs text-pb-text3 dark:text-gray-500 mt-1">
+              <p className="text-xs text-pb-text3 dark:text-pb-text3-dark mt-1">
                 Container limits aren't reserved on the host; lowering them mostly matters for overcommit accounting.
               </p>
               <Rows rows={cts} />
@@ -104,7 +104,7 @@ export default function Rightsizing({ state }) {
       )}
 
       {short > 0 && (
-        <p className="mt-2 text-xs text-pb-text3 dark:text-gray-500">
+        <p className="mt-2 text-xs text-pb-text3 dark:text-pb-text3-dark">
           {short} guest{short === 1 ? ' has' : 's have'} under {data.min_history_days || 3} days of history and {short === 1 ? 'is' : 'are'} left out.
         </p>
       )}

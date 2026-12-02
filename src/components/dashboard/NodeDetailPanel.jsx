@@ -75,7 +75,7 @@ function LoadRow({ label, sub, now, avg24, avg7, peak, anchored = 0 }) {
     <div className="grid grid-cols-[4.5rem_1fr_3.5rem] items-center gap-x-3 gap-y-0.5">
       <div className="min-w-0 row-span-2 self-start">
         <div className="text-xs font-semibold text-pb-text dark:text-white">{label}</div>
-        {sub && <div className="text-[10px] text-pb-text2 dark:text-gray-500 truncate">{sub}</div>}
+        {sub && <div className="text-[11px] text-pb-text2 dark:text-pb-text3-dark truncate">{sub}</div>}
       </div>
       <div className={`${PROGRESS_BAR_BG} flex overflow-hidden`}>
         {a > 0 && <div className="h-full" style={{ width: `${a}%`, ...HATCH }} />}
@@ -338,8 +338,8 @@ export default function NodeDetailPanel({
       </div>
       {score && (
         <div className="shrink-0 text-right leading-tight px-1" title="Headroom: 0–100, how much room this node has to take on guests (higher = more room)">
-          <div className={`text-2xl font-bold tabular-nums ${unscored ? 'text-pb-text2 dark:text-gray-500' : headroomTone(score.suitability_rating)}`}>{unscored ? '—' : Math.round(score.suitability_rating)}</div>
-          <div className="text-[9px] uppercase tracking-wide text-pb-text2 dark:text-gray-500">Headroom</div>
+          <div className={`text-2xl font-bold tabular-nums ${unscored ? 'text-pb-text2 dark:text-pb-text3-dark' : headroomTone(score.suitability_rating)}`}>{unscored ? '—' : Math.round(score.suitability_rating)}</div>
+          <div className="text-[11px] uppercase tracking-wide text-pb-text2 dark:text-pb-text3-dark">Headroom</div>
         </div>
       )}
       {nodeNames.length > 1 && (
@@ -424,9 +424,9 @@ export default function NodeDetailPanel({
         className="w-full flex items-center gap-2 py-2 text-left text-[13px] border-b border-pb-border dark:border-slate-700/70 last:border-b-0 hover:bg-pb-surface2 dark:hover:bg-slate-800/60 -mx-1 px-1 rounded transition-colors"
         title={mob.detail}
       >
-        <span className={`shrink-0 w-6 text-[10px] font-bold ${isVM ? 'text-purple-600 dark:text-purple-300' : 'text-emerald-600 dark:text-emerald-300'}`}>{isVM ? 'VM' : 'CT'}</span>
+        <span className={`shrink-0 w-6 text-[11px] font-bold ${isVM ? 'text-purple-600 dark:text-purple-300' : 'text-emerald-600 dark:text-emerald-300'}`}>{isVM ? 'VM' : 'CT'}</span>
         <span className="min-w-0 flex-1 truncate text-pb-text dark:text-gray-200">
-          {g.name || `Guest ${g.vmid}`} <span className="text-pb-text3 dark:text-gray-500 text-[11px]">{g.vmid}</span>
+          {g.name || `Guest ${g.vmid}`} <span className="text-pb-text3 dark:text-pb-text3-dark text-[11px]">{g.vmid}</span>
         </span>
         {isRunning && <span className="shrink-0 tabular-nums text-pb-text dark:text-gray-200" title={`Share of ${node.name}'s CPU, last hour`}>{share.toFixed(0)}%</span>}
         <span className={`shrink-0 w-20 text-right text-[11px] font-medium ${MOBILITY_TEXT[mob.color] || MOBILITY_TEXT.gray}`}>{mob.label}</span>

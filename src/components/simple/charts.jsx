@@ -68,7 +68,7 @@ export function Ring({ value, max = 100, tone = 'ok', size = 64, stroke = 7, cen
         <span className={`font-bold tabular-nums text-pb-text dark:text-gray-100 ${size >= 72 ? 'text-lg' : 'text-sm'}`}>
           {center ?? (has ? `${Math.round(value)}%` : '—')}
         </span>
-        {sub && <span className="text-[10px] text-pb-text2 dark:text-gray-400 mt-0.5">{sub}</span>}
+        {sub && <span className="text-[11px] text-pb-text2 dark:text-gray-400 mt-0.5">{sub}</span>}
       </div>
     </div>
   );
@@ -98,7 +98,7 @@ export function Donut({ parts, size = 96, stroke = 12, center, sub, label, small
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
         <span className={`${small ? 'text-sm' : 'text-xl'} font-bold tabular-nums text-pb-text dark:text-gray-100`}>{center}</span>
-        {sub && <span className={`text-[10px] text-pb-text2 dark:text-gray-400 ${small ? 'mt-0.5' : 'mt-1'}`}>{sub}</span>}
+        {sub && <span className={`text-[11px] text-pb-text2 dark:text-gray-400 ${small ? 'mt-0.5' : 'mt-1'}`}>{sub}</span>}
       </div>
     </div>
   );
@@ -111,7 +111,7 @@ export function Donut({ parts, size = 96, stroke = 12, center, sub, label, small
 export function Spark({ series, max = 100, limit, height = 40, label }) {
   const W = 100, H = height;
   const n = Math.max(0, ...series.map(s => s.values.length));
-  if (n < 2) return <div className="text-[11px] text-pb-text3 dark:text-gray-500" style={{ height }}>No history yet</div>;
+  if (n < 2) return <div className="text-[11px] text-pb-text3 dark:text-pb-text3-dark" style={{ height }}>No history yet</div>;
   const top = Math.max(max, ...series.flatMap(s => s.values.filter(v => typeof v === 'number')));
   const x = (i) => (i / (n - 1)) * W;
   const y = (v) => H - (Math.max(0, Math.min(top, v)) / top) * (H - 2) - 1;
@@ -175,7 +175,7 @@ export function DayBars({ days, height = 64, showEvery = 1, fill = false }) {
           );
         })}
       </div>
-      <div className="flex gap-1 mt-1 text-[10px] text-pb-text3 dark:text-gray-500">
+      <div className="flex gap-1 mt-1 text-[11px] text-pb-text3 dark:text-pb-text3-dark">
         {days.map((d, i) => (
           <span key={d.key} className={`flex-1 min-w-0 whitespace-nowrap ${i === days.length - 1 ? 'flex justify-end' : 'flex justify-center'}`}>
             {(days.length - 1 - i) % showEvery === 0 ? d.label : ''}

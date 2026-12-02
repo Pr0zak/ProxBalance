@@ -44,7 +44,7 @@ export default function ForecastChart({ metric, forecast, range, chartReady, lab
         type: 'line', yMin: limit, yMax: limit, borderColor: withAlpha(LIMIT_COLOR, 0.8), borderWidth: 1.5, borderDash: [5, 4],
         label: {
           display: true, content: `limit ${Math.round(limit)}%`, position: 'start', yAdjust: -9,
-          backgroundColor: 'transparent', color: isDark ? '#f87171' : '#b91c1c', font: { size: 10, weight: '600' }, padding: 0,
+          backgroundColor: 'transparent', color: isDark ? '#f87171' : '#b91c1c', font: { size: 11, weight: '600' }, padding: 0,
         },
       };
     }
@@ -80,9 +80,9 @@ export default function ForecastChart({ metric, forecast, range, chartReady, lab
               afterBuildTicks: (axis) => {
                 if (!axis.ticks.some(t => t.value === 0)) axis.ticks = [...axis.ticks, { value: 0 }].sort((a, b) => a.value - b.value);
               },
-              ticks: { color: theme.tick, maxTicksLimit: isMobile ? 4 : 8, maxRotation: 0, font: { size: 10 }, callback: dayTick },
+              ticks: { color: theme.tick, maxTicksLimit: isMobile ? 4 : 8, maxRotation: 0, font: { size: 11 }, callback: dayTick },
             },
-            y: { min: 0, max: 100, grid: { color: theme.grid }, ticks: { color: theme.tick, font: { size: 10 }, stepSize: isMobile ? 50 : 25, callback: (v) => `${v}%` } },
+            y: { min: 0, max: 100, grid: { color: theme.grid }, ticks: { color: theme.tick, font: { size: 11 }, stepSize: isMobile ? 50 : 25, callback: (v) => `${v}%` } },
           },
         },
       });

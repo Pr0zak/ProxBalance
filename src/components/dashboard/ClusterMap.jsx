@@ -98,7 +98,7 @@ function NodeMeter({ label, pct, barClass, detail, dim = false, badge = null, gh
       <div className="flex items-baseline justify-between gap-1 text-[11px] leading-4">
         <span className="flex items-center gap-1 font-medium text-pb-text2 dark:text-gray-400">{label}{badge}</span>
         <span className="tabular-nums">
-          {detail && <span className="text-[10px] text-pb-text2 dark:text-gray-500 mr-1">{detail}</span>}
+          {detail && <span className="text-[11px] text-pb-text2 dark:text-pb-text3-dark mr-1">{detail}</span>}
           <span className="font-semibold text-pb-text dark:text-gray-100">{v < 10 ? v.toFixed(1) : Math.round(v)}%</span>
         </span>
       </div>
@@ -486,7 +486,7 @@ export default function ClusterMap({
                   +{hiddenMatchCount} powered off (show)
                 </button>
               )}
-              {visibleMatches.length === 1 && <span className="hidden sm:inline text-pb-text2 dark:text-gray-500">— Enter to open</span>}
+              {visibleMatches.length === 1 && <span className="hidden sm:inline text-pb-text2 dark:text-pb-text3-dark">— Enter to open</span>}
               <button onClick={clearFind} className="text-pb-accent dark:text-pb-accent-dark hover:underline">Clear</button>
             </div>
           )}
@@ -494,7 +494,7 @@ export default function ClusterMap({
       )}
 
       {!isCollapsed && !pendingMove && !wall && (
-        <div className="flex items-center gap-1.5 text-xs text-pb-text2 dark:text-gray-500 mb-1">
+        <div className="flex items-center gap-1.5 text-xs text-pb-text2 dark:text-pb-text3-dark mb-1">
           <MoveRight size={12} className="shrink-0" />
           {isTouch
             ? 'Tap a guest to preview moving it to another node.'
@@ -656,7 +656,7 @@ export default function ClusterMap({
                   {/* Host Node */}
                   <div className="relative group">
                     {findActive && nodeMatchCount > 0 && (
-                      <div className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 z-20 px-1.5 py-0.5 rounded-md bg-sky-500 text-white text-[10px] font-bold tabular-nums whitespace-nowrap shadow-sm">
+                      <div className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 z-20 px-1.5 py-0.5 rounded-md bg-sky-500 text-white text-[11px] font-bold tabular-nums whitespace-nowrap shadow-sm">
                         {nodeMatchCount} match{nodeMatchCount === 1 ? '' : 'es'}
                       </div>
                     )}
@@ -666,8 +666,8 @@ export default function ClusterMap({
                         title={`Headroom ${Math.round(rating)} / 100 — ${ns.suitable ? 'suitable migration target' : 'not a good target'}. ${HEADROOM_HINT}`}
                       >
                         <span className="w-1.5 h-1.5 rounded-full" style={{ background: sc }} />
-                        <span className="text-[8px] uppercase tracking-wide font-semibold text-pb-text2 dark:text-gray-400">Headroom</span>
-                        <span className="text-[10px] font-bold tabular-nums text-pb-text dark:text-gray-100">{Math.round(rating)}</span>
+                        <span className="text-[11px] uppercase tracking-wide font-semibold text-pb-text2 dark:text-gray-400">Headroom</span>
+                        <span className="text-[11px] font-bold tabular-nums text-pb-text dark:text-gray-100">{Math.round(rating)}</span>
                       </div>
                     )}
                     <div
@@ -693,13 +693,13 @@ export default function ClusterMap({
                       )}
                       {/* Node header */}
                       <div className="flex flex-col items-center z-10">
-                        <Server className={`w-5 h-5 sm:w-7 sm:h-7 ${maintenanceNodes.has(node.name) ? 'text-yellow-600 dark:text-yellow-400' : node.status === 'online' ? 'text-blue-600 dark:text-blue-400' : 'text-pb-text2 dark:text-gray-500'}`} />
+                        <Server className={`w-5 h-5 sm:w-7 sm:h-7 ${maintenanceNodes.has(node.name) ? 'text-yellow-600 dark:text-yellow-400' : node.status === 'online' ? 'text-blue-600 dark:text-blue-400' : 'text-pb-text2 dark:text-pb-text3-dark'}`} />
                         <div className="text-sm font-bold text-pb-text dark:text-white mt-1">{node.name}</div>
                         <NodeRoleMarker role={role} label size={12} />
                         <div className="text-xs text-pb-text2 dark:text-gray-400">
                           {runningGuests.length} running
                           {!showPoweredOffGuests && poweredOffCount > 0 && (
-                            <span className="text-pb-text2 dark:text-gray-500"> (+{poweredOffCount} off)</span>
+                            <span className="text-pb-text2 dark:text-pb-text3-dark"> (+{poweredOffCount} off)</span>
                           )}
                         </div>
                       </div>
@@ -717,7 +717,7 @@ export default function ClusterMap({
                         />
                         {anch && anch.pct >= 5 && (
                           <div
-                            className="flex items-center gap-1 text-[10px] leading-3 text-pb-text2 dark:text-gray-500 min-w-0"
+                            className="flex items-center gap-1 text-[11px] leading-3 text-pb-text2 dark:text-pb-text3-dark min-w-0"
                             title={anchoredTitle(node, anch)}
                           >
                             <span className="inline-block w-2.5 h-2 rounded-sm shrink-0 bg-slate-400 dark:bg-slate-500" style={{ backgroundImage: HATCH }} />
@@ -745,7 +745,7 @@ export default function ClusterMap({
                         />
                         {committedPct != null && (
                           <div
-                            className={`text-[10px] text-center pt-0.5 tabular-nums ${committedPct > 100 ? 'text-orange-600 dark:text-orange-400 font-semibold' : 'text-pb-text2 dark:text-gray-500'}`}
+                            className={`text-[11px] text-center pt-0.5 tabular-nums ${committedPct > 100 ? 'text-orange-600 dark:text-orange-400 font-semibold' : 'text-pb-text2 dark:text-pb-text3-dark'}`}
                             title="Memory allocated to running guests vs. physical RAM (over 100% = overcommitted)"
                           >
                             {node.committed_mem_gb.toFixed(0)} GB committed ({Math.round(committedPct)}%)
@@ -759,7 +759,7 @@ export default function ClusterMap({
                   {/* Move preview readout — always labelled as an estimate */}
                   {pv && (
                     <div
-                      className={`-mt-1 px-2 py-0.5 rounded-md text-[10px] font-semibold tabular-nums text-center ${
+                      className={`-mt-1 px-2 py-0.5 rounded-md text-[11px] font-semibold tabular-nums text-center ${
                         pv.role === 'source' ? 'bg-slate-500/15 text-pb-text2 dark:text-gray-300'
                           : pv.blocked ? 'bg-red-500/15 text-red-600 dark:text-red-300'
                           : pv.warn ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
@@ -783,7 +783,7 @@ export default function ClusterMap({
 
                   {/* No guests label */}
                   {nodeGuests.length === 0 && (
-                    <div className="text-xs text-pb-text2 dark:text-gray-500 italic mt-2">
+                    <div className="text-xs text-pb-text2 dark:text-pb-text3-dark italic mt-2">
                       {collapsedStopped > 0 ? 'No running guests' : 'No guests'}
                     </div>
                   )}
@@ -840,8 +840,8 @@ export default function ClusterMap({
                               setDrag({ vmid: guest.vmid });
                             }}
                             onDragEnd={endDrag}
-                            className={`relative rounded-full ${colorMode === 'load' ? '' : getGuestColor()} flex items-center justify-center text-pb-text dark:text-white font-bold shadow-lg hover:shadow-xl transition-all cursor-pointer hover:ring-2 hover:ring-blue-400 ${colorMode === 'load' ? (isVM ? 'ring-2 ring-purple-400/80' : 'ring-2 ring-emerald-400/80') : ''} ${hasRec ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-transparent' : ''} ${isMigrating ? 'animate-pulse ring-2 ring-yellow-400 shadow-lg shadow-yellow-400/50' : ''} ${isCompleted ? 'ring-2 ring-green-400' : ''} ${matched || isPreviewed ? 'ring-[3px] ring-sky-400 ring-offset-2 ring-offset-white dark:ring-offset-pb-surface-dark' : ''} ${ruleRing} ${isStopped && !matched && !isPreviewed ? 'opacity-40' : ''} ${canDrag ? 'active:cursor-grabbing' : ''}`}
-                            style={{width: `${size}px`, height: `${size}px`, fontSize: `${Math.max(10, size/4)}px`, ...(colorMode === 'load' ? { background: heatHex(sizeRatio) } : {})}}
+                            className={`relative rounded-full ${colorMode === 'load' ? '' : getGuestColor()} flex items-center justify-center text-white font-bold shadow-lg hover:shadow-xl transition-all cursor-pointer hover:ring-2 hover:ring-blue-400 ${colorMode === 'load' ? (isVM ? 'ring-2 ring-purple-400/80' : 'ring-2 ring-emerald-400/80') : ''} ${hasRec ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-transparent' : ''} ${isMigrating ? 'animate-pulse ring-2 ring-yellow-400 shadow-lg shadow-yellow-400/50' : ''} ${isCompleted ? 'ring-2 ring-green-400' : ''} ${matched || isPreviewed ? 'ring-[3px] ring-sky-400 ring-offset-2 ring-offset-white dark:ring-offset-pb-surface-dark' : ''} ${ruleRing} ${isStopped && !matched && !isPreviewed ? 'opacity-40' : ''} ${canDrag ? 'active:cursor-grabbing' : ''}`}
+                            style={{width: `${size}px`, height: `${size}px`, fontSize: `${Math.max(11, size/4)}px`, ...(colorMode === 'load' ? { background: heatHex(sizeRatio) } : {})}}
                             onClick={() => {
                               if (isMigrating) return;
                               if (isTouch) setTouchGuest(guest.vmid);
@@ -859,7 +859,7 @@ export default function ClusterMap({
                             {!isMigrating && !isCompleted && <GuestFlagTray guest={guest} />}
                           </div>
                           {matched && (
-                            <div className="mt-2.5 max-w-[84px] truncate text-[10px] font-semibold text-sky-700 dark:text-sky-300" title={guest.name}>
+                            <div className="mt-2.5 max-w-[84px] truncate text-[11px] font-semibold text-sky-700 dark:text-sky-300" title={guest.name}>
                               {guest.name || `Guest ${guest.vmid}`}
                             </div>
                           )}

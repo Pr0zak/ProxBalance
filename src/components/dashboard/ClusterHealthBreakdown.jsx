@@ -36,9 +36,9 @@ function Figure({ label, fig }) {
       </div>
       <div className={`text-3xl font-bold tabular-nums leading-tight ${levelTextColor(fig.level)}`}>
         {fig.value ?? '—'}
-        {fig.value !== null && <span className="text-sm font-medium text-pb-text2 dark:text-gray-500">/100</span>}
+        {fig.value !== null && <span className="text-sm font-medium text-pb-text2 dark:text-pb-text3-dark">/100</span>}
       </div>
-      {fig.sub && <div className="text-[11px] text-pb-text2 dark:text-gray-500 truncate">{fig.sub}</div>}
+      {fig.sub && <div className="text-[11px] text-pb-text2 dark:text-pb-text3-dark truncate">{fig.sub}</div>}
     </div>
   );
 }
@@ -46,7 +46,7 @@ function Figure({ label, fig }) {
 /** One reading as a 0-100 bar, with the cluster average and the limit marked. */
 function Bar({ value, role, mean, limit, title }) {
   if (typeof value !== 'number') {
-    return <div className="text-xs text-pb-text2 dark:text-gray-500 text-right">—</div>;
+    return <div className="text-xs text-pb-text2 dark:text-pb-text3-dark text-right">—</div>;
   }
   const pct = (v) => `${Math.min(100, Math.max(0, v))}%`;
   return (
@@ -82,7 +82,7 @@ function GapHeading({ label, side, threshold, over }) {
 function Legend({ threshold }) {
   const swatch = (cls) => <span className={`inline-block w-2.5 h-2.5 rounded-sm ${cls}`} />;
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-pb-text2 dark:text-gray-500">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-pb-text2 dark:text-pb-text3-dark">
       <span className="flex items-center gap-1">{swatch(FILL.heavy)}most loaded</span>
       <span className="flex items-center gap-1">{swatch(FILL.spare)}most free</span>
       <span className="flex items-center gap-1">{swatch(FILL.over)}too full</span>
@@ -198,7 +198,7 @@ export default function ClusterHealthBreakdown({
             })}
 
           {rows.length === 0 && (
-            <div className="text-sm text-pb-text2 dark:text-gray-500 italic p-4 text-center">No node readings yet.</div>
+            <div className="text-sm text-pb-text2 dark:text-pb-text3-dark italic p-4 text-center">No node readings yet.</div>
           )}
 
           <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/50">

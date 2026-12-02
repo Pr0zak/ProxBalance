@@ -106,7 +106,7 @@ function OutcomeLine({ m, o }) {
       {typeof h24 === 'number' && `, ${pct(h24)} after 24h`}
       {verdict
         ? <span className={verdict[1]}> · {verdict[0]}</span>
-        : (o.status && String(o.status).startsWith('pending') && <span className="text-pb-text2 dark:text-gray-500"> · still measuring</span>)}
+        : (o.status && String(o.status).startsWith('pending') && <span className="text-pb-text2 dark:text-pb-text3-dark"> · still measuring</span>)}
     </span>
   );
 }
@@ -142,7 +142,7 @@ function Details({ m, outcome }) {
         </div>
       )}
       {m.task_id && (
-        <p className="text-[10px] text-pb-text3 dark:text-gray-500 break-all">
+        <p className="text-[11px] text-pb-text3 dark:text-pb-text3-dark break-all">
           Proxmox task <span className="font-mono select-all">{m.task_id}</span>
         </p>
       )}
@@ -235,7 +235,7 @@ export default function MigrationLogsSection({
           {/* Filters */}
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <div className="relative flex-1 min-w-[10rem] sm:max-w-xs">
-              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-pb-text2 dark:text-gray-500 pointer-events-none" />
+              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-pb-text2 dark:text-pb-text3-dark pointer-events-none" />
               <input
                 type="search"
                 value={query}
@@ -359,7 +359,7 @@ export default function MigrationLogsSection({
                       <td className="p-3 text-xs text-pb-text2 dark:text-gray-400 whitespace-nowrap tabular-nums">{fmtDuration(m.duration_seconds)}</td>
                       <td className="p-3 text-xs text-pb-text dark:text-gray-300 max-w-0 w-full">
                         <div className="flex items-start gap-1">
-                          <span className={`flex-1 min-w-0 ${open ? 'text-pb-text2 dark:text-gray-500' : 'truncate'}`}>{open ? 'Details below' : (m.reason || '–')}</span>
+                          <span className={`flex-1 min-w-0 ${open ? 'text-pb-text2 dark:text-pb-text3-dark' : 'truncate'}`}>{open ? 'Details below' : (m.reason || '–')}</span>
                           <ChevronDown size={14} className={`shrink-0 text-pb-text2 dark:text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
                         </div>
                       </td>

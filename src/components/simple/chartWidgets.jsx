@@ -128,12 +128,12 @@ export function LoadWidget({ ctx }) {
             </div>
           )}
         </div>
-        <div style={{ height: ch }} className="absolute left-0 top-0 w-7 text-[10px] tabular-nums text-right text-pb-text3 dark:text-gray-500 pointer-events-none">
+        <div style={{ height: ch }} className="absolute left-0 top-0 w-7 text-[11px] tabular-nums text-right text-pb-text3 dark:text-pb-text3-dark pointer-events-none">
           {[top, ...grid.slice().reverse()].map(g => (
             <span key={g} className="absolute right-0 -translate-y-1/2" style={{ top: `${(1 - g / top) * 100}%` }}>{Math.round(g)}%</span>
           ))}
         </div>
-        <div className={`relative h-4 ml-8 mt-1 text-[10px] tabular-nums ${TEXT.muted}`}>
+        <div className={`relative h-4 ml-8 mt-1 text-[11px] tabular-nums ${TEXT.muted}`}>
           {[0, 0.25, 0.5, 0.75, 1].map(f => (
             <span key={f} className={`absolute ${f === 0 ? '' : f === 1 ? '-translate-x-full' : '-translate-x-1/2'}`} style={{ left: `${f * 100}%` }}>
               {hm(f === 1 ? endSec : times[0] + f * 24 * 3600)}
@@ -200,7 +200,7 @@ export function RhythmWidget({ ctx }) {
       <div className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-1.5 gap-y-[3px]">
         {grid.rows.map(r => (
           <React.Fragment key={r.key}>
-            <span className={`text-[10px] leading-none self-center ${TEXT.muted}`}>{r.label}</span>
+            <span className={`text-[11px] leading-none self-center ${TEXT.muted}`}>{r.label}</span>
             <div className="grid gap-[2px]" style={{ gridTemplateColumns: 'repeat(24, minmax(0, 1fr))' }}>
               {r.cells.map((v, h) => {
                 const over = v != null && typeof limit === 'number' && v >= limit;
@@ -218,7 +218,7 @@ export function RhythmWidget({ ctx }) {
           </React.Fragment>
         ))}
         <span />
-        <div className={`relative h-3 text-[10px] tabular-nums ${TEXT.muted}`}>
+        <div className={`relative h-3 text-[11px] tabular-nums ${TEXT.muted}`}>
           {[0, 6, 12, 18].map(h => (
             <span key={h} className="absolute" style={{ left: `${(h / 24) * 100}%` }}>{String(h).padStart(2, '0')}</span>
           ))}
@@ -353,7 +353,7 @@ export function MemoryMapWidget({ ctx }) {
             <div key={c.name} className="flex-1 min-w-0 flex flex-col items-stretch">
               <div className="text-center leading-tight mb-1 min-w-0">
                 <div className="text-xs font-semibold truncate text-pb-text dark:text-gray-100">{c.name}</div>
-                <div className={`text-[10px] tabular-nums ${typeof limit === 'number' && usedPct >= limit ? TEXT.warn : TEXT.muted}`}>{Math.round(usedPct)}% of {fmtGb(c.totalGb)}</div>
+                <div className={`text-[11px] tabular-nums ${typeof limit === 'number' && usedPct >= limit ? TEXT.warn : TEXT.muted}`}>{Math.round(usedPct)}% of {fmtGb(c.totalGb)}</div>
               </div>
               <div className="relative flex flex-col-reverse rounded-md overflow-hidden bg-slate-100 dark:bg-slate-800/70 border border-pb-border/70 dark:border-slate-700"
                 style={{ height: h }}>
@@ -365,7 +365,7 @@ export function MemoryMapWidget({ ctx }) {
                       title={`${g.name} · ${g.gb.toFixed(1)} GB`} aria-label={`${g.name}, ${g.gb.toFixed(1)} GB on ${c.name}`}
                       className={`relative w-full shrink-0 border-t border-white/50 dark:border-slate-900/60 text-left overflow-hidden ${TYPE_FILL[g.type] || FILL.info} ${isSel ? 'brightness-125 ring-2 ring-inset ring-white' : 'hover:brightness-110'}`}
                       style={{ height: ph }}>
-                      {ph >= 15 && <span className="absolute inset-x-1 top-0.5 text-[10px] leading-tight text-white truncate">{g.name}</span>}
+                      {ph >= 15 && <span className="absolute inset-x-1 top-0.5 text-[11px] leading-tight text-white truncate">{g.name}</span>}
                     </button>
                   );
                 })}

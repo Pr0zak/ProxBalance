@@ -168,7 +168,7 @@ export default function AutoStatusPill({
       <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white dark:bg-slate-800/80 border border-pb-border dark:border-slate-700/50 text-xs">
         <span className={`w-1.5 h-1.5 rounded-full ${status.dotColor}`} />
         <span className={`font-medium ${COLOR_TO_TEXT[status.color]}`}>Auto: {status.label}</span>
-        {nextCheck && <span className="text-pb-text2 dark:text-gray-500">· next {nextCheck}</span>}
+        {nextCheck && <span className="text-pb-text2 dark:text-pb-text3-dark">· next {nextCheck}</span>}
       </div>
     );
   }
@@ -179,9 +179,9 @@ export default function AutoStatusPill({
         <Clock size={18} className={COLOR_TO_TEXT[status.color]} />
         <div className="min-w-0">
           <div className={`text-xl font-bold ${COLOR_TO_TEXT[status.color]} tabular-nums`}>{status.label}</div>
-          <div className="text-xs text-pb-text2 dark:text-gray-500 truncate">Auto-migration</div>
+          <div className="text-xs text-pb-text2 dark:text-pb-text3-dark truncate">Auto-migration</div>
           {nextCheck && (
-            <div className="text-[10px] text-pb-text2 dark:text-gray-600 truncate">next {nextCheck}</div>
+            <div className="text-[11px] text-pb-text2 dark:text-pb-text3-dark truncate">next {nextCheck}</div>
           )}
         </div>
       </div>
@@ -199,7 +199,7 @@ export default function AutoStatusPill({
   // when the last check has guests or a reason to show.
   const showLastCheck = last && last.kind !== 'nothing';
   const realMove = lastRealMove(automationStatus.recent_migrations);
-  const sectionTitle = 'text-[11px] font-semibold uppercase tracking-wider text-pb-text2 dark:text-gray-500 mb-1.5';
+  const sectionTitle = 'text-[11px] font-semibold uppercase tracking-wider text-pb-text2 dark:text-pb-text3-dark mb-1.5';
   return (
     <div className={`rounded-lg border ${COLOR_TO_BG[status.color]}`}>
       <div className="flex items-center justify-between gap-x-3 gap-y-2 flex-wrap px-4 pt-2 pb-1">
@@ -217,7 +217,7 @@ export default function AutoStatusPill({
           )}
           <span className={`w-2 h-2 rounded-full ${status.dotColor}`} />
           <span className="font-medium text-pb-text dark:text-gray-200">Automation</span>
-          <span className="text-pb-text2 dark:text-gray-500" aria-hidden="true">·</span>
+          <span className="text-pb-text2 dark:text-pb-text3-dark" aria-hidden="true">·</span>
           <span className={`font-medium ${COLOR_TO_TEXT[status.color]}`}>{modeLabel}</span>
           {nextAct?.blocked && actAt ? (
             <span
@@ -232,12 +232,12 @@ export default function AutoStatusPill({
                 ? <>{nextAct.blackoutName || 'Blackout'}{nextAct.blackoutName ? ' blackout' : ''}{blackoutUntil ? <> until {formatInZone(blackoutUntil, nextAct.tz, now)}</> : null}</>
                 : <>outside migration windows</>}
               {' '}· can act next <span className="text-pb-text dark:text-gray-200 font-medium">{formatInZone(actAt, nextAct.tz, now)}</span>
-              <span className="text-pb-text2 dark:text-gray-500"> (in {formatIn(actAt, now)})</span>
+              <span className="text-pb-text2 dark:text-pb-text3-dark"> (in {formatIn(actAt, now)})</span>
             </span>
           ) : nextAt && automationStatus.enabled && automationStatus.timer_active ? (
             <span className="text-pb-text2 dark:text-gray-400 text-xs">
               <span className="hidden sm:inline">· </span>next check <span className="text-pb-text dark:text-gray-200 font-medium">{formatInZone(nextAt, tz, now)}</span>
-              <span className="text-pb-text2 dark:text-gray-500"> (in {formatIn(nextAt, now)})</span>
+              <span className="text-pb-text2 dark:text-pb-text3-dark"> (in {formatIn(nextAt, now)})</span>
             </span>
           ) : nextCheck ? (
             <span className="text-pb-text2 dark:text-gray-400 text-xs"><span className="hidden sm:inline">· </span>next check {nextCheck}</span>
@@ -302,7 +302,7 @@ export default function AutoStatusPill({
                   <span className="text-pb-text dark:text-gray-200">{realMove.name || realMove.vmid}</span>
                   <span className="font-mono">{realMove.source_node} → {realMove.target_node}</span>
                   {realMove.status === 'failed' && <span className="text-red-600 dark:text-red-400">failed</span>}
-                  <span className="text-pb-text2 dark:text-gray-500">· {shortDateTime(realMove.timestamp)}</span>
+                  <span className="text-pb-text2 dark:text-pb-text3-dark">· {shortDateTime(realMove.timestamp)}</span>
                 </span>
               )}
               {awaiting.length > 0 && (

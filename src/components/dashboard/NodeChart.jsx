@@ -84,7 +84,7 @@ export default function NodeChart({
         borderColor: withAlpha(cpuColor, 0.5), borderWidth: 0,
         label: {
           display: anchoredCpu >= 8, content: 'now', position: { x: 'end', y: 'start' },
-          color: theme.tick, font: { size: 9, weight: '600' }, padding: 2,
+          color: theme.tick, font: { size: 11, weight: '600' }, padding: 2,
         },
       };
       annotations.anchoredTop = { type: 'line', yMin: anchoredCpu, yMax: anchoredCpu, drawTime: 'beforeDatasetsDraw', borderColor: isDark ? 'rgba(148,163,184,0.45)' : 'rgba(100,116,139,0.4)', borderWidth: 1 };
@@ -95,8 +95,8 @@ export default function NodeChart({
     }
 
     const scales = {
-      x: { grid: { color: theme.grid }, ticks: { color: theme.tick, maxTicksLimit: 6, maxRotation: 0, autoSkipPadding: 12, font: { size: 10 } } },
-      y: { min: 0, max: 100, grid: { color: theme.grid }, ticks: { color: theme.tick, font: { size: 10 }, stepSize: 20, callback: (v) => v + '%' } },
+      x: { grid: { color: theme.grid }, ticks: { color: theme.tick, maxTicksLimit: 6, maxRotation: 0, autoSkipPadding: 12, font: { size: 11 } } },
+      y: { min: 0, max: 100, grid: { color: theme.grid }, ticks: { color: theme.tick, font: { size: 11 }, stepSize: 20, callback: (v) => v + '%' } },
     };
     const thAxis = thresholdAxis(thLines, 100);
     if (thAxis) scales.yTh = thAxis;

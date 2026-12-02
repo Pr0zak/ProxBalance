@@ -95,7 +95,7 @@ export default function ClusterSection(props) {
           </button>
           {layoutMenuOpen && (
             <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-slate-800 border border-pb-border dark:border-slate-700 rounded-lg shadow-xl z-20 p-3">
-              <div className="text-xs uppercase tracking-wider text-pb-text2 dark:text-gray-500 mb-2">Show as standalone section</div>
+              <div className="text-xs uppercase tracking-wider text-pb-text2 dark:text-pb-text3-dark mb-2">Show as standalone section</div>
               {PROMOTABLE.map(p => (
                 <label key={p.key} className="flex items-center gap-2 py-1.5 text-sm text-pb-text dark:text-gray-200 cursor-pointer hover:bg-pb-surface2/60 dark:hover:bg-slate-700/40 rounded px-2 -mx-2">
                   <input
@@ -107,7 +107,7 @@ export default function ClusterSection(props) {
                   {p.label}
                 </label>
               ))}
-              <div className="text-[10px] text-pb-text2 dark:text-gray-500 mt-2">When checked, the tab moves to its own collapsible section below.</div>
+              <div className="text-[11px] text-pb-text2 dark:text-pb-text3-dark mt-2">When checked, the tab moves to its own collapsible section below.</div>
             </div>
           )}
         </div>

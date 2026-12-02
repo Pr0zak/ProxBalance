@@ -36,8 +36,8 @@ module.exports = {
           'text-dark':  '#E5ECF7',
           'text2':      '#475569',
           'text2-dark': '#A4B2C9',
-          'text3':      '#94A3B8',
-          'text3-dark': '#6A7B98',
+          'text3':      '#64748B',
+          'text3-dark': '#7C8CA9',
 
           // brand accent (same hue across modes; lifted in dark)
           'accent':         '#4F6EF7',

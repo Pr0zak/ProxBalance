@@ -29,9 +29,9 @@ function Figure({ label, fig }) {
       </div>
       <div className={`text-2xl font-bold tabular-nums leading-tight ${levelTextColor(fig.level)}`}>
         {fig.value ?? '—'}
-        {fig.value !== null && <span className="text-xs font-medium text-pb-text2 dark:text-gray-500">/100</span>}
+        {fig.value !== null && <span className="text-xs font-medium text-pb-text2 dark:text-pb-text3-dark">/100</span>}
       </div>
-      {fig.sub && <div className="text-[11px] text-pb-text2 dark:text-gray-500 truncate">{fig.sub}</div>}
+      {fig.sub && <div className="text-[11px] text-pb-text2 dark:text-pb-text3-dark truncate">{fig.sub}</div>}
     </div>
   );
 }
@@ -176,7 +176,7 @@ export default function KpiRow({
   );
 
   // ─────────────────────────── phone: one status line ───────────────────────────
-  const sep = <span className="text-pb-text2 dark:text-gray-600" aria-hidden="true">·</span>;
+  const sep = <span className="text-pb-text2 dark:text-pb-text3-dark" aria-hidden="true">·</span>;
   const phone = (
     <div className="sm:hidden mb-3 flex flex-wrap items-center gap-x-2 px-3 py-0.5 rounded-xl border bg-white dark:bg-pb-surface-dark border-slate-200 dark:border-pb-border-dark text-xs">
       <button type="button" onClick={() => setShowHealthDetail(true)} title={healthTitle} className="inline-flex items-center gap-2 min-w-0 min-h-[40px]">
@@ -215,7 +215,7 @@ export default function KpiRow({
     </button>
   );
   const Label = ({ children }) => <div className="text-xs text-pb-text2 dark:text-gray-400 truncate">{children}</div>;
-  const Sub = ({ children, title }) => <div className="text-[11px] text-pb-text2 dark:text-gray-500 truncate" title={title}>{children}</div>;
+  const Sub = ({ children, title }) => <div className="text-[11px] text-pb-text2 dark:text-pb-text3-dark truncate" title={title}>{children}</div>;
 
   const suggestionsActive = recCount > 0;
 
@@ -254,9 +254,9 @@ export default function KpiRow({
         </Tile>
       ) : (
         <Tile onClick={openAutomation} title={[autoNext, watchText].filter(Boolean).join('\n') || 'Open automation'}>
-          <Clock size={18} className={`shrink-0 ${auto ? STATUS_TEXT[auto.color] : 'text-pb-text2 dark:text-gray-500'}`} />
+          <Clock size={18} className={`shrink-0 ${auto ? STATUS_TEXT[auto.color] : 'text-pb-text2 dark:text-pb-text3-dark'}`} />
           <div className="min-w-0">
-            <div className={`text-xl font-bold ${auto ? STATUS_TEXT[auto.color] : 'text-pb-text2 dark:text-gray-500'}`}>{auto ? auto.label : '—'}</div>
+            <div className={`text-xl font-bold ${auto ? STATUS_TEXT[auto.color] : 'text-pb-text2 dark:text-pb-text3-dark'}`}>{auto ? auto.label : '—'}</div>
             <Label>Automation</Label>
             {autoNext && <Sub>{autoNext}</Sub>}
             {watchText && <Sub>{watchText}</Sub>}
@@ -270,7 +270,7 @@ export default function KpiRow({
         title="Show the Suggestions tab"
         className={suggestionsActive ? '!border-purple-300 dark:!border-purple-500/50 !bg-purple-50 dark:!bg-purple-500/10' : ''}
       >
-        <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`shrink-0 ${suggestionsActive ? 'text-purple-600 dark:text-purple-400' : 'text-pb-text2 dark:text-gray-500'}`}><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+        <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`shrink-0 ${suggestionsActive ? 'text-purple-600 dark:text-purple-400' : 'text-pb-text2 dark:text-pb-text3-dark'}`}><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
         <div className="min-w-0">
           <div className={`text-xl font-bold tabular-nums ${suggestionsActive ? 'text-purple-700 dark:text-purple-300' : 'text-pb-text2 dark:text-gray-400'}`}>{recCount ?? '—'}</div>
           <Label>Suggestion{recCount !== 1 ? 's' : ''}</Label>

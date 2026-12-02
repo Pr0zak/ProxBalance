@@ -15,12 +15,12 @@ function MetricBar({ label, before, after, limit, over }) {
         <span className="text-pb-text2 dark:text-gray-400">{label}</span>
         <span className="tabular-nums">
           {unknown ? (
-            <span className="text-pb-text2 dark:text-gray-500" title="The engine returned no usable prediction for this node">
+            <span className="text-pb-text2 dark:text-pb-text3-dark" title="The engine returned no usable prediction for this node">
               {before.toFixed(0)}% → ?
             </span>
           ) : changed ? (
             <>
-              <span className="text-pb-text2 dark:text-gray-500">{before.toFixed(0)} → </span>
+              <span className="text-pb-text2 dark:text-pb-text3-dark">{before.toFixed(0)} → </span>
               <span className={`font-semibold ${over ? 'text-red-600 dark:text-red-400' : metricTextColor(after)}`}>{after.toFixed(0)}%</span>
             </>
           ) : (
@@ -86,7 +86,7 @@ export default function ImpactStrip({ impact, summary, scopeLabel }) {
             Showing the estimate for all suggestions
           </span>
         )}
-        <span className="text-pb-text2 dark:text-gray-500 ml-auto hidden sm:inline">
+        <span className="text-pb-text2 dark:text-pb-text3-dark ml-auto hidden sm:inline">
           bar = after · tick = now{limits ? ` · red line = limit (CPU ${limits.cpu}%, mem ${limits.mem}%)` : ''}
         </span>
       </div>

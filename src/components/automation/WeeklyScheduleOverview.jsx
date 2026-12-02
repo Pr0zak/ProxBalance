@@ -72,7 +72,7 @@ export default function WeeklyScheduleOverview({ schedule, savedConfig, automati
 
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 mb-2">
         <div className="text-sm font-semibold text-pb-text dark:text-gray-300">Weekly schedule</div>
-        <div className="text-xs text-pb-text2 dark:text-gray-500">
+        <div className="text-xs text-pb-text2 dark:text-pb-text3-dark">
           {unsaved && <span className="text-amber-600 dark:text-amber-400 mr-2">Showing unsaved edits</span>}
           Times in {grid.zone} · now {grid.day.slice(0, 3)} {fmtClock(grid.minute)}
         </div>
@@ -85,7 +85,7 @@ export default function WeeklyScheduleOverview({ schedule, savedConfig, automati
           {AXIS_HOURS.map(h => (
             <span
               key={h}
-              className={`absolute text-[10px] tabular-nums text-pb-text2 dark:text-gray-500 ${h === 0 ? '' : h === 24 ? '-translate-x-full' : '-translate-x-1/2'} ${h % 6 !== 0 ? 'hidden sm:inline' : ''}`}
+              className={`absolute text-[11px] tabular-nums text-pb-text2 dark:text-pb-text3-dark ${h === 0 ? '' : h === 24 ? '-translate-x-full' : '-translate-x-1/2'} ${h % 6 !== 0 ? 'hidden sm:inline' : ''}`}
               style={{ left: `${(h / 24) * 100}%` }}
             >
               {String(h).padStart(2, '0')}

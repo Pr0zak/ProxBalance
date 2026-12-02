@@ -5,7 +5,7 @@ export default function Toggle({ checked, onChange, color = 'green', className =
   const colorClass = color === 'yellow' ? 'peer-checked:bg-yellow-600' : 'peer-checked:bg-green-600';
 
   return (
-    <label className={`relative inline-flex items-center cursor-pointer shrink-0 ${className}`}>
+    <label className={`relative inline-flex items-center cursor-pointer shrink-0 py-2.5 -my-2.5 ${className}`}>
       <input
         type="checkbox"
         role="switch"
@@ -14,7 +14,7 @@ export default function Toggle({ checked, onChange, color = 'green', className =
         onChange={onChange}
         className="sr-only peer"
       />
-      <div className={`w-11 h-6 bg-slate-300 dark:bg-gray-600 peer-focus-visible:ring-4 peer-focus-visible:ring-blue-300 dark:peer-focus-visible:ring-blue-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all border-pb-border dark:border-gray-600 ${colorClass}`}></div>
+      <div className={`relative w-11 h-6 bg-slate-300 dark:bg-gray-600 peer-focus-visible:ring-4 peer-focus-visible:ring-blue-300 dark:peer-focus-visible:ring-blue-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all border-pb-border dark:border-gray-600 ${colorClass}`}></div>
     </label>
   );
 }

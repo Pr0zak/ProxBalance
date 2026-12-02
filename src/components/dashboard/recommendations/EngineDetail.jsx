@@ -27,7 +27,7 @@ export default function EngineDetail({ rec }) {
             {rec.score_details && (
               <>
                 <div>Score: {rec.score_details.source?.total_score?.toFixed(1) || 'N/A'}</div>
-                <div className="text-[10px] mt-1 font-medium text-pb-text2 dark:text-gray-500">Penalties:</div>
+                <div className="text-[11px] mt-1 font-medium text-pb-text2 dark:text-pb-text3-dark">Penalties:</div>
                 {Object.entries(rec.score_details.source?.penalties || {}).filter(([, v]) => v > 0).map(([key, val]) => (
                   <div key={key} className="flex justify-between">
                     <span>{key.replace(/_/g, ' ')}</span>
@@ -41,7 +41,7 @@ export default function EngineDetail({ rec }) {
             )}
             {rec.trend_evidence?.available && (
               <div className={rec.score_details ? 'mt-2 pt-2 border-t border-slate-200 dark:border-pb-border-dark' : ''}>
-                <div className="text-[10px] font-medium text-pb-text2 dark:text-gray-500 mb-0.5">Trends:</div>
+                <div className="text-[11px] font-medium text-pb-text2 dark:text-pb-text3-dark mb-0.5">Trends:</div>
                 <div>CPU: {rec.trend_evidence.source_node_trend?.cpu_trend || 'N/A'}</div>
                 <div>Memory: {rec.trend_evidence.source_node_trend?.mem_trend || 'N/A'}</div>
                 <div>Stability: {rec.trend_evidence.source_node_trend?.stability_score || '?'}/100</div>
@@ -70,7 +70,7 @@ export default function EngineDetail({ rec }) {
             {rec.score_details && (
               <>
                 <div>Score: {rec.score_details.target?.total_score?.toFixed(1) || 'N/A'}</div>
-                <div className="text-[10px] mt-1 font-medium text-pb-text2 dark:text-gray-500">Penalties:</div>
+                <div className="text-[11px] mt-1 font-medium text-pb-text2 dark:text-pb-text3-dark">Penalties:</div>
                 {Object.entries(rec.score_details.target?.penalties || {}).filter(([, v]) => v > 0).map(([key, val]) => (
                   <div key={key} className="flex justify-between">
                     <span>{key.replace(/_/g, ' ')}</span>
@@ -84,7 +84,7 @@ export default function EngineDetail({ rec }) {
             )}
             {rec.trend_evidence?.available && (
               <div className={rec.score_details ? 'mt-2 pt-2 border-t border-slate-200 dark:border-pb-border-dark' : ''}>
-                <div className="text-[10px] font-medium text-pb-text2 dark:text-gray-500 mb-0.5">Trends:</div>
+                <div className="text-[11px] font-medium text-pb-text2 dark:text-pb-text3-dark mb-0.5">Trends:</div>
                 <div>CPU: {rec.trend_evidence.target_node_trend?.cpu_trend || 'N/A'}</div>
                 <div>Memory: {rec.trend_evidence.target_node_trend?.mem_trend || 'N/A'}</div>
                 <div>Stability: {rec.trend_evidence.target_node_trend?.stability_score || '?'}/100</div>
@@ -97,7 +97,7 @@ export default function EngineDetail({ rec }) {
       {/* After Migration Predictions */}
       {rec.score_details?.target?.metrics && (
         <div className="pt-2 border-t border-slate-200 dark:border-pb-border-dark">
-          <div className="text-[10px] font-medium text-pb-text2 dark:text-gray-500 mb-1">After migration on {rec.target_node}:</div>
+          <div className="text-[11px] font-medium text-pb-text2 dark:text-pb-text3-dark mb-1">After migration on {rec.target_node}:</div>
           <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-pb-text2 dark:text-gray-400">
             <span>CPU: {rec.score_details.target.metrics.predicted_cpu}%</span>
             <span>Memory: {rec.score_details.target.metrics.predicted_mem}%</span>
@@ -110,13 +110,13 @@ export default function EngineDetail({ rec }) {
       {rec.score_details && (rec.score_details.target?.trend_analysis || rec.score_details.source?.trend_analysis) && (
         <div className="pt-2 border-t border-slate-200 dark:border-pb-border-dark flex flex-wrap gap-2">
           {rec.score_details.source?.trend_analysis?.cpu_stability_factor != null && rec.score_details.source.trend_analysis.cpu_stability_factor !== 1.0 && (
-            <span className="text-[10px] px-1.5 py-0.5 bg-indigo-50 dark:bg-indigo-900/30 rounded text-pb-text2 dark:text-gray-400"
+            <span className="text-[11px] px-1.5 py-0.5 bg-indigo-50 dark:bg-indigo-900/30 rounded text-pb-text2 dark:text-gray-400"
               title={`Source CPU penalties scaled by ${rec.score_details.source.trend_analysis.cpu_stability_factor}x based on stability score ${rec.score_details.source.trend_analysis.stability_score}`}>
               Source CPU factor: {rec.score_details.source.trend_analysis.cpu_stability_factor}x
             </span>
           )}
           {rec.score_details.target?.trend_analysis?.cpu_stability_factor != null && rec.score_details.target.trend_analysis.cpu_stability_factor !== 1.0 && (
-            <span className="text-[10px] px-1.5 py-0.5 bg-indigo-50 dark:bg-indigo-900/30 rounded text-pb-text2 dark:text-gray-400"
+            <span className="text-[11px] px-1.5 py-0.5 bg-indigo-50 dark:bg-indigo-900/30 rounded text-pb-text2 dark:text-gray-400"
               title={`Target CPU penalties scaled by ${rec.score_details.target.trend_analysis.cpu_stability_factor}x based on stability score ${rec.score_details.target.trend_analysis.stability_score}`}>
               Target CPU factor: {rec.score_details.target.trend_analysis.cpu_stability_factor}x
             </span>
@@ -129,7 +129,7 @@ export default function EngineDetail({ rec }) {
         <div className="pt-2 border-t border-slate-200 dark:border-pb-border-dark">
           <div className="font-medium text-pb-text dark:text-gray-300 mb-1">Guest Behavior</div>
           <div className="flex flex-wrap gap-2">
-            <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+            <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
               rec.trend_evidence.guest_trend.behavior === 'growing' ? 'bg-orange-50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300' :
               rec.trend_evidence.guest_trend.behavior === 'bursty' ? 'bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300' :
               rec.trend_evidence.guest_trend.behavior === 'steady' ? 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300' :
@@ -165,7 +165,7 @@ export default function EngineDetail({ rec }) {
                 }`} />
                 <span className="text-pb-text2 dark:text-gray-400">
                   {f.factor}
-                  {f.weight === 'high' && <span className="ml-1 text-[9px] font-bold text-pb-text2 dark:text-gray-500">(HIGH)</span>}
+                  {f.weight === 'high' && <span className="ml-1 text-[11px] font-bold text-pb-text2 dark:text-pb-text3-dark">(HIGH)</span>}
                 </span>
               </div>
             ))}
@@ -175,7 +175,7 @@ export default function EngineDetail({ rec }) {
 
       {/* Data Quality */}
       {rec.trend_evidence?.data_quality && (
-        <div className="text-[10px] text-pb-text2 dark:text-gray-500 pt-1">
+        <div className="text-[11px] text-pb-text2 dark:text-pb-text3-dark pt-1">
           Based on {rec.trend_evidence.data_quality.node_history_days || 0} days of node history,{' '}
           {rec.trend_evidence.data_quality.guest_history_days || 0} days of guest history.{' '}
           {rec.trend_evidence.data_quality.confidence_note}

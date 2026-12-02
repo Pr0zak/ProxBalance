@@ -141,7 +141,7 @@ export default function NodeCompareChart({
                 onBlur={() => setHoverNode(null)}
                 title={`${off ? 'Show' : 'Hide'} ${l.name}`}
                 className={`${TAP_TARGET} inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs border border-transparent hover:bg-pb-surface2 dark:hover:bg-slate-700/60 transition-colors ${
-                  off ? 'opacity-50 line-through text-pb-text2 dark:text-gray-500' : 'text-pb-text dark:text-gray-200'
+                  off ? 'opacity-50 line-through text-pb-text2 dark:text-pb-text3-dark' : 'text-pb-text dark:text-gray-200'
                 } ${lit ? 'font-semibold border-pb-border dark:border-slate-600' : ''}`}
               >
                 <span className="inline-block w-3 h-0.5 rounded-full" style={{ background: colorOf[l.name] }} />
@@ -159,11 +159,11 @@ export default function NodeCompareChart({
 
       {aligned && (
         <p className="mt-1.5 text-sm text-pb-text2 dark:text-gray-400 tabular-nums">
-          {visibleLines.length >= 2 && <>{spreadText(spread, lastLabel)}<span className="text-xs text-pb-text2 dark:text-gray-500 whitespace-nowrap"> · </span></>}
-          <span className="text-xs text-pb-text2 dark:text-gray-500 whitespace-nowrap">{aligned.label}</span>
+          {visibleLines.length >= 2 && <>{spreadText(spread, lastLabel)}<span className="text-xs text-pb-text2 dark:text-pb-text3-dark whitespace-nowrap"> · </span></>}
+          <span className="text-xs text-pb-text2 dark:text-pb-text3-dark whitespace-nowrap">{aligned.label}</span>
           {showEnvelope && (bandNode
-            ? <span className="block text-xs text-pb-text2 dark:text-gray-500">{bandNode} {bandText(aligned.band)}</span>
-            : <span className="block sm:inline sm:ml-3 text-xs text-pb-text2 dark:text-gray-500">Tap a line to see its min/max band</span>)}
+            ? <span className="block text-xs text-pb-text2 dark:text-pb-text3-dark">{bandNode} {bandText(aligned.band)}</span>
+            : <span className="block sm:inline sm:ml-3 text-xs text-pb-text2 dark:text-pb-text3-dark">Tap a line to see its min/max band</span>)}
         </p>
       )}
 
@@ -240,7 +240,7 @@ function CompareCanvas({ aligned, metric, colorOf, threshold, hidden, highlight,
         label: {
           display: true, content: `threshold ${threshold}%`, position: 'start', yAdjust: -9,
           color: theme.tick, backgroundColor: isDark ? 'rgba(15,23,42,0.7)' : 'rgba(255,255,255,0.8)',
-          font: { size: 10, weight: '500' }, padding: { x: 4, y: 1 },
+          font: { size: 11, weight: '500' }, padding: { x: 4, y: 1 },
         },
       };
     }
@@ -275,8 +275,8 @@ function CompareCanvas({ aligned, metric, colorOf, threshold, hidden, highlight,
             annotation: { annotations },
           },
           scales: {
-            x: { grid: { color: theme.grid }, ticks: { color: theme.tick, maxTicksLimit: isMobile ? 4 : 7, maxRotation: 0, autoSkipPadding: 12, font: { size: 10 } } },
-            y: { min: 0, max: yMax, grid: { color: theme.grid }, ticks: { color: theme.tick, font: { size: 10 }, ...(yMax === 100 ? { stepSize: isMobile ? 25 : 20 } : { maxTicksLimit: isMobile ? 5 : 6 }), callback: (v) => v + '%' } },
+            x: { grid: { color: theme.grid }, ticks: { color: theme.tick, maxTicksLimit: isMobile ? 4 : 7, maxRotation: 0, autoSkipPadding: 12, font: { size: 11 } } },
+            y: { min: 0, max: yMax, grid: { color: theme.grid }, ticks: { color: theme.tick, font: { size: 11 }, ...(yMax === 100 ? { stepSize: isMobile ? 25 : 20 } : { maxTicksLimit: isMobile ? 5 : 6 }), callback: (v) => v + '%' } },
           },
         },
       });

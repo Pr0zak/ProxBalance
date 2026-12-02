@@ -63,7 +63,7 @@ export default function BackupStrip({ vmid, API_BASE }) {
           />
         ))}
       </div>
-      <div className="flex justify-between text-[11px] text-pb-text2 dark:text-gray-500 mt-1">
+      <div className="flex justify-between text-[11px] text-pb-text2 dark:text-pb-text3-dark mt-1">
         <span>{DAYS} days ago</span><span>today</span>
       </div>
       {sel && <div className="mt-1 text-[12px] text-pb-text dark:text-gray-300">{backupDayText(sel)}</div>}

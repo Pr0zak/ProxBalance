@@ -159,7 +159,7 @@ export default function ThresholdSlider({ label, value, onChange, min, max, step
           return (
             <span
               key={g.items.map(n => n.name).join('|')}
-              className={`absolute top-0 text-[10px] leading-none font-medium whitespace-nowrap tabular-nums cursor-default ${anyOver ? 'text-amber-600 dark:text-amber-400' : 'text-pb-text2 dark:text-gray-400'}`}
+              className={`absolute top-0 text-[11px] leading-none font-medium whitespace-nowrap tabular-nums cursor-default ${anyOver ? 'text-amber-600 dark:text-amber-400' : 'text-pb-text2 dark:text-gray-400'}`}
               style={{ left: g.labelLeft, width: g.labelW, textAlign: 'center' }}
               title={tooltip(g)}
             >
@@ -207,7 +207,7 @@ export default function ThresholdSlider({ label, value, onChange, min, max, step
         />
       </div>
 
-      <div className="flex justify-between text-xs text-pb-text2 dark:text-gray-500 mt-1">
+      <div className="flex justify-between text-xs text-pb-text2 dark:text-pb-text3-dark mt-1">
         <span>{min}%</span>
         <span>Aggressive</span>
         <span>Relaxed</span>

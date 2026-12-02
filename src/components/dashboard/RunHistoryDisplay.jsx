@@ -77,7 +77,7 @@ export function RunStrip({ runs, ctx: parentCtx = {} }) {
   const layout = stripLayout(runs || [], { now: ctx.now || new Date() });
   const { items, ticks, days, categories } = layout;
   if (items.length === 0) {
-    return <div className="text-xs text-pb-text2 dark:text-gray-500 py-2">No checks in the last 24 hours.</div>;
+    return <div className="text-xs text-pb-text2 dark:text-pb-text3-dark py-2">No checks in the last 24 hours.</div>;
   }
   const n = items.length;
   const keyOf = (it) => String(it.run.timestamp);
@@ -99,7 +99,7 @@ export function RunStrip({ runs, ctx: parentCtx = {} }) {
       {/* Desktop: one row, shared time axis */}
       <div className="hidden sm:block" style={{ maxWidth: `${n * 18}px` }}>
         {dayStarts.length > 1 && (
-          <div className="relative h-4 mb-0.5 text-[10px] text-pb-text2 dark:text-gray-500">
+          <div className="relative h-4 mb-0.5 text-[11px] text-pb-text2 dark:text-pb-text3-dark">
             {dayStarts.map(d => (
               <span key={d.key} className="absolute whitespace-nowrap" style={{ left: `${(d.index / n) * 100}%` }}>{d.label}</span>
             ))}
@@ -110,7 +110,7 @@ export function RunStrip({ runs, ctx: parentCtx = {} }) {
             <Square key={keyOf(it)} item={it} selected={selected === it} onSelect={() => toggle(it)} className={`flex-1 min-w-0 h-full ${newDayAt.has(i) ? 'ml-1.5' : ''}`} />
           ))}
         </div>
-        <div className="relative h-4 mt-1 text-[10px] tabular-nums text-pb-text2 dark:text-gray-500">
+        <div className="relative h-4 mt-1 text-[11px] tabular-nums text-pb-text2 dark:text-pb-text3-dark">
           {ticks.map(t => (
             <span key={t.index} className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${((t.index + 0.5) / n) * 100}%` }}>{t.label}</span>
           ))}
@@ -121,7 +121,7 @@ export function RunStrip({ runs, ctx: parentCtx = {} }) {
       <div className="sm:hidden space-y-2">
         {days.map(d => (
           <div key={d.key}>
-            <div className="text-[10px] text-pb-text2 dark:text-gray-500 mb-0.5">{d.label}</div>
+            <div className="text-[11px] text-pb-text2 dark:text-pb-text3-dark mb-0.5">{d.label}</div>
             <div className="grid gap-0.5" style={{ gridTemplateColumns: 'repeat(24, minmax(0, 1fr))' }}>
               {d.items.map(it => (
                 <Square key={keyOf(it)} item={it} selected={selected === it} onSelect={() => toggle(it)} className="w-full h-4" />
@@ -137,7 +137,7 @@ export function RunStrip({ runs, ctx: parentCtx = {} }) {
         <div className="mt-2 p-3 rounded-lg border border-pb-border dark:border-slate-700/60 bg-white/60 dark:bg-slate-900/40">
           <div className="flex flex-wrap items-center gap-2 text-xs mb-2">
             <span className="font-medium text-pb-text dark:text-gray-200 tabular-nums">{clockTime(selected.t)}</span>
-            <span className="text-pb-text2 dark:text-gray-500">{agoText(selected.t)}</span>
+            <span className="text-pb-text2 dark:text-pb-text3-dark">{agoText(selected.t)}</span>
             {parts.chip && <span className={statusBadge(parts.tone)}>{parts.chip}</span>}
           </div>
           <RunDetailBlock run={selected.run} compact ctx={ctx} headerChip={parts.chip} showTime={false} />

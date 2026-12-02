@@ -243,12 +243,12 @@ export default function RhythmHeatmap({ clusterNodes, schedule, metric = 'cpu', 
         <div className={grid}>
           <span />
           {HOURS.map(h => (
-            <span key={h} className="text-[10px] text-pb-text3 dark:text-gray-500 tabular-nums">{h % 3 === 0 ? String(h).padStart(2, '0') : ''}</span>
+            <span key={h} className="text-[11px] text-pb-text3 dark:text-pb-text3-dark tabular-nums">{h % 3 === 0 ? String(h).padStart(2, '0') : ''}</span>
           ))}
         </div>
         {mask && (
           <div className={`${grid} mb-1.5`}>
-            <span className="text-[10px] font-medium text-pb-text2 dark:text-gray-400">Allowed</span>
+            <span className="text-[11px] font-medium text-pb-text2 dark:text-gray-400">Allowed</span>
             {HOURS.map(h => (
               <div
                 key={h}
@@ -268,14 +268,14 @@ export default function RhythmHeatmap({ clusterNodes, schedule, metric = 'cpu', 
           </div>
         ))}
         <div className={`${grid} pt-1 mt-1 border-t border-pb-border dark:border-slate-700/50`}>
-          <span className="text-[10px] font-medium text-pb-text2 dark:text-gray-400">Cluster</span>
+          <span className="text-[11px] font-medium text-pb-text2 dark:text-gray-400">Cluster</span>
           {HOURS.map(h => (
             <Cell key={h} value={cluster.avg[h]} threshold={threshold} hue={m.hue} title={cellTitle('Cluster', h, cluster.avg[h], cluster.peak[h])} />
           ))}
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-pb-text3 dark:text-gray-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-pb-text3 dark:text-pb-text3-dark">
         <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
           <span>Avg {m.label} by hour, last {days || 30} days ({tz})</span>
           <span className="inline-flex items-center gap-1 tabular-nums">

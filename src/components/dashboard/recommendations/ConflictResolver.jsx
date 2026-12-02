@@ -73,7 +73,7 @@ export default function ConflictResolver({
         ))}
         <div className="absolute inset-y-0 w-0.5 bg-red-600 dark:bg-red-400" style={{ left: pct(st.limit) }} title={`Limit ${st.limit}%`} />
       </div>
-      <div className="relative h-4 text-[10px] text-red-600 dark:text-red-400">
+      <div className="relative h-4 text-[11px] text-red-600 dark:text-red-400">
         <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: pct(st.limit) }}>limit {st.limit}%</span>
       </div>
 
@@ -87,7 +87,7 @@ export default function ConflictResolver({
             onClick={() => onToggleDefer(g.vmid)}
             aria-pressed={g.deferred}
             className={`inline-flex items-baseline gap-1 px-2 py-0.5 rounded-md border text-xs transition-colors ${g.deferred
-              ? 'border-dashed border-slate-300 dark:border-slate-600 text-pb-text2 dark:text-gray-500 line-through'
+              ? 'border-dashed border-slate-300 dark:border-slate-600 text-pb-text2 dark:text-pb-text3-dark line-through'
               : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800/70 text-pb-text dark:text-gray-200 hover:border-orange-400'}`}
             title={g.deferred ? 'Left out of this run. Click to put it back' : 'Leave this migration out of this run'}
           >

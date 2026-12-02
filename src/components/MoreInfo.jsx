@@ -30,7 +30,7 @@ export default function MoreInfo({ children, detail, className = '', label = 'Mo
         aria-expanded={open}
         aria-label={label}
         title={title}
-        className={`inline-flex align-middle ml-1 p-1 -m-1 rounded-full transition-colors ${open ? 'text-blue-600 dark:text-blue-400' : 'text-pb-text2 dark:text-gray-500 hover:text-pb-text dark:hover:text-gray-300'}`}
+        className={`inline-flex align-middle ml-1 p-1 -m-1 rounded-full transition-colors ${open ? 'text-blue-600 dark:text-blue-400' : 'text-pb-text2 dark:text-pb-text3-dark hover:text-pb-text dark:hover:text-gray-300'}`}
       >
         <Info size={13} />
       </button>

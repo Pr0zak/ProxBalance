@@ -186,7 +186,7 @@ export default function NeedsAttentionStrip(props) {
       </span>
       {items.map((item, i) => (
         <React.Fragment key={item.id}>
-          {i > 0 && <span className="text-pb-text2 dark:text-gray-600 shrink-0" aria-hidden="true">·</span>}
+          {i > 0 && <span className="text-pb-text2 dark:text-pb-text3-dark shrink-0" aria-hidden="true">·</span>}
           <a
             href={item.href}
             onClick={(e) => { e.preventDefault(); if (item.run) setOpenRun(item.run); else if (item.collector) setShowCollector(true); else go(item.href); }}

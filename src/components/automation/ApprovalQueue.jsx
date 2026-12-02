@@ -61,7 +61,7 @@ function QueueRow({ entry, dryRun, busy, onAction }) {
         </div>
       )}
       {open && r.detail && (
-        <div className="mt-1 pl-[18px] text-[11px] text-pb-text2 dark:text-gray-500 break-words">{r.detail}</div>
+        <div className="mt-1 pl-[18px] text-[11px] text-pb-text2 dark:text-pb-text3-dark break-words">{r.detail}</div>
       )}
     </li>
   );

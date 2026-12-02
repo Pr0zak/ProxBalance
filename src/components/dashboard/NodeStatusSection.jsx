@@ -66,7 +66,7 @@ function MetricChips({ node, hidden, onToggle, thresholds, chartPeriod, fullGpu 
               : <span className="inline-block w-3 h-[3px] rounded-full" style={{ background: m.color }} />}
             {m.label}
             <span className={`font-semibold tabular-nums ${over && !exempt ? 'text-red-600 dark:text-red-400' : 'text-pb-text dark:text-white'}`}>{has ? `${v.toFixed(1)}%` : '—'}</span>
-            {exempt && <span className="text-[9px] font-semibold px-1 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">exempt</span>}
+            {exempt && <span className="text-[11px] font-semibold px-1 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">exempt</span>}
           </button>
         );
       })}
@@ -96,7 +96,7 @@ function AnchoredChip({ node }) {
       <span className="inline-block w-3 h-2.5 rounded-sm bg-slate-500/25 dark:bg-slate-400/25 border-t border-slate-500/60 dark:border-slate-400/60" />
       unmovable{short && ` (${short})`}
       <span className="font-semibold tabular-nums text-pb-text dark:text-white">{v.toFixed(0)}%</span>
-      <span className="text-[10px]">now</span>
+      <span className="text-[11px]">now</span>
     </span>
   );
 }
@@ -189,7 +189,7 @@ export default function NodeStatusSection({
               className={`px-3 py-1.5 text-sm rounded transition-colors ${
                 nodeGridColumns === cols
                   ? 'bg-blue-600 text-white'
-                  : 'bg-pb-surface2 dark:bg-slate-700 text-pb-text dark:text-gray-300 hover:bg-slate-600'
+                  : 'bg-pb-surface2 dark:bg-slate-700 text-pb-text dark:text-gray-300 hover:bg-pb-hover dark:hover:bg-slate-600'
               }`}
               title={`${cols} column${cols > 1 ? 's' : ''}`}
             >
@@ -285,10 +285,10 @@ export default function NodeStatusSection({
                     <h3 className="text-sm font-semibold text-pb-text dark:text-white">{node.name}</h3>
                     <div className="flex items-center gap-1">
                       {showPredicted && predicted && before && (
-                        <span className={`text-[9px] font-medium px-1 py-0.5 rounded ${
+                        <span className={`text-[11px] font-medium px-1 py-0.5 rounded ${
                           predicted.cpu < before.cpu - 0.5 ? 'bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400' :
                           predicted.cpu > before.cpu + 0.5 ? 'bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400' :
-                          'bg-pb-surface2 dark:bg-slate-700 text-pb-text2 dark:text-gray-500'
+                          'bg-pb-surface2 dark:bg-slate-700 text-pb-text2 dark:text-pb-text3-dark'
                         }`}>
                           {predicted.guest_count !== before.guest_count
                             ? `${predicted.guest_count > before.guest_count ? '+' : ''}${predicted.guest_count - before.guest_count} guest${Math.abs(predicted.guest_count - before.guest_count) !== 1 ? 's' : ''}`
@@ -371,7 +371,7 @@ export default function NodeStatusSection({
                           })()}
                           {node.iowait_exempt && (
                             <span
-                              className="text-[9px] font-semibold px-1 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300"
+                              className="text-[11px] font-semibold px-1 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300"
                               title={`Excluded from node scoring — io-exempt guest(s): ${(node.iowait_exempt_guests || []).map(g => g.name).join(', ') || 'passthrough'}`}
                             >exempt</span>
                           )}
@@ -408,7 +408,7 @@ export default function NodeStatusSection({
                           const factor = nodeScores[node.name].trend_analysis.cpu_stability_factor;
                           const factorTip = factor && factor !== 1.0 ? ` | CPU penalties ${factor < 1 ? `reduced ${Math.round((1 - factor) * 100)}%` : `inflated ${Math.round((factor - 1) * 100)}%`}` : '';
                           return (
-                            <span className={`px-1.5 py-0 rounded text-[9px] font-medium ${color}`}
+                            <span className={`px-1.5 py-0 rounded text-[11px] font-medium ${color}`}
                               title={`Stability: ${s}/100${factorTip}`}>
                               {label}
                             </span>
@@ -423,7 +423,7 @@ export default function NodeStatusSection({
                             : '';
                           if (!color) return null;
                           return (
-                            <span className={`px-1.5 py-0 rounded text-[9px] font-medium ${color}`}
+                            <span className={`px-1.5 py-0 rounded text-[11px] font-medium ${color}`}
                               title={`Memory overcommit: ${(oc * 100).toFixed(0)}% (${committed?.toFixed(1) || '?'}GB committed)`}>
                               OC {(oc * 100).toFixed(0)}%
                             </span>
@@ -446,7 +446,7 @@ export default function NodeStatusSection({
                       ].filter(s => s.value > 0);
                       return (
                         <div className="mt-1">
-                          <div className="text-[10px] text-pb-text2 dark:text-gray-400 mb-0.5">Penalty Sources ({total} pts)</div>
+                          <div className="text-[11px] text-pb-text2 dark:text-gray-400 mb-0.5">Penalty Sources ({total} pts)</div>
                           <div className="flex h-1.5 rounded-full overflow-hidden bg-gray-600" title={segments.map(s => `${s.label}: ${s.value}`).join(', ')}>
                             {segments.map(s => (
                               <div key={s.key} className={`${s.color}`} style={{ width: `${(s.value / total * 100)}%` }} />
@@ -454,7 +454,7 @@ export default function NodeStatusSection({
                           </div>
                           <div className="flex flex-wrap gap-x-2 mt-0.5">
                             {segments.map(s => (
-                              <span key={s.key} className="text-[9px] text-pb-text2 dark:text-gray-400 flex items-center gap-0.5">
+                              <span key={s.key} className="text-[11px] text-pb-text2 dark:text-gray-400 flex items-center gap-0.5">
                                 <span className={`inline-block w-1.5 h-1.5 rounded-full ${s.color}`}></span>
                                 {s.label}
                               </span>

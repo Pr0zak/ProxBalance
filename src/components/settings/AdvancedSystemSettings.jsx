@@ -112,7 +112,7 @@ export function LogViewer({ service, onClose }) {
         ))}
       </div>
       {text != null && shown.length > 0 && (
-        <p className="text-[11px] text-pb-text3 dark:text-gray-500 mt-1.5">
+        <p className="text-[11px] text-pb-text3 dark:text-pb-text3-dark mt-1.5">
           Newest {shown.length} {problemsOnly ? 'warning/error' : ''} line{shown.length !== 1 ? 's' : ''} of the last {lines.length}. Download keeps all.
         </p>
       )}
@@ -640,7 +640,7 @@ function ConnectionSettings({
                 {lastValidation.success
                   ? `Valid${lastValidation.version ? ` · PVE ${lastValidation.version}` : ''}`
                   : `Failed: ${lastValidation.message || 'unknown error'}`}
-                <span className="text-pb-text3 dark:text-gray-500"> · {lastAge}{lastStale ? ' · different token ID' : ''}</span>
+                <span className="text-pb-text3 dark:text-pb-text3-dark"> · {lastAge}{lastStale ? ' · different token ID' : ''}</span>
               </span>
             )}
             {perms.length > 0 && (
@@ -654,7 +654,7 @@ function ConnectionSettings({
               {perms.map((perm, idx) => <li key={idx}>{perm}</li>)}
             </ul>
           )}
-          <MoreInfo className="text-xs text-pb-text3 dark:text-gray-500" detail="The installer creates a token with the right permissions.">
+          <MoreInfo className="text-xs text-pb-text3 dark:text-pb-text3-dark" detail="The installer creates a token with the right permissions.">
             Validate checks the token against the current host.
           </MoreInfo>
         </div>

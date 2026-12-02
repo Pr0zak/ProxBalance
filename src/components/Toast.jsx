@@ -84,7 +84,7 @@ export function Toaster() {
             <span className="flex-1 min-w-0 text-sm text-pb-text dark:text-gray-200 break-words whitespace-pre-line">{t.message}</span>
             <button
               onClick={() => dismissToast(t.id)}
-              className="shrink-0 -mr-1 p-0.5 rounded text-pb-text2 dark:text-gray-500 hover:text-pb-text dark:hover:text-gray-200"
+              className="shrink-0 -mr-1 p-0.5 rounded text-pb-text2 dark:text-pb-text3-dark hover:text-pb-text dark:hover:text-gray-200"
               aria-label="Dismiss"
             >
               <X size={14} />

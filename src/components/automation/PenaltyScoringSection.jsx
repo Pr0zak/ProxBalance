@@ -368,7 +368,7 @@ export default function PenaltyScoringSection({
                                 <span className={`ml-1 font-medium ${
                                   scores.delta < 0 ? 'text-green-600 dark:text-green-400' :
                                   scores.delta > 0 ? 'text-red-600 dark:text-red-400' :
-                                  'text-pb-text2 dark:text-gray-500'
+                                  'text-pb-text2 dark:text-pb-text3-dark'
                                 }`}>
                                   ({scores.delta > 0 ? '+' : ''}{scores.delta})
                                 </span>

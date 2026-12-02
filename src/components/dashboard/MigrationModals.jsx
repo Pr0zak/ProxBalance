@@ -179,7 +179,7 @@ export default function MigrationModals({
           <div className="flex justify-end gap-3">
             <button
               onClick={() => setShowMigrationDialog(false)}
-              className="px-4 py-2 border border-pb-border dark:border-slate-600 text-pb-text dark:text-gray-300 rounded hover:bg-pb-surface2 dark:hover:bg-slate-700 flex items-center justify-center gap-1.5"
+              className={BTN_SECONDARY}
             >
               <X size={14} /> Cancel
             </button>
@@ -198,7 +198,7 @@ export default function MigrationModals({
               }}
               disabled={!migrationTarget || haBlocked(data, selectedGuest.vmid, migrationTarget) || dialogStorageFull}
               title={dialogStorageFull ? "The guest's disks won't fit on the target storage" : undefined}
-              className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
+              className={BTN_PRIMARY}
             >
               <MoveRight size={14} /> Migrate
             </button>
@@ -401,14 +401,14 @@ export default function MigrationModals({
           <div className="flex items-center justify-end gap-3 p-6 border-t border-pb-border dark:border-slate-700">
             <button
               onClick={() => { setShowTagModal(false); setNewTag(''); setTagModalGuest(null); }}
-              className="flex items-center justify-center gap-1.5 px-4 py-2 text-pb-text dark:text-gray-300 bg-pb-surface2 dark:bg-gray-700 rounded hover:bg-gray-600"
+              className={BTN_SECONDARY}
             >
               <X size={14} /> Cancel
             </button>
             <button
               onClick={handleAddTag}
               disabled={!newTag.trim()}
-              className="flex items-center justify-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
+              className={BTN_PRIMARY}
             >
               <Plus size={14} /> Add Tag
             </button>
@@ -437,13 +437,13 @@ export default function MigrationModals({
           <div className="flex justify-end gap-3 p-4 sm:p-6 border-t border-pb-border dark:border-slate-700">
             <button
               onClick={() => setConfirmRemoveTag(null)}
-              className="flex items-center justify-center gap-1.5 px-4 py-2 bg-pb-surface2 dark:bg-gray-700 text-pb-text dark:text-gray-200 rounded hover:bg-gray-600"
+              className={BTN_SECONDARY}
             >
               <X size={14} /> Cancel
             </button>
             <button
               onClick={confirmAndRemoveTag}
-              className="flex items-center justify-center gap-1.5 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+              className={BTN_DANGER}
             >
               <Trash size={14} /> Remove Tag
             </button>
@@ -515,7 +515,7 @@ export default function MigrationModals({
           <div className="flex justify-end gap-3 p-4 sm:p-6 border-t border-pb-border dark:border-slate-700">
             <button
               onClick={() => setConfirmMigration(null)}
-              className="flex items-center justify-center gap-1.5 px-4 py-2 bg-pb-surface2 dark:bg-gray-700 text-pb-text dark:text-gray-200 rounded hover:bg-gray-600"
+              className={BTN_SECONDARY}
             >
               <X size={14} /> Cancel
             </button>
@@ -524,7 +524,7 @@ export default function MigrationModals({
               disabled={haBlocked(data, confirmMigration.vmid, confirmMigration.target_node) || confirmStorageFull}
               title={haBlocked(data, confirmMigration.vmid, confirmMigration.target_node) ? 'A Proxmox HA rule forbids this move'
                 : confirmStorageFull ? "The guest's disks won't fit on the target storage" : undefined}
-              className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center gap-2"
+              className={BTN_PRIMARY}
             >
               <Play size={16} />
               Start Migration
@@ -565,7 +565,7 @@ export default function MigrationModals({
               <span className="font-mono">{cancelMigrationModal.target_node}</span>
             </div>
             {cancelMigrationModal.progress_info && (
-              <div className="text-xs text-pb-text2 dark:text-gray-500">
+              <div className="text-xs text-pb-text2 dark:text-pb-text3-dark">
                 Progress: {cancelMigrationModal.progress_info.human_readable}
               </div>
             )}
@@ -574,7 +574,7 @@ export default function MigrationModals({
           <div className="flex gap-3 justify-end">
             <button
               onClick={() => setCancelMigrationModal(null)}
-              className="flex items-center justify-center gap-1.5 px-4 py-2 bg-pb-surface2 dark:bg-gray-700 hover:bg-gray-600 text-pb-text dark:text-gray-300 rounded-lg font-semibold transition-colors"
+              className={BTN_SECONDARY}
             >
               <Play size={14} /> Keep Running
             </button>

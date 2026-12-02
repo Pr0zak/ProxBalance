@@ -55,7 +55,7 @@ function CheckRow({ r }) {
           <span className="block text-sm text-pb-text2 dark:text-gray-400 break-words">{r.fact}</span>
         </span>
         {hasDetails && (
-          <ChevronDown size={14} className={`mt-1 shrink-0 text-pb-text3 dark:text-gray-500 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+          <ChevronDown size={14} className={`mt-1 shrink-0 text-pb-text3 dark:text-pb-text3-dark transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
         )}
       </button>
       {open && hasDetails && (
@@ -116,7 +116,7 @@ export default function DiagnosticsSection({ active, systemInfo, onResult }) {
           {copied ? 'Copied' : 'Copy as text'}
         </button>
         {run && (
-          <span className="text-xs text-pb-text3 dark:text-gray-500 w-full sm:w-auto sm:ml-auto">
+          <span className="text-xs text-pb-text3 dark:text-pb-text3-dark w-full sm:w-auto sm:ml-auto">
             {summaryText(run.summary)} · {formatRelativeTime(run.ran_at)}
           </span>
         )}
@@ -127,7 +127,7 @@ export default function DiagnosticsSection({ active, systemInfo, onResult }) {
 
       {groups.map(g => (
         <div key={g.name} className="mb-4 last:mb-0">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-pb-text3 dark:text-gray-500 mb-1">{g.name}</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-pb-text3 dark:text-pb-text3-dark mb-1">{g.name}</h3>
           <ul className="divide-y divide-slate-200 dark:divide-pb-border-dark">
             {g.items.map(r => <CheckRow key={r.id} r={r} />)}
           </ul>
@@ -135,7 +135,7 @@ export default function DiagnosticsSection({ active, systemInfo, onResult }) {
       ))}
 
       {run && (
-        <p className="text-xs text-pb-text3 dark:text-gray-500 mt-3">
+        <p className="text-xs text-pb-text3 dark:text-pb-text3-dark mt-3">
           Read-only checks. Tap a line for raw values; copies have secrets removed.
         </p>
       )}
