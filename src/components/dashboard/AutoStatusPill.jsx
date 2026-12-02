@@ -217,7 +217,7 @@ export default function AutoStatusPill({
           {canExpand && (
             <button
               onClick={() => setExpanded(e => !e)}
-              className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] -my-2 -ml-3 sm:min-w-0 sm:min-h-0 sm:m-0 p-0.5 rounded hover:bg-pb-surface2 dark:hover:bg-slate-700/50 transition-colors"
+              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -my-2 -ml-3 sm:min-w-0 sm:min-h-0 sm:m-0 p-0.5 rounded hover:bg-pb-surface2 dark:hover:bg-slate-700/50 transition-colors"
               title={expanded ? 'Hide what automation did' : 'Show what automation did and why'}
               aria-label={expanded ? 'Collapse' : 'Expand'}
               aria-expanded={expanded}
@@ -327,7 +327,7 @@ export default function AutoStatusPill({
                 <button
                   type="button"
                   onClick={() => setCurrentPage?.('automation')}
-                  className="inline-flex items-center gap-1.5 hover:text-pb-text dark:hover:text-gray-200"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 hover:text-pb-text dark:hover:text-gray-200"
                   title={awaiting.map(e => `${e.name || e.vmid} ${e.source_node} → ${e.target_node}`).join('\n')}
                 >
                   <Check size={12} className="text-indigo-500 dark:text-indigo-400" />
@@ -339,7 +339,7 @@ export default function AutoStatusPill({
                 <button
                   type="button"
                   onClick={() => setShowWatching(v => !v)}
-                  className="inline-flex items-center gap-1.5 hover:text-pb-text dark:hover:text-gray-200"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 hover:text-pb-text dark:hover:text-gray-200"
                   title="Guests the engine keeps suggesting. It moves one only after it has been suggested on enough checks in a row."
                   aria-expanded={showWatching}
                 >

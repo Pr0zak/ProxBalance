@@ -328,7 +328,7 @@ export const FILTER_CHIP_INACTIVE =
 // ---------------------------------------------------------------------------
 
 export const SUB_TAB =
-  'px-3 sm:px-4 py-2.5 text-sm font-medium transition-colors duration-150 border-b-2 whitespace-nowrap';
+  'px-2 sm:px-4 py-2.5 text-sm font-medium transition-colors duration-150 border-b-2 whitespace-nowrap';
 
 export const SUB_TAB_ACTIVE =
   'text-pb-accent dark:text-pb-accent-dark border-pb-accent dark:border-pb-accent-dark';

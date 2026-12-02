@@ -2,6 +2,8 @@ const { useState } = React;
 
 export function useAuth(API_BASE) {
   const [canMigrate, setCanMigrate] = useState(true);
+  // Tag writes need VM.Config.Options, a different right from VM.Migrate.
+  const [canEditTags, setCanEditTags] = useState(true);
   const [permissionReason, setPermissionReason] = useState('');
   const [proxmoxTokenId, setProxmoxTokenId] = useState('');
   const [proxmoxTokenSecret, setProxmoxTokenSecret] = useState('');
@@ -15,6 +17,7 @@ export function useAuth(API_BASE) {
       const result = await response.json();
       if (result.success) {
         setCanMigrate(result.can_migrate);
+        setCanEditTags(result.can_edit_tags ?? result.can_migrate);
         setPermissionReason(result.reason || '');
       }
     } catch (err) {
@@ -64,7 +67,7 @@ export function useAuth(API_BASE) {
   };
 
   return {
-    canMigrate, setCanMigrate,
+    canMigrate, setCanMigrate, canEditTags,
     permissionReason, setPermissionReason,
     proxmoxTokenId, setProxmoxTokenId,
     proxmoxTokenSecret, setProxmoxTokenSecret,

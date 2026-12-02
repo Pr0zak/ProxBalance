@@ -48,7 +48,7 @@ export default function DashboardPage({
   // AI recommendations
   aiEnabled, aiRecommendations, loadingAi, aiAnalysisPeriod, setAiAnalysisPeriod, fetchAiRecommendations,
   // Migrations
-  canMigrate, migrationStatus, setMigrationStatus, completedMigrations, guestsMigrating, migrationProgress,
+  canMigrate, canEditTags, migrationStatus, setMigrationStatus, completedMigrations, guestsMigrating, migrationProgress,
   cancelMigration, trackMigration,
   // Migration dialog
   showMigrationDialog, setShowMigrationDialog, selectedGuest, setSelectedGuest, migrationTarget, setMigrationTarget,
@@ -300,6 +300,7 @@ export default function DashboardPage({
           loadChartJs={loadChartJs}
           chartJsLoaded={chartJsLoaded}
           canMigrate={canMigrate}
+          canEditTags={canEditTags}
           guestProfiles={guestProfiles}
           handleRemoveTag={handleRemoveTag}
           setTagModalGuest={setTagModalGuest}
@@ -371,6 +372,7 @@ export default function DashboardPage({
         )}
         {promotedSections.map && (
           <ClusterMap
+            thresholds={thresholds}
             data={data}
             collapsedSections={collapsedSections}
             toggleSection={toggleSection}
@@ -445,6 +447,7 @@ export default function DashboardPage({
         />
 
         <GuestDetailPanel
+          canEditTags={canEditTags}
           selectedGuestDetails={selectedGuestDetails}
           setSelectedGuestDetails={setSelectedGuestDetails}
           setSelectedNode={openNode}

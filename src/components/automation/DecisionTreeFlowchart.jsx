@@ -4,6 +4,7 @@ import SectionHeader from '../SectionHeader.jsx';
 import MoreInfo from '../MoreInfo.jsx';
 import { parseTimestamp, decisionSkipLabel } from '../../utils/formatters.js';
 import { fmtClock, zonedParts } from '../../utils/scheduleWindows.js';
+import { overThresholds } from '../../utils/nodeCondition.js';
 
 /**
  * The order automigrate.py checks things in, with the numbers filled in from
@@ -30,7 +31,7 @@ function topReasons(decisions, action, n = 3) {
  * Where the last run stopped: { step, outcome, tone } where step is the
  * step id it stopped at (or 'done'), outcome a one-line explanation.
  */
-function lastRunPath(lastRun, config) {
+function lastRunPath(lastRun, config, { nodes = null, thresholds = null } = {}) {
   if (!lastRun || typeof lastRun !== 'object' || !lastRun.status) return null;
   const sc = lastRun.safety_checks || {};
   const mw = String(sc.migration_window || '');
@@ -71,7 +72,22 @@ function lastRunPath(lastRun, config) {
   }
   // Nothing worth moving is the normal result on a balanced cluster, not a warning.
   // Neutral ("rest"): neither a warning nor a step that passed.
-  if (decisions.length === 0) return { step: 'pick', outcome: 'No move was recommended: nothing worth moving.', tone: 'rest' };
+  if (decisions.length === 0) {
+    // Not "nothing to do" when a node is over a trigger right now: the engine
+    // found no move that helps (CPU that stays put, or no node with room).
+    const maint = config.maintenance_nodes || [];
+    const over = nodes && thresholds
+      ? Object.values(nodes).filter(n => n.status === 'online' && !maint.includes(n.name) && overThresholds(n, thresholds).length > 0).map(n => n.name)
+      : [];
+    if (over.length) {
+      return {
+        step: 'pick',
+        outcome: `No move was recommended, though ${over.join(', ')} ${over.length === 1 ? 'is' : 'are'} over a trigger: no guest move would bring ${over.length === 1 ? 'it' : 'them'} under (CPU that stays put, or no node with room). Suggestions shows the engine's reasons.`,
+        tone: 'stop',
+      };
+    }
+    return { step: 'pick', outcome: 'No move was recommended: nothing worth moving.', tone: 'rest' };
+  }
   const queued = decisions.filter(d => d.action === 'queued');
   if (queued.length > 0) {
     return { step: 'approve', outcome: `${queued.length} move${queued.length === 1 ? '' : 's'} waiting for your approval.`, tone: 'wait' };
@@ -188,11 +204,11 @@ const STOP_BADGE = {
   rest: 'bg-slate-300 text-slate-800 dark:bg-slate-500/50 dark:text-slate-100',
 };
 
-export default function DecisionTreeFlowchart({ automationConfig, automationStatus, penaltyConfig, thresholds, setActiveTab }) {
+export default function DecisionTreeFlowchart({ automationConfig, automationStatus, penaltyConfig, thresholds, setActiveTab, nodes }) {
   if (!automationConfig) return null;
   const steps = buildSteps({ automationConfig, penaltyConfig, thresholds });
   const lastRun = automationStatus?.state?.last_run;
-  const path = lastRunPath(lastRun, automationConfig);
+  const path = lastRunPath(lastRun, automationConfig, { nodes, thresholds });
   const stopIdx = path?.step === 'done' ? steps.length - 1 : steps.findIndex(s => s.id === path?.step);
   const tone = TONE[path?.tone] || TONE.info;
 

@@ -1,10 +1,12 @@
 import { ArrowRight, ChevronDown } from '../Icons.jsx';
 import { TABLE_HEADER, TABLE_ROW, statusBadge } from '../../utils/designTokens.js';
 import { fetchMigrationOutcomes, fetchGuestLocations } from '../../api/client.js';
+import { API_BASE } from '../../utils/constants.js';
 import { parseTimestamp } from '../../utils/formatters.js';
 import { isReliableOutcome } from '../dashboard/recommendations/insights/MigrationOutcomes.jsx';
 import { useLoad, Loading, Failed } from './shared.jsx';
 import MoreInfo from '../MoreInfo.jsx';
+import { moveKind, matchHistory, KIND_LABEL } from './outcomeReason.js';
 
 const { useState, useEffect, useMemo } = React;
 
@@ -17,7 +19,8 @@ const DAYS_SHOWN = 14;
  */
 function afterReading(o) {
   const ok = (s) => s && !s.late && typeof s.source_node?.cpu === 'number';
-  const read = (s, window) => ({ cpu: s.source_node.cpu, mem: typeof s.source_node.mem === 'number' ? s.source_node.mem : null, window });
+  const num = (v) => (typeof v === 'number' ? v : null);
+  const read = (s, window) => ({ cpu: s.source_node.cpu, mem: num(s.source_node.mem), iowait: num(s.source_node.iowait), window });
   if (ok(o.post_24h)) return read(o.post_24h, '24 h');
   if (ok(o.post_1h)) return read(o.post_1h, '1 h');
   const p5 = o.post_5min || o.post_migration;
@@ -26,31 +29,39 @@ function afterReading(o) {
 }
 
 /**
- * Day verdict over the moves that have an after value:
- *  effective     — average source CPU dropped >= 5 points and most moves helped
- *  not effective — average didn't drop (or rose)
- *  mixed         — anything in between
+ * Day verdict over the moves that have an after value, each judged on what it
+ * was for (its own metric; see outcomeReason.js). Placement-rule and
+ * guest-count moves aren't about load and are left out.
+ *  effective     — most moves helped
+ *  not effective — none helped
+ *  mixed         — some helped
+ *  neutral       — a single move that changed little
+ *  placement     — only rule moves that day
  *  measuring     — no after values yet
  */
 function dayVerdict(moves) {
   const measured = moves.filter(m => m.before != null && m.after != null);
-  if (!measured.length) return { key: 'measuring', measured };
-  // One move: its own result, not "mixed" by arithmetic.
-  if (measured.length === 1 && measured[0].verdict) {
-    const m = measured[0];
-    const key = m.verdict === 'beneficial' ? 'effective' : m.verdict === 'harmful' ? 'not effective' : 'neutral';
-    return { key, measured, before: m.before, after: m.after.cpu, helped: m.helped ? 1 : 0 };
+  if (!measured.length) return { key: 'measuring', measured, judged: [] };
+  const judged = measured.filter(m => m.kind !== 'rule');
+  if (!judged.length) return { key: 'placement', measured, judged };
+  const helped = judged.filter(m => m.result === 'helped').length;
+  if (judged.length === 1) {
+    const r = judged[0].result;
+    return { key: r === 'helped' ? 'effective' : r === 'worse' ? 'not effective' : 'neutral', measured, judged, helped };
   }
-  const avg = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
-  const before = avg(measured.map(m => m.before));
-  const after = avg(measured.map(m => m.after.cpu));
-  const helped = measured.filter(m => m.helped).length;
-  const drop = before - after;
-  const key = drop >= 5 && helped > measured.length / 2 ? 'effective' : drop <= 0 ? 'not effective' : 'mixed';
-  return { key, measured, before, after, helped };
+  const key = helped > judged.length / 2 ? 'effective' : helped === 0 ? 'not effective' : 'mixed';
+  return { key, measured, judged, helped };
 }
 
-const VERDICT_TONE = { effective: 'green', 'not effective': 'red', mixed: 'yellow', neutral: 'gray', measuring: 'gray' };
+/** helped / worse / no change on the move's own metric (CPU keeps the backend verdict). */
+function moveResult(kind, verdict, before, after) {
+  if (kind === 'rule' || before == null || after == null) return null;
+  if (kind === 'cpu' && verdict) return verdict === 'beneficial' ? 'helped' : verdict === 'harmful' ? 'worse' : 'no change';
+  const d = before - after;
+  return d >= 2 ? 'helped' : d <= -2 ? 'worse' : 'no change';
+}
+
+const VERDICT_TONE = { effective: 'green', 'not effective': 'red', mixed: 'yellow', neutral: 'gray', placement: 'gray', measuring: 'gray' };
 
 const pct = (v) => (typeof v === 'number' ? `${Math.round(v)}%` : '—');
 const dayKey = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -59,24 +70,25 @@ const timeLabel = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-
 
 function MoveResult({ m }) {
   if (m.pending && !m.after) return <span className="text-pb-text3 dark:text-pb-text3-dark">measuring</span>;
-  if (m.verdict) return <span className={statusBadge(m.verdict === 'beneficial' ? 'green' : m.verdict === 'harmful' ? 'red' : 'gray')}>{m.verdict}</span>;
+  if (m.kind === 'rule') return <span className={statusBadge('gray')} title="A placement-rule or guest-count move; it isn't judged on load">rule move</span>;
+  if (m.result) return <span className={statusBadge(m.result === 'helped' ? 'green' : m.result === 'worse' ? 'red' : 'gray')} title={`Judged on source ${KIND_LABEL[m.kind]}`}>{m.result}</span>;
   if (m.pending) return <span className="text-pb-text3 dark:text-pb-text3-dark">measuring 24 h</span>;
   return <span className="text-pb-text3 dark:text-pb-text3-dark">—</span>;
 }
 
-function CpuChange({ m }) {
+/** Source before → after on the move's own metric, then the window. */
+function MetricChange({ m }) {
+  const k = m.kind === 'rule' ? 'cpu' : m.kind;
+  const after = m.after ? m.after[k] : null;
   return (
     <span className="inline-flex items-center gap-1 tabular-nums whitespace-nowrap">
-      <span className="text-pb-text2 dark:text-gray-400">{pct(m.before)}</span>
+      <span className="text-[11px] text-pb-text3 dark:text-pb-text3-dark">{KIND_LABEL[k]}</span>
+      <span className="text-pb-text2 dark:text-gray-400">{pct(m.metricBefore)}</span>
       <ArrowRight size={10} className="text-pb-text3 dark:text-pb-text3-dark" />
-      {m.after ? (
-        <span className={`font-medium ${m.after.cpu < m.before ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>{pct(m.after.cpu)}</span>
+      {after != null ? (
+        <span className={`font-medium ${m.kind === 'rule' ? 'text-pb-text dark:text-gray-200' : after < m.metricBefore ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>{pct(after)}</span>
       ) : <span className="text-pb-text3 dark:text-pb-text3-dark">—</span>}
       {m.after && <span className="text-[11px] text-pb-text3 dark:text-pb-text3-dark">{m.after.window}</span>}
-      {/* Memory too: a move made for memory is judged by eye here, not by the CPU verdict. */}
-      {m.after && m.memBefore != null && m.after.mem != null && (
-        <span className="text-[11px] text-pb-text2 dark:text-gray-400">· mem {pct(m.memBefore)} → {pct(m.after.mem)}</span>
-      )}
     </span>
   );
 }
@@ -99,7 +111,6 @@ function DayGroup({ day, open, onToggle }) {
           <span className="font-semibold">{dayLabel(date)}</span>
           <span className="text-pb-text2 dark:text-gray-400">
             {' · '}{moves.length} move{moves.length !== 1 ? 's' : ''} {where}
-            {verdict.measured.length > 0 && <> · CPU <span className="tabular-nums">{pct(verdict.before)} → {pct(verdict.after)}</span></>}
             {verdict.measured.length > 0 && verdict.measured.length < moves.length && <span className="text-pb-text3 dark:text-pb-text3-dark"> ({verdict.measured.length} measured)</span>}
           </span>
         </span>
@@ -114,7 +125,7 @@ function DayGroup({ day, open, onToggle }) {
                 <th className={`${TABLE_HEADER} !py-1.5`}>Time</th>
                 <th className={`${TABLE_HEADER} !py-1.5`}>Guest</th>
                 <th className={`${TABLE_HEADER} !py-1.5`}>Move</th>
-                <th className={`${TABLE_HEADER} !py-1.5`}>Source CPU (memory) before → after</th>
+                <th className={`${TABLE_HEADER} !py-1.5`}>Source, on what the move was for</th>
                 <th className={`${TABLE_HEADER} !py-1.5`}>Result</th>
               </tr>
             </thead>
@@ -127,7 +138,7 @@ function DayGroup({ day, open, onToggle }) {
                     <span className="ml-1.5 text-pb-text3 dark:text-pb-text3-dark">{m.type} {m.vmid}</span>
                   </td>
                   <td className="px-3 py-1.5 text-pb-text2 dark:text-gray-400 whitespace-nowrap">{m.source} → {m.target}</td>
-                  <td className="px-3 py-1.5"><CpuChange m={m} /></td>
+                  <td className="px-3 py-1.5"><MetricChange m={m} /></td>
                   <td className="px-3 py-1.5"><MoveResult m={m} /></td>
                 </tr>
               ))}
@@ -146,7 +157,7 @@ function DayGroup({ day, open, onToggle }) {
                 </div>
                 <div className="mt-0.5 flex items-center justify-between gap-2 text-pb-text2 dark:text-gray-400">
                   <span className="tabular-nums">{timeLabel(m.when)} · {m.source} → {m.target}</span>
-                  <CpuChange m={m} />
+                  <MetricChange m={m} />
                 </div>
               </li>
             ))}
@@ -181,6 +192,15 @@ export default function OutcomesByDay() {
     return () => { live = false; };
   }, [needNames]);
 
+  // Migration history, to read what each move was for (its reason).
+  const [history, setHistory] = useState(null);
+  useEffect(() => {
+    let live = true;
+    fetch(`${API_BASE}/automigrate/history?type=migrations&limit=5000`).then(r => r.json())
+      .then(j => { if (live && Array.isArray(j?.migrations)) setHistory(j.migrations); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
+
   const [openDays, setOpenDays] = useState(null);
 
   // Records whose first post snapshot wasn't taken near the move (old
@@ -195,7 +215,13 @@ export default function OutcomesByDay() {
       if (!when) return;
       const after = afterReading(o);
       const before = o.pre_migration?.source_node?.cpu;
+      // What the move was for, from its history reason; CPU when unknown.
+      const hist = matchHistory(o, history, when);
+      const kind = moveKind(hist?.reason);
+      const pre = o.pre_migration?.source_node || {};
+      const metricBefore = typeof pre[kind === 'rule' ? 'cpu' : kind] === 'number' ? pre[kind === 'rule' ? 'cpu' : kind] : null;
       const m = {
+        kind, metricBefore, result: moveResult(kind, o.verdict, metricBefore, after ? after[kind === 'rule' ? 'cpu' : kind] : null),
         key: o.key, when, vmid: o.vmid, type: o.guest_type || '',
         name: o.guest_name || names[String(o.vmid)] || `${o.guest_type || 'guest'} ${o.vmid}`,
         source: o.source_node, target: o.target_node,
@@ -213,7 +239,7 @@ export default function OutcomesByDay() {
       .sort((a, b) => b.date - a.date)
       .slice(0, DAYS_SHOWN)
       .map(g => ({ ...g, verdict: dayVerdict(g.moves) }));
-  }, [outcomes, names]);
+  }, [outcomes, names, history]);
 
   if (loading && !data) return <Loading />;
   if (error && !data) return <Failed error={error} onRetry={retry} />;
@@ -233,7 +259,7 @@ export default function OutcomesByDay() {
       <MoreInfo
         className="text-[11px] text-pb-text3 dark:text-pb-text3-dark"
         label="How outcomes are measured"
-        detail={'CPU = average source-node CPU before → after. After is 24 h after the move, else 1 h, else 5 min. Day verdict: effective if the average dropped 5+ points and most moves helped; not effective if it didn\'t drop; a day with one move shows that move\'s own result. The verdict is about CPU only: a move made for memory or a placement rule can read as not effective while doing its job, so check its memory figures.'
+        detail={'Each move is judged on what it was for, read from its reason: a CPU move on the source node\'s CPU, a memory move on its memory, an IO-wait move on its IO wait (helped = down 2+ points). Placement-rule and guest-count moves are shown but not judged. After is 24 h after the move, else 1 h, else 5 min. Day: effective if most moves helped, not effective if none did, mixed otherwise.'
           + (hidden > 0 ? ` ${hidden} older record${hidden !== 1 ? 's' : ''} hidden: their after-move metrics were captured long after the move.` : '')}
       >
         CPU = source node, before → after the move.

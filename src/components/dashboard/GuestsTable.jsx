@@ -339,7 +339,7 @@ export default function GuestsTable({
   // Data
   data, guestProfiles, guestRecMap, skippedGuests,
   // Actions
-  onGuestClick, canMigrate, handleRemoveTag, setTagModalGuest, setShowTagModal, setConfirmMigration,
+  onGuestClick, canMigrate, canEditTags, handleRemoveTag, setTagModalGuest, setShowTagModal, setConfirmMigration,
 }) {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(EMPTY_SELECTION);
@@ -726,7 +726,7 @@ export default function GuestsTable({
                     <MobilityChip verdict={verdict} canMigrate={canMigrate} setConfirmMigration={setConfirmMigration} />
                   </td>
                   <td className={`${cell} hidden md:table-cell`}>
-                    <TagChips guest={g} canMigrate={canMigrate} handleRemoveTag={handleRemoveTag} hits={hits} />
+                    <TagChips guest={g} canMigrate={canEditTags ?? canMigrate} handleRemoveTag={handleRemoveTag} hits={hits} />
                   </td>
                   {canMigrate && (
                     <td className="px-2 py-1.5 hidden md:table-cell">

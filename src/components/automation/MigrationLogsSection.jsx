@@ -20,6 +20,14 @@ const LOG_TABS = [
 
 const STATUS_COLOR = { completed: 'green', failed: 'red', timeout: 'orange', running: 'blue', pending: 'blue' };
 
+// The engine writes reasons before a move ("web01 should move to vega because
+// ..."); a finished move reads better in the past tense.
+const reasonText = (m) => {
+  const r = m?.reason;
+  if (!r || m.status !== 'completed') return r;
+  return r.replace(/^(.+?) should move to (\S+)/, '$1 moved to $2');
+};
+
 const tsOf = (m) => parseTimestamp(m.timestamp)?.getTime() || 0;
 
 function fmtWhen(m) {
@@ -133,7 +141,7 @@ function Details({ m, outcome }) {
   ].filter(Boolean);
   return (
     <div className="text-xs space-y-1.5">
-      <p className="text-pb-text dark:text-gray-200 whitespace-pre-wrap break-words">{m.reason || 'No reason recorded.'}</p>
+      <p className="text-pb-text dark:text-gray-200 whitespace-pre-wrap break-words">{reasonText(m) || 'No reason recorded.'}</p>
       {m.error_message && <p className="text-red-600 dark:text-red-400 break-words">Error: {m.error_message}</p>}
       {outcome && <p className="text-pb-text2 dark:text-gray-400">Result: <span className="text-pb-text dark:text-gray-200"><OutcomeLine m={m} o={outcome} /></span></p>}
       {facts.length > 0 && (
@@ -329,7 +337,7 @@ export default function MigrationLogsSection({
                     {open ? (
                       <div className="flex-1 min-w-0"><Details m={m} outcome={findOutcome(m, outcomes)} /></div>
                     ) : (
-                      <p className="flex-1 min-w-0 text-xs text-pb-text dark:text-gray-300 line-clamp-2">{m.reason || 'No reason recorded.'}</p>
+                      <p className="flex-1 min-w-0 text-xs text-pb-text dark:text-gray-300 line-clamp-2">{reasonText(m) || 'No reason recorded.'}</p>
                     )}
                     <ChevronDown size={14} className={`shrink-0 mt-0.5 text-pb-text2 dark:text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
                   </div>
@@ -380,7 +388,7 @@ export default function MigrationLogsSection({
                       <td className="p-3 text-xs text-pb-text2 dark:text-gray-400 whitespace-nowrap tabular-nums">{fmtDuration(m.duration_seconds)}</td>
                       <td className="p-3 text-xs text-pb-text dark:text-gray-300 max-w-0 w-full">
                         <div className="flex items-start gap-1">
-                          <span className={`flex-1 min-w-0 ${open ? 'text-pb-text2 dark:text-pb-text3-dark' : 'truncate'}`}>{open ? 'Details below' : (m.reason || '–')}</span>
+                          <span className={`flex-1 min-w-0 ${open ? 'text-pb-text2 dark:text-pb-text3-dark' : 'truncate'}`}>{open ? 'Details below' : (reasonText(m) || '–')}</span>
                           <ChevronDown size={14} className={`shrink-0 text-pb-text2 dark:text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
                         </div>
                       </td>

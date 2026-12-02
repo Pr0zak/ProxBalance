@@ -480,6 +480,7 @@ export function MapWidget({ ctx }) {
       <FitWidth columns={Object.keys(ctx.data?.nodes || {}).length}>
         <ClusterMap
           embedded wall
+          thresholds={{ cpu: ctx.cpuThreshold, mem: ctx.memThreshold, iowait: ctx.iowaitThreshold }}
           data={ctx.data}
           showPoweredOffGuests={false}
           setShowPoweredOffGuests={noop}

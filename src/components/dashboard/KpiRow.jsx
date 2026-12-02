@@ -135,12 +135,12 @@ export default function KpiRow({
   const sep = <span className="text-pb-text2 dark:text-pb-text3-dark" aria-hidden="true">·</span>;
   const phone = (
     <div className="sm:hidden mb-3 flex flex-wrap items-center gap-x-2 px-3 py-0.5 rounded-xl border bg-white dark:bg-pb-surface-dark border-slate-200 dark:border-pb-border-dark text-xs">
-      <button type="button" onClick={() => setShowHealthDetail(true)} title={healthTitle} className="inline-flex items-center gap-2 min-w-0 min-h-[40px]">
+      <button type="button" onClick={() => setShowHealthDetail(true)} title={healthTitle} className="inline-flex items-center gap-2 min-w-0 min-h-[44px]">
         <PhoneFigure label="Capacity" fig={capacity} />
         <PhoneFigure label="Balance" fig={balance} />
       </button>
       {sep}
-      <button type="button" onClick={() => go('nodes')} title={nodesSub || 'All nodes online'} className="inline-flex items-center gap-1 min-h-[40px]">
+      <button type="button" onClick={() => go('nodes')} title={nodesSub || 'All nodes online'} className="inline-flex items-center gap-1 min-h-[44px]">
         <span className={`font-semibold tabular-nums ${onlineNodes === totalNodes ? 'text-pb-text dark:text-gray-100' : 'text-yellow-700 dark:text-yellow-400'}`}>{onlineNodes}/{totalNodes}</span>
         <span className="text-pb-text2 dark:text-gray-400">nodes</span>
       </button>
@@ -148,7 +148,7 @@ export default function KpiRow({
       {moving > 0 && (
         <>
           {sep}
-          <button type="button" onClick={() => setShowInFlight(true)} className="inline-flex items-center gap-1 min-h-[40px] font-semibold text-blue-700 dark:text-blue-300">
+          <button type="button" onClick={() => setShowInFlight(true)} className="inline-flex items-center gap-1 min-h-[44px] font-semibold text-blue-700 dark:text-blue-300">
             <MoveRight size={12} /> Moving {moving}
           </button>
         </>
@@ -156,7 +156,7 @@ export default function KpiRow({
       {recCount > 0 && (
         <>
           {sep}
-          <button type="button" onClick={() => go('suggestions')} className="min-h-[40px] font-semibold text-purple-700 dark:text-purple-300">
+          <button type="button" onClick={() => go('suggestions')} className="min-h-[44px] font-semibold text-purple-700 dark:text-purple-300">
             {recCount} suggestion{recCount !== 1 ? 's' : ''}
           </button>
         </>

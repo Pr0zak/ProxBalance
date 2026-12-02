@@ -1,6 +1,6 @@
 import { ChevronDown, Save, RotateCcw, CheckCircle, RefreshCw, Eye, Shield, AlertTriangle } from '../Icons.jsx';
 import {
-  GLASS_CARD, INNER_CARD, BTN_SECONDARY, INPUT_FIELD,
+  GLASS_CARD, INNER_CARD, BTN_SECONDARY, INPUT_FIELD, TAP_TARGET,
   FILTER_CHIP, FILTER_CHIP_ACTIVE, FILTER_CHIP_INACTIVE,
 } from '../../utils/designTokens.js';
 import NumberField from '../NumberField.jsx';
@@ -169,17 +169,21 @@ export default function PenaltyScoringSection({
                 className={`${FILTER_CHIP} ${settings.sensitivity === level ? FILTER_CHIP_ACTIVE : FILTER_CHIP_INACTIVE}`}
               >
                 {SENSITIVITY_LABELS[level]}
+                {/* The chosen level with weights changed from its preset says so. */}
+                {settings.sensitivity === level && customized && !weightsPending && ' (modified)'}
               </button>
             ))}
-            <button
-              onClick={() => setShowCustom(v => !v)}
-              aria-expanded={showCustom}
-              className={`${FILTER_CHIP} ${showCustom ? FILTER_CHIP_ACTIVE : FILTER_CHIP_INACTIVE} inline-flex items-center gap-1`}
-            >
-              Custom
-              <ChevronDown size={12} className={`transition-transform duration-200 ${showCustom ? 'rotate-180' : ''}`} />
-            </button>
           </div>
+          {/* A disclosure, not a fourth choice: kept out of the radio group. */}
+          <button
+            type="button"
+            onClick={() => setShowCustom(v => !v)}
+            aria-expanded={showCustom}
+            className={`${TAP_TARGET} mt-2 text-xs text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1`}
+          >
+            Customize the weights
+            <ChevronDown size={12} className={`transition-transform duration-200 ${showCustom ? 'rotate-180' : ''}`} />
+          </button>
           <div className="text-xs text-pb-text2 dark:text-gray-400 mt-2">
             {SENSITIVITY_SHORT[settings.sensitivity] || SENSITIVITY_SHORT[2]}
             {settings.min_score_improvement != null && ` Custom minimum gain: ${settings.min_score_improvement} points.`}

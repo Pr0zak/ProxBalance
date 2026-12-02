@@ -280,6 +280,7 @@ export default function AutomationPage(props) {
             penaltyConfig={savedPenaltyConfig}
             thresholds={{ cpu: cpuThreshold, mem: memThreshold, iowait: iowaitThreshold }}
             setActiveTab={setActiveTab}
+            nodes={props.clusterData?.nodes}
           />
         )}</div>
 

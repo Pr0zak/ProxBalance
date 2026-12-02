@@ -285,6 +285,13 @@ export default function RecommendationCard({
         </div>
       )}
 
+      {/* Hardware problem on the target: visible without opening Details. */}
+      {!isCompleted && failedDiskTargetNote(nodes, rec.target_node) && (
+        <p className="mt-1 text-xs font-medium text-red-600 dark:text-red-400 flex items-center gap-1">
+          <AlertTriangle size={12} className="shrink-0" /> {rec.target_node} has a disk that failed SMART
+        </p>
+      )}
+
       {/* Line 2: before → after on the metric that drives the move */}
       {isCompleted ? (
         <div className="mt-2 text-sm text-green-700 dark:text-green-300 flex items-center gap-1.5">

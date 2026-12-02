@@ -113,6 +113,8 @@ export default function GuestDetailPanel({
   data, nodeScores, guestRecMap, skippedGuests,
   guestMigrationOptions, loadingGuestOptions, fetchGuestMigrationOptions,
   canMigrate,
+  // Tag writes (Exempt, tag edits) need VM.Config.Options, not VM.Migrate.
+  canEditTags,
   setSelectedGuest, setMigrationTarget, setShowMigrationDialog,
   setConfirmMigration, guestProfiles,
   // Tag editing (same flows as the Guests table), so phones can edit tags too
@@ -162,6 +164,7 @@ export default function GuestDetailPanel({
       return { ...prev, tags: live.tags, io_exempt: tagged || passthrough, io_exempt_reason: tagged ? 'tag' : (passthrough ? 'passthrough' : null) };
     });
   }, [liveTagsKey]);
+  const tagsEditable = canEditTags ?? canMigrate;
   const pinned = !!guest?.local_disks?.is_pinned;
 
   const hours = (PANEL_PERIODS.find(p => p.id === period) || PANEL_PERIODS[2]).hours;
@@ -537,21 +540,21 @@ export default function GuestDetailPanel({
           </FactRow>
         )}
 
-        {(allTags.length > 0 || (canMigrate && setTagModalGuest)) && (
+        {(allTags.length > 0 || (tagsEditable && setTagModalGuest)) && (
           <FactRow label="Tags">
             <span className="flex flex-wrap justify-end items-center gap-1">
               {allTags.map(tag => (
                 <span key={tag} className="inline-flex items-center gap-0.5 pl-1.5 rounded bg-pb-surface2 dark:bg-slate-800 text-pb-text dark:text-gray-300 text-xs">
                   {tag}
-                  {canMigrate && handleRemoveTag ? (
+                  {tagsEditable && handleRemoveTag ? (
                     <button type="button" onClick={() => handleRemoveTag(guest, tag)} aria-label={`Remove tag ${tag}`} title={`Remove "${tag}"`}
-                      className="inline-flex items-center justify-center min-w-[32px] min-h-[32px] sm:min-w-0 sm:min-h-0 sm:p-1 rounded hover:bg-black/10 dark:hover:bg-white/10">
+                      className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -my-2 -mr-2 sm:m-0 sm:min-w-0 sm:min-h-0 sm:p-1 rounded hover:bg-black/10 dark:hover:bg-white/10">
                       <X size={12} />
                     </button>
                   ) : <span className="pr-1.5" />}
                 </span>
               ))}
-              {canMigrate && setTagModalGuest && setShowTagModal && (
+              {tagsEditable && setTagModalGuest && setShowTagModal && (
                 <button type="button" onClick={() => { setTagModalGuest(guest); setShowTagModal(true); }}
                   className={`${TAP_TARGET} text-xs text-blue-600 dark:text-blue-400 hover:underline px-1`}>
                   + Add tag
@@ -569,8 +572,9 @@ export default function GuestDetailPanel({
               <span title={hasExemptTag ? `Tagged io_exempt: not counted against ${hostNode}` : undefined}>{hasExemptTag ? 'Not counted' : 'Counted'}</span>
               <button
                 onClick={() => (hasExemptTag ? toggleIoExempt() : setAskExempt(true))}
-                disabled={togglingExempt || askExempt}
-                title={hasExemptTag ? 'Remove the io_exempt tag' : "Add the io_exempt tag: use when its I/O is on dedicated storage a move can't relieve"}
+                disabled={togglingExempt || askExempt || !tagsEditable}
+                title={!tagsEditable ? 'Needs the VM.Config.Options right on the API token'
+                  : hasExemptTag ? 'Remove the io_exempt tag' : "Add the io_exempt tag: use when its I/O is on dedicated storage a move can't relieve"}
                 className={`${TAP_TARGET} text-xs text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50`}
               >
                 {togglingExempt ? 'Saving…' : hasExemptTag ? 'Count it' : 'Exempt…'}

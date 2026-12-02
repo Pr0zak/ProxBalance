@@ -124,6 +124,7 @@ export default function ClusterSection(props) {
           onNodeClick={props.setSelectedNode}
           onGuestClick={props.setSelectedGuestDetails}
           canMigrate={props.canMigrate}
+          canEditTags={props.canEditTags}
           guestProfiles={props.guestProfiles}
           handleRemoveTag={props.handleRemoveTag}
           setTagModalGuest={props.setTagModalGuest}
@@ -142,6 +143,7 @@ export default function ClusterSection(props) {
           data={props.data}
           onGuestClick={props.setSelectedGuestDetails}
           canMigrate={props.canMigrate}
+          canEditTags={props.canEditTags}
           guestProfiles={props.guestProfiles}
           handleRemoveTag={props.handleRemoveTag}
           setTagModalGuest={props.setTagModalGuest}
@@ -154,6 +156,7 @@ export default function ClusterSection(props) {
       {effectiveTab === 'map' && (
         <ClusterMap
           embedded
+          thresholds={props.thresholds}
           data={props.data}
           showPoweredOffGuests={props.showPoweredOffGuests}
           setShowPoweredOffGuests={props.setShowPoweredOffGuests}

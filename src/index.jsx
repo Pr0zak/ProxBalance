@@ -616,7 +616,7 @@ const ProxmoxBalanceManager = () => {
     loadingAi={ai.loadingAi}
     aiAnalysisPeriod={ai.aiAnalysisPeriod} setAiAnalysisPeriod={ai.setAiAnalysisPeriod}
     fetchAiRecommendations={wrappedFetchAiRecommendations}
-    canMigrate={auth.canMigrate}
+    canMigrate={auth.canMigrate} canEditTags={auth.canEditTags}
     migrationStatus={migrations.migrationStatus} setMigrationStatus={migrations.setMigrationStatus}
     completedMigrations={migrations.completedMigrations}
     guestsMigrating={migrations.guestsMigrating} migrationProgress={migrations.migrationProgress}

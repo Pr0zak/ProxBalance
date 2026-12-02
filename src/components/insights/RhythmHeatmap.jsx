@@ -286,14 +286,15 @@ export default function RhythmHeatmap({ clusterNodes, schedule, metric = 'cpu', 
             {[...Array(BELOW).keys()].map(i => (
               <span
                 key={i}
-                className="inline-block w-3 h-3 rounded-sm bg-[var(--hl)] dark:bg-[var(--hd)]"
+                // Bigger, outlined swatches: the palest steps vanish on a light page.
+                className="inline-block w-4 h-4 rounded-sm bg-[var(--hl)] dark:bg-[var(--hd)] ring-1 ring-inset ring-black/15 dark:ring-white/10"
                 style={rampVars(i, m.hue)}
                 title={`${binEdge(i, t)}–${binEdge(i + 1, t)}%`}
               />
             ))}
             {t}%
             <span
-              className="inline-block w-3 h-3 rounded-sm bg-[var(--hl)] dark:bg-[var(--hd)] ring-2 ring-inset ring-red-600 dark:ring-red-400 ml-1"
+              className="inline-block w-4 h-4 rounded-sm bg-[var(--hl)] dark:bg-[var(--hd)] ring-2 ring-inset ring-red-600 dark:ring-red-400 ml-1"
               style={rampVars(STEPS - 1, m.hue)}
               title={`${t}% and over`}
             />

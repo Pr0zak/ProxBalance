@@ -13,9 +13,45 @@ from proxbalance.secret_fields import SECRET_PLACEHOLDER, redact_config, restore
 config_bp = Blueprint("config", __name__, url_prefix=None)
 
 
+def has_privilege(perms, privilege: str) -> bool:
+    """Whether a /access/permissions answer grants `privilege` on any path.
+
+    Args:
+        perms: {path: {privilege: 0|1}} as Proxmox returns it.
+        privilege: e.g. 'VM.Config.Options'.
+    """
+    if not isinstance(perms, dict):
+        return False
+    return any(isinstance(p, dict) and p.get(privilege) for p in perms.values())
+
+
+def _tag_permission(config):
+    """True/False when the token can (not) write guest tags; None if unknown."""
+    try:
+        perms = get_proxmox_client(config).access.permissions.get(path='/vms')
+    except Exception:  # noqa: BLE001
+        return None
+    return has_privilege(perms, 'VM.Config.Options')
+
+
 @config_bp.route("/api/permissions", methods=["GET"])
 @api_route
 def check_permissions():
+    """Check API token permissions: migrations (can_migrate) and guest tag
+    edits (can_edit_tags: VM.Config.Options; null when it can't be read)."""
+    resp = _check_migrate_permission()
+    body = resp.get_json() if hasattr(resp, 'get_json') else None
+    if isinstance(body, dict) and body.get('success'):
+        config = load_config()
+        if not config.get('error') and config.get('proxmox_api_token_id') and config.get('proxmox_api_token_secret'):
+            body['can_edit_tags'] = _tag_permission(config)
+        else:
+            body['can_edit_tags'] = False
+        return jsonify(body)
+    return resp
+
+
+def _check_migrate_permission():
     """Check API token permissions - test if migrations are available"""
     config = load_config()
 

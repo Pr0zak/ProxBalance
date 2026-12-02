@@ -282,7 +282,7 @@ export default function SettingsPage(props) {
                     data-active={isActive}
                     onClick={() => onRouteTab?.(s.id)}
                     title={st ? `${s.label}: ${st.text}` : s.label}
-                    className={`flex items-center justify-center md:justify-start md:items-start gap-1.5 md:gap-2.5 px-1.5 md:px-3 py-2 rounded-xl text-[13px] md:text-sm font-medium whitespace-nowrap text-left transition-colors border md:border-transparent ${
+                    className={`flex items-center justify-center md:justify-start md:items-start gap-1.5 md:gap-2.5 px-1.5 md:px-3 py-2 min-h-[44px] md:min-h-0 rounded-xl text-[13px] md:text-sm font-medium whitespace-nowrap text-left transition-colors border md:border-transparent ${
                       isActive
                         ? 'bg-blue-600 text-white shadow border-blue-600'
                         : 'bg-white dark:bg-pb-surface-dark md:bg-transparent md:dark:bg-transparent border-slate-200 dark:border-pb-border-dark md:dark:border-transparent text-pb-text2 dark:text-gray-400 hover:bg-white/70 dark:hover:bg-slate-800/60 hover:text-pb-text dark:hover:text-gray-200'

@@ -121,6 +121,15 @@ function NodeMeter({ label, pct, barClass, detail, dim = false, badge = null, gh
   );
 }
 
+/**
+ * Bar colour for a node metric against the user's limit: amber at the limit,
+ * red at 90% (or, for IO wait, at twice the limit), else the metric's own colour.
+ */
+function limitBar(pct, limit, base, iowait = false) {
+  const red = iowait ? limit * 2 : Math.max(90, limit);
+  return pct >= red ? 'bg-red-500' : pct >= limit ? 'bg-amber-500' : base;
+}
+
 export default function ClusterMap({
   data,
   collapsedSections,
@@ -144,6 +153,8 @@ export default function ClusterMap({
   embedded = false,
   // Wall-monitor view: map only — no toolbar, find bar, hints, drag or long legend.
   wall = false,
+  // The user's limits { cpu, mem, iowait }: node bars turn amber at the limit, red at 90%.
+  thresholds = null,
 }) {
   if (!data) return null;
 
@@ -685,7 +696,7 @@ export default function ClusterMap({
                         : scored
                         ? 'bg-pb-bg dark:bg-gray-900'
                         : node.status === 'online'
-                        ? 'bg-pb-bg dark:bg-gray-900 border-blue-600 hover:border-blue-500'
+                        ? 'bg-pb-bg dark:bg-gray-900 border-dashed border-slate-400 dark:border-slate-500'
                         : 'bg-white dark:bg-slate-800 border-gray-600'
                     }`}>
                       {/* Role in balancing: thin left edge (inside the headroom border) */}
@@ -714,7 +725,7 @@ export default function ClusterMap({
                           label="CPU"
                           pct={node.cpu_percent}
                           detail={`${vcpus} vCPU / ${node.cpu_cores || 0}c`}
-                          barClass={(node.cpu_percent || 0) > 80 ? 'bg-red-500' : (node.cpu_percent || 0) > 60 ? 'bg-yellow-500' : 'bg-green-500'}
+                          barClass={limitBar(node.cpu_percent || 0, thresholds?.cpu ?? 60, 'bg-green-500')}
                           ghost={pv && !pv.blocked ? pv.cpu : null}
                           anchored={anch ? anch.pct : 0}
                           title={anch ? anchoredTitle(node, anch) : undefined}
@@ -735,14 +746,14 @@ export default function ClusterMap({
                           label="MEM"
                           pct={node.mem_percent}
                           detail={node.total_mem_gb ? `${memUsedGb.toFixed(0)}/${node.total_mem_gb.toFixed(0)} GB` : null}
-                          barClass={(node.mem_percent || 0) > 80 ? 'bg-red-500' : (node.mem_percent || 0) > 70 ? 'bg-yellow-500' : 'bg-blue-500'}
+                          barClass={limitBar(node.mem_percent || 0, thresholds?.mem ?? 70, 'bg-blue-500')}
                           ghost={pv && !pv.blocked ? pv.mem : null}
                         />
                         <NodeMeter
                           label="IO wait"
                           pct={nodeIowait}
                           dim={node.iowait_exempt}
-                          barClass={nodeIowait > 30 ? 'bg-red-500' : nodeIowait > 15 ? 'bg-yellow-500' : 'bg-orange-400'}
+                          barClass={node.iowait_exempt ? 'bg-slate-400' : limitBar(nodeIowait, thresholds?.iowait ?? 30, 'bg-orange-400', true)}
                           badge={node.iowait_exempt && (
                             <span className="text-amber-600 dark:text-amber-400" title={`IOWait exempt — excluded from scoring (${(node.iowait_exempt_guests || []).map(g => g.name).join(', ') || 'passthrough'})`}>⊘</span>
                           )}
@@ -1021,6 +1032,11 @@ export default function ClusterMap({
                     <span className="inline-block w-3 h-3 rounded-full" style={{ background: c }} />{l}
                   </span>
                 ))}
+                {Object.values(data.nodes || {}).some(n => n.status === 'online' && !maintenanceNodes.has(n.name) && !(nodeScores && nodeScores[n.name])) && (
+                  <span className="flex items-center gap-1" title="Headroom couldn't be worked out for this node yet">
+                    <span className="inline-block w-3 h-3 rounded-full border-2 border-dashed border-slate-400 dark:border-slate-500" />no score yet
+                  </span>
+                )}
               </div>
               <div className="flex items-center gap-2">
                 <span>
