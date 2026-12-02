@@ -29,6 +29,7 @@ export function useUpdates(API_BASE, deps = {}) {
   };
 
   const [checkingUpdates, setCheckingUpdates] = useState(false);
+  const [updateCheckError, setUpdateCheckError] = useState(null);
   const [savingChannel, setSavingChannel] = useState(false);
 
   // One step of the update runner's status file as a log line. The result
@@ -97,10 +98,14 @@ export function useUpdates(API_BASE, deps = {}) {
   const checkForUpdates = async () => {
     setCheckingUpdates(true);
     try {
-      await fetch(`${API_BASE}/system/check-update?force=1`, { cache: 'no-store' });
+      const res = await fetch(`${API_BASE}/system/check-update?force=1`, { cache: 'no-store' });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || j.success === false || (j.error && !j.latest_version)) throw new Error(j.error || j.message || `the server answered ${res.status}`);
+      setUpdateCheckError(null);
       await fetchSystemInfo();
     } catch (err) {
       console.error('Failed to check for updates:', err);
+      setUpdateCheckError(err.message || 'request failed');
     }
     setCheckingUpdates(false);
   };
@@ -129,7 +134,7 @@ export function useUpdates(API_BASE, deps = {}) {
     showUpdateModal, setShowUpdateModal,
     fetchSystemInfo,
     handleUpdate,
-    checkForUpdates, checkingUpdates,
+    checkForUpdates, checkingUpdates, updateCheckError,
     setUpdateChannel, savingChannel
   };
 }

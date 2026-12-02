@@ -13,7 +13,7 @@ import { panelParts } from '../../utils/rightsizing.js';
 import { backupView } from '../../utils/backupStatus.js';
 import BackupStrip from './BackupStrip.jsx';
 
-const { useState, useEffect } = React;
+const { useState, useEffect, useRef } = React;
 
 const BEHAVIOR_META = {
   steady:    { label: 'Steady',    cls: 'text-green-600 dark:text-green-400' },
@@ -141,6 +141,23 @@ export default function GuestDetailPanel({
     cpu_current: live.cpu_current, cpu_avg_hour: live.cpu_avg_hour, mem_used_gb: live.mem_used_gb, status: live.status,
     disk_read_bps: live.disk_read_bps, disk_write_bps: live.disk_write_bps, net_in_bps: live.net_in_bps, net_out_bps: live.net_out_bps,
   } : {}) } : null;
+  // Tags changed elsewhere (the tag dialog, a new collection) replace the
+  // panel's own copy; only a real change does, so an IOWait toggle the panel
+  // just made isn't undone by the older collection still on the page.
+  const liveTagsKey = JSON.stringify(live?.tags ?? null);
+  const seenTagsKey = useRef(liveTagsKey);
+  useEffect(() => {
+    if (liveTagsKey === seenTagsKey.current) return;
+    seenTagsKey.current = liveTagsKey;
+    if (!live?.tags) return;
+    setSelectedGuestDetails(prev => {
+      if (!prev || String(prev.vmid) !== String(vmid)) return prev;
+      // The exemption follows the tag, as in the IOWait toggle below.
+      const tagged = (live.tags.all_tags || []).some(t => t === 'io_exempt' || t === 'proxbalance_io_exempt');
+      const passthrough = prev.io_exempt_reason === 'passthrough';
+      return { ...prev, tags: live.tags, io_exempt: tagged || passthrough, io_exempt_reason: tagged ? 'tag' : (passthrough ? 'passthrough' : null) };
+    });
+  }, [liveTagsKey]);
   const pinned = !!guest?.local_disks?.is_pinned;
 
   const hours = (PANEL_PERIODS.find(p => p.id === period) || PANEL_PERIODS[2]).hours;

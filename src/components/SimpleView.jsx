@@ -859,6 +859,11 @@ export default function SimpleView({
   const [trends, setTrends] = useState(undefined);
   const [backupRuns, setBackupRuns] = useState(null);
   const [nowMs, setNowMs] = useState(Date.now());
+  // Ages ("from 12 min ago") tick on every layout, not only ones that load moves.
+  useEffect(() => {
+    const t = setInterval(() => setNowMs(Date.now()), REFRESH_MS);
+    return () => clearInterval(t);
+  }, []);
   const collectedAt = data?.collected_at;
   const ids = new Set(layout.map(x => x.id));
   const wantsMoves = ids.has('moves') || ids.has('timeline') || ids.has('status');
@@ -877,7 +882,7 @@ export default function SimpleView({
       })
       .catch(() => { if (alive) setMovesFailed(true); });
     load();
-    const t = setInterval(() => { load(); setNowMs(Date.now()); }, REFRESH_MS);
+    const t = setInterval(load, REFRESH_MS);
     return () => { alive = false; clearInterval(t); };
   }, [wantsMoves, API_BASE]);
 

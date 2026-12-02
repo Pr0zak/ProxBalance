@@ -188,6 +188,7 @@ export default function ClusterSection(props) {
           chartPeriod={props.chartPeriod}
           setChartPeriod={props.setChartPeriod}
           nodeScores={props.nodeScores}
+          thresholds={props.thresholds}
           chartJsLoaded={props.chartJsLoaded}
           loadChartJs={props.loadChartJs}
         />

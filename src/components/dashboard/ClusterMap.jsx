@@ -512,7 +512,7 @@ export default function ClusterMap({
         </div>
       )}
 
-      {sheetGuest && (
+      {sheetGuest && !wall && (
         <MoveToSheet
           guest={sheetGuest}
           nodes={data.nodes}
@@ -838,7 +838,8 @@ export default function ClusterMap({
                             style={{width: `${size}px`, height: `${size}px`, fontSize: `${Math.max(11, size/4)}px`, ...(colorMode === 'load' ? { background: heatHex(sizeRatio) } : {})}}
                             onClick={() => {
                               if (isMigrating) return;
-                              if (isTouch) setTouchGuest(guest.vmid);
+                              // The Overview's wall map only opens the guest; it has no move sheet.
+                              if (isTouch && !wall) setTouchGuest(guest.vmid);
                               else setSelectedGuestDetails({...guest, currentNode: node.name});
                             }}
                             role="button" tabIndex={0}

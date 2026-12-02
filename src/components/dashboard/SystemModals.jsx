@@ -15,7 +15,7 @@ const formatDate = (iso) => {
 
 const SystemModals = ({
   showUpdateModal, setShowUpdateModal, updating, updateLog, setUpdateLog, updateResult, setUpdateResult, updateError, handleUpdate,
-  checkForUpdates, checkingUpdates, setUpdateChannel, savingChannel,
+  checkForUpdates, checkingUpdates, updateCheckError, setUpdateChannel, savingChannel,
   systemInfo, systemInfoError, fetchSystemInfo,
 }) => {
   return (
@@ -98,11 +98,13 @@ const SystemModals = ({
                 </div>
               </div>
 
-              {systemInfo.update_check_error && (
-                <p className="text-sm text-yellow-700 dark:text-yellow-300">{systemInfo.update_check_error}</p>
+              {(updateCheckError || systemInfo.update_check_error) && (
+                <p role="alert" className="text-sm text-yellow-700 dark:text-yellow-300">
+                  {updateCheckError ? `Couldn't check for updates: ${updateCheckError}` : systemInfo.update_check_error}
+                </p>
               )}
 
-              {!available && (
+              {!available && !updateCheckError && !systemInfo.update_check_error && (
                 <p className="text-sm text-pb-text2 dark:text-gray-400 flex items-center gap-2">
                   <CheckCircle size={16} className="text-green-600 dark:text-green-400" /> You're on the latest version for this channel.
                 </p>

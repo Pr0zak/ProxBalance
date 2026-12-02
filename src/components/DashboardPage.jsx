@@ -144,6 +144,23 @@ export default function DashboardPage({
     if (kind === 'node' && id && data.nodes?.[decodeURIComponent(id)]) openNode(data.nodes[decodeURIComponent(id)]);
     else if (kind === 'guest' && id && data.guests?.[id]) openGuestDetails(data.guests[id]);
   }, [data]);
+  // Links followed while the page is already open (the Needs-attention strip,
+  // Back/Forward to a panel URL) open that node or guest too. Only opens: the
+  // URL rewrite below uses replaceState, which fires no hashchange, so this
+  // can't loop with it.
+  const dataRef = useRef(data);
+  dataRef.current = data;
+  useEffect(() => {
+    const onHash = () => {
+      const d = dataRef.current;
+      const { page, kind, id } = dashboardHash();
+      if (page !== 'dashboard' || !d || !id) return;
+      if (kind === 'node' && d.nodes?.[decodeURIComponent(id)]) openNode(d.nodes[decodeURIComponent(id)]);
+      else if (kind === 'guest' && d.guests?.[id]) openGuestDetails(d.guests[id]);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
   useEffect(() => {
     if (!deepLinkRead.current) return;
     const { page, sub } = dashboardHash();
@@ -388,6 +405,7 @@ export default function DashboardPage({
               chartPeriod={chartPeriod}
               setChartPeriod={setChartPeriod}
               nodeScores={nodeScores}
+              thresholds={thresholds}
               chartJsLoaded={chartJsLoaded}
               loadChartJs={loadChartJs}
             />

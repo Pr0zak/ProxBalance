@@ -303,8 +303,8 @@ const ProxmoxBalanceManager = () => {
   const navigate = (page) => ui.setCurrentPage(page === 'dashboard' && ui.viewMode === 'simple' ? 'simple' : page);
   const navActive = ui.currentPage === 'simple' ? 'dashboard' : ui.currentPage;
   const chooseView = (mode) => {
-    ui.setViewMode(mode);
-    ui.setCurrentPage(mode === 'simple' ? 'simple' : 'dashboard');
+    // Remember the choice only if the page really changed (a leave-page prompt can refuse).
+    if (ui.setCurrentPage(mode === 'simple' ? 'simple' : 'dashboard')) ui.setViewMode(mode);
   };
 
   // Shared TopNav across all pages
@@ -336,7 +336,7 @@ const ProxmoxBalanceManager = () => {
       updating={updates.updating} updateLog={updates.updateLog} setUpdateLog={updates.setUpdateLog}
       updateResult={updates.updateResult} setUpdateResult={updates.setUpdateResult} updateError={updates.updateError}
       handleUpdate={updates.handleUpdate}
-      checkForUpdates={updates.checkForUpdates} checkingUpdates={updates.checkingUpdates}
+      checkForUpdates={updates.checkForUpdates} checkingUpdates={updates.checkingUpdates} updateCheckError={updates.updateCheckError}
       setUpdateChannel={updates.setUpdateChannel} savingChannel={updates.savingChannel}
       systemInfo={updates.systemInfo}
       systemInfoError={updates.systemInfoError} fetchSystemInfo={updates.fetchSystemInfo}

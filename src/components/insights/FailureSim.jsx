@@ -197,7 +197,9 @@ export default function FailureSim({ storage, routedNode, summaryState }) {
   if (summaryState.error && !summaryState.data) return <Failed error={summaryState.error} onRetry={summaryState.retry} />;
   if (!rows.length) return <p className="text-sm text-pb-text2 dark:text-gray-400">—</p>;
   const summary = summaryState.data;
-  const res = nodeState.data && nodeState.data.node === selected ? nodeState.data : null;
+  // Only a result for this node and this mode: a failed switch must not leave the other mode's answer up.
+  const res = nodeState.data && nodeState.data.node === selected
+    && (nodeState.data.storage_mode || 'capacity') === storage ? nodeState.data : null;
 
   return (
     <div className="space-y-3">

@@ -528,7 +528,12 @@ function ConnectionSettings({
   // A reload after saving closes the replace field again.
   useEffect(() => { setReplacing(false); }, [storedSecret]);
   // ...and so does saving a replacement, which sets the field back to the mask.
-  useEffect(() => { if (proxmoxTokenSecret === '***') setReplacing(false); }, [proxmoxTokenSecret]);
+  // (Not when the user just emptied the field: that also sets the mask.)
+  const clearedByUser = useRef(false);
+  useEffect(() => {
+    if (proxmoxTokenSecret === '***' && !clearedByUser.current) setReplacing(false);
+    clearedByUser.current = false;
+  }, [proxmoxTokenSecret]);
   const showSecretInput = !secretSaved || replacing || proxmoxTokenSecret !== storedSecret;
 
   // Last validation outcome survives reloads (kept in this browser only).
@@ -586,7 +591,13 @@ function ConnectionSettings({
                 <input
                   id="pb-token-secret" type="password" autoFocus={replacing}
                   value={proxmoxTokenSecret === '***' ? '' : proxmoxTokenSecret}
-                  onChange={(e) => setProxmoxTokenSecret(e.target.value)}
+                  // Emptied while a secret is saved means "keep it": back to the mask,
+                  // so it isn't an unsaved change and Validate still uses the saved one.
+                  onChange={(e) => {
+                    const keep = e.target.value === '' && secretSaved;
+                    clearedByUser.current = keep;
+                    setProxmoxTokenSecret(keep ? '***' : e.target.value);
+                  }}
                   placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
                   autoComplete="new-password"
                   className={`${INPUT_FIELD} font-mono sm:max-w-lg`}

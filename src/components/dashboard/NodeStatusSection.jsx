@@ -107,6 +107,7 @@ export default function NodeStatusSection({
   recommendationData, recommendations,
   nodeGridColumns, setNodeGridColumns,
   nodeScores,
+  thresholds: liveThresholds,
   migrationHistory,
   chartJsLoaded, loadChartJs,
   embedded = false,
@@ -124,10 +125,12 @@ export default function NodeStatusSection({
   // conditionals simply render live values.
   const showPredicted = false;
   // Recommendation thresholds (the lines that trigger migrations) for chart overlays.
+  // The saved limits when the page has them (they update on save); the last
+  // recommendation run's copy otherwise.
   const thresholds = {
-    cpu: recommendationData?.parameters?.cpu_threshold,
-    mem: recommendationData?.parameters?.mem_threshold,
-    iowait: recommendationData?.parameters?.iowait_threshold,
+    cpu: liveThresholds?.cpu ?? recommendationData?.parameters?.cpu_threshold,
+    mem: liveThresholds?.mem ?? recommendationData?.parameters?.mem_threshold,
+    iowait: liveThresholds?.iowait ?? recommendationData?.parameters?.iowait_threshold,
   };
   // Chart overlay toggles (persisted). Envelope defaults off — it's the busiest.
   const lsBool = (k, dflt) => { try { const v = localStorage.getItem(k); return v == null ? dflt : v === 'true'; } catch { return dflt; } };

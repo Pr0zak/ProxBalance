@@ -224,7 +224,15 @@ export function migrationAnnotations(migrationHistory, times, latestTime, period
 export function thresholdAxis(lines, yMax, fontSize = 9) {
   const shown = lines.filter(l => typeof l.value === 'number' && l.value >= 0 && l.value <= yMax);
   if (!shown.length) return null;
-  const byValue = new Map(shown.map(l => [l.value, l]));
+  // Limits with the same value share one label ("CPU/Mem 80") in a neutral colour,
+  // so one doesn't silently hide the other.
+  const byValue = new Map();
+  shown.forEach(l => {
+    const prev = byValue.get(l.value);
+    if (!prev) { byValue.set(l.value, l); return; }
+    const name = (x) => String(x.label).replace(/\s*[\d.]+%?$/, '');
+    byValue.set(l.value, { ...l, color: '#9ca3af', label: `${name(prev)}/${name(l)} ${l.value}` });
+  });
   return {
     position: 'right', min: 0, max: yMax,
     grid: { display: false, drawTicks: false },

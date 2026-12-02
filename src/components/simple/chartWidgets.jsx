@@ -79,11 +79,13 @@ export function LoadWidget({ ctx }) {
     if (cur.length) out.push(cur);
     return out;
   };
-  const pick = (e) => {
+  const indexAt = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
-    const i = Math.round(((e.clientX - r.left) / r.width) * (n - 1));
-    setHover(Math.max(0, Math.min(n - 1, i)));
+    return Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / r.width) * (n - 1))));
   };
+  const pick = (e) => setHover(indexAt(e));
+  // A tap on the same time again closes the readout (touch has no "leave").
+  const tap = (e) => { const i = indexAt(e); setHover(h => (e.pointerType !== 'mouse' && h === i ? null : i)); };
   const lastOf = (vals) => [...vals].reverse().find(v => typeof v === 'number');
   const at = hover != null
     ? nodes.map(nd => ({ name: nd.name, v: lines[nd.name]?.[hover] })).filter(x => typeof x.v === 'number').sort((a, b) => b.v - a.v)
@@ -95,8 +97,8 @@ export function LoadWidget({ ctx }) {
       tools={<Switch label="Metric" options={LOAD_METRICS} value={metric} onChange={(v) => { setMetric(v); setHover(null); }} />}>
       <FillBox min={chartH + 20}>{(boxH) => { const ch = boxH - 20; return (
       <div className="relative">
-        <div className="relative ml-8 touch-none select-none cursor-crosshair" style={{ height: ch }}
-          onPointerMove={pick} onPointerDown={pick} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHover(null); }}>
+        <div className="relative ml-8 touch-pan-y select-none cursor-crosshair" style={{ height: ch }}
+          onPointerMove={pick} onPointerDown={tap} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHover(null); }}>
           <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 w-full h-full overflow-visible"
             role="img" aria-label={`${m.label} per node over the last 24 hours`}>
             {grid.map(g => (
