@@ -588,3 +588,19 @@ export function approvalRow(entry, now = new Date()) {
 
 /** Entries still asking for a decision (approved ones only wait to run). */
 export const pendingApprovals = (queue) => (queue || []).filter(e => e?.status !== 'approved' && e?.status !== 'dismissed');
+
+/**
+ * What a manual automation run would do with this config, for its confirmation.
+ * `live` is true when the run can start real migrations.
+ */
+export function automigrateRunNote(automationConfig) {
+  if (!automationConfig) return { live: true, text: 'If automation is on and not in dry-run mode, this can start migrations right away.' };
+  if (!automationConfig.enabled) return { live: false, text: 'Automation is switched off; this still starts one check.' };
+  if (automationConfig.dry_run) return { live: false, text: 'Dry run is on: this run logs what it would do and moves nothing.' };
+  return {
+    live: true,
+    text: automationConfig.mode === 'semi'
+      ? 'Automation is on and dry run is off (semi-automatic): this run can start evacuations and moves off overloaded nodes right away.'
+      : 'Automation is on and dry run is off: this run can start migrations right away.',
+  };
+}

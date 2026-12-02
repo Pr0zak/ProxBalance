@@ -2,7 +2,7 @@ import {
   AlertTriangle, CheckCircle, XCircle, RefreshCw, MoveRight, TrendingUp, Lock, Info
 } from '../Icons.jsx';
 import {
-  INNER_CARD, BTN_PRIMARY, BTN_SECONDARY, statusBadge, headroomTextColor, metricTextColor, TAP_TARGET } from '../../utils/designTokens.js';
+  INNER_CARD, BTN_PRIMARY, BTN_SECONDARY, statusBadge, headroomTextColor, metricTextColor, TAP_TARGET, BANNER_WARN } from '../../utils/designTokens.js';
 import MiniTrendChart from './MiniTrendChart.jsx';
 import DetailPanel, { PeriodChips, FactRow, PANEL_PERIODS } from './DetailPanel.jsx';
 import { behaviorTitle } from './workloadBehavior.js';
@@ -119,6 +119,7 @@ export default function GuestDetailPanel({
   setError,
   API_BASE
 }) {
+  const [askExempt, setAskExempt] = useState(false);
   const [togglingExempt, setTogglingExempt] = useState(false);
   const [exemptError, setExemptError] = useState(null);
   const [optsDoneFor, setOptsDoneFor] = useState(null);
@@ -170,7 +171,7 @@ export default function GuestDetailPanel({
       .finally(() => { if (!cancelled) setOptsDoneFor(vmid); });
     return () => { cancelled = true; };
   };
-  useEffect(() => { setExemptError(null); setShowTargets(false); setShowDisks(false); setRightsizing(null); return loadOptions(); }, [vmid]);
+  useEffect(() => { setExemptError(null); setAskExempt(false); setShowTargets(false); setShowDisks(false); setRightsizing(null); return loadOptions(); }, [vmid]);
 
   if (!guest) return null;
 
@@ -246,7 +247,10 @@ export default function GuestDetailPanel({
     };
     try {
       if (hasExemptTag) {
-        await expectOk(await fetch(`${API_BASE}/guests/${vmid}/tags/io_exempt`, { method: 'DELETE' }), 'Removing the io_exempt tag failed');
+        // Either spelling makes a guest exempt; remove whichever it has.
+        for (const tag of ['io_exempt', 'proxbalance_io_exempt'].filter(t => allTags.includes(t))) {
+          await expectOk(await fetch(`${API_BASE}/guests/${vmid}/tags/${tag}`, { method: 'DELETE' }), `Removing the ${tag} tag failed`);
+        }
       } else {
         await expectOk(await fetch(`${API_BASE}/guests/${vmid}/tags`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -255,7 +259,7 @@ export default function GuestDetailPanel({
       }
       const rj = await expectOk(await fetch(`${API_BASE}/guests/${vmid}/tags/refresh`, { method: 'POST' }), 'Tag saved, but re-reading the tags failed');
       if (rj.tags) {
-        const nowExempt = (rj.tags.all_tags || []).includes('io_exempt');
+        const nowExempt = (rj.tags.all_tags || []).some(t => t === 'io_exempt' || t === 'proxbalance_io_exempt');
         setSelectedGuestDetails(prev => prev ? {
           ...prev,
           tags: rj.tags,
@@ -528,14 +532,23 @@ export default function GuestDetailPanel({
             <span className="flex items-center justify-end gap-2">
               <span title={hasExemptTag ? `Tagged io_exempt: not counted against ${hostNode}` : undefined}>{hasExemptTag ? 'Not counted' : 'Counted'}</span>
               <button
-                onClick={toggleIoExempt}
-                disabled={togglingExempt}
+                onClick={() => (hasExemptTag ? toggleIoExempt() : setAskExempt(true))}
+                disabled={togglingExempt || askExempt}
                 title={hasExemptTag ? 'Remove the io_exempt tag' : "Add the io_exempt tag: use when its I/O is on dedicated storage a move can't relieve"}
                 className={`${TAP_TARGET} text-xs text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50`}
               >
                 {togglingExempt ? 'Saving…' : hasExemptTag ? 'Count it' : 'Exempt…'}
               </button>
             </span>
+          )}
+          {askExempt && (
+            <div className={`${BANNER_WARN} mt-2 flex-wrap text-sm`} role="group" aria-label="Confirm IOWait exemption">
+              <span className="flex-1 min-w-[12rem]">Stop counting this guest's IO wait against {hostNode}? This adds the io_exempt tag to it in Proxmox.</span>
+              <div className="flex gap-2">
+                <button type="button" onClick={() => setAskExempt(false)} className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}>Cancel</button>
+                <button type="button" onClick={() => { setAskExempt(false); toggleIoExempt(); }} className={`${TAP_TARGET} ${BTN_PRIMARY} !px-3 !py-1.5`}>Add the tag</button>
+              </div>
+            </div>
           )}
           {exemptError && <div className="text-[11px] text-red-600 dark:text-red-400 mt-0.5">{exemptError}</div>}
         </FactRow>

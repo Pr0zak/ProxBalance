@@ -2,6 +2,7 @@ import {
   Save, CheckCircle, AlertCircle, AlertTriangle,
   RefreshCw, Download, Upload, Server, Terminal, X, Lock, Play
 } from '../Icons.jsx';
+import { automigrateRunNote } from '../../utils/automationStory.js';
 import { API_BASE } from '../../utils/constants.js';
 import {
   INPUT_FIELD, ICON, INNER_CARD, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, BANNER_SUCCESS, BANNER_WARN, statusBadge, TAP_TARGET } from '../../utils/designTokens.js';
@@ -250,17 +251,6 @@ export const STATE_TEXT = {
 
 /** Settings → System: service logs and restarts, data export, config backup and restore. */
 /** What a manual automation run can do right now, from the saved automation settings. */
-function automigrateRunNote(automationConfig) {
-  if (!automationConfig) return { live: true, text: 'If automation is on and not in dry-run mode, this can start migrations right away.' };
-  if (!automationConfig.enabled) return { live: false, text: 'Automation is switched off; this still starts one check.' };
-  if (automationConfig.dry_run) return { live: false, text: 'Dry run is on: this run logs what it would do and moves nothing.' };
-  return {
-    live: true,
-    text: automationConfig.mode === 'semi'
-      ? 'Automation is on and dry run is off (semi-automatic): this run can start evacuations and moves off overloaded nodes right away.'
-      : 'Automation is on and dry run is off: this run can start migrations right away.',
-  };
-}
 
 function SystemActions({ data, config, automationConfig, systemInfo, onShowUpdate }) {
   const [openLog, setOpenLog] = useState(null);

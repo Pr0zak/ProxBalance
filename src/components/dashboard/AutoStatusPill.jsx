@@ -6,8 +6,8 @@ import { parseTimestamp } from '../../utils/formatters.js';
 import { nextActionWindow, formatInZone, formatIn } from '../../utils/schedule.js';
 import { useAppStatus } from '../AppStatus.jsx';
 import { notifyError } from '../Toast.jsx';
-import { statusBadge, TAP_TARGET } from '../../utils/designTokens.js';
-import { lastCheckSentence, lastCheckParts, lastRealMove, shortDateTime, pendingApprovals } from '../../utils/automationStory.js';
+import { statusBadge, TAP_TARGET, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, BANNER_WARN } from '../../utils/designTokens.js';
+import { lastCheckSentence, lastCheckParts, lastRealMove, shortDateTime, pendingApprovals, automigrateRunNote } from '../../utils/automationStory.js';
 
 const { useState, useEffect, useMemo } = React;
 
@@ -95,6 +95,9 @@ export default function AutoStatusPill({
   // "14h ago" when the collected data is older than it should be (banner only).
   dataAgo = null,
 }) {
+  // Run Now asks first when the run could start real migrations (same rule as Settings, System).
+  const [askRun, setAskRun] = useState(false);
+  const runNote = automigrateRunNote(automationConfig);
   const lastRun = automationStatus?.state?.last_run;
   const lastRunObj = lastRun && typeof lastRun === 'object' ? lastRun : null;
 
@@ -250,7 +253,7 @@ export default function AutoStatusPill({
             <button
               onClick={async () => { setPausing(true); await togglePause(automationStatus, fetchAutomationStatus); setPausing(false); }}
               disabled={pausing}
-              className="px-3 py-2.5 sm:px-2.5 sm:py-1 text-xs rounded border bg-white dark:bg-slate-800/60 border-pb-border dark:border-slate-700/50 text-pb-text dark:text-gray-200 hover:bg-pb-surface2 dark:hover:bg-slate-700/60 inline-flex items-center gap-1"
+              className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5 sm:!px-2.5 sm:!py-1 !text-xs !gap-1`}
               title={automationStatus.timer_active ? 'Pause auto-migration timer' : 'Resume auto-migration timer'}
             >
               {pausing ? <Loader size={12} className="animate-spin" /> : automationStatus.timer_active ? <Pause size={12} /> : <Play size={12} />}
@@ -258,13 +261,9 @@ export default function AutoStatusPill({
             </button>
             {runAutomationNow && (
               <button
-                onClick={() => runAutomationNow()}
+                onClick={() => (runNote.live && !outsideWindow ? setAskRun(true) : runAutomationNow())}
                 disabled={runningAutomation}
-                className={`px-3 py-2.5 sm:px-2.5 sm:py-1 text-xs rounded border text-white inline-flex items-center gap-1 disabled:bg-gray-600 ${
-                  outsideWindow
-                    ? 'bg-blue-600/40 border-blue-500/40 hover:bg-blue-600/60'
-                    : 'bg-blue-600 border-blue-500 hover:bg-blue-700'
-                }`}
+                className={`${TAP_TARGET} ${outsideWindow ? BTN_SECONDARY : BTN_PRIMARY} !px-3 !py-1.5 sm:!px-2.5 sm:!py-1 !text-xs !gap-1`}
                 title={outsideWindow
                   ? 'Outside migration window — the run will start but exit early. Click anyway to test.'
                   : 'Trigger an automation run now'}
@@ -286,6 +285,15 @@ export default function AutoStatusPill({
           </div>
         )}
       </div>
+      {askRun && (
+        <div className={`${BANNER_WARN} mx-4 mb-2 flex-wrap text-sm`} role="group" aria-label="Confirm run now">
+          <span className="flex-1 min-w-[12rem]">Run a check now? {runNote.text}</span>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setAskRun(false)} className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}>Cancel</button>
+            <button type="button" onClick={() => { setAskRun(false); runAutomationNow(); }} className={`${TAP_TARGET} ${BTN_DANGER} !px-3 !py-1.5`}>Run now</button>
+          </div>
+        </div>
+      )}
       {size === 'banner' && automationStatus.enabled && dataAgo && (
         <p className="px-4 pb-1 text-xs sm:text-sm text-amber-700 dark:text-amber-400">Checks use the collected data, which is from {dataAgo}.</p>
       )}
