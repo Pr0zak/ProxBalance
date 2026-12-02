@@ -416,6 +416,7 @@ export default function DashboardPage({
         )}
 
         <NodeDetailPanel
+          thresholds={thresholds}
           selectedNode={selectedNode}
           setSelectedNode={setSelectedNode}
           maintenanceNodes={maintenanceNodes}

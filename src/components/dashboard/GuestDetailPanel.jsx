@@ -144,11 +144,15 @@ export default function GuestDetailPanel({
   // Tags changed elsewhere (the tag dialog, a new collection) replace the
   // panel's own copy; only a real change does, so an IOWait toggle the panel
   // just made isn't undone by the older collection still on the page.
-  const liveTagsKey = JSON.stringify(live?.tags ?? null);
+  // Keyed by guest too: switching the panel to another guest only records
+  // its tags, it doesn't rewrite them.
+  const liveTagsKey = `${vmid}|${JSON.stringify(live?.tags ?? null)}`;
   const seenTagsKey = useRef(liveTagsKey);
   useEffect(() => {
     if (liveTagsKey === seenTagsKey.current) return;
+    const sameGuest = seenTagsKey.current.split('|')[0] === String(vmid);
     seenTagsKey.current = liveTagsKey;
+    if (!sameGuest) return;
     if (!live?.tags) return;
     setSelectedGuestDetails(prev => {
       if (!prev || String(prev.vmid) !== String(vmid)) return prev;

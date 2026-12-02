@@ -68,7 +68,7 @@ const peakOf = (...vals) => Math.max(0, ...vals.filter(v => typeof v === 'number
 
 // One load row: bar = now (with an optional hatched unmovable part), then the
 // 24h / 7d averages and peak underneath.
-function LoadRow({ label, sub, now, avg24, avg7, peak, anchored = 0 }) {
+function LoadRow({ label, sub, now, avg24, avg7, peak, anchored = 0, limit }) {
   const n = now || 0;
   const a = Math.min(anchored || 0, n);
   return (
@@ -79,9 +79,9 @@ function LoadRow({ label, sub, now, avg24, avg7, peak, anchored = 0 }) {
       </div>
       <div className={`${PROGRESS_BAR_BG} flex overflow-hidden`}>
         {a > 0 && <div className="h-full" style={{ width: `${a}%`, ...HATCH }} />}
-        <div className={`h-full ${metricColor(n)} ${a > 0 ? '' : 'rounded-full'}`} style={{ width: `${Math.max(0, Math.min(100, n) - a)}%` }} />
+        <div className={`h-full ${metricColor(n, limit)} ${a > 0 ? '' : 'rounded-full'}`} style={{ width: `${Math.max(0, Math.min(100, n) - a)}%` }} />
       </div>
-      <span className={`text-sm font-bold tabular-nums text-right ${metricTextColor(n)}`}>{n.toFixed(1)}%</span>
+      <span className={`text-sm font-bold tabular-nums text-right ${metricTextColor(n, limit)}`}>{n.toFixed(1)}%</span>
       <div className="col-start-2 col-span-2 flex gap-3 text-[11px] tabular-nums text-pb-text2 dark:text-gray-400">
         <span>24h <span className="text-pb-text dark:text-gray-200">{(avg24 || 0).toFixed(0)}%</span></span>
         <span>7d <span className="text-pb-text dark:text-gray-200">{(avg7 || 0).toFixed(0)}%</span></span>
@@ -137,6 +137,8 @@ export default function NodeDetailPanel({
   setEvacuationPlan, setPlanNode,
   setError,
   nodeScores, penaltyConfig,
+  // The user's CPU / memory limits, so the load bars turn amber where the table's do.
+  thresholds,
   API_BASE,
   data, recommendations, guestRecMap, skippedGuests, nodeRoleMap,
   setSelectedGuestDetails, setConfirmMigration,
@@ -463,8 +465,8 @@ export default function NodeDetailPanel({
 
       {/* Load now, with the unmovable part of CPU hatched */}
       <div className="space-y-3">
-        <LoadRow label="CPU" sub={`${node.cpu_cores || 0} cores`} now={cpuNow} avg24={m.avg_cpu} avg7={m.avg_cpu_week} peak={peakOf(cpuNow, m.max_cpu, m.max_cpu_week)} anchored={anchoredShown} />
-        <LoadRow label="Memory" sub={memTotal ? `${memUsed.toFixed(1)} / ${memTotal.toFixed(0)} GB` : null} now={node.mem_percent} avg24={m.avg_mem} avg7={m.avg_mem_week} peak={peakOf(node.mem_percent, m.max_mem, m.max_mem_week)} />
+        <LoadRow label="CPU" sub={`${node.cpu_cores || 0} cores`} now={cpuNow} avg24={m.avg_cpu} avg7={m.avg_cpu_week} peak={peakOf(cpuNow, m.max_cpu, m.max_cpu_week)} anchored={anchoredShown} limit={thresholds?.cpu} />
+        <LoadRow label="Memory" sub={memTotal ? `${memUsed.toFixed(1)} / ${memTotal.toFixed(0)} GB` : null} now={node.mem_percent} avg24={m.avg_mem} avg7={m.avg_mem_week} peak={peakOf(node.mem_percent, m.max_mem, m.max_mem_week)} limit={thresholds?.mem} />
         <LoadRow label="IOWait" sub="I/O latency" now={m.current_iowait} avg24={m.avg_iowait} avg7={m.avg_iowait_week} peak={peakOf(m.current_iowait, m.max_iowait)} />
         {/* One label/value row per fact; the why is one tap away */}
         <dl className="grid grid-cols-[auto,1fr] gap-x-3 gap-y-1.5 text-xs">
