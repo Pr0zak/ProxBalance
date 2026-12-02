@@ -179,7 +179,9 @@ export default function NodeTrends({ state, days, thresholds, clusterNodes }) {
   const anySeries = nodes.map(n => windowSeries(clusterNodes?.[n.node]?.trend_data, 'cpu', days)).find(Boolean);
   const bucket = bucketLabel(anySeries?.bucket);
   const cellProps = (n, k, label) => ({
-    node: n.node, metricKey: k, label, m: n[k] || {}, threshold: thresholds[k],
+    // An IOWait-exempt node (passthrough / NAS storage) isn't held to the IOWait limit.
+    node: n.node, metricKey: k, label, m: n[k] || {},
+    threshold: k === 'iowait' && clusterNodes?.[n.node]?.iowait_exempt ? null : thresholds[k],
     trendData: clusterNodes?.[n.node]?.trend_data, days,
   });
 

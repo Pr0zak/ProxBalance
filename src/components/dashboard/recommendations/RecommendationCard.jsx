@@ -2,6 +2,7 @@ import {
   CheckCircle, XCircle, AlertTriangle, ArrowRight, ChevronDown,
   RotateCcw, Play, Lock, RefreshCw, Eye, Pause, Clock, MinusCircle,
 } from '../../Icons.jsx';
+import { failedDiskTargetNote } from '../../../utils/diskHealth.js';
 import { fetchRollbackInfo, executeRollback } from '../../../api/client.js';
 import { INNER_CARD, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, statusBadge } from '../../../utils/designTokens.js';
 import EngineDetail from './EngineDetail.jsx';
@@ -11,7 +12,7 @@ import {
   guestSize, haWarnings, fmtPct, storageWarnings,
 } from './cardModel.js';
 
-const STATUS_ICON = { ready: CheckCircle, waiting: Clock, paused: Pause, blocked: AlertTriangle, storage: AlertTriangle, manual: MinusCircle };
+const STATUS_ICON = { ready: CheckCircle, ask: Eye, waiting: Clock, paused: Pause, blocked: AlertTriangle, storage: AlertTriangle, manual: MinusCircle };
 
 /**
  * The one status chip: auto-eligibility and the seen count together. Hover
@@ -100,6 +101,8 @@ export default function RecommendationCard({
   automationStatus, automationConfig,
   // The guest's collector record (cores, HA placement, ignore tag), if known
   guest,
+  // Collected nodes, for target warnings (a disk that failed SMART)
+  nodes,
   // { target, cap } when the per-node inflow cap leaves this move out of automation's next run
   inflow,
   // Run order: 1-based step in the (active) execution plan
@@ -140,6 +143,7 @@ export default function RecommendationCard({
     ...ha.map(w => `HA rule: ${w}`),
     ...(rec.affinity_split || []).map(g => `Splits soft group ${g}.`),
     ...storageWarnings(rec),
+    failedDiskTargetNote(nodes, rec.target_node),
     changedTarget && `Target changed from ${changedTarget.old_target} to ${changedTarget.new_target} since the last generation.`,
     rec.bind_mount_warning && rec.bind_mount_warning.replace(/^[⚠ℹ]️?\s*/, ''),
   ].filter(Boolean);

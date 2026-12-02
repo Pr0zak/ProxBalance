@@ -72,6 +72,10 @@ function lastRunPath(lastRun, config) {
   // Nothing worth moving is the normal result on a balanced cluster, not a warning.
   // Neutral ("rest"): neither a warning nor a step that passed.
   if (decisions.length === 0) return { step: 'pick', outcome: 'No move was recommended: nothing worth moving.', tone: 'rest' };
+  const queued = decisions.filter(d => d.action === 'queued');
+  if (queued.length > 0) {
+    return { step: 'approve', outcome: `${queued.length} move${queued.length === 1 ? '' : 's'} waiting for your approval.`, tone: 'wait' };
+  }
   const observing = decisions.filter(d => d.action === 'observing');
   const filtered = decisions.filter(d => d.action === 'filtered');
   if (filtered.length > 0) {
@@ -147,6 +151,13 @@ function buildSteps({ automationConfig: c, penaltyConfig: pc, thresholds: t }) {
       lines: [`Not moved in the last ${rules.cooldown_minutes ?? 30} min (longer for frequent movers), not a ping-pong, confidence ${rules.min_confidence_score ?? 75}% or more, no clash with other moves, tags and affinity rules${levelFilters}.`],
       no: 'Filtered',
     },
+    // Semi-automatic (proxbalance/semi_auto.py): only some moves run unasked.
+    ...(c.mode === 'semi' ? [{
+      id: 'approve', title: 'Runs without asking?',
+      detail: `An evacuation, a move off a node over ${safety.max_node_cpu_percent ?? 85}% CPU or ${safety.max_node_memory_percent ?? 90}% memory, or one you approved`,
+      lines: ['Semi-automatic: every other move goes to the approval queue on Automation and runs on the first check after you approve it.'],
+      no: 'Waits for your approval',
+    }] : []),
     {
       id: 'run', title: c.dry_run !== false ? 'Dry run: log the move' : 'Migrate',
       detail: `Up to ${rules.max_migrations_per_run ?? 3} per run, ${rules.grace_period_seconds ?? 30} s apart`,

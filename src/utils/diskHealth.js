@@ -64,6 +64,22 @@ export function diskHealthView(disks) {
   };
 }
 
+/**
+ * Device names (sda, nvme0n1) of a node's disks with a FAILED SMART verdict;
+ * [] when unknown or unread. One rule for the table, Needs attention, the
+ * map and the move targets, so they agree.
+ */
+export function failedDisks(disks) {
+  if (!disks || !Array.isArray(disks.disks)) return [];
+  return disks.disks.filter(d => d.health === 'FAILED').map(d => (d.devpath || d.model || 'disk').replace(/^\/dev\//, ''));
+}
+
+/** "Target has a failed disk" text for a move onto `nodeName`, or null. */
+export function failedDiskTargetNote(nodes, nodeName) {
+  const f = failedDisks(nodes?.[nodeName]?.disks);
+  return f.length ? `${nodeName} has a disk that failed SMART (${f.join(', ')}); check it before moving guests there.` : null;
+}
+
 // Number of disks with a FAILED SMART verdict (0 when unknown/unread).
 export function failedDiskCount(disks) {
   if (!disks || !Array.isArray(disks.disks)) return 0;

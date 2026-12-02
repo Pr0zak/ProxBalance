@@ -499,7 +499,12 @@ def check_collector(ctx: DiagContext) -> List[Dict[str, Any]]:
 
 
 def check_timers(ctx: DiagContext) -> List[Dict[str, Any]]:
-    """The collector, recommendation and automigrate timers are armed."""
+    """The collector, recommendation and automigrate timers are armed, and the
+    last run of each service they start did not fail.
+
+    A failed last run is a warning, not a failure: one killed by a restart
+    (a deploy, the demo switch) clears on its next good run.
+    """
     name = 'Background timers'
     try:
         services = ctx.services() or {}
@@ -507,12 +512,17 @@ def check_timers(ctx: DiagContext) -> List[Dict[str, Any]]:
         return [_result('timers', 'ProxBalance', name, FAIL, f'Can\'t read systemd state: {str(e)[:120]}')]
     labels = {'proxmox-collector': 'collector', 'proxmox-balance-recommendations': 'recommendations',
               'proxmox-balance-automigrate': 'automation'}
-    rows, unarmed = {}, []
+    rows, unarmed, failed = {}, [], []
     for unit, label in labels.items():
-        t = (services.get(unit) or {}).get('timer') or {}
-        rows[unit] = {'active': bool(t.get('active')), 'next': t.get('next'), 'last_trigger': t.get('last_trigger')}
+        s = services.get(unit) or {}
+        t = s.get('timer') or {}
+        rows[unit] = {'active': bool(t.get('active')), 'next': t.get('next'), 'last_trigger': t.get('last_trigger'),
+                      'last_result': s.get('result'), 'exit_status': s.get('exit_status')}
         if not t.get('active'):
             unarmed.append(label)
+        elif s.get('result') == 'failed':
+            code = s.get('exit_status')
+            failed.append(f'{label} (exit {code})' if code and code != '0' else label)
     api = (services.get('proxmox-balance') or {}).get('active_state')
     details = {'timers': rows, 'api_service': api}
     if unarmed:
@@ -520,6 +530,10 @@ def check_timers(ctx: DiagContext) -> List[Dict[str, Any]]:
                   'automation': 'automation won\'t run'}
         fact = '; '.join(f'{u} timer not armed — {impact[u]}' for u in unarmed)
         return [_result('timers', 'ProxBalance', name, FAIL, fact[0].upper() + fact[1:], details)]
+    if failed:
+        return [_result('timers', 'ProxBalance', name, WARN,
+                        f'All {len(labels)} timers armed, but the last run failed: {", ".join(failed)}. '
+                        'It clears on the next good run; Settings > System has the log.', details)]
     return [_result('timers', 'ProxBalance', name, PASS, f'All {len(labels)} timers armed', details)]
 
 

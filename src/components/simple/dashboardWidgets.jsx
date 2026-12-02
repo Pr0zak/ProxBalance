@@ -25,6 +25,7 @@ export function KpisWidget({ ctx }) {
         <KpiRow
           data={ctx.data}
           nodeScores={ctx.nodeScores}
+          nodeScoresError={ctx.nodeScoresError}
           automationStatus={ctx.automationStatus}
           automationConfig={ctx.automationConfig}
           recommendations={ctx.recommendations}

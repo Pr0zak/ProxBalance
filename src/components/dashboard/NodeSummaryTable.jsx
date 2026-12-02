@@ -2,7 +2,7 @@ import {
   GLASS_CARD, TABLE_HEADER, TABLE_ROW, PROGRESS_BAR_BG,
   metricColor, metricTextColor, scoreColor, TEXT_HEADING, ICON, nodeRoleEdge, guestTypeBadge } from '../../utils/designTokens.js';
 import { AlertTriangle, ChevronDown, Tag, X } from '../Icons.jsx';
-import { failedDiskCount } from '../../utils/diskHealth.js';
+import { failedDiskCount, failedDisks } from '../../utils/diskHealth.js';
 import { recBadgeTooltip } from './recsHelpers.js';
 import { HEADROOM_HINT, DEFAULT_CPU_THRESHOLD, DEFAULT_MEM_THRESHOLD, DEFAULT_IOWAIT_THRESHOLD } from '../../utils/constants.js';
 import { penaltyList, penaltyTooltip, toNodeSet, ioPressureFact, overThresholds } from '../../utils/nodeCondition.js';
@@ -203,9 +203,18 @@ const CHIP = 'inline-flex items-center gap-1 text-[11px] font-medium px-1.5 py-0
  *  (CPU / memory / IOWait — the same thresholds that trigger suggestions),
  *  else OK. Scoring penalties such as one weekly CPU peak are not a
  *  condition; they live in the expanded row. */
-function ConditionCell({ online, maintenance, over }) {
+function ConditionCell({ online, maintenance, over, failed = [] }) {
   if (!online) {
     return <span className={`${CHIP} bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800/40`}>Offline</span>;
+  }
+  // A failed disk outranks load: the node may need emptying, not filling.
+  if (failed.length > 0) {
+    return (
+      <span className={`${CHIP} bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800/40`}
+        title={`SMART failed: ${failed.join(', ')}${over.length ? `\nAlso over: ${over.map(o => o.label).join(', ')}` : ''}`}>
+        Disk failed{over.length > 0 && <span className="tabular-nums"> +{over.length}</span>}
+      </span>
+    );
   }
   if (maintenance) {
     return <span className={`${CHIP} bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800/40`} title="In maintenance: guests are being moved off, not onto, this node">Maintenance</span>;
@@ -806,7 +815,7 @@ export default function NodeSummaryTable({
                           </div>
                         </td>
                         <td className="p-3 hidden md:table-cell">
-                          <ConditionCell online={node.online} maintenance={node.maintenance} over={node.over} />
+                          <ConditionCell online={node.online} maintenance={node.maintenance} over={node.over} failed={failedDisks(node.raw.disks)} />
                         </td>
                         <td className="p-3 hidden md:table-cell text-xs text-pb-text2 dark:text-gray-400 font-mono tabular-nums">{formatUptime(node.uptime)}</td>
                         <td className="px-2 py-3 md:p-3">

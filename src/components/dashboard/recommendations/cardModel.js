@@ -163,6 +163,15 @@ function baseAutoStatus(rec, { automation, config, guest, inflow } = {}) {
   if (automation.dry_run) {
     return make('ready', 'Ready · dry run', 'blue', ['Automation would pick this up, but dry-run mode only logs it.', ...seenLines]);
   }
+  // Semi-automatic (proxbalance/semi_auto.py): evacuations and moves off a
+  // node over its critical limit run on their own; everything else is queued.
+  const evacuation = rec.structured_reason?.primary_reason === 'maintenance_evacuation';
+  if ((automation.mode || config?.mode) === 'semi' && !evacuation) {
+    return make('ask', 'Asks you first', 'blue', [
+      'Semi-automatic: its next check puts this in the approval queue, and it runs once you approve it. It runs without asking only if the source goes over its critical limit.',
+      ...seenLines,
+    ]);
+  }
   return make('ready', 'Ready · will run next check', 'green', ['Automation will run this on its next check unless a safety check stops it.', ...seenLines]);
 }
 

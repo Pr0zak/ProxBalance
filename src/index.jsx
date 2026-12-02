@@ -573,7 +573,7 @@ const ProxmoxBalanceManager = () => {
     return withShell(<div className={PAGE_BG}>{topNav}{runPlanOverlay}{systemModals}
       <SimpleView
         data={cluster.data} config={configHook.config}
-        nodeScores={cluster.nodeScores} maintenanceNodes={evacuation.maintenanceNodes}
+        nodeScores={cluster.nodeScores} nodeScoresError={cluster.nodeScoresError} maintenanceNodes={evacuation.maintenanceNodes}
         cpuThreshold={recs.cpuThreshold} memThreshold={recs.memThreshold} iowaitThreshold={recs.iowaitThreshold}
         automationStatus={automation.automationStatus} fetchAutomationStatus={automation.fetchAutomationStatus}
         runHistory={automation.runHistory}

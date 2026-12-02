@@ -43,6 +43,15 @@ test('status: ready, dry run vs live', () => {
   assert.ok(s.lines.some(l => /Seen in 3 consecutive/.test(l)), 'seen-count explanation folded in');
 });
 
+test('status: semi-automatic asks first, except evacuations', () => {
+  const semi = { ...live, mode: 'semi' };
+  const s = M.autoStatus(ready, { automation: semi, config: imOn });
+  assert.equal(s.label, 'Asks you first');
+  assert.equal(s.key, 'ask');
+  const evac = { ...ready, structured_reason: { ...(ready.structured_reason || {}), primary_reason: 'maintenance_evacuation' } };
+  assert.equal(M.autoStatus(evac, { automation: semi, config: imOn }).label, 'Ready · will run next check');
+});
+
 test('status: waiting on the seen count', () => {
   const w = { ...base, seen_count: 2, seen_required: 3, seen_same_target: 2, seen_status: 'observing' };
   assert.equal(M.autoStatus(w, { automation: live, config: imOn }).label, 'Waiting 2/3 runs');

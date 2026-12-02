@@ -425,6 +425,18 @@ def test_timer_not_armed_fails(files):
     assert r['status'] == 'fail' and "automation won't run" in r['fact']
 
 
+def test_failed_last_run_warns_and_clears(files):
+    svc = healthy_services()
+    svc['proxmox-balance-automigrate']['result'] = 'failed'
+    svc['proxmox-balance-automigrate']['exit_status'] = '15'
+    ctx, _ = make_ctx(files, services=svc)
+    r = D.check_timers(ctx)[0]
+    assert r['status'] == 'warn' and 'automation (exit 15)' in r['fact']
+    svc['proxmox-balance-automigrate']['result'] = 'success'
+    ctx, _ = make_ctx(files, services=svc)
+    assert D.check_timers(ctx)[0]['status'] == 'pass'
+
+
 def test_timers_unreadable_fails(files):
     def broken():
         raise RuntimeError('systemctl is not available here')

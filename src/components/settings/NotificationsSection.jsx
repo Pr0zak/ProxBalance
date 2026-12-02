@@ -4,7 +4,7 @@ import {
 import Toggle from '../Toggle.jsx';
 import NumberField from '../NumberField.jsx';
 import { API_BASE } from '../../utils/constants.js';
-import { INPUT_FIELD, SELECT_FIELD, ICON, BTN_PRIMARY, BTN_SECONDARY, INNER_CARD, statusBadge, TAP_TARGET } from '../../utils/designTokens.js';
+import { INPUT_FIELD, SELECT_FIELD, ICON, BTN_PRIMARY, BTN_SECONDARY, INNER_CARD, statusBadge, TAP_TARGET, BANNER_WARN } from '../../utils/designTokens.js';
 import TextField from '../TextField.jsx';
 import SecretField from '../SecretField.jsx';
 import ActiveAlerts from './ActiveAlerts.jsx';
@@ -199,6 +199,17 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                           onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, enabled: e.target.checked } })} />
                       </div>
 
+                      {automationConfig.notifications?.enabled && enabledChannels.length === 0 && (
+                        <div className={`${BANNER_WARN} text-sm`} role="status">
+                          <AlertTriangle size={16} className="shrink-0" />
+                          <span className="flex-1">No channel is on, so nothing is sent yet. Turn one on below.</span>
+                          <a href="#settings-notif-channels" className="underline font-medium whitespace-nowrap"
+                            onClick={(e) => { e.preventDefault(); document.getElementById('settings-notif-channels')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>
+                            Go to channels
+                          </a>
+                        </div>
+                      )}
+
                       {automationConfig.notifications?.enabled && (
                       <div className="space-y-4 mt-4">
                         <ActiveAlerts />
@@ -309,6 +320,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                           </div>
                         </div>
 
+                        <h4 id="settings-notif-channels" className="text-sm font-semibold text-pb-text dark:text-white pt-2 scroll-mt-20">Channels</h4>
                         {/* Pushover */}
                         <div className={`${INNER_CARD} !p-0 overflow-hidden`}>
                           <div className="flex items-center justify-between gap-3 p-3">
@@ -688,7 +700,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                           )}
                         </div>
                         <p className="text-xs text-pb-text2 dark:text-gray-400 -mt-2">
-                          {testDisabledReason || 'Tests use the saved settings; each channel shows its result.'}
+                          {testDisabledReason || (enabledChannels.length === 0 ? 'Turn a channel on to test it.' : 'Tests use the saved settings; each channel shows its result.')}
                         </p>
                       </div>
                       )}

@@ -467,7 +467,7 @@ export default function NodeDetailPanel({
       <div className="space-y-3">
         <LoadRow label="CPU" sub={`${node.cpu_cores || 0} cores`} now={cpuNow} avg24={m.avg_cpu} avg7={m.avg_cpu_week} peak={peakOf(cpuNow, m.max_cpu, m.max_cpu_week)} anchored={anchoredShown} limit={thresholds?.cpu} />
         <LoadRow label="Memory" sub={memTotal ? `${memUsed.toFixed(1)} / ${memTotal.toFixed(0)} GB` : null} now={node.mem_percent} avg24={m.avg_mem} avg7={m.avg_mem_week} peak={peakOf(node.mem_percent, m.max_mem, m.max_mem_week)} limit={thresholds?.mem} />
-        <LoadRow label="IOWait" sub="I/O latency" now={m.current_iowait} avg24={m.avg_iowait} avg7={m.avg_iowait_week} peak={peakOf(m.current_iowait, m.max_iowait)} />
+        <LoadRow label="IOWait" sub={node.iowait_exempt ? 'exempt: not scored' : 'I/O latency'} limit={node.iowait_exempt ? 1000 : thresholds?.iowait} now={m.current_iowait} avg24={m.avg_iowait} avg7={m.avg_iowait_week} peak={peakOf(m.current_iowait, m.max_iowait)} />
         {/* One label/value row per fact; the why is one tap away */}
         <dl className="grid grid-cols-[auto,1fr] gap-x-3 gap-y-1.5 text-xs">
           {ioPressureFact(m) && (

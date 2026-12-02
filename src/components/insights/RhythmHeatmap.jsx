@@ -201,7 +201,9 @@ export default function RhythmHeatmap({ clusterNodes, schedule, metric = 'cpu', 
   const busiestNode = busiestOpen != null
     ? rows.reduce((b, r) => (!b || (r.prof.avg[busiestOpen] ?? -1) > (b.prof.avg[busiestOpen] ?? -1) ? r : b), null)
     : null;
-  const hotHours = HOURS.filter(h => rows.some(r => threshold && r.prof.avg[h] != null && r.prof.avg[h] >= threshold));
+  // An IOWait-exempt node isn't held to the IOWait limit (no red rings, not a hot hour).
+  const limitFor = (node) => (metric === 'iowait' && clusterNodes?.[node]?.iowait_exempt ? null : threshold);
+  const hotHours = HOURS.filter(h => rows.some(r => limitFor(r.node) && r.prof.avg[h] != null && r.prof.avg[h] >= limitFor(r.node)));
   const notes = patterns.filter(p => p.weekly_pattern || p.daily_pattern || p.burst_detection?.detected);
   const noteTz = patternsTz || 'UTC';
 
@@ -263,7 +265,7 @@ export default function RhythmHeatmap({ clusterNodes, schedule, metric = 'cpu', 
           <div key={node} className={grid}>
             <span className="text-xs font-medium text-pb-text dark:text-white truncate">{node}</span>
             {HOURS.map(h => (
-              <Cell key={h} value={prof.avg[h]} threshold={threshold} hue={m.hue} title={cellTitle(node, h, prof.avg[h], prof.peak[h])} />
+              <Cell key={h} value={prof.avg[h]} threshold={limitFor(node)} hue={m.hue} title={cellTitle(node, h, prof.avg[h], prof.peak[h])} />
             ))}
           </div>
         ))}

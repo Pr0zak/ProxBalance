@@ -2,6 +2,7 @@ import {
   Server, ChevronDown, Cpu, MemoryStick, Database, Zap, Globe,
   RefreshCw, CheckCircle, MoveRight, Search, X
 } from '../Icons.jsx';
+import { failedDisks } from '../../utils/diskHealth.js';
 import Toggle from '../Toggle.jsx';
 import {
   GLASS_CARD, GLASS_CARD_SUBTLE, INNER_CARD, iconBadge, BTN_PRIMARY, BTN_SECONDARY, BTN_ICON, ICON,
@@ -690,6 +691,9 @@ export default function ClusterMap({
                         <Server className={`w-5 h-5 sm:w-7 sm:h-7 ${maintenanceNodes.has(node.name) ? 'text-yellow-600 dark:text-yellow-400' : node.status === 'online' ? 'text-blue-600 dark:text-blue-400' : 'text-pb-text2 dark:text-pb-text3-dark'}`} />
                         <div className="text-sm font-bold text-pb-text dark:text-white mt-1">{node.name}</div>
                         <NodeRoleMarker role={role} label size={12} />
+                        {failedDisks(node.disks).length > 0 && (
+                          <div className="text-[11px] font-semibold text-red-600 dark:text-red-400" title={`SMART failed: ${failedDisks(node.disks).join(', ')}`}>Disk failed</div>
+                        )}
                         <div className="text-xs text-pb-text2 dark:text-gray-400">
                           {runningGuests.length} running
                           {!showPoweredOffGuests && poweredOffCount > 0 && (

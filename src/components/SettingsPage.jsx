@@ -12,6 +12,7 @@ import { summaryText, overallStatus } from '../utils/diagnosticsReport.js';
 import SectionHeader from './SectionHeader.jsx';
 import { UnsavedContext, useUnsavedRegistry, UnsavedBar, countChanges, useBeforeUnload } from './UnsavedChanges.jsx';
 import { describeDataAge } from '../utils/dataAge.js';
+import { API_BASE } from '../utils/constants.js';
 
 const { useState, useEffect, useRef } = React;
 
@@ -28,7 +29,7 @@ const pick = (obj, keys) => Object.fromEntries(keys.map(k => [k, obj?.[k]]));
 const omit = (obj, keys) => Object.fromEntries(Object.entries(obj || {}).filter(([k]) => !keys.includes(k)));
 
 /** One-line live state for each section, shown under its name in the nav. */
-function sectionStatus({ config, data, backendCollected, automationConfig, aiEnabled, aiProvider, systemInfo, proxmoxTokenId, aiModel, diagnostics }) {
+function sectionStatus({ config, data, backendCollected, automationConfig, aiEnabled, aiProvider, systemInfo, proxmoxTokenId, aiModel, diagnostics, services }) {
   const out = {};
 
   const health = data?.cluster_health;
@@ -78,6 +79,9 @@ function sectionStatus({ config, data, backendCollected, automationConfig, aiEna
       ? { tone: 'amber', text: `${systemInfo.version} · update available` }
       : { tone: 'green', text: `${systemInfo.version}${systemInfo.branch ? ` · ${systemInfo.branch}` : ''}` };
   }
+  // A service whose last run failed outranks the version line.
+  const failedSvc = Object.entries(services || {}).filter(([, s]) => s?.result === 'failed').length;
+  if (failedSvc) out.system = { tone: 'red', text: `${failedSvc} service${failedSvc === 1 ? '' : 's'} failed last run` };
   if (diagnostics?.results) {
     const tone = { fail: 'red', warn: 'amber', pass: 'green' }[overallStatus(diagnostics.results)] || 'gray';
     out.diagnostics = { tone, text: summaryText(diagnostics.summary) };
@@ -134,6 +138,13 @@ export default function SettingsPage(props) {
   const section = SECTIONS.find(s => s.id === active);
 
   const [diagnostics, setDiagnostics] = useState(null);
+  // Service results for the System row of the section list (read-only GET).
+  const [services, setServices] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    fetch(`${API_BASE}/system/services`).then(r => r.json()).then(j => { if (alive && j?.success) setServices(j.services); }).catch(() => {});
+    return () => { alive = false; };
+  }, [active]);
 
   const registry = useUnsavedRegistry();
   const { register, unregister } = registry.context;
@@ -249,7 +260,7 @@ export default function SettingsPage(props) {
   const aiModel = { openai: openaiModel, anthropic: anthropicModel, local: localModel }[aiProvider];
   const status = sectionStatus({
     config, data, backendCollected, automationConfig: draftAutomationConfig,
-    aiEnabled, aiProvider, aiModel, systemInfo, proxmoxTokenId, diagnostics,
+    aiEnabled, aiProvider, aiModel, systemInfo, proxmoxTokenId, diagnostics, services,
   });
 
   return (

@@ -292,6 +292,7 @@ export default function MigrationRecommendationsSection({
       step={step}
       recommendationData={recommendationData}
       guest={data?.guests?.[String(rec.vmid)]}
+      nodes={data?.nodes}
       inflow={inflowOf[vkey(rec.vmid)]}
       migrationStatus={migrationStatus}
       setMigrationStatus={setMigrationStatus}

@@ -9,6 +9,7 @@ import { X, RefreshCw } from '../Icons.jsx';
 const { useState, useEffect } = React;
 import { tightestNode, toNodeSet, overThresholds } from '../../utils/nodeCondition.js';
 import { describeDataAge } from '../../utils/dataAge.js';
+import { failedDisks } from '../../utils/diskHealth.js';
 
 // Below this headroom a node is called out even if nothing else is wrong.
 const LOW_HEADROOM = 30;
@@ -97,6 +98,19 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
       });
     });
   }
+
+  // A disk that failed SMART: hardware, so first after offline nodes.
+  Object.values(nodes).forEach(n => {
+    const f = failedDisks(n.disks);
+    if (!f.length) return;
+    items.push({
+      id: `disk-${n.name}`,
+      label: `${n.name}: ${f.length === 1 ? `${f[0]} failed SMART` : `${f.length} disks failed SMART`}`,
+      detail: `SMART reports ${f.join(', ')} on ${n.name} as failed. Replace the disk, or move its guests off; suggestions may still send guests to ${n.name}.`,
+      href: `#/dashboard/nodes/node/${encodeURIComponent(n.name)}`,
+      tone: 'error',
+    });
+  });
 
   // Headroom couldn't be worked out: every Headroom reads "—" and Capacity has no value.
   if (nodeScoresError) {

@@ -768,7 +768,7 @@ function CustomizeDialog({ layout, setLayout, saved, setSaved, onClose }) {
  * full page it summarizes.
  */
 export default function SimpleView({
-  data, config, nodeScores, maintenanceNodes,
+  data, config, nodeScores, nodeScoresError, maintenanceNodes,
   cpuThreshold, memThreshold, iowaitThreshold,
   automationStatus, fetchAutomationStatus, runHistory, canMigrate, API_BASE,
   recommendations, guestsMigrating, migrationProgress, completedMigrations,
@@ -940,13 +940,13 @@ export default function SimpleView({
   const backups = useMemo(() => backupTally(data?.guests), [data]);
   const crossings = trends && !trends.error ? projectedCrossings(trends) : [];
   const needs = needsYou({
-    attention: attentionItems({ data, config, automationStatus, maintenanceNodes, nodeScores, thresholds: { cpu: cpuThreshold, mem: memThreshold, iowait: iowaitThreshold } }),
+    attention: attentionItems({ data, config, automationStatus, maintenanceNodes, nodeScores, nodeScoresError, thresholds: { cpu: cpuThreshold, mem: memThreshold, iowait: iowaitThreshold } }),
     approvals: pendingApprovals(automationStatus?.approval_queue),
     backups,
     crossings,
   });
   const ctx = {
-    shown: ids, data, nowMs, migrations, movesFailed, trends, backups, backupRuns, needs, maintenanceNodes,
+    shown: ids, data, nowMs, migrations, movesFailed, trends, backups, backupRuns, needs, maintenanceNodes, nodeScoresError,
     cpuThreshold, memThreshold, iowaitThreshold, automationStatus, fetchAutomationStatus, runHistory, canMigrate,
     nodeScores, recommendations, guestsMigrating, migrationProgress, completedMigrations,
     config, automationConfig, recommendationData, migrationHistory, chartJsLoaded, loadChartJs,

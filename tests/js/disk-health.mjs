@@ -8,7 +8,7 @@ const out = await build({
   entryPoints: ['src/utils/diskHealth.js'],
   bundle: true, format: 'esm', write: false,
 });
-const { diskHealthView, failedDiskCount, fmtDiskSize, fmtWearout } =
+const { diskHealthView, failedDiskCount, failedDisks, failedDiskTargetNote, fmtDiskSize, fmtWearout } =
   await import('data:text/javascript,' + encodeURIComponent(out.outputFiles[0].text));
 
 const nvme = { devpath: '/dev/nvme0n1', model: 'SPCC M.2 PCIe SSD', type: 'nvme', size_bytes: 2048408248320, health: 'PASSED', wearout: 87 };
@@ -59,4 +59,18 @@ test('formatters keep absent as a dash, not 0', () => {
   assert.equal(fmtDiskSize(null), '—');
   assert.equal(fmtDiskSize(118410444800), '118 GB');
   assert.equal(fmtDiskSize(14000519643136), '14 TB');
+});
+
+test('failedDisks names the failed devices; the target note uses them', () => {
+  const disks = { disks: [
+    { devpath: '/dev/sda', health: 'FAILED' },
+    { devpath: '/dev/nvme0n1', health: 'PASSED' },
+  ] };
+  assert.deepEqual(failedDisks(disks), ['sda']);
+  assert.deepEqual(failedDisks(null), []);
+  assert.deepEqual(failedDisks({ disks: [{ devpath: '/dev/sdb', health: 'PASSED' }] }), []);
+  const nodes = { cygnus: { disks }, vega: { disks: { disks: [] } } };
+  assert.match(failedDiskTargetNote(nodes, 'cygnus'), /cygnus has a disk that failed SMART \(sda\)/);
+  assert.equal(failedDiskTargetNote(nodes, 'vega'), null);
+  assert.equal(failedDiskTargetNote(nodes, 'nowhere'), null);
 });

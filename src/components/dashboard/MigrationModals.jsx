@@ -2,6 +2,7 @@ import {
   Activity, X, MoveRight, XCircle, Plus, Trash, Play,
   AlertTriangle, Info, List, ArrowRight, Terminal, CheckCircle
 } from '../Icons.jsx';
+import { failedDisks, failedDiskTargetNote } from '../../utils/diskHealth.js';
 import { API_BASE } from '../../utils/constants.js';
 import { MODAL_OVERLAY, MODAL_CONTAINER, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, ICON, INPUT_FIELD, SELECT_FIELD, guestTypeBadge } from '../../utils/designTokens.js';
 import { haPlacementChecks } from './clusterMapHelpers.js';
@@ -172,13 +173,16 @@ export default function MigrationModals({
                   const room = nodeScores?.[node.name]?.suitability_rating;
                   return (
                     <option key={node.name} value={node.name}>
-                      {node.name}{typeof room === 'number' ? ` · headroom ${Math.round(room)} now` : ''}{blocked ? ' (blocked by HA rule)' : ''}
+                      {node.name}{typeof room === 'number' ? ` · headroom ${Math.round(room)} now` : ''}{blocked ? ' (blocked by HA rule)' : ''}{failedDisks(node.disks).length ? ' · disk failed SMART' : ''}
                     </option>
                   );
                 })}
             </select>
             <p className="text-xs text-pb-text2 dark:text-gray-400 mt-1">Headroom is each node's room right now (100 = idle), before this guest moves; most room first.</p>
             <HaRuleNotes data={data} vmid={selectedGuest.vmid} target={migrationTarget} />
+            {migrationTarget && failedDiskTargetNote(data?.nodes, migrationTarget) && (
+              <p role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1">{failedDiskTargetNote(data.nodes, migrationTarget)}</p>
+            )}
             <TargetStorageNotes vmid={selectedGuest.vmid} target={migrationTarget} onFull={setDialogStorageFull} />
           </div>
 

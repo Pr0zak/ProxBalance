@@ -51,6 +51,10 @@ function lastRunText(lastRun, tz) {
       : w.startsWith('in blackout') ? 'skipped (blackout)' : 'skipped';
   } else if (executed > 0) {
     what = `${lastRun.migrations_successful || 0}/${executed} migrated`;
+  } else if ((lastRun.decisions || []).some(d => d.action === 'queued')) {
+    // Semi-automatic: "no action" would hide that moves are waiting on you.
+    const q = lastRun.decisions.filter(d => d.action === 'queued').length;
+    what = `${q} waiting for approval`;
   } else {
     what = (lastRun.status || 'no action').replace(/_/g, ' ');
   }
