@@ -542,7 +542,7 @@ export default function GuestDetailPanel({
             </span>
           )}
           {askExempt && (
-            <div className={`${BANNER_WARN} mt-2 flex-wrap text-sm`} role="group" aria-label="Confirm IOWait exemption">
+            <div className={`${BANNER_WARN} mt-2 w-full flex-wrap text-sm text-left`} role="group" aria-label="Confirm IOWait exemption">
               <span className="flex-1 min-w-[12rem]">Stop counting this guest's IO wait against {hostNode}? This adds the io_exempt tag to it in Proxmox.</span>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setAskExempt(false)} className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}>Cancel</button>

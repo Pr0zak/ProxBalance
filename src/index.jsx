@@ -114,7 +114,7 @@ const ProxmoxBalanceManager = () => {
   // Once data is on screen a failed refresh would otherwise only turn the
   // badge red; say what failed and that the page shows the last data.
   useEffect(() => {
-    if (cluster.error && cluster.data) notifyError(`${cluster.error}. Showing the last data collected.`);
+    if (cluster.error && cluster.data) notifyError(`${String(cluster.error).replace(/\.\s*$/, '')}. Showing the last data collected.`);
   }, [cluster.error]);
   // Reload at least as often as the collector writes new data; otherwise the
   // page's copy ages past the "data is stale" threshold (2x the collection
@@ -610,6 +610,7 @@ const ProxmoxBalanceManager = () => {
     recommendations={recs.recommendations} loadingRecommendations={recs.loadingRecommendations}
     generateRecommendations={recs.generateRecommendations}
     recommendationData={recs.recommendationData} penaltyConfig={configHook.penaltyConfig}
+    cpuThreshold={recs.cpuThreshold} memThreshold={recs.memThreshold} iowaitThreshold={recs.iowaitThreshold}
     aiEnabled={ai.aiEnabled} aiRecommendations={ai.aiRecommendations}
     loadingAi={ai.loadingAi}
     aiAnalysisPeriod={ai.aiAnalysisPeriod} setAiAnalysisPeriod={ai.setAiAnalysisPeriod}

@@ -134,6 +134,7 @@ export default function ClusterSection(props) {
           setConfirmMigration={props.setConfirmMigration}
           maintenanceNodes={props.maintenanceNodes}
           recommendationData={props.recommendationData}
+          thresholds={props.thresholds}
         />
       )}
       {effectiveTab === 'guests' && (

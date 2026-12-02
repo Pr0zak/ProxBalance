@@ -213,7 +213,7 @@ export default function QuickSetupSection({
                       ? 'Evacuations and moves off overloaded nodes will run on their own; other moves wait for your approval.'
                       : 'Guests will move on their own, by your rules.'}
                 </p>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2 [&>button]:whitespace-nowrap">
                   <button
                     onClick={() => setConfirmEnableAutomation(false)}
                     className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}
@@ -247,7 +247,7 @@ export default function QuickSetupSection({
                 <p className="text-sm font-semibold text-red-700 dark:text-red-300 mb-3">
                   Migrations become real: guests will actually move, by your rules.
                 </p>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2 [&>button]:whitespace-nowrap">
                   <button
                     onClick={() => setConfirmDisableDryRun(false)}
                     className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}

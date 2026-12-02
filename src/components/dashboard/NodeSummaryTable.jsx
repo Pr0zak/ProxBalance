@@ -555,8 +555,10 @@ export default function NodeSummaryTable({
   nodeRoleMap, recommendations, guestRecMap, setConfirmMigration,
   // Nodes in maintenance (Set or array of names), for the Condition column
   maintenanceNodes,
-  // Thresholds that define "over" in the Condition column
-  recommendationData,
+  // Thresholds that define "over" in the Condition column: the app's current
+  // values when given (they update the moment they are saved), else the last
+  // recommendation run's.
+  recommendationData, thresholds: thresholdsProp,
 }) {
   const openTagModal = setTagModalGuest && setShowTagModal
     ? (guest) => { setTagModalGuest(guest); setShowTagModal(true); }
@@ -580,7 +582,7 @@ export default function NodeSummaryTable({
   }, [data]);
 
   const params = recommendationData?.parameters || {};
-  const thresholds = {
+  const thresholds = thresholdsProp || {
     cpu: Number(params.cpu_threshold) || DEFAULT_CPU_THRESHOLD,
     mem: Number(params.mem_threshold) || DEFAULT_MEM_THRESHOLD,
     iowait: Number(params.iowait_threshold) || DEFAULT_IOWAIT_THRESHOLD,

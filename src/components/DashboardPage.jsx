@@ -43,6 +43,8 @@ export default function DashboardPage({
   migrationHistory,
   // Recommendations
   recommendations, loadingRecommendations, generateRecommendations, recommendationData, penaltyConfig,
+  // The app's trigger thresholds (useRecommendations), current the moment they are saved
+  cpuThreshold, memThreshold, iowaitThreshold,
   // AI recommendations
   aiEnabled, aiRecommendations, loadingAi, aiAnalysisPeriod, setAiAnalysisPeriod, fetchAiRecommendations,
   // Migrations
@@ -90,6 +92,12 @@ export default function DashboardPage({
   // API base
   API_BASE
 }) {
+  // One set of thresholds for the Needs-attention strip and the Nodes table.
+  const thresholds = {
+    cpu: Number(cpuThreshold) || Number(recommendationData?.parameters?.cpu_threshold) || DEFAULT_CPU_THRESHOLD,
+    mem: Number(memThreshold) || Number(recommendationData?.parameters?.mem_threshold) || DEFAULT_MEM_THRESHOLD,
+    iowait: Number(iowaitThreshold) || Number(recommendationData?.parameters?.iowait_threshold) || DEFAULT_IOWAIT_THRESHOLD,
+  };
   // Dashboard Page - data is guaranteed to be available here
   const [showCrsEditor, setShowCrsEditor] = useState(false);
 
@@ -189,11 +197,7 @@ export default function DashboardPage({
           automationStatus={automationStatus}
           maintenanceNodes={maintenanceNodes}
           nodeScores={nodeScores}
-          thresholds={{
-            cpu: Number(recommendationData?.parameters?.cpu_threshold) || DEFAULT_CPU_THRESHOLD,
-            mem: Number(recommendationData?.parameters?.mem_threshold) || DEFAULT_MEM_THRESHOLD,
-            iowait: Number(recommendationData?.parameters?.iowait_threshold) || DEFAULT_IOWAIT_THRESHOLD,
-          }}
+          thresholds={thresholds}
           onCollect={handleRefresh}
         />
 
@@ -252,6 +256,7 @@ export default function DashboardPage({
 
         {/* Unified Cluster section — Nodes / Guests / Map / Charts / Suggestions / Auto tabs */}
         <ClusterSection
+          thresholds={thresholds}
           routeTab={routeTab}
           onRouteTab={onRouteTab}
           data={data}

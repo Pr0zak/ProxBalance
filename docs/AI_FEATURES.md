@@ -172,7 +172,7 @@ The web UI includes a "Refresh Models" button to fetch available models from the
 
 ### No recommendations appear
 
-1. Verify AI is enabled: Settings > AI Provider is not "None"
+1. Verify AI is enabled: a provider is chosen in Settings > AI (the menu then shows its name, not "Off" or "On, but no provider chosen")
 2. Check API key is valid (test with the provider's own tool)
 3. Check container can reach the provider:
    ```bash
