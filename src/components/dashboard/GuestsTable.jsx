@@ -370,6 +370,7 @@ export default function GuestsTable({
       running,
       stopped: allGuests.length - running,
       ignored: allGuests.filter(g => !!g.tags?.has_ignore).length,
+      ignoredRunning: allGuests.filter(g => !!g.tags?.has_ignore && isLive(g)).length,
     };
   }, [allGuests]);
 
@@ -400,7 +401,7 @@ export default function GuestsTable({
       {
         id: 'balancer', label: 'Balancer', options: MOBILITY_ORDER
           .filter(k => showStopped || k !== 'stopped')
-          .map(k => ({ value: k, label: MOBILITY[k].label, test: g => verdicts[String(g.vmid)]?.key === k })),
+          .map(k => ({ value: k, label: MOBILITY[k].label, title: MOBILITY[k].title, test: g => verdicts[String(g.vmid)]?.key === k })),
       },
     ];
   }, [allGuests, verdicts, showStopped]);
@@ -497,6 +498,7 @@ export default function GuestsTable({
         type="button"
         onClick={() => toggleOption(facetId, option.value)}
         aria-pressed={isOn}
+        title={option.title}
         className={`${FILTER_CHIP} ${isOn ? FILTER_CHIP_ACTIVE : FILTER_CHIP_INACTIVE} inline-flex items-center gap-1.5 ${!isOn && n === 0 ? 'opacity-40' : ''}`}
       >
         {option.label}
@@ -519,8 +521,8 @@ export default function GuestsTable({
           {totals.ignored > 0 && (
             <>
               {sep}
-              <span title="Guests with the 'ignore' tag; ProxBalance leaves them where they are">
-                <span className="font-semibold text-pb-text dark:text-gray-100">{totals.ignored}</span> tagged ignore
+              <span title="Guests with the 'ignore' tag, running and stopped; ProxBalance leaves them where they are">
+                <span className="font-semibold text-pb-text dark:text-gray-100">{totals.ignored}</span> with the ignore tag ({totals.ignoredRunning} running)
               </span>
             </>
           )}

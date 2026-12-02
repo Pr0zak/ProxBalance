@@ -81,7 +81,7 @@ export default function TopNav({
                       aria-pressed={on}
                       onClick={() => onViewMode(id)}
                       title={id === 'simple' ? 'Widgets you pick and arrange: gauges, charts, the map, what needs you' : 'Everything: scores, charts, map and tables'}
-                      className={`px-2 sm:px-2.5 py-1 rounded-md transition-colors ${on ? 'bg-blue-600 text-white' : 'text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200'}`}
+                      className={`px-2 sm:px-2.5 py-1 min-h-[40px] sm:min-h-0 rounded-md transition-colors ${on ? 'bg-blue-600 text-white' : 'text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200'}`}
                     >
                       {label}
                     </button>

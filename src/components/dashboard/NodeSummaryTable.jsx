@@ -1,7 +1,6 @@
 import {
   GLASS_CARD, TABLE_HEADER, TABLE_ROW, PROGRESS_BAR_BG,
-  metricColor, metricTextColor, scoreColor, TEXT_HEADING, ICON, nodeRoleEdge,
-} from '../../utils/designTokens.js';
+  metricColor, metricTextColor, scoreColor, TEXT_HEADING, ICON, nodeRoleEdge, guestTypeBadge } from '../../utils/designTokens.js';
 import { AlertTriangle, ChevronDown, Tag, X } from '../Icons.jsx';
 import { failedDiskCount } from '../../utils/diskHealth.js';
 import { recBadgeTooltip } from './recsHelpers.js';
@@ -361,11 +360,7 @@ function ShareCell({ pct, label, title }) {
 
 function TypeBadge({ type }) {
   return (
-    <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded justify-self-start ${
-      type === 'VM'
-        ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800/30'
-        : 'bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 border border-orange-200 dark:border-orange-800/30'
-    }`}>
+    <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded justify-self-start ${guestTypeBadge(type === 'VM')}`}>
       {type}
     </span>
   );

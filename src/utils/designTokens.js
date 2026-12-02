@@ -107,11 +107,11 @@ export const BTN_DANGER =
   'inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-sm font-medium rounded-lg transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-red-500/40 disabled:opacity-50 disabled:cursor-not-allowed';
 
 /** Add to small controls (segmented buttons, inline actions) so they are at
- *  least 40 px tall on phones; desktop keeps the compact size. */
+ *  least 44 px tall on phones; desktop keeps the compact size. */
 export const TAP_TARGET = 'min-h-[44px] sm:min-h-0';
 
 export const BTN_ICON =
-  'inline-flex items-center justify-center p-2 rounded-lg bg-white dark:bg-transparent hover:bg-slate-100 dark:hover:bg-pb-hover-dark border border-slate-200 dark:border-pb-border-dark text-slate-600 dark:text-pb-text2-dark hover:text-slate-900 dark:hover:text-pb-text-dark transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-pb-accent/30';
+  'inline-flex items-center justify-center p-2 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 rounded-lg bg-white dark:bg-transparent hover:bg-slate-100 dark:hover:bg-pb-hover-dark border border-slate-200 dark:border-pb-border-dark text-slate-600 dark:text-pb-text2-dark hover:text-slate-900 dark:hover:text-pb-text-dark transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-pb-accent/30';
 
 // ---------------------------------------------------------------------------
 // Form inputs

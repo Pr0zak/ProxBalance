@@ -4,7 +4,7 @@
 // Quick filters for the find bar — each one is a guest predicate.
 export const QUICK_FILTERS = [
   { id: 'blocked',  label: "Can't migrate",  test: g => !!(g.local_disks?.is_pinned || g.mount_points?.has_unshared_bind_mount) },
-  { id: 'ignored',  label: 'Ignored',        test: g => !!g.tags?.has_ignore },
+  { id: 'ignored',  label: 'Ignore tag',     test: g => !!g.tags?.has_ignore },
   { id: 'affinity', label: 'Affinity rules', test: g => (g.tags?.exclude_groups || []).length > 0 || (g.tags?.affinity_groups || []).length > 0 },
   { id: 'ha',       label: 'HA-managed',     test: g => !!g.ha_managed },
   { id: 'mounts',   label: 'Mount points',   test: g => !!g.mount_points?.has_mount_points },

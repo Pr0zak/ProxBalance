@@ -424,7 +424,7 @@ export default function NodeDetailPanel({
         className="w-full flex items-center gap-2 py-2 text-left text-[13px] border-b border-pb-border dark:border-slate-700/70 last:border-b-0 hover:bg-pb-surface2 dark:hover:bg-slate-800/60 -mx-1 px-1 rounded transition-colors"
         title={mob.detail}
       >
-        <span className={`shrink-0 w-6 text-[11px] font-bold ${isVM ? 'text-purple-600 dark:text-purple-300' : 'text-emerald-600 dark:text-emerald-300'}`}>{isVM ? 'VM' : 'CT'}</span>
+        <span className={`shrink-0 w-6 text-[11px] font-bold ${isVM ? 'text-blue-700 dark:text-blue-300' : 'text-orange-700 dark:text-orange-300'}`}>{isVM ? 'VM' : 'CT'}</span>
         <span className="min-w-0 flex-1 truncate text-pb-text dark:text-gray-200">
           {g.name || `Guest ${g.vmid}`} <span className="text-pb-text3 dark:text-pb-text3-dark text-[11px]">{g.vmid}</span>
         </span>

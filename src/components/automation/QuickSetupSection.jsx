@@ -2,7 +2,7 @@ import {
   AlertTriangle, X, Power
 } from '../Icons.jsx';
 import {
-  GLASS_CARD, INNER_CARD, ICON, iconBadge, statusBadge, BTN_SECONDARY, BTN_DANGER, BANNER_WARN, TAP_TARGET } from '../../utils/designTokens.js';
+  GLASS_CARD, INNER_CARD, ICON, iconBadge, statusBadge, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, BANNER_WARN, TAP_TARGET } from '../../utils/designTokens.js';
 import Toggle from '../Toggle.jsx';
 import ApprovalQueue from './ApprovalQueue.jsx';
 import { automationModes } from '../../utils/automationStory.js';
@@ -215,21 +215,21 @@ export default function QuickSetupSection({
                 </p>
                 <div className="flex gap-2">
                   <button
-                    onClick={() => {
-                      saveAutomationConfig({ enabled: true });
-                      setConfirmEnableAutomation(false);
-                    }}
-                    className="px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded text-sm font-medium flex items-center justify-center gap-1.5"
-                  >
-                    <Power size={14} />
-                    Enable Automation
-                  </button>
-                  <button
                     onClick={() => setConfirmEnableAutomation(false)}
                     className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}
                   >
                     <X size={14} />
                     Cancel
+                  </button>
+                  <button
+                    onClick={() => {
+                      saveAutomationConfig({ enabled: true });
+                      setConfirmEnableAutomation(false);
+                    }}
+                    className={`${TAP_TARGET} ${dryRun ? BTN_PRIMARY : BTN_DANGER} !px-3 !py-1.5`}
+                  >
+                    <Power size={14} />
+                    Enable automation
                   </button>
                 </div>
               </div>
@@ -249,21 +249,21 @@ export default function QuickSetupSection({
                 </p>
                 <div className="flex gap-2">
                   <button
-                    onClick={() => {
-                      saveAutomationConfig({ dry_run: false });
-                      setConfirmDisableDryRun(false);
-                    }}
-                    className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded text-sm font-bold flex items-center justify-center gap-1.5"
-                  >
-                    <AlertTriangle size={14} />
-                    Yes, Disable Dry Run
-                  </button>
-                  <button
                     onClick={() => setConfirmDisableDryRun(false)}
                     className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}
                   >
                     <X size={14} />
                     Keep dry run
+                  </button>
+                  <button
+                    onClick={() => {
+                      saveAutomationConfig({ dry_run: false });
+                      setConfirmDisableDryRun(false);
+                    }}
+                    className={`${TAP_TARGET} ${BTN_DANGER} !px-3 !py-1.5`}
+                  >
+                    <AlertTriangle size={14} />
+                    Turn off dry run
                   </button>
                 </div>
               </div>

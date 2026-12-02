@@ -344,7 +344,7 @@ export default function GuestDetailPanel({
 
   const header = (
     <div className="flex items-center gap-2.5">
-      <div className={`shrink-0 w-9 h-9 rounded-lg flex items-center justify-center text-[11px] font-bold text-white ${isVM ? 'bg-purple-600' : 'bg-emerald-600'}`}>{isVM ? 'VM' : 'CT'}</div>
+      <div className={`shrink-0 w-9 h-9 rounded-lg flex items-center justify-center text-[11px] font-bold text-white ${isVM ? 'bg-blue-600' : 'bg-orange-600'}`}>{isVM ? 'VM' : 'CT'}</div>
       <div className="min-w-0">
         <div className="text-[11px] text-pb-text2 dark:text-gray-400">
           {hostData && setSelectedNode

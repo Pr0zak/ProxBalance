@@ -76,12 +76,13 @@ function StatusWidget({ ctx }) {
         <div className="min-w-0">
           <p className="text-base sm:text-lg font-semibold text-pb-text dark:text-gray-100">{line.text}</p>
           {line.sub && <p className={`text-sm ${TEXT.muted}`}>{line.sub}</p>}
-          {ctx.needs.length > 0 && (
+          {/* The items themselves, only when the Needs-you card is not on the page to list them. */}
+          {ctx.needs.length > 0 && !ctx.shown?.has('attention') && (
             <p className="text-sm mt-0.5 flex flex-wrap gap-x-3 gap-y-1">
               {ctx.needs.slice(0, 3).map(n => (
                 <a key={n.id} href={n.href} className={`underline underline-offset-2 decoration-1 ${n.tone === 'bad' ? TEXT.bad : TEXT.warn}`}>{n.text}</a>
               ))}
-              {ctx.needs.length > 3 && <span className={TEXT.muted}>and {ctx.needs.length - 3} more below</span>}
+              {ctx.needs.length > 3 && <span className={TEXT.muted}>and {ctx.needs.length - 3} more</span>}
             </p>
           )}
         </div>
@@ -896,7 +897,7 @@ export default function SimpleView({
       <div className="flex items-center justify-between gap-3 mb-4">
         <h1 className="text-lg font-semibold text-pb-text dark:text-gray-100">Overview</h1>
         <div className="flex items-center gap-2 min-w-0">
-          <select aria-label="Layout" value={current} onChange={(e) => pickLayout(e.target.value)} className={`${SELECT_FIELD} min-w-0 max-w-[10rem] sm:max-w-[14rem] !py-1.5`}>
+          <select aria-label="Layout" value={current} onChange={(e) => pickLayout(e.target.value)} className={`${SELECT_FIELD} ${TAP_TARGET} min-w-0 max-w-[10rem] sm:max-w-[14rem] !py-1.5`}>
             {current === 'custom' && <option value="custom">Custom</option>}
             <optgroup label="Presets">
               {PRESETS.map(p => <option key={p.id} value={`preset:${p.id}`}>{p.label}</option>)}
@@ -909,11 +910,11 @@ export default function SimpleView({
           </select>
           {layout.length > 0 && (
             <button type="button" onClick={() => setArrange(a => !a)} aria-pressed={arrange}
-              className={`${arrange ? BTN_PRIMARY : BTN_SECONDARY} text-sm shrink-0`}>
+              className={`${TAP_TARGET} ${arrange ? BTN_PRIMARY : BTN_SECONDARY} text-sm shrink-0`}>
               {arrange ? 'Done' : 'Arrange'}
             </button>
           )}
-          <button type="button" onClick={() => setCustomizing(true)} className={`${BTN_SECONDARY} text-sm shrink-0`} aria-label="Customize">
+          <button type="button" onClick={() => setCustomizing(true)} className={`${BTN_SECONDARY} ${TAP_TARGET} text-sm shrink-0`} aria-label="Customize">
             <Settings size={14} /> <span className="hidden sm:inline">Customize</span>
           </button>
         </div>

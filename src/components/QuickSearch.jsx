@@ -89,6 +89,7 @@ export default function QuickSearch({ open, setOpen, data, onSelect }) {
   return (
     <div
       className={`${MODAL_OVERLAY} !items-start !p-0 sm:!p-4 sm:!pt-[12vh]`}
+      data-own-escape=""
       onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}
     >
       <div

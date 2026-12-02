@@ -297,7 +297,7 @@ export default function RhythmHeatmap({ clusterNodes, schedule, metric = 'cpu', 
             over
           </span>
         </span>
-        <a href="#/automation/schedule" className="inline-flex items-center gap-1 font-medium text-pb-accent dark:text-pb-accent-dark hover:underline">
+        <a href="#/automation/schedule" className="inline-flex items-center gap-1 py-3 -my-3 sm:py-0 sm:my-0 font-medium text-pb-accent dark:text-pb-accent-dark hover:underline">
           Edit migration windows <ArrowRight size={12} />
         </a>
       </div>

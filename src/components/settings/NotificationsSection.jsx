@@ -1,6 +1,7 @@
 import {
   Bell, CheckCircle, AlertCircle, AlertTriangle, RefreshCw, ChevronDown
 } from '../Icons.jsx';
+import Toggle from '../Toggle.jsx';
 import NumberField from '../NumberField.jsx';
 import { API_BASE } from '../../utils/constants.js';
 import { INPUT_FIELD, SELECT_FIELD, ICON, BTN_PRIMARY, BTN_SECONDARY, INNER_CARD, statusBadge, TAP_TARGET } from '../../utils/designTokens.js';
@@ -192,13 +193,9 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                     <div>
                       <div className="flex items-center justify-between mb-4 flex-wrap gap-y-3">
                         <p className="text-sm font-medium text-pb-text dark:text-gray-200">Send notifications</p>
-                        <label className="relative inline-flex items-center cursor-pointer">
-                          <input type="checkbox" role="switch" aria-label="Send notifications"
-                            checked={automationConfig.notifications?.enabled || false}
-                            onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, enabled: e.target.checked } })}
-                            className="sr-only peer" />
-                          <div className="w-11 h-6 bg-slate-300 dark:bg-gray-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-slate-900 peer-focus:ring-4 peer-focus:ring-blue-200 dark:peer-focus:ring-blue-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
-                        </label>
+                        <Toggle className="" label="Send notifications"
+                          checked={automationConfig.notifications?.enabled || false}
+                          onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, enabled: e.target.checked } })} />
                       </div>
 
                       {automationConfig.notifications?.enabled && (
@@ -209,25 +206,25 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                         <div className={INNER_CARD}>
                           <div className="font-medium text-pb-text dark:text-gray-300 mb-2">Migration Events</div>
                           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                            <label className="flex items-center gap-2 text-sm text-pb-text dark:text-gray-300 cursor-pointer">
+                            <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer">
                               <input type="checkbox" checked={automationConfig.notifications?.on_start !== false}
                                 onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_start: e.target.checked } })}
                                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
                               Run started
                             </label>
-                            <label className="flex items-center gap-2 text-sm text-pb-text dark:text-gray-300 cursor-pointer">
+                            <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer">
                               <input type="checkbox" checked={automationConfig.notifications?.on_complete !== false}
                                 onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_complete: e.target.checked } })}
                                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
                               Run completed
                             </label>
-                            <label className="flex items-center gap-2 text-sm text-pb-text dark:text-gray-300 cursor-pointer">
+                            <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer">
                               <input type="checkbox" checked={automationConfig.notifications?.on_action !== false}
                                 onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_action: e.target.checked } })}
                                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
                               Each migration
                             </label>
-                            <label className="flex items-center gap-2 text-sm text-pb-text dark:text-gray-300 cursor-pointer">
+                            <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer">
                               <input type="checkbox" checked={automationConfig.notifications?.on_failure !== false}
                                 onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_failure: e.target.checked } })}
                                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
@@ -237,13 +234,13 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                           {/* Sub-filter: success/failure for individual migrations */}
                           {automationConfig.notifications?.on_action !== false && (
                             <div className="mt-2 ml-6 flex flex-wrap gap-x-4 gap-y-1">
-                              <label className="flex items-center gap-2 text-xs text-pb-text2 dark:text-gray-400 cursor-pointer">
+                              <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-xs text-pb-text2 dark:text-gray-400 cursor-pointer">
                                 <input type="checkbox" checked={automationConfig.notifications?.on_action_success !== false}
                                   onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_action_success: e.target.checked } })}
                                   className="w-3.5 h-3.5 text-green-600 border-gray-300 rounded focus:ring-green-500" />
                                 Successful migrations
                               </label>
-                              <label className="flex items-center gap-2 text-xs text-pb-text2 dark:text-gray-400 cursor-pointer">
+                              <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-xs text-pb-text2 dark:text-gray-400 cursor-pointer">
                                 <input type="checkbox" checked={automationConfig.notifications?.on_action_failure !== false}
                                   onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_action_failure: e.target.checked } })}
                                   className="w-3.5 h-3.5 text-red-600 border-gray-300 rounded focus:ring-red-500" />
@@ -257,25 +254,25 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                         <div className={INNER_CARD}>
                           <div className="font-medium text-pb-text dark:text-gray-300 mb-2">Cluster Events</div>
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <label className="flex items-center gap-2 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert when a node goes offline or comes back online">
+                            <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert when a node goes offline or comes back online">
                               <input type="checkbox" checked={automationConfig.notifications?.on_node_status !== false}
                                 onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_node_status: e.target.checked } })}
                                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
                               Node status changes
                             </label>
-                            <label className="flex items-center gap-2 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert when CPU or memory exceeds safety thresholds">
+                            <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert when CPU or memory exceeds safety thresholds">
                               <input type="checkbox" checked={automationConfig.notifications?.on_resource_threshold === true}
                                 onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_resource_threshold: e.target.checked } })}
                                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
                               Resource threshold breach
                             </label>
-                            <label className="flex items-center gap-2 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert when node evacuation starts or completes">
+                            <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert when node evacuation starts or completes">
                               <input type="checkbox" checked={automationConfig.notifications?.on_evacuation !== false}
                                 onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_evacuation: e.target.checked } })}
                                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
                               Evacuation events
                             </label>
-                            <label className="flex items-center gap-2 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Semi-automatic mode: once per move when it starts waiting for approval">
+                            <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Semi-automatic mode: once per move when it starts waiting for approval">
                               <input type="checkbox" checked={automationConfig.notifications?.on_queued !== false}
                                 onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_queued: e.target.checked } })}
                                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
@@ -288,19 +285,19 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                         <div className={INNER_CARD}>
                           <div className="font-medium text-pb-text dark:text-gray-300 mb-2">System Events</div>
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <label className="flex items-center gap-2 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert when new migration recommendations are generated">
+                            <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert when new migration recommendations are generated">
                               <input type="checkbox" checked={automationConfig.notifications?.on_recommendations === true}
                                 onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_recommendations: e.target.checked } })}
                                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
                               New recommendations
                             </label>
-                            <label className="flex items-center gap-2 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert when data collection succeeds or fails">
+                            <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert when data collection succeeds or fails">
                               <input type="checkbox" checked={automationConfig.notifications?.on_collector_status === true}
                                 onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_collector_status: e.target.checked } })}
                                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
                               Collector status
                             </label>
-                            <label className="flex items-center gap-2 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert when a new ProxBalance version is available">
+                            <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert when a new ProxBalance version is available">
                               <input type="checkbox" checked={automationConfig.notifications?.on_update_available !== false}
                                 onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_update_available: e.target.checked } })}
                                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
@@ -318,16 +315,14 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                             </div>
                             <div className="flex items-center gap-3 shrink-0">
                               {testButton('pushover')}
-                              <label className="relative inline-flex items-center cursor-pointer" onClick={(e) => e.stopPropagation()}>
-                              <input type="checkbox" checked={automationConfig.notifications?.providers?.pushover?.enabled || false} aria-label="Send notifications through Pushover"
+                              <Toggle className="" label="Send notifications through Pushover"
+                                checked={automationConfig.notifications?.providers?.pushover?.enabled || false}
                                 onChange={(e) => {
                                   const providers = { ...(automationConfig.notifications?.providers || {}) };
                                   providers.pushover = { ...(providers.pushover || {}), enabled: e.target.checked };
                                   saveAutomationConfig({ notifications: { ...automationConfig.notifications, providers } });
                                   if (e.target.checked) setOpenChannels(o => ({ ...o, pushover: true }));
-                                }} className="sr-only peer" />
-                              <div className="w-9 h-5 bg-slate-300 dark:bg-gray-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-slate-900 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
-                            </label>
+                                }} />
                             </div>
                           </div>
                           <div id="settings-notif-pushover" hidden={!openChannels.pushover} className="p-3 pt-0 space-y-3">
@@ -419,16 +414,14 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                             </div>
                             <div className="flex items-center gap-3 shrink-0">
                               {testButton('email')}
-                              <label className="relative inline-flex items-center cursor-pointer" onClick={(e) => e.stopPropagation()}>
-                              <input type="checkbox" checked={automationConfig.notifications?.providers?.email?.enabled || false} aria-label="Send notifications through Email (SMTP)"
+                              <Toggle className="" label="Send notifications through Email (SMTP)"
+                                checked={automationConfig.notifications?.providers?.email?.enabled || false}
                                 onChange={(e) => {
                                   const providers = { ...(automationConfig.notifications?.providers || {}) };
                                   providers.email = { ...(providers.email || {}), enabled: e.target.checked };
                                   saveAutomationConfig({ notifications: { ...automationConfig.notifications, providers } });
                                   if (e.target.checked) setOpenChannels(o => ({ ...o, email: true }));
-                                }} className="sr-only peer" />
-                              <div className="w-9 h-5 bg-slate-300 dark:bg-gray-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-slate-900 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
-                            </label>
+                                }} />
                             </div>
                           </div>
                           <div id="settings-notif-email" hidden={!openChannels.email} className="p-3 pt-0 space-y-3">
@@ -504,7 +497,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                                   className={INPUT_FIELD} />
                               </div>
                             </div>
-                            <label className="flex items-center gap-2 text-xs text-pb-text dark:text-gray-300 cursor-pointer">
+                            <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-xs text-pb-text dark:text-gray-300 cursor-pointer">
                               <input type="checkbox" checked={automationConfig.notifications?.providers?.email?.smtp_tls !== false}
                                 onChange={(e) => {
                                   const providers = { ...(automationConfig.notifications?.providers || {}) };
@@ -526,16 +519,14 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                             </div>
                             <div className="flex items-center gap-3 shrink-0">
                               {testButton('telegram')}
-                              <label className="relative inline-flex items-center cursor-pointer" onClick={(e) => e.stopPropagation()}>
-                              <input type="checkbox" checked={automationConfig.notifications?.providers?.telegram?.enabled || false} aria-label="Send notifications through Telegram"
+                              <Toggle className="" label="Send notifications through Telegram"
+                                checked={automationConfig.notifications?.providers?.telegram?.enabled || false}
                                 onChange={(e) => {
                                   const providers = { ...(automationConfig.notifications?.providers || {}) };
                                   providers.telegram = { ...(providers.telegram || {}), enabled: e.target.checked };
                                   saveAutomationConfig({ notifications: { ...automationConfig.notifications, providers } });
                                   if (e.target.checked) setOpenChannels(o => ({ ...o, telegram: true }));
-                                }} className="sr-only peer" />
-                              <div className="w-9 h-5 bg-slate-300 dark:bg-gray-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-slate-900 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
-                            </label>
+                                }} />
                             </div>
                           </div>
                           <div id="settings-notif-telegram" hidden={!openChannels.telegram} className="p-3 pt-0 space-y-3">
@@ -576,16 +567,14 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                             </div>
                             <div className="flex items-center gap-3 shrink-0">
                               {testButton('discord')}
-                              <label className="relative inline-flex items-center cursor-pointer" onClick={(e) => e.stopPropagation()}>
-                              <input type="checkbox" checked={automationConfig.notifications?.providers?.discord?.enabled || false} aria-label="Send notifications through Discord"
+                              <Toggle className="" label="Send notifications through Discord"
+                                checked={automationConfig.notifications?.providers?.discord?.enabled || false}
                                 onChange={(e) => {
                                   const providers = { ...(automationConfig.notifications?.providers || {}) };
                                   providers.discord = { ...(providers.discord || {}), enabled: e.target.checked };
                                   saveAutomationConfig({ notifications: { ...automationConfig.notifications, providers } });
                                   if (e.target.checked) setOpenChannels(o => ({ ...o, discord: true }));
-                                }} className="sr-only peer" />
-                              <div className="w-9 h-5 bg-slate-300 dark:bg-gray-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-slate-900 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
-                            </label>
+                                }} />
                             </div>
                           </div>
                           <div id="settings-notif-discord" hidden={!openChannels.discord} className="p-3 pt-0 space-y-3">
@@ -613,16 +602,14 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                             </div>
                             <div className="flex items-center gap-3 shrink-0">
                               {testButton('slack')}
-                              <label className="relative inline-flex items-center cursor-pointer" onClick={(e) => e.stopPropagation()}>
-                              <input type="checkbox" checked={automationConfig.notifications?.providers?.slack?.enabled || false} aria-label="Send notifications through Slack"
+                              <Toggle className="" label="Send notifications through Slack"
+                                checked={automationConfig.notifications?.providers?.slack?.enabled || false}
                                 onChange={(e) => {
                                   const providers = { ...(automationConfig.notifications?.providers || {}) };
                                   providers.slack = { ...(providers.slack || {}), enabled: e.target.checked };
                                   saveAutomationConfig({ notifications: { ...automationConfig.notifications, providers } });
                                   if (e.target.checked) setOpenChannels(o => ({ ...o, slack: true }));
-                                }} className="sr-only peer" />
-                              <div className="w-9 h-5 bg-slate-300 dark:bg-gray-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-slate-900 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
-                            </label>
+                                }} />
                             </div>
                           </div>
                           <div id="settings-notif-slack" hidden={!openChannels.slack} className="p-3 pt-0 space-y-3">
@@ -650,16 +637,14 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                             </div>
                             <div className="flex items-center gap-3 shrink-0">
                               {testButton('webhook')}
-                              <label className="relative inline-flex items-center cursor-pointer" onClick={(e) => e.stopPropagation()}>
-                              <input type="checkbox" checked={automationConfig.notifications?.providers?.webhook?.enabled || false} aria-label="Send notifications through Generic Webhook"
+                              <Toggle className="" label="Send notifications through Generic Webhook"
+                                checked={automationConfig.notifications?.providers?.webhook?.enabled || false}
                                 onChange={(e) => {
                                   const providers = { ...(automationConfig.notifications?.providers || {}) };
                                   providers.webhook = { ...(providers.webhook || {}), enabled: e.target.checked };
                                   saveAutomationConfig({ notifications: { ...automationConfig.notifications, providers } });
                                   if (e.target.checked) setOpenChannels(o => ({ ...o, webhook: true }));
-                                }} className="sr-only peer" />
-                              <div className="w-9 h-5 bg-slate-300 dark:bg-gray-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-slate-900 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all border-pb-border dark:border-slate-600 peer-checked:bg-blue-600"></div>
-                            </label>
+                                }} />
                             </div>
                           </div>
                           <div id="settings-notif-webhook" hidden={!openChannels.webhook} className="p-3 pt-0 space-y-3">

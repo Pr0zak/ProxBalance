@@ -3,7 +3,7 @@ import {
   AlertTriangle, Info, List, ArrowRight, Terminal, CheckCircle
 } from '../Icons.jsx';
 import { API_BASE } from '../../utils/constants.js';
-import { MODAL_OVERLAY, MODAL_CONTAINER, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, ICON, INPUT_FIELD, SELECT_FIELD } from '../../utils/designTokens.js';
+import { MODAL_OVERLAY, MODAL_CONTAINER, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, ICON, INPUT_FIELD, SELECT_FIELD, guestTypeBadge } from '../../utils/designTokens.js';
 import { haPlacementChecks } from './clusterMapHelpers.js';
 import { storageEntries, storageLine, reasonSentence } from './recommendations/cardModel.js';
 import { fetchGuestMigrationOptions } from '../../api/client.js';
@@ -555,7 +555,7 @@ export default function MigrationModals({
               <span className="text-sm font-semibold text-pb-text dark:text-gray-300">
                 {cancelMigrationModal.name}
               </span>
-              <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs font-semibold">
+              <span className={`px-2 py-0.5 rounded text-xs font-semibold ${guestTypeBadge(cancelMigrationModal.type === 'qemu')}`}>
                 {cancelMigrationModal.type === 'qemu' ? 'VM' : 'CT'} {cancelMigrationModal.vmid}
               </span>
             </div>
