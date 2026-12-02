@@ -191,7 +191,7 @@ Migration suggestions from the penalty-based engine, as **one list in run order*
 - **Conflicts**: when several moves would overload the same target, a what-if panel shows a stacked memory or CPU bar against the limit. You can leave individual moves out of this run (chips restore them), use the computed "Defer X, lands at Y%" button, or "Send X to Y instead", which opens the migrate dialog with the engine's alternative target. The strip, numbering and badges recompute as you go.
 - **Not recommended** groups the guests the engine skipped by reason in plain words (for example "Node healthy, no need to move"). Click a reason to see its guests.
 
-If AI recommendations are enabled, an AI section appears on the Dashboard as well (see [AI Recommendations](#ai-recommendations)).
+If AI is enabled, the model reviews these suggestions and the tab is marked **AI Enhanced** (see [AI Recommendations](#ai-recommendations)).
 
 ---
 
@@ -373,17 +373,9 @@ ProxBalance finds its own guest by `rolling_update.self_vmid` in the config, els
 4. Choose a model
 5. Click **Save changes** in the unsaved-changes bar
 
-### Generating recommendations
+### What AI adds
 
-On the Dashboard, the AI section appears once AI is enabled. Choose an analysis period (last hour, 6 hours, 24 hours, 7 days or 30 days) and click **Get AI Analysis**. The AI analyses cluster metrics over that period and returns recommendations with:
-
-- Priority level (high/medium/low)
-- Natural language reasoning
-- Risk score (0.0 to 1.0)
-- Estimated impact
-- Suggested timing
-
-AI recommendations appear separately from the penalty-based suggestions. Both can be used together.
+With AI enabled, the model reviews the engine's suggestions each time they are generated. The **Suggestions** tab then shows an **AI Enhanced** tag, and a suggestion's details can carry an AI note and an adjusted confidence. The AI does not produce a separate list; the penalty-based engine stays the source of every suggestion.
 
 See [AI Features](AI_FEATURES.md) for provider details and model selection.
 

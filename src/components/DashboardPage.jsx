@@ -21,7 +21,6 @@ import NodeDetailPanel from './dashboard/NodeDetailPanel.jsx';
 import GuestDetailPanel from './dashboard/GuestDetailPanel.jsx';
 import EvacuationModals from './dashboard/EvacuationModals.jsx';
 import MigrationModals from './dashboard/MigrationModals.jsx';
-import AIRecommendationsSection from './dashboard/AIRecommendationsSection.jsx';
 
 export default function DashboardPage({
   // Routing
@@ -450,26 +449,6 @@ export default function DashboardPage({
         />
 
 
-        <AIRecommendationsSection
-          config={config}
-          aiEnabled={aiEnabled}
-          collapsedSections={collapsedSections}
-          toggleSection={toggleSection}
-          aiRecommendations={aiRecommendations}
-          loadingAi={loadingAi}
-          aiAnalysisPeriod={aiAnalysisPeriod}
-          setAiAnalysisPeriod={setAiAnalysisPeriod}
-          fetchAiRecommendations={fetchAiRecommendations}
-          migrationStatus={migrationStatus}
-          setMigrationStatus={setMigrationStatus}
-          completedMigrations={completedMigrations}
-          guestsMigrating={guestsMigrating}
-          migrationProgress={migrationProgress}
-          cancelMigration={cancelMigration}
-          canMigrate={canMigrate}
-          trackMigration={trackMigration}
-          API_BASE={API_BASE}
-        />
       </div>
     </div>
 

@@ -341,6 +341,8 @@ curl -X POST http://<host>/api/penalty-config/simulate \
   -d '{"config": {"cpu_high_penalty": 25, "min_score_improvement": 20}, "cpu_threshold": 60}'
 ```
 
+Pass `migration_settings` instead of `config` to simulate the simplified settings (the same object `PUT /api/migration-settings` takes). They are validated and mapped to a penalty config the way saving does, so unsaved edits can be tested. The body must contain one of the two.
+
 ### GET /api/recommendations/diagnostics
 
 Returns diagnostic summary of the recommendation engine's state including generation timing, guest counts, skip reasons, scoring config, AI status, cache ages, and conflict/advisory counts.
