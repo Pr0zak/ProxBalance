@@ -194,7 +194,7 @@ export default function FailureSim({ storage, routedNode, summaryState }) {
   );
 
   if (summaryState.loading && !summaryState.data) return <Loading />;
-  if (summaryState.error && !summaryState.data) return <Failed error={summaryState.error} />;
+  if (summaryState.error && !summaryState.data) return <Failed error={summaryState.error} onRetry={summaryState.retry} />;
   if (!rows.length) return <p className="text-sm text-pb-text2 dark:text-gray-400">—</p>;
   const summary = summaryState.data;
   const res = nodeState.data && nodeState.data.node === selected ? nodeState.data : null;
@@ -211,7 +211,7 @@ export default function FailureSim({ storage, routedNode, summaryState }) {
           : `Can lose ${summary.can_lose.join(' or ')}; the others leave guests behind`}
       </MoreInfo>
       <NodePicker rows={rows} selected={selected} onSelect={setSelected} />
-      {nodeState.error && !res ? <Failed error={nodeState.error} />
+      {nodeState.error && !res ? <Failed error={nodeState.error} onRetry={nodeState.retry} />
         : res ? <NodeResult res={res} />
         : <Loading />}
     </div>

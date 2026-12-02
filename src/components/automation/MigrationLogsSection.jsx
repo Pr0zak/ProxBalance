@@ -161,6 +161,8 @@ export default function MigrationLogsSection({
   // Full history (all time) is loaded when the tab is first opened; until
   // then (or if it fails) the status endpoint's last 7 days are shown.
   const [fullHistory, setFullHistory] = useState(null);
+  const [historyError, setHistoryError] = useState(null);
+  const [logsError, setLogsError] = useState(null);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [query, setQuery] = useState('');
   const [nodeFilter, setNodeFilter] = useState('');
@@ -170,14 +172,17 @@ export default function MigrationLogsSection({
   const loadHistory = async () => {
     setLoadingHistory(true);
     try {
+      setHistoryError(null);
       const res = await fetch(`${API_BASE}/automigrate/history?type=migrations&limit=5000`);
       const data = await res.json();
       if (data.success && Array.isArray(data.migrations)) setFullHistory(data.migrations);
+      else setHistoryError(data.error || 'the server sent no history');
       const oRes = await fetch(`${API_BASE}/migrate/outcomes?limit=1000`);
       const oData = await oRes.json();
       if (oData.success && Array.isArray(oData.outcomes)) setOutcomes(oData.outcomes);
     } catch (err) {
       console.error('Failed to load migration history:', err);
+      setHistoryError(h => h || err.message || 'request failed');
     } finally {
       setLoadingHistory(false);
     }
@@ -263,7 +268,12 @@ export default function MigrationLogsSection({
             </button>
           </div>
 
-          <div className="text-xs text-pb-text2 dark:text-gray-400 mb-2">
+          {historyError && !fullHistory && (
+            <div role="alert" className="text-sm text-red-600 dark:text-red-400 mb-2">
+              Couldn't load the full migration history: {historyError}.{source.length > 0 ? ' Showing the last 7 days only.' : ''} Use Refresh to try again.
+            </div>
+          )}
+          <div className="text-xs text-pb-text2 dark:text-gray-400 mb-2" hidden={!!historyError && !fullHistory && source.length === 0}>
             {filtered.length === 0
               ? (source.length === 0 ? (loadingHistory ? 'Loading…' : 'No migrations recorded') : 'No migrations match')
               : `${filtered.length.toLocaleString()} migration${filtered.length === 1 ? '' : 's'}${fullHistory ? '' : ' in the last 7 days'}, newest first · tap one for the full reason`}
@@ -364,7 +374,7 @@ export default function MigrationLogsSection({
                 {rows.length === 0 && (
                   <tr>
                     <td colSpan={7} className="px-4 py-8 text-center text-sm text-pb-text2 dark:text-gray-400">
-                      {loadingHistory ? 'Loading…' : 'No migrations to show'}
+                      {loadingHistory ? 'Loading…' : (historyError && !fullHistory ? 'History not loaded' : 'No migrations to show')}
                     </td>
                   </tr>
                 )}
@@ -399,15 +409,19 @@ export default function MigrationLogsSection({
             <div className="flex items-center gap-2 flex-wrap shrink-0">
               <button
                 onClick={async () => {
+                  setLogsError(null);
                   try {
                     const response = await fetch(`${API_BASE}/automigrate/logs?lines=500`);
                     const data = await response.json();
                     if (data.success) {
                       setAutomigrateLogs(data.logs);
                       setLogRefreshTime(new Date().toLocaleTimeString());
+                    } else {
+                      setLogsError(data.error || 'the server sent no logs');
                     }
                   } catch (error) {
                     console.error('Error fetching logs:', error);
+                    setLogsError(error.message || 'request failed');
                   }
                 }}
                 className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}
@@ -437,6 +451,11 @@ export default function MigrationLogsSection({
               </button>
             </div>
           </div>
+          {logsError && (
+            <div role="alert" className="text-sm text-red-600 dark:text-red-400 mb-2">
+              Couldn't load the logs: {logsError}.{automigrateLogs ? ' The text below is from the last successful load.' : ''}
+            </div>
+          )}
           <div className="bg-slate-900 dark:bg-black rounded-lg border border-slate-700 p-4 max-h-96 overflow-y-auto">
             <pre className="text-xs text-green-400 font-mono whitespace-pre-wrap">
               {automigrateLogs || 'Click "Refresh" to load logs...'}

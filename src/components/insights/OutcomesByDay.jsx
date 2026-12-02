@@ -152,7 +152,7 @@ function DayGroup({ day, open, onToggle }) {
  * names. Days where most moves didn't help are flagged.
  */
 export default function OutcomesByDay() {
-  const [{ loading, data, error }] = useLoad(() => fetchMigrationOutcomes(null, 200));
+  const [{ loading, data, error, retry }] = useLoad(() => fetchMigrationOutcomes(null, 200));
   const outcomes = data?.outcomes || [];
   // Older backends send no guest_name; fall back to current guest names.
   const needNames = outcomes.some(o => !o.guest_name);
@@ -204,7 +204,7 @@ export default function OutcomesByDay() {
   }, [outcomes, names]);
 
   if (loading && !data) return <Loading />;
-  if (error && !data) return <Failed error={error} />;
+  if (error && !data) return <Failed error={error} onRetry={retry} />;
   if (!days.length) {
     return <p className="text-sm text-pb-text2 dark:text-gray-400">No measured outcomes yet. Each live move is compared 5 min, 1 h and 24 h after.</p>;
   }

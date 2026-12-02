@@ -31,8 +31,13 @@ export default function NumberField({ value, onCommit, isFloat, className = INPU
       value={localVal}
       onChange={(e) => setLocalVal(e.target.value)}
       onBlur={() => {
-        const parsed = isFloat ? parseFloat(localVal) : parseInt(localVal, 10);
+        let parsed = isFloat ? parseFloat(localVal) : parseInt(localVal, 10);
         if (!isNaN(parsed)) {
+          // Keep the number inside the field's own min and max.
+          const lo = parseFloat(props.min), hi = parseFloat(props.max);
+          if (!isNaN(lo)) parsed = Math.max(lo, parsed);
+          if (!isNaN(hi)) parsed = Math.min(hi, parsed);
+          setLocalVal(String(parsed));
           // Only commit real changes — tabbing through a field shouldn't save.
           if (parsed !== value) {
             committedRef.current = parsed;

@@ -1,4 +1,5 @@
 import { RefreshCw, Server } from '../Icons.jsx';
+import NumberField from '../NumberField.jsx';
 import { formatLocalTime, getTimezoneAbbr } from '../../utils/formatters.js';
 import { API_BASE } from '../../utils/constants.js';
 import { INPUT_FIELD, SELECT_FIELD, INNER_CARD, TAP_TARGET, BTN_SECONDARY } from '../../utils/designTokens.js';
@@ -158,15 +159,15 @@ export default function DataCollectionSection({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">Collection interval (minutes)</label>
-            <input type="number" min="1" max="240" value={form.collection_interval_minutes}
-              onChange={(e) => { set('collection_interval_minutes', parseInt(e.target.value, 10) || 1); set('cluster_size', 'custom'); }}
+            <NumberField min="1" max="240" value={form.collection_interval_minutes} aria-label="Collection interval (minutes)"
+              onCommit={(n) => { set('collection_interval_minutes', Math.min(240, Math.max(1, n))); set('cluster_size', 'custom'); }}
               className={INPUT_FIELD} />
             <p className="text-xs text-pb-text2 dark:text-gray-400 mt-1">How often the collector gathers full cluster metrics</p>
           </div>
           <div>
             <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">Max parallel workers</label>
-            <input type="number" min="1" max="10" value={form.max_parallel_workers}
-              onChange={(e) => { set('max_parallel_workers', parseInt(e.target.value, 10) || 1); set('cluster_size', 'custom'); }}
+            <NumberField min="1" max="10" value={form.max_parallel_workers} aria-label="Max parallel workers"
+              onCommit={(n) => { set('max_parallel_workers', Math.min(10, Math.max(1, n))); set('cluster_size', 'custom'); }}
               className={INPUT_FIELD} disabled={!form.parallel_collection_enabled} />
             <p className="text-xs text-pb-text2 dark:text-gray-400 mt-1">Nodes processed concurrently</p>
           </div>

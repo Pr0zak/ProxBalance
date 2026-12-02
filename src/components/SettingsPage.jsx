@@ -1,4 +1,5 @@
 import { Cpu, HardDrive, Bell, Server, Settings, Activity } from './Icons.jsx';
+import NumberField from './NumberField.jsx';
 import { GLASS_CARD, INPUT_FIELD, statusBadge } from '../utils/designTokens.js';
 import { parseTimestamp, formatRelativeTime } from '../utils/formatters.js';
 
@@ -299,10 +300,10 @@ export default function SettingsPage(props) {
                 />
                 <div>
                   <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">Dashboard auto-refresh (minutes)</label>
-                  <input
-                    type="number" min="1" max="1440"
+                  <NumberField
+                    min="1" max="1440" aria-label="Dashboard auto-refresh (minutes)"
                     value={tempUiInterval}
-                    onChange={(e) => setTempUiInterval(parseInt(e.target.value, 10) || 1)}
+                    onCommit={(n) => setTempUiInterval(Math.min(1440, Math.max(1, n)))}
                     className={INPUT_FIELD}
                   />
                   <p className="text-xs text-pb-text2 dark:text-gray-400 mt-1">How often this page re-runs the cluster analysis</p>

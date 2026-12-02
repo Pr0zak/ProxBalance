@@ -170,7 +170,7 @@ export default function NodeTrends({ state, days, thresholds, clusterNodes }) {
   const { loading, data, error } = state;
   // Keep the previous table on screen (dimmed) while a new window loads.
   if (loading && !data) return <Loading />;
-  if (error) return <Failed error={error} />;
+  if (error) return <Failed error={error} onRetry={state.retry} />;
   if (!data?.data_available) return <p className="text-sm text-pb-text2 dark:text-gray-400">Not enough history yet — trends need a few days of collected metrics.</p>;
 
   const nodes = Object.values(data.nodes || {}).sort((a, b) => a.node.localeCompare(b.node));

@@ -62,7 +62,7 @@ export default function Rightsizing({ state }) {
   const [showCts, setShowCts] = useState(false);
 
   if (loading && !data) return <Loading />;
-  if (error && !data) return <Failed error={error} />;
+  if (error && !data) return <Failed error={error} onRetry={(state || ownState).retry} />;
   const rows = data?.guests || [];
   const vms = rows.filter(g => g.kind !== 'ct');
   const cts = rows.filter(g => g.kind === 'ct');

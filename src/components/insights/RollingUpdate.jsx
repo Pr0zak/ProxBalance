@@ -116,7 +116,7 @@ function Step({ index, step, selfGuest }) {
  */
 export default function RollingUpdate({ state }) {
   if (state.loading && !state.data) return <Loading />;
-  if (state.error && !state.data) return <Failed error={state.error} />;
+  if (state.error && !state.data) return <Failed error={state.error} onRetry={state.retry} />;
   const plan = state.data;
   if (!plan || !plan.steps) return <p className="text-sm text-pb-text2 dark:text-gray-400">—</p>;
   const q = plan.quorum;

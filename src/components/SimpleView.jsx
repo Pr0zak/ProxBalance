@@ -204,7 +204,7 @@ function NodesWidget({ ctx }) {
 
 function MovesWidget({ ctx }) {
   const { widthPx } = useSlot();
-  if (ctx.migrations == null) return <Card title="Moves" href="#/automation/history"><Empty>Loading…</Empty></Card>;
+  if (ctx.migrations == null) return <Card title="Moves" href="#/automation/history"><Empty>{ctx.movesFailed ? "Couldn't load the move history. It is retried every minute." : 'Loading…'}</Empty></Card>;
   const days = movesByDay(ctx.migrations, ctx.nowMs, 7).map(d => {
     const total = d.auto + d.manual + d.failed;
     return {
@@ -463,7 +463,7 @@ function TimelineWidget({ ctx }) {
   const ev = all.slice(0, 8);
   return (
     <Card title="What happened, last 24 h" href="#/automation/history" linkText="History">
-      {ctx.migrations == null ? <Empty>Loading…</Empty> : all.length === 0 ? <Empty>Nothing happened in the last 24 hours.</Empty> : (
+      {ctx.migrations == null ? <Empty>{ctx.movesFailed ? "Couldn't load the move history. It is retried every minute." : 'Loading…'}</Empty> : all.length === 0 ? <Empty>Nothing happened in the last 24 hours.</Empty> : (
         <>
           <DayTrack events={all} nowMs={ctx.nowMs} />
           <ol className="flex flex-col">
@@ -818,6 +818,7 @@ export default function SimpleView({
   };
 
   const [migrations, setMigrations] = useState(null);
+  const [movesFailed, setMovesFailed] = useState(false);
   const [trends, setTrends] = useState(undefined);
   const [backupRuns, setBackupRuns] = useState(null);
   const [nowMs, setNowMs] = useState(Date.now());
@@ -831,8 +832,13 @@ export default function SimpleView({
     if (!wantsMoves) return undefined;
     let alive = true;
     const load = () => fetch(`${API_BASE}/automigrate/history?type=migrations&limit=100`)
-      .then(r => r.json()).then(j => { if (alive) setMigrations(j.migrations || []); })
-      .catch(() => { if (alive) setMigrations([]); });
+      .then(r => r.json()).then(j => {
+        if (!alive) return;
+        // A failed load keeps the last good list; with none yet, the cards say so instead of counting 0.
+        if (j.success === false || !Array.isArray(j.migrations)) { setMovesFailed(true); return; }
+        setMovesFailed(false); setMigrations(j.migrations);
+      })
+      .catch(() => { if (alive) setMovesFailed(true); });
     load();
     const t = setInterval(() => { load(); setNowMs(Date.now()); }, REFRESH_MS);
     return () => { alive = false; clearInterval(t); };
@@ -864,7 +870,7 @@ export default function SimpleView({
     crossings,
   });
   const ctx = {
-    data, nowMs, migrations, trends, backups, backupRuns, needs, maintenanceNodes,
+    data, nowMs, migrations, movesFailed, trends, backups, backupRuns, needs, maintenanceNodes,
     cpuThreshold, memThreshold, iowaitThreshold, automationStatus, fetchAutomationStatus, runHistory, canMigrate,
     nodeScores, recommendations, guestsMigrating, migrationProgress, completedMigrations,
     config, automationConfig, recommendationData, migrationHistory, chartJsLoaded, loadChartJs,

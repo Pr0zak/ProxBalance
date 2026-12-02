@@ -1,6 +1,7 @@
 import { useUnsaved } from '../UnsavedChanges.jsx';
 import { API_BASE } from '../../utils/constants.js';
 import ThresholdSlider from './ThresholdSlider.jsx';
+import { BANNER_WARN, BTN_SECONDARY, TAP_TARGET } from '../../utils/designTokens.js';
 const { useState, useEffect } = React;
 
 /**
@@ -16,10 +17,14 @@ export default function TriggerThresholds({ fetchConfig, nodes, memFloor }) {
   const [loaded, setLoaded] = useState(false);
   const [savedValues, setSavedValues] = useState(null);
 
-  useEffect(() => {
+  // A failed load must not show the built-in 60/70/30 as if they were saved.
+  const [loadError, setLoadError] = useState(null);
+  const load = () => {
+    setLoadError(null);
     fetch(`${API_BASE}/settings/recommendation-thresholds`)
       .then(r => r.json())
       .then(result => {
+        if (!(result.success && result.thresholds)) setLoadError(result.error || 'the server sent no thresholds');
         if (result.success && result.thresholds) {
           setCpuThreshold(result.thresholds.cpu_threshold);
           setMemThreshold(result.thresholds.mem_threshold);
@@ -28,8 +33,9 @@ export default function TriggerThresholds({ fetchConfig, nodes, memFloor }) {
         }
         setLoaded(true);
       })
-      .catch(() => setLoaded(true));
-  }, []);
+      .catch(err => { setLoadError(err.message || 'request failed'); setLoaded(true); });
+  };
+  useEffect(load, []);
 
   const handleSave = () => {
     setError(null);
@@ -75,6 +81,14 @@ export default function TriggerThresholds({ fetchConfig, nodes, memFloor }) {
   });
 
   if (!loaded) return null;
+  if (loadError && !savedValues) {
+    return (
+      <div role="alert" className={`${BANNER_WARN} flex items-center gap-3 flex-wrap text-sm`}>
+        <span>Couldn't load the trigger thresholds: {loadError}. They are not shown, so nothing here can be changed by mistake.</span>
+        <button type="button" onClick={load} className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}>Retry</button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">

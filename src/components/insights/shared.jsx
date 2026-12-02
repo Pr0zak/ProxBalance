@@ -1,4 +1,5 @@
 import { RefreshCw } from '../Icons.jsx';
+import { BTN_SECONDARY, TAP_TARGET } from '../../utils/designTokens.js';
 
 const { useState, useEffect, useRef } = React;
 
@@ -41,13 +42,23 @@ export function useLoad(loader, deps = []) {
       : { loading: false, data: res, error: null }));
   };
   useEffect(() => { load(); }, deps);
-  return [state, load];
+  // `retry` rides on the state so a card given only the state can offer Retry.
+  return [{ ...state, retry: load }, load];
 }
 
 export function Loading() {
   return <div className="text-sm text-pb-text2 dark:text-gray-400 flex items-center gap-2 py-4"><RefreshCw size={14} className="animate-spin" /> Loading…</div>;
 }
 
-export function Failed({ error }) {
-  return <div className="text-sm text-red-600 dark:text-red-400 py-2">Couldn't load: {error}</div>;
+export function Failed({ error, onRetry }) {
+  return (
+    <div role="alert" className="text-sm text-red-600 dark:text-red-400 py-2 flex items-center gap-3 flex-wrap">
+      <span>Couldn't load: {error}</span>
+      {onRetry && (
+        <button type="button" onClick={onRetry} className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}>
+          <RefreshCw size={14} /> Retry
+        </button>
+      )}
+    </div>
+  );
 }

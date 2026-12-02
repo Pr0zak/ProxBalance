@@ -121,7 +121,7 @@ export default function Forecasts({ trendsState, days, engineState, chartReady, 
         </>
       )}
 
-      {error ? <Failed error={error} />
+      {error ? <Failed error={error} onRetry={engineState.retry} />
         : !loading && engine.length > 0 && (
           <div className="text-sm space-y-1">
             <div className="text-pb-text2 dark:text-gray-400">Automation's 48-hour check also expects:</div>
