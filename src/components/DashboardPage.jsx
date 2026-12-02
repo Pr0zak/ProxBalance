@@ -14,7 +14,7 @@ import AutoStatusPill from './dashboard/AutoStatusPill.jsx';
 import CrsStatusBanner, { crsDynamicActive } from './dashboard/CrsStatusBanner.jsx';
 import CrsEditorModal from './dashboard/CrsEditorModal.jsx';
 import ClusterMap from './dashboard/ClusterMap.jsx';
-import ClusterHealthChart from './dashboard/ClusterHealthChart.jsx';
+import ClusterHealthChart, { ChartPeriodBar } from './dashboard/ClusterHealthChart.jsx';
 import NodeStatusSection from './dashboard/NodeStatusSection.jsx';
 import MigrationRecommendationsSection from './dashboard/MigrationRecommendationsSection.jsx';
 import { recsByGuest } from './dashboard/recsHelpers.js';
@@ -374,7 +374,8 @@ export default function DashboardPage({
         )}
         {promotedSections.charts && (
           <>
-            <ClusterHealthChart scoreHistory={scoreHistory} migrationHistory={migrationHistory} fetchScoreHistory={fetchScoreHistory} />
+            <ChartPeriodBar />
+            <ClusterHealthChart hidePeriod scoreHistory={scoreHistory} migrationHistory={migrationHistory} fetchScoreHistory={fetchScoreHistory} />
             <NodeStatusSection
               data={data}
               migrationHistory={migrationHistory}
@@ -438,6 +439,9 @@ export default function DashboardPage({
           setShowMigrationDialog={setShowMigrationDialog}
           setConfirmMigration={setConfirmMigration}
           guestProfiles={guestProfiles}
+          handleRemoveTag={handleRemoveTag}
+          setTagModalGuest={setTagModalGuest}
+          setShowTagModal={setShowTagModal}
           setError={setError}
           API_BASE={API_BASE}
         />

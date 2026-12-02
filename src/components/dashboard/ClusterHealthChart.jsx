@@ -124,7 +124,21 @@ const binTitle = (items) => {
  * Plus Smoothing (moving average) and Detail (point decimation) controls. Migration
  * markers (status-colored triangles) overlay all views.
  */
-export default function ClusterHealthChart({ scoreHistory, migrationHistory, fetchScoreHistory }) {
+/**
+ * One period for the Charts tab, above the health chart and the node charts
+ * it drives (both read the 'nodes' period scope).
+ */
+export function ChartPeriodBar() {
+  const [period, setPeriod] = useChartPeriod('nodes');
+  return (
+    <div className="flex items-center gap-2 mb-3 min-w-0">
+      <span className="text-sm text-pb-text2 dark:text-gray-400 shrink-0">Period, both charts:</span>
+      <Pills options={PERIODS} value={period} onChange={setPeriod} />
+    </div>
+  );
+}
+
+export default function ClusterHealthChart({ scoreHistory, migrationHistory, fetchScoreHistory, hidePeriod = false }) {
   // Shares the node charts' period: the Charts tab has one period control, here.
   const [period, setPeriod] = useChartPeriod('nodes');
   const [view, setViewState] = useState(() => {
@@ -495,7 +509,7 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
             </div>
           )}
           <span className="ml-auto sm:hidden"><PhoneOptionsButton open={optsOpen} onToggle={toggleOpts} controls="health-chart-options" /></span>
-          <Pills options={PERIODS} value={period} onChange={setPeriod} />
+          {!hidePeriod && <Pills options={PERIODS} value={period} onChange={setPeriod} />}
         </div>
       </div>
 
@@ -828,7 +842,7 @@ function Delta({ v }) {
 
 function Pills({ options, value, onChange }) {
   return (
-    <div className="flex items-center gap-1 rounded-lg bg-white dark:bg-slate-800/60 border border-pb-border dark:border-slate-700/50 p-0.5">
+    <div className="flex items-center gap-1 rounded-lg bg-white dark:bg-slate-800/60 border border-pb-border dark:border-slate-700/50 p-0.5 max-w-full overflow-x-auto">
       {options.map(o => (
         <button
           key={o.id}

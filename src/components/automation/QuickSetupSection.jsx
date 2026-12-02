@@ -148,7 +148,9 @@ export default function QuickSetupSection({
       </div>
 
       {/* Mode: what runs without asking. Acts immediately, like the switches. */}
-      <div role="radiogroup" aria-label="Automation mode" className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 mt-2 sm:mt-3">
+      {/* Phones: the two modes side by side with only their names; the chosen
+          mode's description sits under them, so the card stays short. */}
+      <div role="radiogroup" aria-label="Automation mode" className="grid grid-cols-2 gap-2 sm:gap-3 mt-2 sm:mt-3">
         {modes.map(m => {
           const selected = mode === m.id;
           return (
@@ -172,12 +174,13 @@ export default function QuickSetupSection({
                 : 'border-slate-400 dark:border-slate-500'}`} />
               <span className="min-w-0">
                 <span className="block font-semibold text-sm text-pb-text dark:text-white leading-tight">{m.label}</span>
-                <span className="block text-xs text-pb-text2 dark:text-gray-400">{m.line}</span>
+                <span className="hidden sm:block text-xs text-pb-text2 dark:text-gray-400">{m.line}</span>
               </span>
             </button>
           );
         })}
       </div>
+      <p className="sm:hidden mt-1.5 text-xs text-pb-text2 dark:text-gray-400">{modes.find(m => m.id === mode)?.line}</p>
 
       {confirmAutomatic && (
         <div className={`${BANNER_WARN} mt-3 flex-wrap text-sm`} role="group" aria-label="Confirm automatic mode">

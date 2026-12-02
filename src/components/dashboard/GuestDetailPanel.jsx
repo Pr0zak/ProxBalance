@@ -1,6 +1,5 @@
 import {
-  AlertTriangle, CheckCircle, XCircle, RefreshCw, MoveRight, TrendingUp, Lock, Info
-} from '../Icons.jsx';
+  AlertTriangle, CheckCircle, XCircle, RefreshCw, MoveRight, TrendingUp, Lock, Info, X } from '../Icons.jsx';
 import {
   INNER_CARD, BTN_PRIMARY, BTN_SECONDARY, statusBadge, headroomTextColor, metricTextColor, TAP_TARGET, BANNER_WARN } from '../../utils/designTokens.js';
 import MiniTrendChart from './MiniTrendChart.jsx';
@@ -116,6 +115,8 @@ export default function GuestDetailPanel({
   canMigrate,
   setSelectedGuest, setMigrationTarget, setShowMigrationDialog,
   setConfirmMigration, guestProfiles,
+  // Tag editing (same flows as the Guests table), so phones can edit tags too
+  handleRemoveTag, setTagModalGuest, setShowTagModal,
   setError,
   API_BASE
 }) {
@@ -515,12 +516,26 @@ export default function GuestDetailPanel({
           </FactRow>
         )}
 
-        {allTags.length > 0 && (
+        {(allTags.length > 0 || (canMigrate && setTagModalGuest)) && (
           <FactRow label="Tags">
-            <span className="flex flex-wrap justify-end gap-1">
+            <span className="flex flex-wrap justify-end items-center gap-1">
               {allTags.map(tag => (
-                <span key={tag} className="px-1.5 py-0.5 rounded bg-pb-surface2 dark:bg-slate-800 text-pb-text dark:text-gray-300 text-xs">{tag}</span>
+                <span key={tag} className="inline-flex items-center gap-0.5 pl-1.5 rounded bg-pb-surface2 dark:bg-slate-800 text-pb-text dark:text-gray-300 text-xs">
+                  {tag}
+                  {canMigrate && handleRemoveTag ? (
+                    <button type="button" onClick={() => handleRemoveTag(guest, tag)} aria-label={`Remove tag ${tag}`} title={`Remove "${tag}"`}
+                      className="inline-flex items-center justify-center min-w-[32px] min-h-[32px] sm:min-w-0 sm:min-h-0 sm:p-1 rounded hover:bg-black/10 dark:hover:bg-white/10">
+                      <X size={12} />
+                    </button>
+                  ) : <span className="pr-1.5" />}
+                </span>
               ))}
+              {canMigrate && setTagModalGuest && setShowTagModal && (
+                <button type="button" onClick={() => { setTagModalGuest(guest); setShowTagModal(true); }}
+                  className={`${TAP_TARGET} text-xs text-blue-600 dark:text-blue-400 hover:underline px-1`}>
+                  + Add tag
+                </button>
+              )}
             </span>
           </FactRow>
         )}

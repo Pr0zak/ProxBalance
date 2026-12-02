@@ -1,10 +1,11 @@
-import { X, Check, XCircle, AlertTriangle, MoveRight } from '../Icons.jsx';
+import { X, Check, XCircle, AlertTriangle, MoveRight, RefreshCw } from '../Icons.jsx';
 import {
   MODAL_OVERLAY, MODAL_CONTAINER, INNER_CARD, SELECT_FIELD, PROGRESS_BAR_BG,
   BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, metricColor, metricTextColor, guestTypeBadge
 } from '../../utils/designTokens.js';
 import { haPlacementChecks } from './clusterMapHelpers.js';
 import MoreInfo from '../MoreInfo.jsx';
+import { notify } from '../Toast.jsx';
 
 // Load past this on a target after the plan runs is flagged red.
 const TIGHT_PCT = 85;
@@ -105,6 +106,8 @@ export default function EvacuationModals({
   // evacuating a node for maintenance/upgrade where the disks must move off before
   // a reboot.
   const [includeStopped, setIncludeStopped] = useState(false);
+  // The evacuation request is in flight; the confirmation stays open meanwhile.
+  const [startingEvac, setStartingEvac] = useState(false);
 
   // Reset per plan so choices for one node don't silently carry to the next. Keyed on
   // source_node, so it fires both when a new plan opens and when the modal closes
@@ -129,6 +132,7 @@ export default function EvacuationModals({
   const movingItems = evacuationPlan ? evacuationPlan.plan.filter(p => !p.skipped && actionFor(p) === 'migrate') : [];
   const restartCount = movingItems.filter(p => p.will_restart).length;
   const ignoredCount = evacuationPlan ? evacuationPlan.plan.filter(p => !p.skipped && actionFor(p) === 'ignore').length : 0;
+  const powerOffCount = evacuationPlan ? evacuationPlan.plan.filter(p => !p.skipped && actionFor(p) === 'poweroff').length : 0;
   const bulkTarget = (() => {
     const ts = new Set(movingItems.map(targetFor));
     const overridden = movingItems.some(p => guestTargets[p.vmid]);
@@ -194,7 +198,7 @@ export default function EvacuationModals({
     >
       <option value="migrate">Migrate</option>
       <option value="ignore">Ignore</option>
-      <option value="poweroff">Power Off</option>
+      <option value="poweroff">Stop (hard power-off)</option>
     </select>
   );
 
@@ -224,6 +228,7 @@ export default function EvacuationModals({
                   <div className="text-sm text-pb-text dark:text-gray-200">
                     <span className="font-semibold">{movingItems.length}</span> to migrate
                     {ignoredCount > 0 && <> · <span className="font-semibold">{ignoredCount}</span> left in place</>}
+                    {powerOffCount > 0 && <> · <span className="font-semibold text-red-600 dark:text-red-400">{powerOffCount}</span> stopped hard</>}
                     {evacuationPlan.will_skip > 0 && <> · <MoreInfo
                       as="span"
                       label="Why some guests can't move"
@@ -421,10 +426,14 @@ export default function EvacuationModals({
         });
         const byTarget = {};
         toMigrate.forEach(item => { (byTarget[targetFor(item)] = byTarget[targetFor(item)] || []).push(item); });
+        // Moves known to fail: the target lacks the guest's storage, or a
+        // Proxmox HA rule forbids the target. Start waits until they change.
+        const haBlock = (item) => haPlacementChecks(data?.guests?.[String(item.vmid)], targetFor(item)).some(c => c.level === 'block');
+        const failing = toMigrate.filter(item => missingStorage(item, targetFor(item), data).length > 0 || haBlock(item));
         const landingFor = Object.fromEntries(landing.map(t => [t.node, t]));
 
         const startEvacuation = async () => {
-          setShowConfirmModal(false);
+          setStartingEvac(true);
           setEvacuatingNodes(prev => new Set([...prev, planNode]));
 
           // Send every choice explicitly. The backend's fallback for an unlisted
@@ -453,7 +462,9 @@ export default function EvacuationModals({
             });
             const result = await response.json();
             if (result.success) {
+              setShowConfirmModal(false);
               closePlan();
+              notify({ tone: 'success', message: `Evacuation of ${planNode} started: ${toMigrate.length} move${toMigrate.length === 1 ? '' : 's'}, one at a time${toPowerOff.length ? `, ${toPowerOff.length} stopped` : ''}. Progress shows on the node and its guests.` });
               fetchGuestLocations(); // evacuation tracking provides visual feedback
             } else {
               throw new Error(result.error || 'Failed to start evacuation');
@@ -462,6 +473,7 @@ export default function EvacuationModals({
             console.error('Evacuation error:', error);
             setError(`Evacuation of ${planNode} did not start: ${error.message}`);
           } finally {
+            setStartingEvac(false);
             setEvacuatingNodes(prev => {
               const next = new Set(prev);
               next.delete(planNode);
@@ -471,7 +483,7 @@ export default function EvacuationModals({
         };
 
         return (
-          <div className={MODAL_OVERLAY} onClick={() => setShowConfirmModal(false)}>
+          <div className={MODAL_OVERLAY} onClick={() => { if (!startingEvac) setShowConfirmModal(false); }}>
             <div role="dialog" aria-modal="true" aria-label="Confirm evacuation" className={`${MODAL_CONTAINER.replace('max-w-md', 'max-w-2xl')} !p-0 flex flex-col !overflow-hidden`} onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between p-4 sm:p-6 border-b border-pb-border dark:border-slate-700 shrink-0">
                 <h3 className="text-lg sm:text-xl font-semibold text-pb-text dark:text-white">Confirm evacuation of {planNode}</h3>
@@ -514,6 +526,7 @@ export default function EvacuationModals({
                               <span className="truncate">{item.name}</span>
                               {item.will_restart && <span className="text-orange-600 dark:text-orange-400">restarts</span>}
                               {missing.length > 0 && <span className="text-red-600 dark:text-red-400">will fail: missing {missing.join(', ')}</span>}
+                              {haBlock(item) && <span className="text-red-600 dark:text-red-400">will fail: an HA rule forbids {target}</span>}
                             </li>
                           );
                         })}
@@ -524,7 +537,8 @@ export default function EvacuationModals({
 
                 {toPowerOff.length > 0 && (
                   <div>
-                    <h4 className="text-sm font-semibold text-red-600 dark:text-red-400 mb-1">Power off ({toPowerOff.length})</h4>
+                    <h4 className="text-sm font-semibold text-red-600 dark:text-red-400 mb-1">Stopped hard ({toPowerOff.length})</h4>
+                    <p className="text-xs text-red-700 dark:text-red-300 mb-1">Stopped at once, like pulling the power: no clean shutdown, so unsaved work inside them is lost. They stay on {planNode}, off.</p>
                     <div className="text-xs text-pb-text2 dark:text-gray-400">{toPowerOff.map(item => `${item.vmid} ${item.name || ''}`.trim()).join(', ')}</div>
                   </div>
                 )}
@@ -537,11 +551,16 @@ export default function EvacuationModals({
               </div>
 
               <div className="flex justify-end gap-3 p-4 sm:p-6 border-t border-pb-border dark:border-slate-700 shrink-0">
-                <button onClick={() => setShowConfirmModal(false)} className={`${BTN_SECONDARY} flex-1 sm:flex-none justify-center`}>
+                {failing.length > 0 && (
+                  <p className="text-sm text-red-600 dark:text-red-400 mr-auto">
+                    {failing.length} move{failing.length === 1 ? '' : 's'} would fail. Go back and change the target or the action.
+                  </p>
+                )}
+                <button onClick={() => setShowConfirmModal(false)} disabled={startingEvac} className={`${BTN_SECONDARY} flex-1 sm:flex-none justify-center`}>
                   Back
                 </button>
-                <button onClick={startEvacuation} className={`${BTN_DANGER} flex-1 sm:flex-none justify-center whitespace-nowrap`}>
-                  <AlertTriangle size={14} /> Start evacuation
+                <button onClick={startEvacuation} disabled={startingEvac || failing.length > 0} className={`${BTN_DANGER} flex-1 sm:flex-none justify-center whitespace-nowrap`}>
+                  {startingEvac ? <RefreshCw size={14} className="animate-spin" /> : <AlertTriangle size={14} />} {startingEvac ? 'Starting…' : 'Start evacuation'}
                 </button>
               </div>
             </div>

@@ -6,7 +6,7 @@ import GuestsTable from './GuestsTable.jsx';
 import ClusterMap from './ClusterMap.jsx';
 import NodeStatusSection from './NodeStatusSection.jsx';
 import MigrationRecommendationsSection from './MigrationRecommendationsSection.jsx';
-import ClusterHealthChart from './ClusterHealthChart.jsx';
+import ClusterHealthChart, { ChartPeriodBar } from './ClusterHealthChart.jsx';
 
 const { useState, useEffect, useRef } = React;
 
@@ -175,7 +175,8 @@ export default function ClusterSection(props) {
       )}
       {effectiveTab === 'charts' && (
         <>
-          <ClusterHealthChart scoreHistory={props.scoreHistory} migrationHistory={props.migrationHistory} fetchScoreHistory={props.fetchScoreHistory} />
+          <ChartPeriodBar />
+          <ClusterHealthChart hidePeriod scoreHistory={props.scoreHistory} migrationHistory={props.migrationHistory} fetchScoreHistory={props.fetchScoreHistory} />
           <NodeStatusSection
           embedded
           migrationHistory={props.migrationHistory}
