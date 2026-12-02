@@ -579,6 +579,10 @@ export function approvalRow(entry, now = new Date()) {
     why: shortWhy(entry),
     approved: entry?.status === 'approved',
     detail,
+    // Said before the user confirms: a container is stopped and started, a VM moves live.
+    effect: /^(ct|lxc)$/i.test(String(entry?.guest_type || ''))
+      ? 'The container restarts on the target node.'
+      : /^(vm|qemu)$/i.test(String(entry?.guest_type || '')) ? 'The VM moves live, without a restart.' : '',
   };
 }
 

@@ -1,5 +1,5 @@
 import { Check, X, ChevronDown, Loader } from '../Icons.jsx';
-import { BTN_PRIMARY, BTN_SECONDARY, TAP_TARGET, statusBadge } from '../../utils/designTokens.js';
+import { BTN_PRIMARY, BTN_SECONDARY, TAP_TARGET, BANNER_WARN, statusBadge } from '../../utils/designTokens.js';
 import { approvalRow } from '../../utils/automationStory.js';
 import { approveQueuedMove, dismissQueuedMove } from '../../api/client.js';
 
@@ -7,6 +7,7 @@ const { useState } = React;
 
 function QueueRow({ entry, dryRun, busy, onAction }) {
   const [open, setOpen] = useState(false);
+  const [asking, setAsking] = useState(false);
   const r = approvalRow(entry);
   return (
     <li className="py-2 first:pt-0 last:pb-0">
@@ -29,8 +30,8 @@ function QueueRow({ entry, dryRun, busy, onAction }) {
           ) : (
             <button
               type="button"
-              onClick={() => onAction(entry.vmid, 'approve')}
-              disabled={dryRun || busy}
+              onClick={() => setAsking(true)}
+              disabled={dryRun || busy || asking}
               title={dryRun ? 'Dry run is on: nothing would move' : 'Run this move now, with every rule checked again'}
               className={`${BTN_PRIMARY} ${TAP_TARGET} !px-2.5 !py-1 !text-xs !gap-1`}
             >
@@ -50,6 +51,15 @@ function QueueRow({ entry, dryRun, busy, onAction }) {
           </button>
         </span>
       </div>
+      {asking && (
+        <div className={`${BANNER_WARN} mt-1.5 flex-wrap text-xs`} role="group" aria-label={`Confirm moving ${r.name}`}>
+          <span className="flex-1 min-w-[10rem]">Move {r.name} now? {r.effect} Every rule is checked again first.</span>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setAsking(false)} className={`${BTN_SECONDARY} ${TAP_TARGET} !px-2.5 !py-1 !text-xs`}>Cancel</button>
+            <button type="button" autoFocus onClick={() => { setAsking(false); onAction(entry.vmid, 'approve'); }} className={`${BTN_PRIMARY} ${TAP_TARGET} !px-2.5 !py-1 !text-xs`}>Move now</button>
+          </div>
+        </div>
+      )}
       {open && r.detail && (
         <div className="mt-1 pl-[18px] text-[11px] text-pb-text2 dark:text-gray-500 break-words">{r.detail}</div>
       )}

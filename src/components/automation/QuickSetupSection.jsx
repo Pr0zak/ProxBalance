@@ -2,7 +2,7 @@ import {
   AlertTriangle, X, Power
 } from '../Icons.jsx';
 import {
-  GLASS_CARD, INNER_CARD, ICON, iconBadge, statusBadge, BTN_SECONDARY, TAP_TARGET } from '../../utils/designTokens.js';
+  GLASS_CARD, INNER_CARD, ICON, iconBadge, statusBadge, BTN_SECONDARY, BTN_DANGER, BANNER_WARN, TAP_TARGET } from '../../utils/designTokens.js';
 import Toggle from '../Toggle.jsx';
 import ApprovalQueue from './ApprovalQueue.jsx';
 import { automationModes } from '../../utils/automationStory.js';
@@ -69,6 +69,7 @@ export default function QuickSetupSection({
 }) {
   const [confirmEnableAutomation, setConfirmEnableAutomation] = useState(false);
   const [confirmDisableDryRun, setConfirmDisableDryRun] = useState(false);
+  const [confirmAutomatic, setConfirmAutomatic] = useState(false);
 
   const now = useNow(30000);
   const status = describeStatus(automationStatus, automationConfig, now);
@@ -154,7 +155,12 @@ export default function QuickSetupSection({
               type="button"
               role="radio"
               aria-checked={selected}
-              onClick={() => { if (!selected) saveAutomationConfig({ mode: m.id }); }}
+              onClick={() => {
+                if (selected) return;
+                // Dropping approvals while moves are live is the one mode change that can move guests unasked.
+                if (m.id === 'automatic' && enabled && !dryRun) setConfirmAutomatic(true);
+                else { setConfirmAutomatic(false); saveAutomationConfig({ mode: m.id }); }
+              }}
               className={`${INNER_CARD} !py-2 sm:!py-3 min-h-[44px] text-left flex items-start gap-2 transition-colors ${selected
                 ? '!border-pb-accent dark:!border-pb-accent-dark ring-1 ring-pb-accent/40 dark:ring-pb-accent-dark/40'
                 : 'hover:border-slate-300 dark:hover:border-slate-600'}`}
@@ -179,6 +185,17 @@ export default function QuickSetupSection({
         />
       )}
 
+      {confirmAutomatic && (
+        <div className={`${BANNER_WARN} mt-3 flex-wrap text-sm`} role="group" aria-label="Confirm automatic mode">
+          <AlertTriangle size={16} className="shrink-0" />
+          <span className="flex-1 min-w-[12rem]">Switch to Automatic? Automation is on and dry run is off, so every move that passes the rules will run without asking you first.</span>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setConfirmAutomatic(false)} className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}>Keep asking me</button>
+            <button type="button" onClick={() => { saveAutomationConfig({ mode: 'automatic' }); setConfirmAutomatic(false); }} className={`${TAP_TARGET} ${BTN_DANGER} !px-3 !py-1.5`}>Switch to Automatic</button>
+          </div>
+        </div>
+      )}
+
       {/* Confirmations for the two switches that act immediately */}
       {confirmEnableAutomation && (
         <div className="mt-3">
@@ -188,7 +205,11 @@ export default function QuickSetupSection({
               <div className="flex-1">
                 <div className="font-semibold text-orange-800 dark:text-orange-200 mb-1">Enable automated migrations?</div>
                 <p className="text-sm text-orange-700 dark:text-orange-300 mb-3">
-                  Guests will move on their own, by your rules.
+                  {dryRun
+                    ? 'Dry run is on, so checks will run and log what they would do; nothing moves until you turn dry run off.'
+                    : mode === 'semi'
+                      ? 'Evacuations and moves off overloaded nodes will run on their own; other moves wait for your approval.'
+                      : 'Guests will move on their own, by your rules.'}
                 </p>
                 <div className="flex gap-2">
                   <button

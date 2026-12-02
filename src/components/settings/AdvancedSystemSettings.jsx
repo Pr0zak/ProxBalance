@@ -249,7 +249,20 @@ export const STATE_TEXT = {
 };
 
 /** Settings → System: service logs and restarts, data export, config backup and restore. */
-function SystemActions({ data, config }) {
+/** What a manual automation run can do right now, from the saved automation settings. */
+function automigrateRunNote(automationConfig) {
+  if (!automationConfig) return { live: true, text: 'If automation is on and not in dry-run mode, this can start migrations right away.' };
+  if (!automationConfig.enabled) return { live: false, text: 'Automation is switched off; this still starts one check.' };
+  if (automationConfig.dry_run) return { live: false, text: 'Dry run is on: this run logs what it would do and moves nothing.' };
+  return {
+    live: true,
+    text: automationConfig.mode === 'semi'
+      ? 'Automation is on and dry run is off (semi-automatic): this run can start evacuations and moves off overloaded nodes right away.'
+      : 'Automation is on and dry run is off: this run can start migrations right away.',
+  };
+}
+
+function SystemActions({ data, config, automationConfig }) {
   const [openLog, setOpenLog] = useState(null);
   const [confirmAction, setConfirmAction] = useState(null);   // service id awaiting confirmation
   const [busy, setBusy] = useState(null);
@@ -402,7 +415,7 @@ function SystemActions({ data, config }) {
               below={<>
                 {confirmAction === svc.id && (
                   <ConfirmStrip
-                    text={`${svc.action === 'restart' ? 'Restart' : 'Run'} ${svc.name} now? ${svc.confirm}`}
+                    text={`${svc.action === 'restart' ? 'Restart' : 'Run'} ${svc.name} now? ${svc.id === 'proxmox-balance-automigrate' ? automigrateRunNote(automationConfig).text : svc.confirm}`}
                     confirmLabel={svc.action === 'restart' ? 'Restart now' : 'Run now'}
                     busy={busy === svc.id}
                     onConfirm={() => runAction(svc)}
@@ -422,7 +435,7 @@ function SystemActions({ data, config }) {
                   if (svc.confirm) setConfirmAction(svc.id); else runAction(svc);
                 }}
                 disabled={!!busy || confirmAction === svc.id || unitStatus?.[svc.id]?.result === 'running'}
-                className={svc.action === 'restart' ? BTN_ROW_CAUTION : BTN_ROW}
+                className={svc.action === 'restart' || (svc.id === 'proxmox-balance-automigrate' && automigrateRunNote(automationConfig).live) ? BTN_ROW_CAUTION : BTN_ROW}
               >
                 {busy === svc.id ? <RefreshCw size={12} className="animate-spin" /> : <ActionIcon size={12} />}
                 {svc.action === 'restart' ? 'Restart' : 'Run now'}
@@ -677,5 +690,5 @@ export default function AdvancedSystemSettings({
     return <ConnectionSettings config={config} setError={setError} {...connection} />;
   }
 
-  return <SystemActions data={data} config={config} />;
+  return <SystemActions data={data} config={config} automationConfig={connection.automationConfig} />;
 }

@@ -18,7 +18,7 @@ import {
   readSaved, writeSaved, saveNamed, deleteNamed, matchingSaved, nameProblem, MAX_NAME,
   downsample, movesByDay, backupsByDay, clusterKpis, guestSpread, trackPos,
 } from '../utils/simpleView.js';
-import { WALL_PANEL, BTN_PRIMARY, BTN_SECONDARY, MODAL_OVERLAY, MODAL_CONTAINER, TAP_TARGET, INPUT_FIELD, SELECT_FIELD } from '../utils/designTokens.js';
+import { WALL_PANEL, BTN_PRIMARY, BTN_SECONDARY, MODAL_OVERLAY, MODAL_CONTAINER, TAP_TARGET, INPUT_FIELD, SELECT_FIELD, BANNER_WARN } from '../utils/designTokens.js';
 
 const { useState, useEffect, useMemo, useRef, useLayoutEffect } = React;
 
@@ -382,8 +382,10 @@ function ApprovalsWidget({ ctx }) {
   const items = pendingApprovals(st?.approval_queue).map(e => approvalRow(e));
   const [busy, setBusy] = useState({});
   const [msg, setMsg] = useState(null);
+  const [asking, setAsking] = useState(null); // vmid whose Approve is waiting for the second tap
   const dry = !!st?.dry_run;
   const act = async (vmid, action) => {
+    setAsking(null);
     setBusy(b => ({ ...b, [vmid]: action }));
     const r = action === 'approve' ? await approveQueuedMove(vmid) : await dismissQueuedMove(vmid);
     setBusy(b => { const n = { ...b }; delete n[vmid]; return n; });
@@ -401,12 +403,23 @@ function ApprovalsWidget({ ctx }) {
                   <div className="text-pb-text dark:text-gray-200"><b className="font-semibold">{it.name}</b> {it.route}</div>
                   <div className={`text-xs ${TEXT.muted}`}>{it.why}</div>
                 </div>
-                {ctx.canMigrate && !dry && (
+                {ctx.canMigrate && !dry && asking !== it.vmid && (
                   <div className="flex gap-2 shrink-0">
-                    <button type="button" disabled={!!busy[it.vmid]} onClick={() => act(it.vmid, 'approve')} className={`${BTN_PRIMARY} text-xs`}>
+                    <button type="button" disabled={!!busy[it.vmid]} onClick={() => setAsking(it.vmid)} className={`${BTN_PRIMARY} ${TAP_TARGET} text-xs`}>
                       {busy[it.vmid] === 'approve' ? 'Approving…' : 'Approve'}
                     </button>
-                    <button type="button" disabled={!!busy[it.vmid]} onClick={() => act(it.vmid, 'dismiss')} className={`${BTN_SECONDARY} text-xs`}>Skip</button>
+                    <button type="button" disabled={!!busy[it.vmid]} onClick={() => act(it.vmid, 'dismiss')} className={`${BTN_SECONDARY} ${TAP_TARGET} text-xs`}>
+                      {busy[it.vmid] === 'dismiss' ? 'Skipping…' : 'Skip'}
+                    </button>
+                  </div>
+                )}
+                {asking === it.vmid && (
+                  <div className={`${BANNER_WARN} basis-full flex-wrap text-xs`} role="group" aria-label={`Confirm moving ${it.name}`}>
+                    <span className="flex-1 min-w-[10rem]">Move {it.name} now? {it.effect}</span>
+                    <div className="flex gap-2">
+                      <button type="button" onClick={() => setAsking(null)} className={`${BTN_SECONDARY} ${TAP_TARGET} text-xs`}>Cancel</button>
+                      <button type="button" autoFocus onClick={() => act(it.vmid, 'approve')} className={`${BTN_PRIMARY} ${TAP_TARGET} text-xs`}>Move now</button>
+                    </div>
                   </div>
                 )}
               </li>
@@ -414,6 +427,7 @@ function ApprovalsWidget({ ctx }) {
           </ul>
         )}
       {dry && items.length > 0 && <p className={`text-xs ${TEXT.warn}`}>Dry run is on, so approving is off.</p>}
+      {!ctx.canMigrate && !dry && items.length > 0 && <p className={`text-xs ${TEXT.muted}`}>The API token is read-only, so approving is off.</p>}
       {msg && <p className={`text-xs ${msg.bad ? TEXT.bad : TEXT.muted}`}>{msg.text}</p>}
     </Card>
   );

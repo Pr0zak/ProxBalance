@@ -1,4 +1,6 @@
-const { useState } = React;
+import { notify } from '../components/Toast.jsx';
+
+const { useState, useEffect } = React;
 
 export function useAutomation(API_BASE, deps = {}) {
   const { setError } = deps;
@@ -19,6 +21,14 @@ export function useAutomation(API_BASE, deps = {}) {
   const [testingAutomation, setTestingAutomation] = useState(false);
   const [runningAutomation, setRunningAutomation] = useState(false);
   const [runNowMessage, setRunNowMessage] = useState(null);
+  // Run Now's outcome is shown as a toast: no page renders runNowMessage itself.
+  // The interim "running" note is short; the outcome stays long enough to read.
+  useEffect(() => {
+    if (!runNowMessage?.text) return;
+    const tone = { success: 'success', error: 'error' }[runNowMessage.type] || 'info';
+    const interim = /running\.\.\./.test(runNowMessage.text);
+    notify({ tone, message: runNowMessage.text, duration: interim ? 4000 : 12000 });
+  }, [runNowMessage]);
 
   // Automigrate logs
   const [automigrateLogs, setAutomigrateLogs] = useState(null);

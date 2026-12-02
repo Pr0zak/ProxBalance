@@ -5,6 +5,7 @@ import MigrationOutcomes from './recommendations/insights/MigrationOutcomes.jsx'
 import { parseTimestamp } from '../../utils/formatters.js';
 import { nextActionWindow, formatInZone, formatIn } from '../../utils/schedule.js';
 import { useAppStatus } from '../AppStatus.jsx';
+import { notifyError } from '../Toast.jsx';
 import { statusBadge, TAP_TARGET } from '../../utils/designTokens.js';
 import { lastCheckSentence, lastCheckParts, lastRealMove, shortDateTime, pendingApprovals } from '../../utils/automationStory.js';
 
@@ -63,8 +64,12 @@ async function togglePause(automationStatus, fetchAutomationStatus) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ active: !automationStatus.timer_active }),
     });
-    if (r.ok) fetchAutomationStatus?.();
-  } catch (e) { /* no-op */ }
+    if (r.ok) { fetchAutomationStatus?.(); return; }
+    const body = await r.json().catch(() => null);
+    notifyError(`Could not ${automationStatus.timer_active ? 'pause' : 'resume'} automation: ${body?.error || `HTTP ${r.status}`}`);
+  } catch (e) {
+    notifyError(`Could not ${automationStatus.timer_active ? 'pause' : 'resume'} automation: ${e.message}`);
+  }
 }
 
 const COLOR_TO_TEXT = { green: 'text-green-600 dark:text-green-400', yellow: 'text-yellow-600 dark:text-yellow-400', orange: 'text-orange-600 dark:text-orange-400', gray: 'text-pb-text2 dark:text-gray-400' };
@@ -100,6 +105,7 @@ export default function AutoStatusPill({
     if (size === 'banner') localStorage.setItem('autoBannerExpanded', String(expanded));
   }, [expanded, size]);
   const [showWatching, setShowWatching] = useState(false);
+  const [pausing, setPausing] = useState(false);
 
   // Banner-only: when the schedule next lets a run act. Recomputed once a
   // minute at most, since the forward search walks up to a week of minutes.
@@ -240,11 +246,12 @@ export default function AutoStatusPill({
         {showActions && (
           <div className="flex items-center gap-1.5">
             <button
-              onClick={() => togglePause(automationStatus, fetchAutomationStatus)}
+              onClick={async () => { setPausing(true); await togglePause(automationStatus, fetchAutomationStatus); setPausing(false); }}
+              disabled={pausing}
               className="px-3 py-2.5 sm:px-2.5 sm:py-1 text-xs rounded border bg-white dark:bg-slate-800/60 border-pb-border dark:border-slate-700/50 text-pb-text dark:text-gray-200 hover:bg-pb-surface2 dark:hover:bg-slate-700/60 inline-flex items-center gap-1"
               title={automationStatus.timer_active ? 'Pause auto-migration timer' : 'Resume auto-migration timer'}
             >
-              {automationStatus.timer_active ? <Pause size={12} /> : <Play size={12} />}
+              {pausing ? <Loader size={12} className="animate-spin" /> : automationStatus.timer_active ? <Pause size={12} /> : <Play size={12} />}
               {automationStatus.timer_active ? 'Pause' : 'Resume'}
             </button>
             {runAutomationNow && (

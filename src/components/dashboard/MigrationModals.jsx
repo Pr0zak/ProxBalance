@@ -32,6 +32,21 @@ function HaRuleNotes({ data, vmid, target }) {
   );
 }
 
+/**
+ * What the move does to the guest, said before the user confirms: a running
+ * container is restarted by a migration, a running VM is not.
+ */
+function MoveEffect({ data, vmid, type, status, className = '' }) {
+  const state = status || data?.guests?.[vmid]?.status;
+  const isVm = /^(vm|qemu)$/i.test(String(type || ''));
+  if (state && state !== 'running') {
+    return <p className={`text-sm text-pb-text2 dark:text-gray-400 ${className}`}>It is stopped, so it moves offline and stays stopped.</p>;
+  }
+  return isVm
+    ? <p className={`text-sm text-pb-text2 dark:text-gray-400 ${className}`}>A running VM moves live, without a restart.</p>
+    : <p className={`text-sm font-medium text-amber-700 dark:text-amber-400 ${className}`}>A running container is stopped, moved and started again on the target: expect a short outage.</p>;
+}
+
 const haBlocked = (data, vmid, target) =>
   haPlacementChecks(data?.guests?.[String(vmid)], target).some(c => c.level === 'block');
 
@@ -133,6 +148,7 @@ export default function MigrationModals({
             <div className="text-sm text-pb-text2 dark:text-gray-400">
               <strong>Current Node:</strong> {(selectedGuest.currentNode || selectedGuest.node)}
             </div>
+            <MoveEffect data={data} vmid={selectedGuest.vmid} type={selectedGuest.type} status={selectedGuest.status} />
           </div>
 
           <div className="mb-4">
@@ -472,6 +488,8 @@ export default function MigrationModals({
                 </div>
               )}
             </div>
+
+            <MoveEffect data={data} vmid={confirmMigration.vmid} type={confirmMigration.type} status={confirmMigration.status} className="mt-3" />
 
             {confirmMigration.reason && (confirmMigration.structured_reason ? (
               // The engine's sentence restates guest, source and target; show the

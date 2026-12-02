@@ -114,6 +114,7 @@ export default function RecommendationCard({
   const [statusOpen, setStatusOpen] = React.useState(false);
   const [showEngine, setShowEngine] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
+  const [rbAsk, setRbAsk] = React.useState(null); // rollback: { checking } | { info } | { error }
   const key = `${rec.vmid}-${rec.target_node}`;
   const status = migrationStatus[key];
   const completed = completedMigrations[rec.vmid];
@@ -155,39 +156,53 @@ export default function RecommendationCard({
     if (isCompleted) {
       if (!canMigrate) return null;
       const rb = migrationStatus[`rollback-${rec.vmid}`];
+      const setRb = (v) => setMigrationStatus(prev => ({ ...prev, [`rollback-${rec.vmid}`]: v }));
+      const check = async () => {
+        setRbAsk({ checking: true });
+        const infoRes = await fetchRollbackInfo(rec.vmid);
+        const info = infoRes?.rollback_info;
+        if (infoRes?.error || !infoRes?.success || !info) {
+          setRbAsk({ error: `Could not check whether a rollback is possible${infoRes?.message ? `: ${infoRes.message}` : ''}. Try again.` });
+        } else if (!info.available) {
+          setRbAsk({ error: `Rollback is not available: ${info.detail}` });
+        } else {
+          setRbAsk({ info });
+        }
+      };
+      const run = async () => {
+        setRbAsk(null);
+        setRb('running');
+        try {
+          const result = await executeRollback(rec.vmid);
+          if (result?.success) setRb('done');
+          else { setRb('failed'); setRbAsk({ error: `Rollback failed: ${result?.error || result?.message || 'unknown error'}` }); }
+        } catch (err) { setRb('failed'); setRbAsk({ error: `Rollback failed: ${err.message}` }); }
+      };
+      if (rb === 'done') return <span className={statusBadge('green')}><CheckCircle size={12} /> Rolled back</span>;
       return (
-        <button
-          onClick={async () => {
-            try {
-              const infoRes = await fetchRollbackInfo(rec.vmid);
-              if (infoRes.error || !infoRes.success) {
-                setMigrationStatus(prev => ({ ...prev, [`rollback-${rec.vmid}`]: 'unavailable' }));
-                return;
-              }
-              const info = infoRes.rollback_info;
-              if (!info.available) { alert(`Rollback unavailable: ${info.detail}`); return; }
-              if (!info.rollback_safe) {
-                if (!confirm(`Rollback may be risky: ${info.detail}\n\nProceed anyway?`)) return;
-              }
-              if (!confirm(`Rollback ${rec.type} ${rec.vmid} (${rec.name}) back to ${info.original_node}?`)) return;
-              setMigrationStatus(prev => ({ ...prev, [`rollback-${rec.vmid}`]: 'running' }));
-              const result = await executeRollback(rec.vmid);
-              if (result.success) {
-                setMigrationStatus(prev => ({ ...prev, [`rollback-${rec.vmid}`]: 'done' }));
-              } else {
-                alert(`Rollback failed: ${result.error || 'Unknown error'}`);
-                setMigrationStatus(prev => ({ ...prev, [`rollback-${rec.vmid}`]: 'failed' }));
-              }
-            } catch (err) { alert(`Rollback error: ${err.message}`); }
-          }}
-          disabled={rb === 'running'}
-          className={`${BTN_SECONDARY} !px-3 !py-1.5 !text-xs`}
-          title="Rollback: migrate back to original node"
-        >
-          {rb === 'running' ? <><RefreshCw size={12} className="animate-spin" /> Rolling back…</>
-            : rb === 'done' ? <><CheckCircle size={12} /> Rolled back</>
-            : <><RotateCcw size={12} /> Rollback</>}
-        </button>
+        <div className="flex flex-col items-end gap-1.5 max-w-xs">
+          <button
+            onClick={check}
+            disabled={rb === 'running' || !!rbAsk?.checking || !!rbAsk?.info}
+            className={`${BTN_SECONDARY} !px-3 !py-1.5 !text-xs`}
+            title="Rollback: migrate back to the original node"
+          >
+            {rb === 'running' ? <><RefreshCw size={12} className="animate-spin" /> Rolling back…</>
+              : rbAsk?.checking ? <><RefreshCw size={12} className="animate-spin" /> Checking…</>
+              : <><RotateCcw size={12} /> Rollback</>}
+          </button>
+          {rbAsk?.info && (
+            <div className="text-xs text-right text-pb-text dark:text-gray-200" role="group" aria-label="Confirm rollback">
+              <p>Move {rec.name || rec.vmid} back to {rbAsk.info.original_node}?</p>
+              {!rbAsk.info.rollback_safe && <p className="text-amber-700 dark:text-amber-400">This may be risky: {rbAsk.info.detail}</p>}
+              <div className="mt-1 flex justify-end gap-2">
+                <button onClick={() => setRbAsk(null)} className={`${BTN_SECONDARY} !px-3 !py-1.5 !text-xs`}>Cancel</button>
+                <button onClick={run} className={`${rbAsk.info.rollback_safe ? BTN_PRIMARY : BTN_DANGER} !px-3 !py-1.5 !text-xs`}>Move it back</button>
+              </div>
+            </div>
+          )}
+          {rbAsk?.error && <p className="text-xs text-right text-red-600 dark:text-red-400" role="alert">{rbAsk.error}</p>}
+        </div>
       );
     }
     if (isMigrating && canMigrate) {

@@ -62,6 +62,10 @@ const r = S.approvalRow(entry, now);
 eq('row parts', [r.name, r.route, r.why, r.approved], ['web01', 'orion → vega', 'CPU on orion elevated', false]);
 eq('row detail', r.detail, `${reason.replace(/\.$/, '')} · confidence 82% · queued 1 h ago · expires in 22 h`);
 eq('approved row', S.approvalRow({ ...entry, status: 'approved' }, now).approved, true);
+// What approving does to the guest is said before the second tap.
+eq('row effect, container', S.approvalRow({ ...entry, guest_type: 'CT' }, now).effect, 'The container restarts on the target node.');
+eq('row effect, VM', S.approvalRow({ ...entry, guest_type: 'qemu' }, now).effect, 'The VM moves live, without a restart.');
+eq('row effect, type unknown', r.effect, '');
 eq('pending approvals', S.pendingApprovals([entry, { ...entry, vmid: 2, status: 'approved' }, { ...entry, vmid: 3, status: 'dismissed' }]).map(e => e.vmid), [101]);
 eq('inText past', S.inText(ago(5), now), '');
 eq('inText minutes', S.inText(inMin(40.5), now), 'in 40 min');
