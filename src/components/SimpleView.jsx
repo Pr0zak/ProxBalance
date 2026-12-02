@@ -1,4 +1,5 @@
-import { X, ChevronRight, Settings, CheckCircle } from './Icons.jsx';
+import { X, ChevronRight, Settings, CheckCircle, AlertTriangle } from './Icons.jsx';
+import { describeDataAge } from '../utils/dataAge.js';
 import { DOT, TEXT, listNames, Dot, Card, Empty, SlotContext, useSlot } from './simple/parts.jsx';
 import { KpisWidget, NodeChartWidget, AutoBannerWidget } from './simple/dashboardWidgets.jsx';
 import { LoadWidget, RhythmWidget, TopGuestsWidget, StorageWidget, MemoryMapWidget, MapWidget, fitPx } from './simple/chartWidgets.jsx';
@@ -57,8 +58,15 @@ function BigNumber({ value, tone = 'none', sub, size = 64 }) {
   );
 }
 
+/** The snapshot's age when it is older than the collector should allow, else null. */
+const staleAgo = (ctx) => {
+  const a = describeDataAge(ctx.data?.collected_at, ctx.config?.collection_interval_minutes, ctx.nowMs);
+  return a && a.tone !== 'ok' ? a.ago : null;
+};
+
 function StatusWidget({ ctx }) {
   const line = clusterLine({
+    asOf: staleAgo(ctx),
     nodes: ctx.data?.nodes, guests: ctx.data?.guests,
     attentionCount: ctx.needs.length, badCount: ctx.needs.filter(n => n.tone === 'bad').length,
     automationOn: ctx.automationStatus ? !!ctx.automationStatus.enabled : null,
@@ -327,13 +335,21 @@ function ForecastWidget({ ctx: pageCtx }) {
   else if (!tr || tr.error) body = <Empty>Forecasts aren't available right now.</Empty>;
   else {
     const items = projectedCrossings(tr);
+    // Nodes already over a limit (Needs you lists them); the empty state must not read as all clear.
+    const overNow = ctx.needs.filter(n => String(n.id).startsWith('over-')).map(n => n.id.slice(5));
     const horizon = spanPhrase(checkedHorizon(tr).days);
     const first = items[0];
     const days = (c) => (c.days == null ? null : Math.max(1, Math.round(c.days)));
     body = !first ? (
       <div className="flex items-center gap-3">
-        <CheckCircle size={20} className={`shrink-0 ${TEXT.ok}`} />
-        <Empty>No node is heading for a limit in the next {horizon}.</Empty>
+        {overNow.length
+          ? <AlertTriangle size={20} className={`shrink-0 ${TEXT.warn}`} />
+          : <CheckCircle size={20} className={`shrink-0 ${TEXT.ok}`} />}
+        <Empty>{(() => {
+          return overNow.length
+            ? `${overNow.join(", ")} ${overNow.length === 1 ? 'is' : 'are'} already over a limit; no node is rising toward one in the next ${horizon}.`
+            : `No node is heading for a limit in the next ${horizon}.`;
+        })()}</Empty>
       </div>
     ) : (
       <>
@@ -369,7 +385,9 @@ function AutomationWidget({ ctx }) {
   const last = st?.state?.last_run;
   const lastLabel = last && typeof last === 'object' ? runStatusLabel(last) : null;
   const next = st?.enabled ? getNextCheck(st) : null;
-  const tone = !st?.enabled ? 'none' : s.color === 'green' ? 'ok' : 'warn';
+  const old = staleAgo(ctx);
+  // Automation decides from the collected snapshot, so an old one is worth saying here.
+  const tone = !st?.enabled ? 'none' : s.color === 'green' && !old ? 'ok' : 'warn';
   const runs = ctx.runHistory?.length ? ctx.runHistory : (last && typeof last === 'object' ? [last] : []);
   return (
     <Card title="Automation" href="#/automation">
@@ -383,6 +401,9 @@ function AutomationWidget({ ctx }) {
           next ? (next === 'now' ? 'next check now' : next.startsWith('every') ? `checks ${next}` : `next in ${next}`) : null,
         ].filter(Boolean).join(' · ')}
       </p>
+      {st?.enabled && old && (
+        <p className={`text-sm ${TEXT.warn}`}>Its checks use the collected data, which is from {old}.</p>
+      )}
       {st?.enabled && runs.length > 0 && (
         <div>
           <div className={`text-[11px] mb-1 ${TEXT.muted}`}>Checks, last 24 h (tap one)</div>
@@ -880,7 +901,7 @@ export default function SimpleView({
   const backups = useMemo(() => backupTally(data?.guests), [data]);
   const crossings = trends && !trends.error ? projectedCrossings(trends) : [];
   const needs = needsYou({
-    attention: attentionItems({ data, config, automationStatus, maintenanceNodes, nodeScores }),
+    attention: attentionItems({ data, config, automationStatus, maintenanceNodes, nodeScores, thresholds: { cpu: cpuThreshold, mem: memThreshold, iowait: iowaitThreshold } }),
     approvals: pendingApprovals(automationStatus?.approval_queue),
     backups,
     crossings,

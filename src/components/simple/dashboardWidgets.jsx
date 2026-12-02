@@ -93,6 +93,7 @@ export function AutoBannerWidget({ ctx }) {
       <AutoStatusPill
         size="banner"
         readOnly
+        dataAgo={dataAge && dataAge.tone !== 'ok' ? dataAge.ago : null}
         automationStatus={ctx.automationStatus}
         automationConfig={ctx.automationConfig}
         runHistory={ctx.runHistory}

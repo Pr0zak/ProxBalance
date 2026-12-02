@@ -76,6 +76,10 @@ test('cluster line', () => {
   const up = { a: NODES.a, b: NODES.b };
   assert.equal(S.clusterLine({ nodes: up, attentionCount: 0 }).text, 'All 2 nodes up · nothing needs you');
   assert.equal(S.clusterLine({ nodes: up, attentionCount: 1 }).tone, 'warn');
+  // Old data dates the claim and is never shown as all-clear green.
+  const dated = S.clusterLine({ nodes: up, attentionCount: 0, asOf: '14h ago' });
+  assert.equal(dated.text, 'As of 14h ago: all 2 nodes up · nothing needs you');
+  assert.equal(dated.tone, 'warn');
 });
 
 test('backup tally', () => {

@@ -1,6 +1,6 @@
 import { Cpu, HardDrive, Bell, Server, Settings, Activity } from './Icons.jsx';
 import NumberField from './NumberField.jsx';
-import { GLASS_CARD, INPUT_FIELD, statusBadge } from '../utils/designTokens.js';
+import { GLASS_CARD, INPUT_FIELD, statusBadge, TAP_TARGET, BTN_SECONDARY } from '../utils/designTokens.js';
 import { parseTimestamp, formatRelativeTime } from '../utils/formatters.js';
 
 import AIProviderSection from './settings/AIProviderSection.jsx';
@@ -66,9 +66,11 @@ function sectionStatus({ config, data, backendCollected, automationConfig, aiEna
       : { tone: 'amber', text: 'On, but no channel enabled' };
   }
 
-  out.ai = aiEnabled && aiProvider && aiProvider !== 'none'
-    ? { tone: 'green', text: [AI_LABELS[aiProvider] || aiProvider, aiModel].filter(Boolean).join(' · ') }
-    : { tone: 'gray', text: 'Off' };
+  out.ai = !aiEnabled
+    ? { tone: 'gray', text: 'Off' }
+    : aiProvider && aiProvider !== 'none'
+      ? { tone: 'green', text: [AI_LABELS[aiProvider] || aiProvider, aiModel].filter(Boolean).join(' · ') }
+      : { tone: 'amber', text: 'On, but no provider chosen' };
 
   if (systemInfo?.version) {
     out.system = systemInfo.updates_available
@@ -109,7 +111,7 @@ export default function SettingsPage(props) {
     backendCollected,
     loading,
     data,
-    automationConfig,
+    automationConfig, automationConfigError, fetchAutomationConfig,
     proxmoxTokenId, setProxmoxTokenId,
     proxmoxTokenSecret, setProxmoxTokenSecret,
     validatingToken,
@@ -311,12 +313,19 @@ export default function SettingsPage(props) {
               </div>
 
               <div hidden={active !== 'notifications'}>
-                {draftAutomationConfig && (
+                {draftAutomationConfig ? (
                   <NotificationsSection
                     automationConfig={draftAutomationConfig}
                     saveAutomationConfig={stageNotifications}
                     testDisabledReason={notifCount ? 'Save your notification changes first — the test uses the saved settings.' : null}
                   />
+                ) : automationConfigError ? (
+                  <div role="alert" className="flex items-center gap-3 flex-wrap text-sm text-red-600 dark:text-red-400">
+                    <span>Couldn't load the notification settings: {automationConfigError}.</span>
+                    {fetchAutomationConfig && <button type="button" onClick={fetchAutomationConfig} className={`${TAP_TARGET} ${BTN_SECONDARY}`}>Retry</button>}
+                  </div>
+                ) : (
+                  <p className="text-sm text-pb-text2 dark:text-gray-400">Loading notification settings…</p>
                 )}
               </div>
 

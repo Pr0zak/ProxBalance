@@ -1,3 +1,5 @@
+import { describeDataAge } from '../utils/dataAge.js';
+import { DEFAULT_CPU_THRESHOLD, DEFAULT_MEM_THRESHOLD, DEFAULT_IOWAIT_THRESHOLD } from '../utils/constants.js';
 import {
   AlertCircle, Settings, X
 } from './Icons.jsx';
@@ -187,6 +189,11 @@ export default function DashboardPage({
           automationStatus={automationStatus}
           maintenanceNodes={maintenanceNodes}
           nodeScores={nodeScores}
+          thresholds={{
+            cpu: Number(recommendationData?.parameters?.cpu_threshold) || DEFAULT_CPU_THRESHOLD,
+            mem: Number(recommendationData?.parameters?.mem_threshold) || DEFAULT_MEM_THRESHOLD,
+            iowait: Number(recommendationData?.parameters?.iowait_threshold) || DEFAULT_IOWAIT_THRESHOLD,
+          }}
           onCollect={handleRefresh}
         />
 
@@ -211,6 +218,7 @@ export default function DashboardPage({
         <div className="mb-3">
           <AutoStatusPill
             size="banner"
+            dataAgo={(() => { const a = describeDataAge(data?.collected_at, config?.collection_interval_minutes); return a && a.tone !== 'ok' ? a.ago : null; })()}
             automationStatus={automationStatus}
             fetchAutomationStatus={fetchAutomationStatus}
             runAutomationNow={runAutomationNow}

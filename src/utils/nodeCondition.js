@@ -128,3 +128,21 @@ export function ioPressureFact(metrics) {
     + '. Counts against the node only when the 7-day average is over 30%.';
   return { pct, text, title };
 }
+
+/**
+ * What is over its trigger threshold on a node right now: CPU, memory and
+ * IOWait (IOWait not on io-exempt nodes). The Nodes table's "CPU high"
+ * condition and the Needs-you list both use this, so they agree.
+ * @returns {{label:string, value:number, threshold:number}[]}
+ */
+export function overThresholds(node, thresholds) {
+  if (!node || !thresholds) return [];
+  const cpu = node.cpu_percent || 0;
+  const mem = node.mem_percent || 0;
+  const io = node.metrics?.current_iowait || 0;
+  return [
+    cpu >= thresholds.cpu && { label: 'CPU', value: cpu, threshold: thresholds.cpu },
+    mem >= thresholds.mem && { label: 'Memory', value: mem, threshold: thresholds.mem },
+    !node.iowait_exempt && io >= thresholds.iowait && { label: 'IOWait', value: io, threshold: thresholds.iowait },
+  ].filter(Boolean);
+}

@@ -27,7 +27,7 @@ const relative = (seconds) => {
  * @param {Date|string|null} collectedAt  backend collection time
  * @param {number|undefined} intervalMin  configured collection interval (minutes)
  * @param {number} now                    epoch ms
- * @returns {{label: string, tone: 'ok'|'stale'|'old', title: string} | null}
+ * @returns {{label: string, ago: string, tone: 'ok'|'stale'|'old', title: string} | null}
  *   tone is 'stale' past 2x the interval and 'old' past 3x.
  */
 export function describeDataAge(collectedAt, intervalMin, now = Date.now()) {
@@ -47,7 +47,7 @@ export function describeDataAge(collectedAt, intervalMin, now = Date.now()) {
   if (interval) title += ` — collector runs every ${interval} min`;
   if (tone === 'stale') title += '. Older than 2 collection intervals: the collector may be falling behind.';
   if (tone === 'old') title += '. Older than 3 collection intervals: check the collector service.';
-  return { label: `collected ${relative(seconds)}`, tone, title };
+  return { label: `collected ${relative(seconds)}`, ago: relative(seconds), tone, title };
 }
 
 /** Text colour classes for a data-age tone. */

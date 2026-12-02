@@ -92,6 +92,8 @@ export default function AutoStatusPill({
   automationConfig,
   // Wall monitor: no buttons and no expand control.
   readOnly = false,
+  // "14h ago" when the collected data is older than it should be (banner only).
+  dataAgo = null,
 }) {
   const lastRun = automationStatus?.state?.last_run;
   const lastRunObj = lastRun && typeof lastRun === 'object' ? lastRun : null;
@@ -284,6 +286,9 @@ export default function AutoStatusPill({
           </div>
         )}
       </div>
+      {size === 'banner' && automationStatus.enabled && dataAgo && (
+        <p className="px-4 pb-1 text-xs sm:text-sm text-amber-700 dark:text-amber-400">Checks use the collected data, which is from {dataAgo}.</p>
+      )}
       {size === 'banner' && automationStatus.enabled && (last || realMove || watching.length > 0 || awaiting.length > 0) && (
         <div className="px-4 pb-2">
           {last && (

@@ -1,5 +1,6 @@
 import { RefreshCw, Server } from '../Icons.jsx';
 import NumberField from '../NumberField.jsx';
+import { describeDataAge, DATA_AGE_TONE } from '../../utils/dataAge.js';
 import { formatLocalTime, getTimezoneAbbr } from '../../utils/formatters.js';
 import { API_BASE } from '../../utils/constants.js';
 import { INPUT_FIELD, SELECT_FIELD, INNER_CARD, TAP_TARGET, BTN_SECONDARY } from '../../utils/designTokens.js';
@@ -31,6 +32,10 @@ function fromConfig(config) {
 export default function DataCollectionSection({
   backendCollected, loading, data, config, handleRefresh, fetchConfig, setError
 }) {
+  // Same age rule and colours as the top bar: green only while the data is fresh.
+  const collectedAge = describeDataAge(backendCollected, config?.collection_interval_minutes);
+  const collectedTone = !collectedAge ? 'text-pb-text2 dark:text-gray-400'
+    : collectedAge.tone === 'ok' ? 'text-green-600 dark:text-green-400' : DATA_AGE_TONE[collectedAge.tone];
   const saved = useMemo(() => fromConfig(config), [config]);
   const [form, setForm] = useState(saved);
   // Follow server changes, but never wipe edits the user hasn't saved yet.
@@ -110,11 +115,12 @@ export default function DataCollectionSection({
       <div className={`${INNER_CARD} p-4`}>
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2 text-sm text-pb-text dark:text-gray-300">
-            <Server size={16} className="text-green-600 dark:text-green-400" />
+            <Server size={16} className={collectedTone} />
             Last collected:{' '}
-            <span className="font-semibold text-green-600 dark:text-green-400">
+            <span className={`font-semibold ${collectedTone}`}>
               {backendCollected ? `${formatLocalTime(backendCollected)} ${getTimezoneAbbr()}` : '—'}
             </span>
+            {collectedAge && <span className={`text-xs ${collectedTone}`}>({collectedAge.ago})</span>}
           </div>
           <button
             onClick={handleRefresh}

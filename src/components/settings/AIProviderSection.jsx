@@ -25,19 +25,23 @@ export default function AIProviderSection({
                     {aiEnabled && (
                       <>
                         <div>
-                          <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-2">
+                          <label htmlFor="ai-provider" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-2">
                             AI Provider
                           </label>
                           <select
+                            id="ai-provider"
                             value={aiProvider}
                             onChange={(e) => setAiProvider(e.target.value)}
                             className={`${SELECT_FIELD} w-full`}
                           >
-                            <option value="none">None</option>
+                            <option value="none">Choose a provider…</option>
                             <option value="openai">OpenAI (GPT-4)</option>
                             <option value="anthropic">Anthropic (Claude)</option>
                             <option value="local">Local LLM (Ollama)</option>
                           </select>
+                          {(!aiProvider || aiProvider === 'none') && (
+                            <p className="text-sm text-amber-700 dark:text-amber-400 mt-1.5">AI stays off until you choose a provider.</p>
+                          )}
                         </div>
 
                         {aiProvider === 'openai' && (

@@ -5,7 +5,7 @@ import { AlertTriangle, ChevronDown, Tag, X } from '../Icons.jsx';
 import { failedDiskCount } from '../../utils/diskHealth.js';
 import { recBadgeTooltip } from './recsHelpers.js';
 import { HEADROOM_HINT, DEFAULT_CPU_THRESHOLD, DEFAULT_MEM_THRESHOLD, DEFAULT_IOWAIT_THRESHOLD } from '../../utils/constants.js';
-import { penaltyList, penaltyTooltip, toNodeSet, ioPressureFact } from '../../utils/nodeCondition.js';
+import { penaltyList, penaltyTooltip, toNodeSet, ioPressureFact, overThresholds } from '../../utils/nodeCondition.js';
 import { nodeRoles } from '../../utils/nodeRoles.js';
 import { NodeRoleMarker, NodeRoleLegend } from './NodeRoleMarker.jsx';
 import MoreInfo from '../MoreInfo.jsx';
@@ -617,11 +617,7 @@ export default function NodeSummaryTable({
       const penalties = penaltyList(nodeScore);
       const penaltyTip = penaltyTooltip(nodeScore);
       const iowaitExempt = !!node.iowait_exempt;
-      const over = [
-        cpuPct >= thresholds.cpu && { label: 'CPU', value: cpuPct, threshold: thresholds.cpu },
-        memPct >= thresholds.mem && { label: 'Memory', value: memPct, threshold: thresholds.mem },
-        !iowaitExempt && iowaitPct >= thresholds.iowait && { label: 'IOWait', value: iowaitPct, threshold: thresholds.iowait },
-      ].filter(Boolean);
+      const over = overThresholds(node, thresholds);
 
       const guestVmids = node.guests || [];
       let vms = 0, cts = 0;

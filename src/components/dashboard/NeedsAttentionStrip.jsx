@@ -7,7 +7,7 @@ import { API_BASE } from '../../utils/constants.js';
 import { X, RefreshCw } from '../Icons.jsx';
 
 const { useState, useEffect } = React;
-import { tightestNode, toNodeSet } from '../../utils/nodeCondition.js';
+import { tightestNode, toNodeSet, overThresholds } from '../../utils/nodeCondition.js';
 
 // Below this headroom a node is called out even if nothing else is wrong.
 const LOW_HEADROOM = 30;
@@ -25,7 +25,7 @@ function ago(date) {
  *
  * @returns {Array<{ id, label, detail, href, tone: 'warn'|'error' }>}
  */
-export function attentionItems({ data, config, automationStatus, maintenanceNodes, nodeScores }) {
+export function attentionItems({ data, config, automationStatus, maintenanceNodes, nodeScores, thresholds }) {
   const items = [];
 
   // Collector data older than twice the collection interval.
@@ -72,8 +72,31 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
     });
   }
 
-  // Online, non-maintenance nodes with little headroom (same values as the Nodes table).
   const nodes = data?.nodes || {};
+
+  // Online, non-maintenance nodes over a trigger threshold now: the Nodes
+  // table's "CPU high" condition. Part of the load may be guests that cannot
+  // move, so the item says so rather than implying a move is coming.
+  if (thresholds) {
+    const over = Object.values(nodes)
+      .filter(n => n.status === 'online' && !maint.includes(n.name))
+      .map(n => ({ n, over: overThresholds(n, thresholds) }))
+      .filter(x => x.over.length > 0);
+    over.forEach(({ n, over: o }) => {
+      const first = o[0];
+      const stuck = Math.round(Math.min(n.anchored_cpu || 0, n.cpu_percent || 0));
+      items.push({
+        id: `over-${n.name}`,
+        label: `${n.name} ${first.label} over its limit (${Math.round(first.value)}%, limit ${first.threshold}%)`,
+        detail: o.map(x => `${x.label} ${Math.round(x.value)}%, limit ${x.threshold}%`).join('; ')
+          + (first.label === 'CPU' && stuck >= 25 ? `. ${stuck}% of its CPU is guests that can't move, so moving others may not bring it under.` : '.'),
+        href: `#/dashboard/nodes/node/${encodeURIComponent(n.name)}`,
+        tone: 'warn',
+      });
+    });
+  }
+
+  // Online, non-maintenance nodes with little headroom (same values as the Nodes table).
   const low = Object.entries(nodeScores || {})
     .filter(([name, s]) => typeof s?.suitability_rating === 'number'
       && s.suitability_rating < LOW_HEADROOM

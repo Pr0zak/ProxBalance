@@ -16,17 +16,17 @@ const formatDate = (iso) => {
 const SystemModals = ({
   showUpdateModal, setShowUpdateModal, updating, updateLog, setUpdateLog, updateResult, setUpdateResult, updateError, handleUpdate,
   checkForUpdates, checkingUpdates, setUpdateChannel, savingChannel,
-  systemInfo
+  systemInfo, systemInfoError, fetchSystemInfo,
 }) => {
   return (
     <>
     {showUpdateModal && (
-      <div className={MODAL_OVERLAY} onClick={() => { if (!updating) { setShowUpdateModal(false); setUpdateLog([]); setUpdateResult(null); } }}>
+      <div className={MODAL_OVERLAY} onClick={() => { if (!updating && updateResult !== 'success') { setShowUpdateModal(false); setUpdateLog([]); setUpdateResult(null); } }}>
         <div role="dialog" aria-modal="true" aria-label="ProxBalance updates" className={MODAL_CONTAINER.replace('max-w-md', 'max-w-2xl')} onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
               <div className={`p-2.5 bg-gradient-to-br from-blue-600 to-cyan-600 rounded-lg shadow-md ${updating ? 'animate-pulse' : ''}`}>
-                <RefreshCw size={24} className={updating ? "text-pb-text dark:text-white animate-spin" : "text-pb-text dark:text-white"} />
+                <RefreshCw size={24} className={updating ? "text-white animate-spin" : "text-white"} />
               </div>
               <div>
                 <h2 className="text-xl sm:text-2xl font-bold text-pb-text dark:text-white">Update ProxBalance</h2>
@@ -43,6 +43,17 @@ const SystemModals = ({
               </button>
             )}
           </div>
+
+          {!systemInfo && !updating && updateResult === null && (
+            systemInfoError ? (
+              <div role="alert" className="flex items-center gap-3 flex-wrap text-sm text-red-600 dark:text-red-400">
+                <span>Couldn't read the installed version: {systemInfoError}.</span>
+                {fetchSystemInfo && <button type="button" onClick={fetchSystemInfo} className={BTN_SECONDARY}><RefreshCw size={14} /> Retry</button>}
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 text-sm text-pb-text2 dark:text-gray-400"><RefreshCw size={14} className="animate-spin" /> Reading the installed version…</div>
+            )
+          )}
 
           {systemInfo && !updating && updateResult === null && (() => {
             const channel = systemInfo.update_channel || 'stable';

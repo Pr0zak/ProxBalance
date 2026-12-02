@@ -110,6 +110,12 @@ const ProxmoxBalanceManager = () => {
 
   // Auto-fetch on initial data load
   useEffect(() => { cluster.fetchAnalysis(); }, []);
+
+  // Once data is on screen a failed refresh would otherwise only turn the
+  // badge red; say what failed and that the page shows the last data.
+  useEffect(() => {
+    if (cluster.error && cluster.data) notifyError(`${cluster.error}. Showing the last data collected.`);
+  }, [cluster.error]);
   // Reload at least as often as the collector writes new data; otherwise the
   // page's copy ages past the "data is stale" threshold (2x the collection
   // interval) between reloads and flags a healthy collector.
@@ -308,7 +314,7 @@ const ProxmoxBalanceManager = () => {
       viewMode={ui.viewMode} onViewMode={chooseView}
       darkMode={darkMode}
       toggleDarkMode={toggleDarkMode}
-      connected={!!cluster.data && !cluster.error}
+      connected={!cluster.error}
       collectedAt={cluster.backendCollected}
       collectionIntervalMin={configHook.config?.collection_interval_minutes}
       onRefresh={handleRefresh}
@@ -332,7 +338,7 @@ const ProxmoxBalanceManager = () => {
       checkForUpdates={updates.checkForUpdates} checkingUpdates={updates.checkingUpdates}
       setUpdateChannel={updates.setUpdateChannel} savingChannel={updates.savingChannel}
       systemInfo={updates.systemInfo}
-
+      systemInfoError={updates.systemInfoError} fetchSystemInfo={updates.fetchSystemInfo}
     />
   );
 
@@ -397,6 +403,7 @@ const ProxmoxBalanceManager = () => {
       collectionSettingsSaved={configHook.collectionSettingsSaved} setCollectionSettingsSaved={configHook.setCollectionSettingsSaved}
       setError={notifyError}
       automationConfig={automation.automationConfig}
+      automationConfigError={automation.automationConfigError} fetchAutomationConfig={automation.fetchAutomationConfig}
       saveAutomationConfig={automation.saveAutomationConfig}
       proxmoxTokenId={auth.proxmoxTokenId} setProxmoxTokenId={auth.setProxmoxTokenId}
       proxmoxTokenSecret={auth.proxmoxTokenSecret} setProxmoxTokenSecret={auth.setProxmoxTokenSecret}

@@ -4,6 +4,8 @@ export function useUpdates(API_BASE, deps = {}) {
   const { setError } = deps;
 
   const [systemInfo, setSystemInfo] = useState(null);
+  // Why version info could not be read; the Updates dialog says so with Retry.
+  const [systemInfoError, setSystemInfoError] = useState(null);
   const [updating, setUpdating] = useState(false);
   const [updateLog, setUpdateLog] = useState([]);
   const [updateResult, setUpdateResult] = useState(null);
@@ -16,9 +18,13 @@ export function useUpdates(API_BASE, deps = {}) {
       const result = await response.json();
       if (result.success) {
         setSystemInfo(result);
+        setSystemInfoError(null);
+      } else {
+        setSystemInfoError(result.error || 'the server sent no version information');
       }
     } catch (err) {
       console.error('Failed to fetch system info:', err);
+      setSystemInfoError(err.message || 'request failed');
     }
   };
 
@@ -117,7 +123,7 @@ export function useUpdates(API_BASE, deps = {}) {
   };
 
   return {
-    systemInfo,
+    systemInfo, systemInfoError,
     updating, updateLog, setUpdateLog,
     updateResult, setUpdateResult, updateError,
     showUpdateModal, setShowUpdateModal,

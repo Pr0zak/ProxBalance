@@ -335,8 +335,11 @@ export default function GuestDetailPanel({
         `${best.node} would have ${Math.round(best.suitability_rating)} headroom with it${hostRating != null ? `; ${hostNode} has ${Math.round(hostRating)} now` : ''}.`,
       ),
     };
+  } else if (optsFailed) {
+    // The request failed: say that, not a verdict about the guest.
+    verdict = { tone: 'red', icon: AlertTriangle, title: "Couldn't check the other nodes", short: 'Scoring the other nodes failed. Retry, or migrate by hand.' };
   } else {
-    verdict = { tone: 'gray', icon: Info, title: 'Can move, but not now', short: optsFailed ? "Couldn't score the other nodes" : 'No other node can take it right now' };
+    verdict = { tone: 'gray', icon: Info, title: 'Can move, but not now', short: 'No other node can take it right now' };
   }
   const tone = TONE[verdict.tone];
   const VerdictIcon = verdict.icon;

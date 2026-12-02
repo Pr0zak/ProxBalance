@@ -232,7 +232,8 @@ export function nodeRows(nodes, { cpuLimit, memLimit, maintenanceNodes } = {}) {
 }
 
 /** The one-line verdict: { tone: ok|warn|bad, text, sub }. */
-export function clusterLine({ nodes, guests, attentionCount = 0, badCount = 0, automationOn = null }) {
+/** `asOf` ("14h ago"), when the data is older than it should be, leads the line so its claims are dated. */
+export function clusterLine({ nodes, guests, attentionCount = 0, badCount = 0, automationOn = null, asOf = null }) {
   const all = Object.values(nodes || {});
   const up = all.filter(n => n.status === 'online').length;
   const down = all.length - up;
@@ -243,12 +244,13 @@ export function clusterLine({ nodes, guests, attentionCount = 0, badCount = 0, a
   else parts.push(all.length === 1 ? 'The node is up' : `All ${all.length} nodes up`);
   if (attentionCount > 0) parts.push(`${attentionCount} ${attentionCount === 1 ? 'thing needs' : 'things need'} a look`);
   else if (down === 0) parts.push('nothing needs you');
-  const tone = down > 0 || badCount > 0 ? 'bad' : attentionCount > 0 ? 'warn' : 'ok';
+  const tone = down > 0 || badCount > 0 ? 'bad' : attentionCount > 0 || asOf ? 'warn' : 'ok';
   const sub = [
     gl.length ? `${gl.length} guests, ${running} running` : null,
     automationOn == null ? null : `automation ${automationOn ? 'on' : 'off'}`,
   ].filter(Boolean).join(' · ');
-  return { tone, text: parts.join(' · '), sub };
+  const text = parts.join(' · ');
+  return { tone, text: asOf ? `As of ${asOf}: ${text.charAt(0).toLowerCase()}${text.slice(1)}` : text, sub };
 }
 
 /**
