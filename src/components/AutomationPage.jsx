@@ -179,6 +179,7 @@ export default function AutomationPage(props) {
           automationStatus={automationStatus}
           saveAutomationConfig={saveAutomationConfig}
           fetchAutomationStatus={fetchAutomationStatus}
+          unsavedCount={registry.total}
         />
 
         {/* Sub-tabs (wrap on phones so every tab stays visible) */}

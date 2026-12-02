@@ -164,8 +164,13 @@ export function useClusterData(API_BASE, deps = {}) {
     }
   };
 
+  // A failed headroom calculation is shown (Needs attention, Capacity tile)
+  // instead of leaving every Headroom as "—" with no reason.
+  const [nodeScoresError, setNodeScoresError] = useState(null);
+  const lastScoreArgs = useRef(null);
   const fetchNodeScores = async (thresholds = {}, maintenanceNodes = new Set()) => {
     if (!data) return;
+    lastScoreArgs.current = [thresholds, maintenanceNodes];
     try {
       const response = await fetch(`${API_BASE}/node-scores`, {
         method: 'POST',
@@ -177,14 +182,19 @@ export function useClusterData(API_BASE, deps = {}) {
           maintenance_nodes: Array.from(maintenanceNodes)
         })
       });
-      const result = await response.json();
-      if (result.success) {
+      const result = await response.json().catch(() => ({}));
+      if (response.ok && result.success) {
         setNodeScores(result.scores);
+        setNodeScoresError(null);
+      } else {
+        setNodeScoresError(result.error || result.message || `the server answered ${response.status}`);
       }
     } catch (err) {
       console.error('Error fetching node scores:', err);
+      setNodeScoresError(err.message || 'request failed');
     }
   };
+  const retryNodeScores = () => lastScoreArgs.current && fetchNodeScores(...lastScoreArgs.current);
 
   const fetchGuestProfiles = async () => {
     try {
@@ -293,7 +303,7 @@ export function useClusterData(API_BASE, deps = {}) {
     nextUpdate, setNextUpdate,
     backendCollected,
     clusterHealth,
-    nodeScores,
+    nodeScores, nodeScoresError, retryNodeScores,
     chartPeriod, setChartPeriod,
     charts, setCharts,
     chartJsLoaded,

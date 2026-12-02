@@ -45,7 +45,7 @@ function PhoneFigure({ label, fig }) {
  * status line so the node table is on the first screen.
  */
 export default function KpiRow({
-  data, nodeScores, automationStatus, automationConfig, recommendations, recommendationData,
+  data, nodeScores, nodeScoresError, automationStatus, automationConfig, recommendations, recommendationData,
   onNavigate, onOpenAutomation,
   // Optional: maintenance nodes are left out of "busiest"
   maintenanceNodes,
@@ -72,10 +72,13 @@ export default function KpiRow({
   let healthVal = null;
   if (busiest) {
     healthVal = Math.round(busiest.rating);
-  } else if (typeof recommendationData?.summary?.cluster_health === 'number') {
+  } else if (!nodeScoresError && typeof recommendationData?.summary?.cluster_health === 'number') {
+    // Before the first headroom answer only; after a failure the average would
+    // pass for the busiest node's headroom, so the tile says it has no value.
     healthVal = Math.round(recommendationData.summary.cluster_health);
   }
-  const capacity = { level: headroomLevel(healthVal), value: healthVal, sub: busiest ? `busiest: ${busiest.name}` : null };
+  const capacity = { level: headroomLevel(healthVal), value: healthVal,
+    sub: busiest ? `busiest: ${busiest.name}` : (nodeScoresError ? 'headroom unavailable' : null) };
   const recCount = Array.isArray(recommendations) ? recommendations.length : null;
   const balance = balanceSummary(data.cluster_balance, recCount);
   const healthTitle = [

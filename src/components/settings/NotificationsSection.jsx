@@ -6,6 +6,7 @@ import NumberField from '../NumberField.jsx';
 import { API_BASE } from '../../utils/constants.js';
 import { INPUT_FIELD, SELECT_FIELD, ICON, BTN_PRIMARY, BTN_SECONDARY, INNER_CARD, statusBadge, TAP_TARGET } from '../../utils/designTokens.js';
 import TextField from '../TextField.jsx';
+import SecretField from '../SecretField.jsx';
 import ActiveAlerts from './ActiveAlerts.jsx';
 const { useState, useEffect } = React;
 
@@ -329,8 +330,8 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
                                 <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">API Token</label>
-                                <TextField type="password" placeholder="Application API token"
-                                  value={automationConfig.notifications?.providers?.pushover?.api_token || ''}
+                                <SecretField type="password" label="Pushover API token" placeholder="Application API token"
+                                  value={automationConfig.notifications?.providers?.pushover?.api_token}
                                   onCommit={(v) => {
                                     const providers = { ...(automationConfig.notifications?.providers || {}) };
                                     providers.pushover = { ...(providers.pushover || {}), api_token: v };
@@ -340,8 +341,8 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                               </div>
                               <div>
                                 <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">User Key</label>
-                                <TextField type="password" placeholder="Your user/group key"
-                                  value={automationConfig.notifications?.providers?.pushover?.user_key || ''}
+                                <SecretField type="password" label="Pushover user key" placeholder="Your user/group key"
+                                  value={automationConfig.notifications?.providers?.pushover?.user_key}
                                   onCommit={(v) => {
                                     const providers = { ...(automationConfig.notifications?.providers || {}) };
                                     providers.pushover = { ...(providers.pushover || {}), user_key: v };
@@ -463,8 +464,8 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                               </div>
                               <div>
                                 <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">Password</label>
-                                <TextField type="password" placeholder="App password"
-                                  value={automationConfig.notifications?.providers?.email?.smtp_password || ''}
+                                <SecretField type="password" label="SMTP password" placeholder="App password"
+                                  value={automationConfig.notifications?.providers?.email?.smtp_password}
                                   onCommit={(v) => {
                                     const providers = { ...(automationConfig.notifications?.providers || {}) };
                                     providers.email = { ...(providers.email || {}), smtp_password: v };
@@ -533,8 +534,8 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
                                 <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">Bot Token</label>
-                                <TextField type="password" placeholder="123456:ABC-DEF..."
-                                  value={automationConfig.notifications?.providers?.telegram?.bot_token || ''}
+                                <SecretField type="password" label="Telegram bot token" placeholder="123456:ABC-DEF..."
+                                  value={automationConfig.notifications?.providers?.telegram?.bot_token}
                                   onCommit={(v) => {
                                     const providers = { ...(automationConfig.notifications?.providers || {}) };
                                     providers.telegram = { ...(providers.telegram || {}), bot_token: v };
@@ -580,8 +581,8 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                           <div id="settings-notif-discord" hidden={!openChannels.discord} className="p-3 pt-0 space-y-3">
                             <div>
                               <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">Webhook URL</label>
-                              <TextField type="url" placeholder="https://discord.com/api/webhooks/..."
-                                value={automationConfig.notifications?.providers?.discord?.webhook_url || ''}
+                              <SecretField type="url" label="Discord webhook URL" placeholder="https://discord.com/api/webhooks/..."
+                                value={automationConfig.notifications?.providers?.discord?.webhook_url}
                                 onCommit={(v) => {
                                   const providers = { ...(automationConfig.notifications?.providers || {}) };
                                   providers.discord = { ...(providers.discord || {}), webhook_url: v };
@@ -615,8 +616,8 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                           <div id="settings-notif-slack" hidden={!openChannels.slack} className="p-3 pt-0 space-y-3">
                             <div>
                               <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">Webhook URL</label>
-                              <TextField type="url" placeholder="https://hooks.slack.com/services/T.../B.../..."
-                                value={automationConfig.notifications?.providers?.slack?.webhook_url || ''}
+                              <SecretField type="url" label="Slack webhook URL" placeholder="https://hooks.slack.com/services/T.../B.../..."
+                                value={automationConfig.notifications?.providers?.slack?.webhook_url}
                                 onCommit={(v) => {
                                   const providers = { ...(automationConfig.notifications?.providers || {}) };
                                   providers.slack = { ...(providers.slack || {}), webhook_url: v };
@@ -650,8 +651,8 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                           <div id="settings-notif-webhook" hidden={!openChannels.webhook} className="p-3 pt-0 space-y-3">
                             <div>
                               <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">Webhook URL</label>
-                              <TextField type="url" placeholder="https://your-server.com/webhook"
-                                value={automationConfig.notifications?.providers?.webhook?.url || ''}
+                              <SecretField type="url" label="Webhook URL" placeholder="https://your-server.com/webhook"
+                                value={automationConfig.notifications?.providers?.webhook?.url}
                                 onCommit={(v) => {
                                   const providers = { ...(automationConfig.notifications?.providers || {}) };
                                   providers.webhook = { ...(providers.webhook || {}), url: v };

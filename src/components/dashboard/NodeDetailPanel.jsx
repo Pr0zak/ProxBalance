@@ -201,6 +201,8 @@ export default function NodeDetailPanel({
   // Automation only evacuates running guests; stopped ones stay until planned by hand.
   const running = nodeGuests.filter(g => g.status === 'running');
   const stopped = nodeGuests.filter(g => g.status !== 'running');
+  // Guests kept in place on purpose; maintenance moves them anyway, so the confirm names them.
+  const ignoredHere = nodeGuests.filter(g => g.tags?.has_ignore);
   const runningCount = running.length;
   const stoppedCount = stopped.length;
   const plural = (n, word) => `${n} ${word}${n !== 1 ? 's' : ''}`;
@@ -354,7 +356,7 @@ export default function NodeDetailPanel({
       <p id="maint-confirm-title" className="text-sm font-semibold text-pb-text dark:text-white flex items-center gap-1.5">
         <AlertTriangle size={16} className="text-amber-500 shrink-0" /> Put {node.name} in maintenance?
       </p>
-      <ul className="mt-1.5 mb-3 space-y-1 text-xs text-pb-text2 dark:text-gray-300 list-disc pl-5 max-h-40 overflow-y-auto">
+      <ul className="mt-1.5 mb-3 space-y-1 text-xs text-pb-text2 dark:text-gray-300 list-disc pl-5 max-h-[45vh] overflow-y-auto">
         <li>No guests will be placed here: recommendations, automation and evacuation plans skip it as a target.</li>
         {guestCount === 0 ? (
           <li>The node has no guests, so nothing needs to move.</li>
@@ -366,6 +368,7 @@ export default function NodeDetailPanel({
             {maxPerRun ? `, up to ${maxPerRun} per run` : ''}{hasWindows ? ', inside its migration windows' : ''},
             skipping the usual observation, cooldown and ignore-tag checks, and keeps going every run until none are left.
             {runningCount > 0 ? ' Running containers restart when they move.' : ''}
+            {ignoredHere.length > 0 ? ` That includes ${ignoredHere.length === 1 ? 'one guest' : `${ignoredHere.length} guests`} tagged ignore: ${ignoredHere.map(g => g.name || g.vmid).join(', ')}.` : ''}
           </li>
         ) : auto.enabled ? (
           <li>Automation is in dry-run, so nothing moves on its own; its runs only log the evacuation moves they would make.</li>

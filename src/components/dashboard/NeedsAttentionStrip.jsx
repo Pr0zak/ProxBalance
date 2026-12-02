@@ -25,7 +25,7 @@ function ago(date) {
  *
  * @returns {Array<{ id, label, detail, href, tone: 'warn'|'error' }>}
  */
-export function attentionItems({ data, config, automationStatus, maintenanceNodes, nodeScores, thresholds }) {
+export function attentionItems({ data, config, automationStatus, maintenanceNodes, nodeScores, nodeScoresError, thresholds }) {
   const items = [];
 
   // Collector data older than twice the collection interval.
@@ -93,6 +93,18 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
         href: `#/dashboard/nodes/node/${encodeURIComponent(n.name)}`,
         tone: 'warn',
       });
+    });
+  }
+
+  // Headroom couldn't be worked out: every Headroom reads "—" and Capacity has no value.
+  if (nodeScoresError) {
+    items.push({
+      id: 'scores-failed',
+      label: 'Headroom unavailable · Retry',
+      detail: `Couldn't work out each node's headroom (${nodeScoresError}). Click to try again.`,
+      href: '#/dashboard/nodes',
+      retryScores: true,
+      tone: 'error',
     });
   }
 
@@ -212,7 +224,7 @@ export default function NeedsAttentionStrip(props) {
           {i > 0 && <span className="text-pb-text2 dark:text-pb-text3-dark shrink-0" aria-hidden="true">·</span>}
           <a
             href={item.href}
-            onClick={(e) => { e.preventDefault(); if (item.run) setOpenRun(item.run); else if (item.collector) setShowCollector(true); else go(item.href); }}
+            onClick={(e) => { e.preventDefault(); if (item.run) setOpenRun(item.run); else if (item.collector) setShowCollector(true); else if (item.retryScores) props.onRetryScores?.(); else go(item.href); }}
             title={item.detail}
             className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded shrink-0 transition-colors ${TONE[item.tone]}`}
           >

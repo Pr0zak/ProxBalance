@@ -135,18 +135,22 @@ function OutcomeRow({ o }) {
 export default function MigrationOutcomes({ active, limit = 5, onOpenInsights }) {
   const [outcomes, setOutcomes] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const isMobile = useIsMobile(640);
   const [rowsOpen, setRowsOpen] = useState(null); // null = default: open on desktop, closed on phones
   const showRows = rowsOpen ?? !isMobile;
 
+  const load = async () => {
+    setLoading(true);
+    const res = await fetchMigrationOutcomes(null, 50);
+    // A failed load is said as such, not shown as "no measured moves".
+    setFailed(!res?.success);
+    setOutcomes(res?.success ? (res.outcomes || []) : []);
+    setLoading(false);
+  };
   useEffect(() => {
     if (!active || outcomes || loading) return;
-    setLoading(true);
-    (async () => {
-      const res = await fetchMigrationOutcomes(null, 50);
-      setOutcomes(res.success ? (res.outcomes || []) : []);
-      setLoading(false);
-    })();
+    load();
   }, [active]);
 
   if (loading || !outcomes) {
@@ -154,6 +158,15 @@ export default function MigrationOutcomes({ active, limit = 5, onOpenInsights })
       <div className="text-xs text-pb-text2 dark:text-gray-400 py-2 flex items-center gap-2">
         <RefreshCw size={12} className="animate-spin" /> Loading outcomes…
       </div>
+    );
+  }
+
+  if (failed) {
+    return (
+      <p className="text-xs text-red-600 dark:text-red-400 py-2 flex items-center gap-2">
+        Couldn't load migration outcomes.
+        <button type="button" onClick={load} className="underline hover:no-underline">Retry</button>
+      </p>
     );
   }
 

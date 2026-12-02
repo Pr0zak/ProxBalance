@@ -72,7 +72,7 @@ export default function DashboardPage({
   clusterMapViewMode, setClusterMapViewMode, showPoweredOffGuests, setShowPoweredOffGuests,
   selectedNode, setSelectedNode, selectedGuestDetails, setSelectedGuestDetails,
   // Node status
-  nodeGridColumns, setNodeGridColumns, chartPeriod, setChartPeriod, nodeScores,
+  nodeGridColumns, setNodeGridColumns, chartPeriod, setChartPeriod, nodeScores, nodeScoresError, retryNodeScores,
   // Guest profiles & score history
   guestProfiles, scoreHistory, fetchScoreHistory,
   // Maintenance & evacuation
@@ -214,6 +214,8 @@ export default function DashboardPage({
           automationStatus={automationStatus}
           maintenanceNodes={maintenanceNodes}
           nodeScores={nodeScores}
+          nodeScoresError={nodeScoresError}
+          onRetryScores={retryNodeScores}
           thresholds={thresholds}
           onCollect={handleRefresh}
         />
@@ -222,6 +224,7 @@ export default function DashboardPage({
         <KpiRow
           data={data}
           nodeScores={nodeScores}
+          nodeScoresError={nodeScoresError}
           automationStatus={automationStatus}
           recommendations={recommendations}
           recommendationData={recommendationData}

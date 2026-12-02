@@ -80,13 +80,21 @@ function EnforceModal({ onClose, onDone }) {
       <div className={`${MODAL_CONTAINER} sm:max-w-lg`} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Enforce hard rules">
         <div className="flex items-start justify-between gap-3 mb-3">
           <h3 className="text-base font-bold text-pb-text dark:text-white">Enforce hard rules</h3>
-          <button onClick={onClose} aria-label="Close" className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200 p-1">
+          <button onClick={onClose} disabled={running} aria-label="Close" className={`${TAP_TARGET} inline-flex items-center justify-center text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200 p-1 disabled:opacity-40`}>
             <X size={18} />
           </button>
         </div>
 
         {!plan && <div className="flex justify-center py-6"><Loader size={18} className="animate-spin text-pb-text2 dark:text-gray-400" /></div>}
-        {plan?.error && <p className="text-sm text-red-700 dark:text-red-400">{plan.message || plan.error}</p>}
+        {plan?.error && (
+          <div className="space-y-3">
+            <p className="text-sm text-red-700 dark:text-red-400">Couldn't build the plan: {plan.message || plan.error}</p>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={onClose} className={`${TAP_TARGET} ${BTN_SECONDARY}`}>Close</button>
+              <button type="button" onClick={() => { setPlan(null); fetchEnforcePlan().then(setPlan); }} className={`${TAP_TARGET} ${BTN_PRIMARY}`}>Retry</button>
+            </div>
+          </div>
+        )}
 
         {plan && !plan.error && (
           <>
@@ -129,7 +137,7 @@ function EnforceModal({ onClose, onDone }) {
               </p>
             )}
             <div className="flex justify-end gap-2 mt-4">
-              <button type="button" onClick={onClose} className={`${TAP_TARGET} ${BTN_SECONDARY}`}>{result ? 'Close' : 'Cancel'}</button>
+              <button type="button" onClick={onClose} disabled={running} className={`${TAP_TARGET} ${BTN_SECONDARY}`}>{result ? 'Close' : 'Cancel'}</button>
               {moves.length > 0 && !result && (
                 <button type="button" onClick={handleRun} disabled={running} className={`${TAP_TARGET} ${BTN_PRIMARY} flex items-center gap-1.5`}>
                   {running && <Loader size={14} className="animate-spin" />}

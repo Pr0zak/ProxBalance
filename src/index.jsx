@@ -647,6 +647,7 @@ const ProxmoxBalanceManager = () => {
     nodeGridColumns={ui.nodeGridColumns} setNodeGridColumns={ui.setNodeGridColumns}
     chartPeriod={cluster.chartPeriod} setChartPeriod={cluster.setChartPeriod}
     nodeScores={cluster.nodeScores}
+    nodeScoresError={cluster.nodeScoresError} retryNodeScores={cluster.retryNodeScores}
     loadChartJs={cluster.loadChartJs} chartJsLoaded={cluster.chartJsLoaded}
     guestProfiles={cluster.guestProfiles}
     scoreHistory={cluster.scoreHistory}

@@ -1,7 +1,7 @@
 import { X, Check, XCircle, AlertTriangle, MoveRight, RefreshCw } from '../Icons.jsx';
 import {
   MODAL_OVERLAY, MODAL_CONTAINER, INNER_CARD, SELECT_FIELD, PROGRESS_BAR_BG,
-  BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, metricColor, metricTextColor, guestTypeBadge
+  BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, TAP_TARGET, metricColor, metricTextColor, guestTypeBadge
 } from '../../utils/designTokens.js';
 import { haPlacementChecks } from './clusterMapHelpers.js';
 import MoreInfo from '../MoreInfo.jsx';
@@ -487,7 +487,7 @@ export default function EvacuationModals({
             <div role="dialog" aria-modal="true" aria-label="Confirm evacuation" className={`${MODAL_CONTAINER.replace('max-w-md', 'max-w-2xl')} !p-0 flex flex-col !overflow-hidden`} onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between p-4 sm:p-6 border-b border-pb-border dark:border-slate-700 shrink-0">
                 <h3 className="text-lg sm:text-xl font-semibold text-pb-text dark:text-white">Confirm evacuation of {planNode}</h3>
-                <button onClick={() => setShowConfirmModal(false)} aria-label="Close" className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200">
+                <button onClick={() => setShowConfirmModal(false)} disabled={startingEvac} aria-label="Close" className={`${TAP_TARGET} inline-flex items-center justify-center text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200 disabled:opacity-40`}>
                   <XCircle size={24} />
                 </button>
               </div>

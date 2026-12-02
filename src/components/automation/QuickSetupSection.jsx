@@ -66,7 +66,15 @@ function nextCheckText(automationStatus, automationConfig, now) {
 
 export default function QuickSetupSection({
   automationConfig, saveAutomationConfig, automationStatus, fetchAutomationStatus,
+  // Edits waiting in the page's "Save changes" bar: these switches save at once,
+  // so they run with the saved rules, not the ones on screen.
+  unsavedCount = 0,
 }) {
+  const unsavedNote = unsavedCount > 0 && (
+    <p className="basis-full text-sm font-semibold text-amber-800 dark:text-amber-200">
+      {unsavedCount} change{unsavedCount === 1 ? '' : 's'} below {unsavedCount === 1 ? "isn't" : "aren't"} saved yet. This switch takes effect now with the saved rules; save first if those changes should apply.
+    </p>
+  );
   const [confirmEnableAutomation, setConfirmEnableAutomation] = useState(false);
   const [confirmDisableDryRun, setConfirmDisableDryRun] = useState(false);
   const [confirmAutomatic, setConfirmAutomatic] = useState(false);
@@ -186,6 +194,7 @@ export default function QuickSetupSection({
         <div className={`${BANNER_WARN} mt-3 flex-wrap text-sm`} role="group" aria-label="Confirm automatic mode">
           <AlertTriangle size={16} className="shrink-0" />
           <span className="flex-1 min-w-[12rem]">Switch to Automatic? Automation is on and dry run is off, so every move that passes the rules will run without asking you first.</span>
+          {unsavedNote}
           <div className="flex gap-2">
             <button type="button" data-confirm-cancel onClick={() => setConfirmAutomatic(false)} className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}>Keep asking me</button>
             <button type="button" onClick={() => { saveAutomationConfig({ mode: 'automatic' }); setConfirmAutomatic(false); }} className={`${TAP_TARGET} ${BTN_DANGER} !px-3 !py-1.5`}>Switch to Automatic</button>
@@ -209,6 +218,7 @@ export default function QuickSetupSection({
               <AlertTriangle size={20} className="text-orange-600 dark:text-orange-400 shrink-0 mt-0.5" />
               <div className="flex-1">
                 <div className="font-semibold text-orange-800 dark:text-orange-200 mb-1">Enable automated migrations?</div>
+                {!dryRun && unsavedNote && <div className="mb-2">{unsavedNote}</div>}
                 <p className="text-sm text-orange-700 dark:text-orange-300 mb-3">
                   {dryRun
                     ? 'Dry run is on, so checks will run and log what they would do; nothing moves until you turn dry run off.'
@@ -250,6 +260,7 @@ export default function QuickSetupSection({
                 <p className="text-sm font-semibold text-red-700 dark:text-red-300 mb-3">
                   Migrations become real: guests will actually move, by your rules.
                 </p>
+                {unsavedNote && <div className="mb-3">{unsavedNote}</div>}
                 <div className="flex flex-wrap gap-2 [&>button]:whitespace-nowrap">
                   <button data-confirm-cancel
                     onClick={() => setConfirmDisableDryRun(false)}

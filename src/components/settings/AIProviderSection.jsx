@@ -2,6 +2,7 @@ import { RefreshCw } from '../Icons.jsx';
 import { API_BASE } from '../../utils/constants.js';
 import { INPUT_FIELD, SELECT_FIELD, INNER_CARD } from '../../utils/designTokens.js';
 import { ToggleRow } from '../Toggle.jsx';
+import SecretField from '../SecretField.jsx';
 
 export default function AIProviderSection({
   aiEnabled, setAiEnabled, aiProvider, setAiProvider,
@@ -51,13 +52,8 @@ export default function AIProviderSection({
                               <label className="block text-sm text-pb-text dark:text-gray-300 mb-1">
                                 API Key
                               </label>
-                              <input
-                                type="password"
-                                value={openaiKey}
-                                onChange={(e) => setOpenaiKey(e.target.value)}
-                                placeholder="sk-..."
-                                className={INPUT_FIELD}
-                              />
+                              <SecretField label="OpenAI API key" placeholder="sk-..."
+                                value={openaiKey} onChange={setOpenaiKey} />
                             </div>
                             <div>
                               <label className="block text-sm text-pb-text dark:text-gray-300 mb-1">
@@ -84,13 +80,8 @@ export default function AIProviderSection({
                               <label className="block text-sm text-pb-text dark:text-gray-300 mb-1">
                                 API Key
                               </label>
-                              <input
-                                type="password"
-                                value={anthropicKey}
-                                onChange={(e) => setAnthropicKey(e.target.value)}
-                                placeholder="sk-ant-..."
-                                className={INPUT_FIELD}
-                              />
+                              <SecretField label="Anthropic API key" placeholder="sk-ant-..."
+                                value={anthropicKey} onChange={setAnthropicKey} />
                             </div>
                             <div>
                               <label className="block text-sm text-pb-text dark:text-gray-300 mb-1">

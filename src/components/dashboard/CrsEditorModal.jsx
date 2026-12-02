@@ -1,5 +1,5 @@
 import { X, Save, AlertTriangle, Info } from '../Icons.jsx';
-import { MODAL_OVERLAY, MODAL_CONTAINER, BTN_PRIMARY, BTN_SECONDARY } from '../../utils/designTokens.js';
+import { MODAL_OVERLAY, MODAL_CONTAINER, BTN_PRIMARY, BTN_SECONDARY, TAP_TARGET } from '../../utils/designTokens.js';
 
 const { useState } = React;
 
@@ -89,7 +89,7 @@ export default function CrsEditorModal({ pveCrs, automationEnabled, onClose, onS
       <div role="dialog" aria-modal="true" aria-label="Edit PVE Cluster Resource Scheduler" className={MODAL_CONTAINER.replace('max-w-md', 'max-w-lg')} onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between p-4 sm:p-6 border-b border-pb-border dark:border-slate-700">
           <h3 className="text-lg font-bold text-pb-text dark:text-white">Edit PVE Cluster Resource Scheduler</h3>
-          <button onClick={onClose} aria-label="Close" className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200">
+          <button onClick={onClose} disabled={saving} aria-label="Close" className={`${TAP_TARGET} inline-flex items-center justify-center text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200 disabled:opacity-40`}>
             <X size={22} />
           </button>
         </div>

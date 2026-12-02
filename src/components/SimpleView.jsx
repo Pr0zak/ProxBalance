@@ -1,4 +1,5 @@
 import { X, ChevronRight, Settings, CheckCircle, AlertTriangle } from './Icons.jsx';
+import { useAppStatus } from './AppStatus.jsx';
 import { describeDataAge } from '../utils/dataAge.js';
 import { DOT, TEXT, listNames, Dot, Card, Empty, SlotContext, useSlot } from './simple/parts.jsx';
 import { KpisWidget, NodeChartWidget, AutoBannerWidget } from './simple/dashboardWidgets.jsx';
@@ -379,8 +380,26 @@ function ForecastWidget({ ctx: pageCtx }) {
   return <Card title="Coming up" href="#/insights">{body}</Card>;
 }
 
+/** The automation status couldn't load: say so with Retry instead of a verdict. */
+function StatusFailed({ title }) {
+  const { automationStatusError, retryAutomationStatus } = useAppStatus();
+  return (
+    <Card title={title} href="#/automation">
+      <div className="flex items-center gap-2.5">
+        <Dot tone="bad" />
+        <span className={`text-sm ${TEXT.bad}`}>Couldn't load the automation status{automationStatusError ? ` (${automationStatusError})` : ''}.</span>
+      </div>
+      {retryAutomationStatus && (
+        <div><button type="button" onClick={retryAutomationStatus} className={`${BTN_SECONDARY} ${TAP_TARGET} text-xs`}>Retry</button></div>
+      )}
+    </Card>
+  );
+}
+
 function AutomationWidget({ ctx }) {
+  const { automationStatusError } = useAppStatus();
   const st = ctx.automationStatus;
+  if (automationStatusError && !st) return <StatusFailed title="Automation" />;
   const s = getStatus(st);
   const last = st?.state?.last_run;
   const lastLabel = last && typeof last === 'object' ? runStatusLabel(last) : null;
@@ -415,6 +434,7 @@ function AutomationWidget({ ctx }) {
 }
 
 function ApprovalsWidget({ ctx }) {
+  const { automationStatusError } = useAppStatus();
   const st = ctx.automationStatus;
   const items = pendingApprovals(st?.approval_queue).map(e => approvalRow(e));
   const [busy, setBusy] = useState({});
@@ -429,6 +449,7 @@ function ApprovalsWidget({ ctx }) {
     setMsg(r?.error ? { bad: true, text: r.message } : (r?.message ? { text: r.message } : null));
     ctx.fetchAutomationStatus?.();
   };
+  if (automationStatusError && !st) return <StatusFailed title="Waiting for approval" />;
   return (
     <Card title="Waiting for approval" href="#/automation">
       {st?.mode !== 'semi' && items.length === 0 ? <Empty>Automation isn't asking for approval (it's not in semi-automatic mode).</Empty>
