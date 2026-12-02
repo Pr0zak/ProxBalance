@@ -279,7 +279,7 @@ export default function GuestDetailPanel({
     ? `Counted as unmovable load: ${anchored.cpu_share.toFixed(0)}% of ${hostNode}'s CPU, so ${hostNode} isn't drained because of it.`
     : null;
   const join = (...parts) => parts.filter(Boolean).join('\n');
-  // "Won't move now: orion is under the trigger (memory 30%, …)" → the part before the numbers.
+  // "Won't move now: orion isn't busy enough to move guests off it (memory 30%, …)" → the part before the numbers.
   const shortHint = (h) => (h ? h.replace(/\s*\(.*\)\s*$/, '') : null);
   const hintNumbers = (h) => {
     const m = h && /\((.*)\)\s*$/.exec(h);

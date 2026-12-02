@@ -57,7 +57,7 @@ function softHint(skipped) {
         mem && `memory ${mem[1]}%, moves start at ${mem[2]}%`,
         cpu && `CPU ${cpu[1]}%, moves start at ${cpu[2]}%`,
       ].filter(Boolean);
-      return `Won't move now: ${node} is under the trigger${parts.length ? ` (${parts.join('; ')})` : ''}`;
+      return `Won't move now: ${node} isn't busy enough to move guests off it${parts.length ? ` (${parts.join('; ')})` : ''}`;
     }
     case 'source_load_anchored': {
       const m = /but (\d+)% of it is guests that can't move/.exec(d);
