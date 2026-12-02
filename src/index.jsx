@@ -26,7 +26,7 @@ import {
 } from './components/Icons.jsx';
 import RunPlanModal from './components/dashboard/recommendations/insights/RunPlanModal.jsx';
 import { API_BASE, RECOMMENDATIONS_REFRESH_INTERVAL, AUTOMATION_STATUS_REFRESH_INTERVAL } from './utils/constants.js';
-import { GLASS_CARD, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, BTN_ICON, ICON, PAGE_BG } from './utils/designTokens.js';
+import { GLASS_CARD, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, BTN_ICON, ICON, PAGE_BG, TAP_TARGET } from './utils/designTokens.js';
 import MobileTabBar from './components/MobileTabBar.jsx';
 import { Toaster, notifyError } from './components/Toast.jsx';
 import { AppStatusContext } from './components/AppStatus.jsx';
@@ -372,7 +372,7 @@ const ProxmoxBalanceManager = () => {
       setCurrentPage={ui.setCurrentPage}
       routeTab={ui.subPage} onRouteTab={(sub) => ui.setSubPage(sub, 'settings')}
       setNavGuard={ui.setNavGuard}
-      systemInfo={updates.systemInfo}
+      systemInfo={updates.systemInfo} onShowUpdate={() => updates.setShowUpdateModal(true)}
       getAiSettingsPayload={ai.getSettingsPayload} resetAiFromConfig={ai.initFromConfig}
       tempUiInterval={configHook.tempUiInterval} setTempUiInterval={configHook.setTempUiInterval}
       aiEnabled={ai.aiEnabled} setAiEnabled={ai.setAiEnabled}
@@ -408,7 +408,7 @@ const ProxmoxBalanceManager = () => {
       formatLocalTime={formatLocalTime}
       getTimezoneAbbr={getTimezoneAbbr}
     />
-    {isMobile && <MobileTabBar activePage={navActive} onNavigate={navigate} collectedAt={cluster.backendCollected} collectionIntervalMin={configHook.config?.collection_interval_minutes} />}
+    {isMobile && <MobileTabBar activePage={navActive} onNavigate={navigate} connected={!cluster.error} collectedAt={cluster.backendCollected} collectionIntervalMin={configHook.config?.collection_interval_minutes} />}
     </div>);
   }
 
@@ -422,7 +422,7 @@ const ProxmoxBalanceManager = () => {
         routeTab={ui.subPage}
         chartJsLoaded={cluster.chartJsLoaded} loadChartJs={cluster.loadChartJs}
       />
-      {isMobile && <MobileTabBar activePage={navActive} onNavigate={navigate} collectedAt={cluster.backendCollected} collectionIntervalMin={configHook.config?.collection_interval_minutes} />}
+      {isMobile && <MobileTabBar activePage={navActive} onNavigate={navigate} connected={!cluster.error} collectedAt={cluster.backendCollected} collectionIntervalMin={configHook.config?.collection_interval_minutes} />}
     </div>);
   }
 
@@ -492,16 +492,17 @@ const ProxmoxBalanceManager = () => {
       testingAutomation={automation.testingAutomation}
       testResult={automation.testResult}
     />
-    {isMobile && <MobileTabBar activePage={navActive} onNavigate={navigate} collectedAt={cluster.backendCollected} collectionIntervalMin={configHook.config?.collection_interval_minutes} />}
+    {isMobile && <MobileTabBar activePage={navActive} onNavigate={navigate} connected={!cluster.error} collectedAt={cluster.backendCollected} collectionIntervalMin={configHook.config?.collection_interval_minutes} />}
     </div>);
   }
 
   // No data - show loading/error
   if (!cluster.data) {
-    return (
+    // Inside the shell so search, toasts and (on a phone) the tab bar still work:
+    // the usual fix for a connection error is on the Settings page.
+    return withShell(
       <div className={PAGE_BG}>
-        {topNav}
-        <Toaster />
+        {topNav}{systemModals}
 
         <div className="max-w-screen-2xl mx-auto p-4">
           {cluster.error && (
@@ -509,12 +510,17 @@ const ProxmoxBalanceManager = () => {
               <div className="flex items-start gap-3">
                 <AlertCircle size={20} className="text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <h3 className="text-base font-semibold text-red-800 dark:text-red-200">Connection Error</h3>
+                  <h3 className="text-base font-semibold text-red-800 dark:text-red-200">Can't load cluster data</h3>
                   <p className="text-sm text-red-700 dark:text-red-300/80 mt-1">{cluster.error}</p>
-                  <button onClick={handleRefresh} disabled={cluster.loading} className={`${BTN_DANGER} mt-3 flex items-center gap-2`}>
-                    <RefreshCw size={14} className={cluster.loading ? 'animate-spin' : ''} />
-                    {cluster.loading ? 'Retrying...' : 'Retry'}
-                  </button>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button onClick={handleRefresh} disabled={cluster.loading} className={`${BTN_PRIMARY} ${TAP_TARGET}`}>
+                      <RefreshCw size={14} className={cluster.loading ? 'animate-spin' : ''} />
+                      {cluster.loading ? 'Retrying…' : 'Retry'}
+                    </button>
+                    <button onClick={() => ui.setSubPage('connection', 'settings')} className={`${BTN_SECONDARY} ${TAP_TARGET}`}>
+                      Open connection settings
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -537,7 +543,7 @@ const ProxmoxBalanceManager = () => {
               <div className="flex flex-col items-center gap-4">
                 <Info size={36} className="text-blue-600 dark:text-blue-400" />
                 <div>
-                  <p className="text-base font-semibold text-blue-800 dark:text-blue-200">No Data Available</p>
+                  <p className="text-base font-semibold text-blue-800 dark:text-blue-200">No data yet</p>
                   <p className="text-sm text-blue-700 dark:text-blue-300/70 mt-1">No data collected yet. Collect now to read the cluster; it takes 30-60 seconds.</p>
                   <button onClick={handleRefresh} className={`${BTN_PRIMARY} mt-4 flex items-center gap-2 mx-auto`}>
                     <RefreshCw size={14} /> Collect now
@@ -547,6 +553,7 @@ const ProxmoxBalanceManager = () => {
             </div>
           )}
         </div>
+        {isMobile && <MobileTabBar activePage={navActive} onNavigate={navigate} connected={!cluster.error} collectedAt={cluster.backendCollected} collectionIntervalMin={configHook.config?.collection_interval_minutes} />}
       </div>
     );
   }
@@ -569,7 +576,7 @@ const ProxmoxBalanceManager = () => {
         chartJsLoaded={cluster.chartJsLoaded} loadChartJs={cluster.loadChartJs}
         API_BASE={API_BASE}
       />
-      {isMobile && <MobileTabBar activePage={navActive} onNavigate={navigate} collectedAt={cluster.backendCollected} collectionIntervalMin={configHook.config?.collection_interval_minutes} />}
+      {isMobile && <MobileTabBar activePage={navActive} onNavigate={navigate} connected={!cluster.error} collectedAt={cluster.backendCollected} collectionIntervalMin={configHook.config?.collection_interval_minutes} />}
     </div>);
   }
 
@@ -651,7 +658,7 @@ const ProxmoxBalanceManager = () => {
     setGuestMigrationOptions={migrations.setGuestMigrationOptions}
     API_BASE={API_BASE}
   />
-  {isMobile && <MobileTabBar activePage={navActive} onNavigate={navigate} collectedAt={cluster.backendCollected} collectionIntervalMin={configHook.config?.collection_interval_minutes} />}
+  {isMobile && <MobileTabBar activePage={navActive} onNavigate={navigate} connected={!cluster.error} collectedAt={cluster.backendCollected} collectionIntervalMin={configHook.config?.collection_interval_minutes} />}
   </div>);
 };
 

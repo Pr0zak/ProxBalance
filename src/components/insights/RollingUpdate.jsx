@@ -40,7 +40,7 @@ function StepDetails({ step, selfGuest }) {
         {m => (
           <li key={m.vmid} className="flex items-center gap-2">
             <GuestName g={m} />
-            {m.restarts && <span className={`${statusBadge('gray')} !px-1.5 !py-0 shrink-0 !hidden sm:!inline-flex`} title="Containers restart when they migrate">restarts</span>}
+            {m.restarts && <span className={`${statusBadge('gray')} !px-1.5 !py-0 shrink-0`} title="Containers restart when they migrate">restarts</span>}
             {m.ignored && <span className={`${statusBadge('yellow')} !px-1.5 !py-0 shrink-0`} title="Tagged ignore: the maintenance flow skips it, so move it by hand">ignored</span>}
             {m.ha_managed && <span className={`${statusBadge('blue')} !px-1.5 !py-0 shrink-0 !hidden sm:!inline-flex`} title="Proxmox HA moves it when the node enters maintenance">HA</span>}
             <span className="ml-auto shrink-0 tabular-nums text-pb-text2 dark:text-gray-400 whitespace-nowrap">

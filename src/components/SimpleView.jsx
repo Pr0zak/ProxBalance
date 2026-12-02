@@ -71,11 +71,19 @@ function StatusWidget({ ctx }) {
   const needTone = ctx.needs.some(n => n.tone === 'bad') ? 'bad' : ctx.needs.length ? 'warn' : 'ok';
   return (
     <Card title="Cluster">
-      <div className="flex items-center gap-3">
-        <Dot tone={line.tone} className="w-3.5 h-3.5" />
+      <div className="flex items-start gap-3">
+        <Dot tone={line.tone} className="w-3.5 h-3.5 mt-1.5 sm:mt-2" />
         <div className="min-w-0">
           <p className="text-base sm:text-lg font-semibold text-pb-text dark:text-gray-100">{line.text}</p>
           {line.sub && <p className={`text-sm ${TEXT.muted}`}>{line.sub}</p>}
+          {ctx.needs.length > 0 && (
+            <p className="text-sm mt-0.5 flex flex-wrap gap-x-3 gap-y-1">
+              {ctx.needs.slice(0, 3).map(n => (
+                <a key={n.id} href={n.href} className={`underline underline-offset-2 decoration-1 ${n.tone === 'bad' ? TEXT.bad : TEXT.warn}`}>{n.text}</a>
+              ))}
+              {ctx.needs.length > 3 && <span className={TEXT.muted}>and {ctx.needs.length - 3} more below</span>}
+            </p>
+          )}
         </div>
       </div>
       <div className="grid grid-cols-4 sm:grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-1">

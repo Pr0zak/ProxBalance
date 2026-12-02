@@ -20,7 +20,7 @@ function WindowTypeButtons({ currentType, onSelect }) {
         }`}
       >
         <Calendar size={14} />
-        <span className="hidden sm:inline">Migration</span> Window
+        Migration<span className="hidden sm:inline"> Window</span>
       </button>
       <button
         onClick={() => onSelect('blackout')}
@@ -31,7 +31,7 @@ function WindowTypeButtons({ currentType, onSelect }) {
         }`}
       >
         <Moon size={14} />
-        <span className="hidden sm:inline">Blackout</span> Window
+        Blackout<span className="hidden sm:inline"> Window</span>
       </button>
     </div>
   );

@@ -336,7 +336,7 @@ export default function SettingsPage(props) {
               </div>
 
               <div hidden={active !== 'system'}>
-                <AdvancedSystemSettings part="system" data={data} config={config} automationConfig={automationConfig} error={error} setError={setError} />
+                <AdvancedSystemSettings part="system" data={data} config={config} automationConfig={automationConfig} systemInfo={systemInfo} onShowUpdate={props.onShowUpdate} error={error} setError={setError} />
               </div>
 
               <div hidden={active !== 'diagnostics'}>

@@ -8,7 +8,7 @@ import { useNow, describeDataAge, DATA_AGE_TONE } from '../utils/dataAge.js';
  * the four tabs. It also renders an in-flow spacer of the same height, so
  * the end of every page scrolls clear of the bar without per-page padding.
  */
-export default function MobileTabBar({ activePage, onNavigate, collectedAt, collectionIntervalMin }) {
+export default function MobileTabBar({ activePage, onNavigate, collectedAt, collectionIntervalMin, connected = true }) {
   const now = useNow(30000);
   const dataAge = describeDataAge(collectedAt, collectionIntervalMin, now);
   const tabs = [
@@ -27,10 +27,11 @@ export default function MobileTabBar({ activePage, onNavigate, collectedAt, coll
         style={{ height: MOBILE_TABBAR_HEIGHT, paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <div
-          className={`h-4 leading-4 text-center text-[10px] truncate px-3 ${dataAge ? DATA_AGE_TONE[dataAge.tone] : 'text-pb-text3 dark:text-gray-600'}`}
+          className={`h-4 leading-4 text-center text-[11px] truncate px-3 ${!connected ? 'font-medium text-red-600 dark:text-red-400' : dataAge ? DATA_AGE_TONE[dataAge.tone] : 'text-pb-text3 dark:text-gray-600'}`}
           title={dataAge?.title}
+          role={!connected ? 'status' : undefined}
         >
-          {dataAge ? dataAge.label : 'no cluster data yet'}
+          {!connected ? `Disconnected${dataAge ? ` · ${dataAge.label}` : ''}` : dataAge ? dataAge.label : 'no cluster data yet'}
         </div>
         <div className="flex justify-around h-12">
           {tabs.map(({ id, label, icon: Icon }) => (

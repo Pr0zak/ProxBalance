@@ -262,7 +262,7 @@ function automigrateRunNote(automationConfig) {
   };
 }
 
-function SystemActions({ data, config, automationConfig }) {
+function SystemActions({ data, config, automationConfig, systemInfo, onShowUpdate }) {
   const [openLog, setOpenLog] = useState(null);
   const [confirmAction, setConfirmAction] = useState(null);   // service id awaiting confirmation
   const [busy, setBusy] = useState(null);
@@ -400,6 +400,23 @@ function SystemActions({ data, config, automationConfig }) {
 
   return (
     <div className="space-y-6">
+      {onShowUpdate && (
+        <ActionGroup title="Version and updates">
+          <ActionRow
+            title={systemInfo?.version ? `ProxBalance ${systemInfo.version}${systemInfo.on_release === false ? '+' : ''}` : 'ProxBalance'}
+            detail={systemInfo?.update_in_progress ? 'An update is running.'
+              : systemInfo?.updates_available ? <span className="text-amber-700 dark:text-amber-400">Update available{systemInfo.latest_version ? `: ${systemInfo.latest_version}` : ''}</span>
+              : systemInfo?.update_check_error ? `The last update check failed: ${systemInfo.update_check_error}`
+              : systemInfo ? `Up to date${systemInfo.update_channel ? ` on the ${systemInfo.update_channel} channel` : ''}`
+              : 'Version information is not loaded yet.'}
+          >
+            <button onClick={onShowUpdate} className={systemInfo?.updates_available ? `${TAP_TARGET} ${BTN_PRIMARY} !px-3 !py-1.5 !gap-1.5 text-xs` : BTN_ROW}>
+              <RefreshCw size={12} /> {systemInfo?.updates_available ? 'Review update' : 'Check for updates'}
+            </button>
+          </ActionRow>
+        </ActionGroup>
+      )}
+
       <ActionGroup title="Services" note="Check a service's log before restarting it. Times update every minute.">
         {SERVICES.map(svc => {
           const state = unitState(unitStatus?.[svc.id]);
@@ -690,5 +707,5 @@ export default function AdvancedSystemSettings({
     return <ConnectionSettings config={config} setError={setError} {...connection} />;
   }
 
-  return <SystemActions data={data} config={config} automationConfig={connection.automationConfig} />;
+  return <SystemActions data={data} config={config} automationConfig={connection.automationConfig} systemInfo={connection.systemInfo} onShowUpdate={connection.onShowUpdate} />;
 }
