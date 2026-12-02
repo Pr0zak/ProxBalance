@@ -454,8 +454,8 @@ function ApprovalsWidget({ ctx }) {
                   <div className={`${BANNER_WARN} basis-full flex-wrap text-xs`} role="group" aria-label={`Confirm moving ${it.name}`}>
                     <span className="flex-1 min-w-[10rem]">Move {it.name} now? {it.effect}</span>
                     <div className="flex gap-2">
-                      <button type="button" onClick={() => setAsking(null)} className={`${BTN_SECONDARY} ${TAP_TARGET} text-xs`}>Cancel</button>
-                      <button type="button" autoFocus onClick={() => act(it.vmid, 'approve')} className={`${BTN_PRIMARY} ${TAP_TARGET} text-xs`}>Move now</button>
+                      <button type="button" data-confirm-cancel onClick={() => setAsking(null)} className={`${BTN_SECONDARY} ${TAP_TARGET} text-xs`}>Cancel</button>
+                      <button type="button" onClick={() => act(it.vmid, 'approve')} className={`${BTN_PRIMARY} ${TAP_TARGET} text-xs`}>Move now</button>
                     </div>
                   </div>
                 )}

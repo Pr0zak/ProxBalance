@@ -56,22 +56,53 @@ export function useModalFocus() {
         else { dialog.setAttribute('tabindex', '-1'); dialog.focus(); }
       });
     };
+    const focusFirstIn = (el) => {
+      const dialog = el.querySelector('[role=dialog]') || el;
+      const first = [...dialog.querySelectorAll(FOCUSABLE)].find(visible);
+      if (first) first.focus();
+    };
     const onRemoved = (ov) => {
       const back = openers.get(ov);
       openers.delete(ov);
-      if (back && document.contains(back) && !topOverlay()) back.focus();
+      const top = topOverlay();
+      // Back to the control that opened it: on the page, or inside the dialog
+      // still open underneath (Confirm evacuation -> Back to the plan).
+      if (back && document.contains(back) && (!top || top.contains(back))) back.focus();
+      else if (top && !top.contains(document.activeElement)) focusFirstIn(top);
     };
+    // Inline confirm strips ("Move now?", "Restart?"): their Cancel carries
+    // data-confirm-cancel. Opening one puts focus on Cancel (the safe choice,
+    // and the trigger is often disabled or gone); closing it returns focus to
+    // the trigger when focus would otherwise fall to the page.
+    let lastFocus = null;
+    const onFocusIn = (e) => { if (!e.target.closest?.('[data-confirm-cancel]')) lastFocus = e.target; };
+    const stripOpeners = new Map();
+    const onStripAdded = (btn) => {
+      stripOpeners.set(btn, lastFocus);
+      requestAnimationFrame(() => { if (document.contains(btn)) btn.focus({ preventScroll: true }); });
+    };
+    const onStripRemoved = (btn) => {
+      const back = stripOpeners.get(btn);
+      stripOpeners.delete(btn);
+      requestAnimationFrame(() => {
+        const a = document.activeElement;
+        if ((!a || a === document.body) && back && document.contains(back) && !back.disabled) back.focus({ preventScroll: true });
+      });
+    };
+    const strips = (n) => (n.matches?.('[data-confirm-cancel]') ? [n] : [...(n.querySelectorAll?.('[data-confirm-cancel]') || [])]);
     const obs = new MutationObserver((muts) => {
       muts.forEach(m => {
         m.addedNodes.forEach(n => {
           if (n.nodeType !== 1) return;
           const list = n.matches?.('.pb-modal-overlay') ? [n] : [...(n.querySelectorAll?.('.pb-modal-overlay') || [])];
           list.filter(o => !o.hasAttribute('data-own-escape')).forEach(onAdded);
+          strips(n).forEach(onStripAdded);
         });
         m.removedNodes.forEach(n => {
           if (n.nodeType !== 1) return;
           const list = n.matches?.('.pb-modal-overlay') ? [n] : [...(n.querySelectorAll?.('.pb-modal-overlay') || [])];
           list.forEach(onRemoved);
+          strips(n).forEach(onStripRemoved);
         });
       });
     });
@@ -89,6 +120,7 @@ export function useModalFocus() {
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', onKey, true);
-    return () => { obs.disconnect(); document.removeEventListener('keydown', onKey, true); };
+    document.addEventListener('focusin', onFocusIn, true);
+    return () => { obs.disconnect(); document.removeEventListener('keydown', onKey, true); document.removeEventListener('focusin', onFocusIn, true); };
   }, []);
 }

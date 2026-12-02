@@ -187,7 +187,7 @@ export default function QuickSetupSection({
           <AlertTriangle size={16} className="shrink-0" />
           <span className="flex-1 min-w-[12rem]">Switch to Automatic? Automation is on and dry run is off, so every move that passes the rules will run without asking you first.</span>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setConfirmAutomatic(false)} className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}>Keep asking me</button>
+            <button type="button" data-confirm-cancel onClick={() => setConfirmAutomatic(false)} className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}>Keep asking me</button>
             <button type="button" onClick={() => { saveAutomationConfig({ mode: 'automatic' }); setConfirmAutomatic(false); }} className={`${TAP_TARGET} ${BTN_DANGER} !px-3 !py-1.5`}>Switch to Automatic</button>
           </div>
         </div>
@@ -217,7 +217,7 @@ export default function QuickSetupSection({
                       : 'Guests will move on their own, by your rules.'}
                 </p>
                 <div className="flex flex-wrap gap-2 [&>button]:whitespace-nowrap">
-                  <button
+                  <button data-confirm-cancel
                     onClick={() => setConfirmEnableAutomation(false)}
                     className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}
                   >
@@ -251,7 +251,7 @@ export default function QuickSetupSection({
                   Migrations become real: guests will actually move, by your rules.
                 </p>
                 <div className="flex flex-wrap gap-2 [&>button]:whitespace-nowrap">
-                  <button
+                  <button data-confirm-cancel
                     onClick={() => setConfirmDisableDryRun(false)}
                     className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}
                   >

@@ -55,8 +55,8 @@ function QueueRow({ entry, dryRun, busy, onAction }) {
         <div className={`${BANNER_WARN} mt-1.5 flex-wrap text-xs`} role="group" aria-label={`Confirm moving ${r.name}`}>
           <span className="flex-1 min-w-[10rem]">Move {r.name} now? {r.effect} Every rule is checked again first.</span>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setAsking(false)} className={`${BTN_SECONDARY} ${TAP_TARGET} !px-2.5 !py-1 !text-xs`}>Cancel</button>
-            <button type="button" autoFocus onClick={() => { setAsking(false); onAction(entry.vmid, 'approve'); }} className={`${BTN_PRIMARY} ${TAP_TARGET} !px-2.5 !py-1 !text-xs`}>Move now</button>
+            <button type="button" data-confirm-cancel onClick={() => setAsking(false)} className={`${BTN_SECONDARY} ${TAP_TARGET} !px-2.5 !py-1 !text-xs`}>Cancel</button>
+            <button type="button" onClick={() => { setAsking(false); onAction(entry.vmid, 'approve'); }} className={`${BTN_PRIMARY} ${TAP_TARGET} !px-2.5 !py-1 !text-xs`}>Move now</button>
           </div>
         </div>
       )}

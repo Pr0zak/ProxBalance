@@ -148,7 +148,7 @@ export default function GuestSelectionSection({
                               <AlertTriangle size={14} />
                               Yes, Allow Restarts
                             </button>
-                            <button
+                            <button data-confirm-cancel
                               onClick={() => setConfirmAllowContainerRestarts(false)}
                               className={`${TAP_TARGET} ${BTN_SECONDARY} !px-2 !py-1 !text-xs`}
                             >

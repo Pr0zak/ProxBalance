@@ -289,7 +289,7 @@ export default function AutoStatusPill({
         <div className={`${BANNER_WARN} mx-4 mb-2 flex-wrap text-sm`} role="group" aria-label="Confirm run now">
           <span className="flex-1 min-w-[12rem]">Run a check now? {runNote.text}</span>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setAskRun(false)} className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}>Cancel</button>
+            <button type="button" data-confirm-cancel onClick={() => setAskRun(false)} className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}>Cancel</button>
             <button type="button" onClick={() => { setAskRun(false); runAutomationNow(); }} className={`${TAP_TARGET} ${BTN_DANGER} !px-3 !py-1.5`}>Run now</button>
           </div>
         </div>

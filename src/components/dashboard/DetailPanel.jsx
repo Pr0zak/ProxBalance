@@ -1,7 +1,7 @@
 import { TAP_TARGET } from '../../utils/designTokens.js';
 import { X } from '../Icons.jsx';
 
-const { useEffect } = React;
+const { useEffect, useRef } = React;
 
 /**
  * Frame for the node and guest detail views.
@@ -21,13 +21,27 @@ export default function DetailPanel({ onClose, header, footer, children, label }
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
+  // Keyboard and screen-reader users land in the panel when it opens, and back
+  // on what opened it when it closes (if that is still on the page).
+  const asideRef = useRef(null);
+  useEffect(() => {
+    const opener = document.activeElement;
+    if (asideRef.current && !asideRef.current.contains(document.activeElement)) asideRef.current.focus({ preventScroll: true });
+    return () => {
+      const a = document.activeElement;
+      if (opener && opener !== document.body && document.contains(opener) && (!a || a === document.body)) opener.focus({ preventScroll: true });
+    };
+  }, []);
+
   return (
     <>
       <div className="fixed inset-0 z-[59] bg-black/50 sm:hidden" onClick={onClose} aria-hidden="true" />
       <aside
+        ref={asideRef}
+        tabIndex={-1}
         role="dialog"
         aria-label={label}
-        className="fixed z-[60] inset-x-0 bottom-0 top-10 rounded-t-2xl sm:top-0 sm:left-auto sm:right-0 sm:w-[480px] sm:rounded-none flex flex-col bg-pb-surface dark:bg-slate-900 border-t sm:border-t-0 sm:border-l border-pb-border dark:border-slate-700 shadow-2xl"
+        className="fixed z-[60] focus:outline-none inset-x-0 bottom-0 top-10 rounded-t-2xl sm:top-0 sm:left-auto sm:right-0 sm:w-[480px] sm:rounded-none flex flex-col bg-pb-surface dark:bg-slate-900 border-t sm:border-t-0 sm:border-l border-pb-border dark:border-slate-700 shadow-2xl"
       >
         <div className="flex justify-center pt-2 sm:hidden" aria-hidden="true">
           <span className="w-10 h-1 rounded-full bg-pb-border dark:bg-slate-600" />

@@ -160,7 +160,7 @@ function ConfirmStrip({ text, confirmLabel, busy, onConfirm, onCancel }) {
         <AlertTriangle size={16} className="shrink-0" />
         <span className="flex-1 min-w-[12rem]">{text}</span>
         <div className="flex items-center gap-2">
-          <button onClick={onCancel} disabled={busy} className={BTN_ROW}>Cancel</button>
+          <button data-confirm-cancel onClick={onCancel} disabled={busy} className={BTN_ROW}>Cancel</button>
           <button onClick={onConfirm} disabled={busy} className={`${TAP_TARGET} ${BTN_DANGER} !px-3 !py-1.5 !gap-1.5 text-xs`}>
             {busy ? <RefreshCw size={12} className="animate-spin" /> : null}
             {confirmLabel}

@@ -376,7 +376,7 @@ export default function NodeDetailPanel({
       </ul>
       {maintError && <p className="mb-2 text-xs text-red-600 dark:text-red-400">{maintError}</p>}
       <div className="flex items-center gap-2">
-        <button onClick={() => { setConfirmMaint(false); setMaintError(null); }} disabled={savingMaint} className={`${BTN_SECONDARY} flex-1 justify-center`}>
+        <button data-confirm-cancel onClick={() => { setConfirmMaint(false); setMaintError(null); }} disabled={savingMaint} className={`${BTN_SECONDARY} flex-1 justify-center`}>
           Cancel
         </button>
         <button onClick={() => applyMaintenance(true)} disabled={savingMaint} className={`${autoLive && guestCount > 0 ? BTN_DANGER : BTN_PRIMARY} flex-1 justify-center whitespace-nowrap`}>
