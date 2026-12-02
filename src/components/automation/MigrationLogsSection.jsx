@@ -341,8 +341,10 @@ export default function MigrationLogsSection({
                     <tr
                       key={k}
                       onClick={() => toggle(k)}
+                      tabIndex={0}
+                      onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(k); } }}
                       aria-expanded={open}
-                      className={`${TABLE_ROW} cursor-pointer align-top`}
+                      className={`${TABLE_ROW} cursor-pointer align-top focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500`}
                     >
                       <td className="p-3 text-xs text-pb-text2 dark:text-gray-400 whitespace-nowrap tabular-nums">{fmtWhen(m)}</td>
                       <td className="p-3 whitespace-nowrap">

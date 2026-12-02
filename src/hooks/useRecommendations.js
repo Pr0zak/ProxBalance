@@ -43,6 +43,19 @@ export function useRecommendations(API_BASE, deps = {}) {
       .catch(() => {}); // Fall back to localStorage/defaults on error
   }, []);
 
+  // Automation > Filters saves the thresholds itself; take the saved values
+  // at once so Insights and the What-If simulator do not wait for a reload.
+  useEffect(() => {
+    const onSaved = (e) => {
+      const t = e.detail || {};
+      if (Number.isFinite(t.cpu)) setCpuThreshold(t.cpu);
+      if (Number.isFinite(t.mem)) setMemThreshold(t.mem);
+      if (Number.isFinite(t.iowait)) setIowaitThreshold(t.iowait);
+    };
+    window.addEventListener('pb-thresholds-saved', onSaved);
+    return () => window.removeEventListener('pb-thresholds-saved', onSaved);
+  }, []);
+
   // Save thresholds to localStorage
   useEffect(() => {
     localStorage.setItem('proxbalance_cpu_threshold', cpuThreshold.toString());

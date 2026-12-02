@@ -484,7 +484,9 @@ function GuestList({
       </div>
 
       {running.map(({ g, cpuShare, memShare, disk, net }) => (
-        <div key={g.vmid} onClick={(e) => { e.stopPropagation(); onGuestClick?.(g); }} className={rowClass(g)}>
+        <div key={g.vmid} role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); onGuestClick?.(g); }}
+          onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onGuestClick?.(g); } }}
+          className={`${rowClass(g)} focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500`}>
           {renderName(g)}
           <ShareCell
             pct={cpuShare}
@@ -528,7 +530,9 @@ function GuestList({
             )}
           </button>
           {stoppedOpen && stopped.map(({ g }) => (
-            <div key={g.vmid} onClick={(e) => { e.stopPropagation(); onGuestClick?.(g); }} className={`${rowClass(g)} opacity-70`}>
+            <div key={g.vmid} role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); onGuestClick?.(g); }}
+              onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onGuestClick?.(g); } }}
+              className={`${rowClass(g)} opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500`}>
               {renderName(g)}
               <span className="col-span-2 md:col-span-4 text-xs text-pb-text2 dark:text-pb-text3-dark">
                 stopped<span className="hidden md:inline"> · {formatMem(g.mem_max_gb)} allocated when started</span>
@@ -660,15 +664,16 @@ export default function NodeSummaryTable({
   const SortHeader = ({ field, children, title, className = '' }) => (
     <th
       title={title}
-      className={`${TABLE_HEADER} ${PHONE_PAD_X} ${className} cursor-pointer hover:text-pb-text dark:hover:text-gray-200`}
-      onClick={() => handleSort(field)}
+      aria-sort={sortField === field ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
+      className={`${TABLE_HEADER} ${PHONE_PAD_X} ${className}`}
     >
-      <span className="flex items-center gap-1">
+      <button type="button" onClick={() => handleSort(field)}
+        className="flex items-center gap-1 uppercase tracking-wider hover:text-pb-text dark:hover:text-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
         {children}
         {sortField === field && (
           <ChevronDown size={12} className={`transition-transform ${sortDir === 'asc' ? '' : 'rotate-180'}`} />
         )}
-      </span>
+      </button>
     </th>
   );
 
@@ -756,8 +761,11 @@ export default function NodeSummaryTable({
                   return (
                     <React.Fragment key={node.name}>
                       <tr
-                        className={`${TABLE_ROW} cursor-pointer`}
+                        className={`${TABLE_ROW} cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500`}
+                        tabIndex={0}
+                        aria-label={`Open ${node.name}`}
                         onClick={() => onNodeClick?.(node.raw)}
+                        onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNodeClick?.(node.raw); } }}
                       >
                         <td className="px-2 py-3 md:p-3 w-8" style={nodeRoleEdge(role)}>
                           <button

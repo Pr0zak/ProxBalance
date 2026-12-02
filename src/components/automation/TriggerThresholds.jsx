@@ -58,6 +58,7 @@ export default function TriggerThresholds({ fetchConfig, nodes, memFloor }) {
             localStorage.setItem('proxbalance_mem_threshold', memThreshold.toString());
             localStorage.setItem('proxbalance_iowait_threshold', iowaitThreshold.toString());
           } catch (e) { /* storage unavailable */ }
+          window.dispatchEvent(new CustomEvent('pb-thresholds-saved', { detail: { cpu: cpuThreshold, mem: memThreshold, iowait: iowaitThreshold } }));
           if (fetchConfig) fetchConfig();
           return { ok: true };
         }

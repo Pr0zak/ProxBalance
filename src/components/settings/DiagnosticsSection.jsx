@@ -103,6 +103,13 @@ export default function DiagnosticsSection({ active, systemInfo, onResult }) {
     const g = groups.find(x => x.name === r.group);
     if (g) g.items.push(r); else groups.push({ name: r.group, items: [r] });
   }
+  // Problems first: failures and warnings lead their group, and groups that
+  // have one come before all-pass groups (stable otherwise).
+  const RANK = { fail: 0, warn: 1, skip: 2, pass: 3 };
+  const rank = (r) => RANK[r.status] ?? 2;
+  groups.forEach(g => { g.items = g.items.map((r, i) => [r, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]); });
+  const worst = (g) => Math.min(...g.items.map(rank));
+  const ordered = groups.map((g, i) => [g, i]).sort((a, b) => worst(a[0]) - worst(b[0]) || a[1] - b[1]).map(x => x[0]);
 
   return (
     <div>
@@ -125,7 +132,7 @@ export default function DiagnosticsSection({ active, systemInfo, onResult }) {
       {error && <p className="text-sm text-red-600 dark:text-red-400 mb-3">{error}</p>}
       {!run && running && <p className="text-sm text-pb-text2 dark:text-gray-400">Checking the API, nodes, storage and services…</p>}
 
-      {groups.map(g => (
+      {ordered.map(g => (
         <div key={g.name} className="mb-4 last:mb-0">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-pb-text3 dark:text-pb-text3-dark mb-1">{g.name}</h3>
           <ul className="divide-y divide-slate-200 dark:divide-pb-border-dark">

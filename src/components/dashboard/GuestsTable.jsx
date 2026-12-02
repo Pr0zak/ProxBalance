@@ -132,6 +132,8 @@ function StatusDot({ status, dotOnly = false }) {
 
 function WorkloadBadge({ profile, running }) {
   if (!running || !profile || profile.confidence === 'low') return null;
+  // Steady is the usual case on nearly every row; only the exceptions get a badge.
+  if (profile.behavior === 'steady') return null;
   const cls = WORKLOAD_BADGE_COLORS[profile.behavior];
   if (!cls) return null;
   return (
@@ -477,16 +479,16 @@ export default function GuestsTable({
 
   const SortHeader = ({ field, children, className = '' }) => (
     <th
-      onClick={() => handleSort(field)}
       aria-sort={sortField === field ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
-      className={`${TABLE_HEADER} px-2 py-2 cursor-pointer hover:text-pb-text dark:hover:text-gray-200 ${className}`}
+      className={`${TABLE_HEADER} px-2 py-2 ${className}`}
     >
-      <span className="flex items-center gap-1">
+      <button type="button" onClick={() => handleSort(field)}
+        className="flex items-center gap-1 uppercase tracking-wider hover:text-pb-text dark:hover:text-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
         {children}
         {sortField === field && (
           <ChevronDown size={12} className={`transition-transform ${sortDir === 'asc' ? '' : 'rotate-180'}`} />
         )}
-      </span>
+      </button>
     </th>
   );
 

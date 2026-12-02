@@ -71,14 +71,14 @@ export default function MigrationBehaviorSection({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <NumberRow
                   label="Max target CPU"
-                  description="Targets above this are skipped"
+                  description="Targets above this are skipped. In Semi-automatic, moves off a node above it run without asking."
                   unit="%" min="50" max="100"
                   value={automationConfig.safety_checks?.max_node_cpu_percent || 85}
                   onCommit={(val) => saveAutomationConfig({ safety_checks: { ...automationConfig.safety_checks, max_node_cpu_percent: val } })}
                 />
                 <NumberRow
                   label="Max target memory"
-                  description="Targets above this are skipped"
+                  description="Targets above this are skipped. In Semi-automatic, moves off a node above it run without asking."
                   unit="%" min="50" max="100"
                   value={automationConfig.safety_checks?.max_node_memory_percent || 90}
                   onCommit={(val) => saveAutomationConfig({ safety_checks: { ...automationConfig.safety_checks, max_node_memory_percent: val } })}
