@@ -9,7 +9,7 @@ import re
 import sys
 import os
 import threading
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional
 import urllib3
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -450,11 +450,34 @@ class ProxmoxAPICollector:
             # Guest agent not available or not installed - this is normal
             return {}
     
+    # Coarse timeframes change slowly: month data has 30-minute points and
+    # year data 6-hour points, so fetching them every 5-minute collection only
+    # repeats work. They are kept on disk and refetched after this many seconds.
+    RRD_REUSE_SECONDS = {'month': 30 * 60, 'year': 6 * 3600}
+
     def get_node_rrd_data(self, node: str, timeframe: str = "day") -> List[Dict]:
-        """Fetch RRD performance data for a node"""
+        """Fetch RRD performance data for a node (month/year reused from disk while fresh)."""
+        reuse = self.RRD_REUSE_SECONDS.get(timeframe)
+        path = os.path.join(BASE_PATH, 'rrd_cache', f"{node}-{timeframe}.json") if reuse else None
+        if path:
+            try:
+                if time.time() - os.path.getmtime(path) < reuse:
+                    with open(path) as f:
+                        return json.load(f)
+            except (OSError, ValueError):
+                pass
         try:
             data = self.proxmox_slow.nodes(node).rrddata.get(timeframe=timeframe)
             print(f"Fetched {len(data)} RRD data points for {node} (timeframe: {timeframe})")
+            if path and data:
+                try:
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    tmp = path + '.tmp'
+                    with open(tmp, 'w') as f:
+                        json.dump(data, f)
+                    os.replace(tmp, path)
+                except OSError:
+                    pass
             return data
         except Exception as e:
             self._note_error(f"RRD data ({timeframe})", e, node=node, level="Error")
@@ -1342,6 +1365,68 @@ def _load_previous_node_statuses():
         return {}
 
 
+def _load_previous_guest_nodes():
+    """{vmid: node} from the previous collection, to notice moves made outside ProxBalance."""
+    try:
+        with open(CACHE_FILE, 'r') as f:
+            old_data = json.load(f)
+        return {str(v): g.get("node") for v, g in (old_data.get("guests") or {}).items() if g.get("node")}
+    except Exception:
+        return {}
+
+
+def _record_external_moves(old_nodes, new_data):
+    """Record guests that changed node without a ProxBalance migration.
+
+    Moves made by hand in Proxmox, by HA or by another tool were invisible to
+    the cooldown and ping-pong checks, which only see ProxBalance's own
+    moves. A row with initiated_by 'external' fixes that. Skipped while an
+    automation run is in progress (its own record may not be written yet).
+    """
+    if not old_nodes:
+        return 0
+    try:
+        from proxbalance import migration_db
+        if migration_db.get_automation_state('in_progress', False):
+            return 0
+        recent = migration_db.get_recent_migrations(days=1, limit=500)
+        cutoff = datetime.now(timezone.utc) - timedelta(hours=2)
+        recently_moved = set()
+        for m in recent:
+            try:
+                ts = datetime.fromisoformat(str(m.get('timestamp', '')).replace('Z', '+00:00'))
+                if ts.tzinfo is None:
+                    ts = ts.replace(tzinfo=timezone.utc)
+            except ValueError:
+                continue
+            if ts >= cutoff:
+                recently_moved.add(str(m.get('vmid')))
+        count = 0
+        for vmid, guest in (new_data.get("guests") or {}).items():
+            before, after = old_nodes.get(str(vmid)), guest.get("node")
+            if not before or not after or before == after or str(vmid) in recently_moved:
+                continue
+            migration_db.record_migration({
+                "migration_id": f"external-{vmid}-{int(time.time())}",
+                "vmid": int(vmid) if str(vmid).isdigit() else vmid,
+                "guest_name": guest.get("name"),
+                "guest_type": guest.get("type"),
+                "source_node": before,
+                "target_node": after,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "status": "completed",
+                "reason": "Seen on a new node: moved outside ProxBalance automation (by hand, HA or another tool)",
+                "dry_run": False,
+                "trigger": "external",
+                "initiated_by": "external",
+            })
+            count += 1
+        return count
+    except Exception as e:
+        print(f"Warning: could not record external moves: {e}", file=sys.stderr)
+        return 0
+
+
 def _check_node_status_changes(config, old_statuses, new_data):
     """Detect node status changes and send notifications.
 
@@ -1422,6 +1507,7 @@ def collect_data():
 
         # Capture previous node statuses before collecting new data
         old_statuses = _load_previous_node_statuses()
+        old_guest_nodes = _load_previous_guest_nodes()
 
         collector = ProxmoxAPICollector(config)
         data = collector.analyze_cluster()
@@ -1490,8 +1576,14 @@ def collect_data():
             comp_summary = compress_old_samples()
             if comp_summary.get("nodes_compressed", 0) > 0 or comp_summary.get("guests_compressed", 0) > 0:
                 print(f"[{datetime.utcnow()}] Metrics store compressed: {comp_summary}")
+            # Profiles of deleted guests otherwise linger in Insights forever.
+            from proxbalance.guest_profiles import prune_guest_profiles
+            if not data.get("collection_errors"):
+                prune_guest_profiles(data.get("guests", {}).keys())
         except Exception as e:
             print(f"Warning: Failed to update metrics store: {e}", file=sys.stderr)
+
+        _record_external_moves(old_guest_nodes, data)
 
         # --- Notifications ---
         # Node status changes

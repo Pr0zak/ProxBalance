@@ -53,6 +53,7 @@ function startedBy(m) {
   if (!v) return null;
   if (v.startsWith('auto') || v === 'scheduler' || v === 'timer') return 'Automation';
   if (v === 'manual' || v === 'user' || v === 'ui' || v === 'api') return 'Manual';
+  if (v === 'external') return 'Outside ProxBalance';
   return v.charAt(0).toUpperCase() + v.slice(1);
 }
 

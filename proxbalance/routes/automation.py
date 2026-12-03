@@ -910,7 +910,11 @@ def automigrate_config():
             if config.get('error'):
                 return jsonify({"success": False, "error": config.get('message')}), 500
 
-            auto_config = config.get('automated_migrations', {})
+            auto_config = dict(config.get('automated_migrations', {}))
+            # The engine reads distribution balancing from the root of config.json
+            # (POST writes it there). An old copy under automated_migrations could
+            # say something else, so always answer with the one the engine uses.
+            auto_config['distribution_balancing'] = config.get('distribution_balancing', {'enabled': False})
             return jsonify({
                 "success": True,
                 "config": redact_automation_config(auto_config)
@@ -964,6 +968,8 @@ def automigrate_config():
                     updates['rules'] = incoming_rules
 
             old_maintenance = set(config['automated_migrations'].get('maintenance_nodes') or [])
+            # Drop the stale nested copy; the root one is the only setting.
+            config['automated_migrations'].pop('distribution_balancing', None)
 
             # Update configuration (deep merge)
             for key, value in updates.items():

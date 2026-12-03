@@ -92,6 +92,27 @@ def update_guest_profile(vmid: str, rrd_summary: Dict[str, Any], node: str) -> N
     conn.commit()
 
 
+def prune_guest_profiles(current_vmids) -> int:
+    """Delete profiles of guests that no longer exist.
+
+    Called after a collection with the full guest list; an empty list (a
+    failed or partial collection) prunes nothing.
+
+    Returns:
+        Number of profile rows deleted.
+    """
+    keep = {str(v) for v in current_vmids or []}
+    if not keep:
+        return 0
+    conn = get_connection()
+    stale = [r[0] for r in conn.execute("SELECT DISTINCT vmid FROM guest_profiles").fetchall() if str(r[0]) not in keep]
+    deleted = 0
+    for vmid in stale:
+        deleted += conn.execute("DELETE FROM guest_profiles WHERE vmid = ?", (vmid,)).rowcount
+    conn.commit()
+    return deleted
+
+
 def classify_guest_behavior(profile: Dict[str, Any]) -> Dict[str, Any]:
     """
     Classify a guest's workload behavior based on stored history.

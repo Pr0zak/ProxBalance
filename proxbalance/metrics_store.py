@@ -14,6 +14,7 @@ multi-megabyte JSON rewrites that caused excessive I/O.
 """
 
 import json
+import os
 import statistics
 from datetime import datetime, timezone
 from typing import Any, Dict, List
@@ -177,6 +178,9 @@ def append_guest_sample(vmid: str, metrics: Dict) -> None:
 # Compression
 # ---------------------------------------------------------------------------
 
+SIX_HOURS = 6 * 3600
+
+
 def compress_old_samples() -> Dict[str, int]:
     """Run tiered compression on both node and guest stores.
 
@@ -186,7 +190,39 @@ def compress_old_samples() -> Dict[str, int]:
         "nodes_compressed": _compress_table("node_metrics", "node_name", NODE_STORED_FIELDS),
         "guests_compressed": _compress_table("guest_metrics", "vmid", GUEST_STORED_FIELDS),
     }
+    summary.update(maintain_db_file())
     return summary
+
+
+VACUUM_FREE_RATIO = 0.25
+
+
+def maintain_db_file() -> Dict[str, Any]:
+    """Keep the database file from growing without bound.
+
+    Checkpoints the WAL back into the main file every time, and runs VACUUM
+    when more than a quarter of the file is free pages (deleted rows SQLite
+    keeps for reuse) and the disk has room for the rewrite. Never raises: a
+    failure here only means the file stays larger.
+    """
+    out: Dict[str, Any] = {"vacuumed": False}
+    try:
+        conn = get_connection()
+        conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        pages = conn.execute("PRAGMA page_count").fetchone()[0] or 0
+        free = conn.execute("PRAGMA freelist_count").fetchone()[0] or 0
+        page_size = conn.execute("PRAGMA page_size").fetchone()[0] or 4096
+        out["free_ratio"] = round(free / pages, 3) if pages else 0.0
+        if pages and free / pages > VACUUM_FREE_RATIO:
+            import shutil
+            from proxbalance.db import get_db_path
+            live_bytes = (pages - free) * page_size
+            if shutil.disk_usage(os.path.dirname(get_db_path()) or ".").free > 2 * live_bytes:
+                conn.execute("VACUUM")
+                out["vacuumed"] = True
+    except Exception as e:  # noqa: BLE001
+        out["error"] = str(e)[:200]
+    return out
 
 
 def _compress_table(table: str, entity_col: str, fields: tuple) -> int:
@@ -196,8 +232,12 @@ def _compress_table(table: str, entity_col: str, fields: tuple) -> int:
     """
     conn = get_connection()
     now = _now_ts()
-    recent_cutoff = now - (METRICS_RECENT_HOURS * 3600)
-    short_term_cutoff = now - (METRICS_SHORT_TERM_DAYS * 86400)
+    # Cutoffs are aligned to whole buckets: only complete hours (and complete
+    # 6-hour blocks) are compressed, so each bucket becomes ONE aggregate row.
+    # Unaligned cutoffs compressed whatever had just aged past them, usually a
+    # single sample per pass, which made one "hourly" row per sample.
+    recent_cutoff = ((now - (METRICS_RECENT_HOURS * 3600)) // 3600) * 3600
+    short_term_cutoff = ((now - (METRICS_SHORT_TERM_DAYS * 86400)) // SIX_HOURS) * SIX_HOURS
     retention_cutoff = now - (METRICS_RETENTION_DAYS * 86400)
     total_compressed = 0
 
@@ -311,8 +351,48 @@ def _compress_table(table: str, entity_col: str, fields: tuple) -> int:
                 placeholders = ",".join("?" * len(batch))
                 conn.execute(f"DELETE FROM {table} WHERE id IN ({placeholders})", batch)
 
+    # --- Step 3: Merge fragments left by the old unaligned cutoffs ---
+    total_compressed += _merge_fragments(conn, table, entity_col, fields, "hourly", 3600)
+    total_compressed += _merge_fragments(conn, table, entity_col, fields, "6hour", SIX_HOURS)
+
     conn.commit()
     return total_compressed
+
+
+def _merge_fragments(conn, table: str, entity_col: str, fields: tuple, tier: str, bucket: int) -> int:
+    """Merge rows of one tier that fall in the same bucket for the same entity.
+
+    Databases written before the cutoffs were aligned hold one aggregate per
+    sample instead of one per bucket. This folds them together; on a clean
+    database it finds nothing.
+    """
+    groups = conn.execute(
+        f"SELECT {entity_col}, CAST(ts / ? AS INTEGER) AS k FROM {table} "
+        f"WHERE aggregated = 1 AND tier = ? GROUP BY {entity_col}, k HAVING COUNT(*) > 1",
+        (bucket, tier),
+    ).fetchall()
+    merged_rows = 0
+    for entity_name, key in groups:
+        rows = [dict(r) for r in conn.execute(
+            f"SELECT id, ts, ts_start, ts_end, sample_count, agg_stats FROM {table} "
+            f"WHERE {entity_col} = ? AND aggregated = 1 AND tier = ? AND ts >= ? AND ts < ?",
+            (entity_name, tier, key * bucket, (key + 1) * bucket),
+        ).fetchall()]
+        if len(rows) < 2:
+            continue
+        merged = _merge_aggregates_from_rows(rows, fields)
+        conn.execute(
+            f"INSERT INTO {table} ({entity_col}, ts, aggregated, tier, ts_start, ts_end, sample_count, agg_stats) "
+            "VALUES (?, ?, 1, ?, ?, ?, ?, ?)",
+            (entity_name, merged["ts"], tier, merged["ts_start"], merged["ts_end"],
+             merged["sample_count"], json.dumps(merged["agg_stats"])),
+        )
+        ids = [r["id"] for r in rows]
+        for i in range(0, len(ids), 500):
+            batch = ids[i:i + 500]
+            conn.execute(f"DELETE FROM {table} WHERE id IN ({','.join('?' * len(batch))})", batch)
+        merged_rows += len(rows)
+    return merged_rows
 
 
 def _merge_aggregates_from_rows(agg_rows: List[Dict], fields: tuple) -> Dict:
@@ -335,20 +415,22 @@ def _merge_aggregates_from_rows(agg_rows: List[Dict], fields: tuple) -> Dict:
 
     merged_agg_stats = {}
     for field in fields:
-        mins, maxes, avgs, p95s = [], [], [], []
-        for ps in parsed_stats:
+        mins, maxes, avgs, p95s, weights = [], [], [], [], []
+        for ps, r in zip(parsed_stats, agg_rows):
             fdata = ps.get(field, {})
             if isinstance(fdata, dict):
                 mins.append(fdata.get("min", 0))
                 maxes.append(fdata.get("max", 0))
                 avgs.append(fdata.get("avg", 0))
                 p95s.append(fdata.get("p95", 0))
+                weights.append(max(1, r.get("sample_count") or 1))
         if field in OPTIONAL_FIELDS and not avgs:
             continue
         merged_agg_stats[field] = {
             "min": round(min(mins), 2) if mins else 0,
             "max": round(max(maxes), 2) if maxes else 0,
-            "avg": round(statistics.mean(avgs), 2) if avgs else 0,
+            # Weighted by samples: a 12-sample hour counts more than a 1-sample fragment.
+            "avg": round(sum(a * w for a, w in zip(avgs, weights)) / sum(weights), 2) if avgs else 0,
             "p95": round(max(p95s), 2) if p95s else 0,
         }
 

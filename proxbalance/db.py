@@ -366,6 +366,34 @@ def init_db() -> None:
     else:
         print("ProxBalance: SQLite database already initialized", file=sys.stderr)
 
+    if conn.execute("SELECT version FROM schema_version WHERE version = 2").fetchone() is None:
+        _backfill_migration_history(conn)
+        conn.execute(
+            "INSERT INTO schema_version (version, applied_at, description) VALUES (?, ?, ?)",
+            (2, datetime.now(timezone.utc).isoformat(), "Migration history: columns from extra_json, UTC timestamps"),
+        )
+        conn.commit()
+
+
+def _backfill_migration_history(conn: sqlite3.Connection) -> None:
+    """Fill columns older writers left empty, and mark naive timestamps as UTC.
+
+    Records written under older key names kept the error text, guest name and
+    confidence in extra_json only. Timestamps written without a zone were
+    UTC (the service runs in UTC), so they get "+00:00" and every consumer can
+    compare them with the newer, zone-aware ones.
+    """
+    for column, key in (("error_message", "error"), ("guest_name", "name"), ("confidence", "confidence_score")):
+        conn.execute(
+            f"UPDATE migration_history SET {column} = json_extract(extra_json, '$.{key}') "
+            f"WHERE {column} IS NULL AND extra_json IS NOT NULL AND json_extract(extra_json, '$.{key}') IS NOT NULL"
+        )
+    conn.execute(
+        "UPDATE migration_history SET timestamp = timestamp || '+00:00' "
+        "WHERE timestamp IS NOT NULL AND timestamp NOT LIKE '%+%' AND timestamp NOT LIKE '%Z' "
+        "AND substr(timestamp, 11, 1) = 'T' AND length(timestamp) >= 19"
+    )
+
 
 # Columns added after a table first shipped: (table, column, type). ``CREATE TABLE
 # IF NOT EXISTS`` leaves an existing table alone, so these are added in place.

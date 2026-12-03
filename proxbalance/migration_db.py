@@ -27,6 +27,13 @@ def record_migration(record: Dict[str, Any]) -> None:
             dry_run, trigger, run_id, duration_seconds, error_message.
             Any extra keys are stored in extra_json.
     """
+    # Callers use older names for some columns ("error", "name",
+    # "confidence_score"); without this they landed in extra_json and the
+    # columns stayed empty (a failed move showed no reason anywhere).
+    record = dict(record)
+    for column, alias in (("error_message", "error"), ("guest_name", "name"), ("confidence", "confidence_score")):
+        if record.get(column) is None and record.get(alias) is not None:
+            record[column] = record.pop(alias)
     known_keys = {
         "migration_id", "id", "vmid", "guest_name", "guest_type", "type",
         "source_node", "target_node", "timestamp", "status", "task_id",
