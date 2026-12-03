@@ -8,6 +8,7 @@ manages score history snapshots for time-series analysis.
 
 import json
 import sys
+import time
 from typing import Any, Dict, List, Optional
 from datetime import datetime, timezone, timedelta
 
@@ -237,6 +238,11 @@ def projection_series(
     }
 
 
+# A straight-line fit this poor (r² < 0.4) is noise, not a trend: replayed on a
+# real cluster such forecasts did no better than "it stays as it is now".
+MIN_FORECAST_R2 = 0.4
+
+
 def generate_forecast_recommendations(nodes: Dict[str, Any], score_history_data: List[Dict[str, Any]], cpu_threshold: float, mem_threshold: float) -> List[Dict[str, Any]]:
     """
     Generate forecast recommendations by projecting metric trends into the future.
@@ -322,7 +328,8 @@ def generate_forecast_recommendations(nodes: Dict[str, Any], score_history_data:
             projected_cpu = cpu_projection["projected_value"]
 
             # Only generate forecast if currently below threshold but projected to cross
-            if current_cpu < cpu_threshold and projected_cpu >= cpu_threshold and cpu_projection["trend_rate_per_day"] > 0:
+            if (current_cpu < cpu_threshold and projected_cpu >= cpu_threshold and cpu_projection["trend_rate_per_day"] > 0
+                    and cpu_projection["r_squared"] >= MIN_FORECAST_R2):
                 # Estimate hours until crossing
                 rate_per_hour = cpu_projection["trend_rate_per_day"] / 24.0
                 if rate_per_hour > 0:
@@ -363,7 +370,8 @@ def generate_forecast_recommendations(nodes: Dict[str, Any], score_history_data:
             projected_mem = mem_projection["projected_value"]
 
             # Only generate forecast if currently below threshold but projected to cross
-            if current_mem < mem_threshold and projected_mem >= mem_threshold and mem_projection["trend_rate_per_day"] > 0:
+            if (current_mem < mem_threshold and projected_mem >= mem_threshold and mem_projection["trend_rate_per_day"] > 0
+                    and mem_projection["r_squared"] >= MIN_FORECAST_R2):
                 # Estimate hours until crossing
                 rate_per_hour = mem_projection["trend_rate_per_day"] / 24.0
                 if rate_per_hour > 0:
@@ -573,3 +581,96 @@ def get_score_history_bucketed(bucket_minutes: int, limit: int = 1000) -> List[D
             "sample_count": b["n"],
         })
     return result
+
+
+# ---------------------------------------------------------------------------
+# Forecast track record: each forecast is stored and, once its time has
+# passed, scored against what the node actually did.
+# ---------------------------------------------------------------------------
+
+def _forecast_table(conn) -> None:
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS forecast_log ("
+        " id INTEGER PRIMARY KEY AUTOINCREMENT, node TEXT, metric TEXT, made_at REAL,"
+        " due_at REAL, threshold REAL, current_value REAL, projected_value REAL,"
+        " r_squared REAL, outcome TEXT, peak_value REAL)"
+    )
+
+
+def record_forecasts(forecasts: List[Dict[str, Any]], now: Optional[float] = None) -> int:
+    """Store new forecasts (one open forecast per node and metric at a time)."""
+    from proxbalance.db import get_connection
+    now = now if now is not None else time.time()
+    conn = get_connection()
+    _forecast_table(conn)
+    added = 0
+    for f in forecasts or []:
+        hours = f.get("estimated_hours_to_crossing")
+        if f.get("node") is None or f.get("metric") is None or hours is None:
+            continue
+        open_row = conn.execute(
+            "SELECT 1 FROM forecast_log WHERE node = ? AND metric = ? AND outcome IS NULL",
+            (f["node"], f["metric"]),
+        ).fetchone()
+        if open_row:
+            continue
+        conn.execute(
+            "INSERT INTO forecast_log (node, metric, made_at, due_at, threshold, current_value, projected_value, r_squared) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (f["node"], f["metric"], now, now + float(hours) * 3600 * 1.25, f.get("threshold"),
+             f.get("current_value"), f.get("projected_value"), f.get("r_squared")),
+        )
+        added += 1
+    conn.commit()
+    return added
+
+
+def score_due_forecasts(now: Optional[float] = None) -> int:
+    """Mark forecasts whose time has passed as came_true / missed from stored node metrics.
+
+    A forecast "came true" when the node's hourly average reached the
+    threshold before the due time (the forecast time plus 25%).
+    """
+    from proxbalance.db import get_connection
+    now = now if now is not None else time.time()
+    conn = get_connection()
+    _forecast_table(conn)
+    column = {"cpu": "cpu", "memory": "memory"}
+    rows = conn.execute("SELECT * FROM forecast_log WHERE outcome IS NULL AND due_at <= ?", (now,)).fetchall()
+    for r in rows:
+        field = column.get(r["metric"])
+        peak = None
+        for s in conn.execute(
+            "SELECT cpu, memory, aggregated, agg_stats FROM node_metrics WHERE node_name = ? AND ts >= ? AND ts < ?",
+            (r["node"], r["made_at"], r["due_at"]),
+        ).fetchall():
+            if s["aggregated"]:
+                try:
+                    v = (json.loads(s["agg_stats"] or "{}").get(field) or {}).get("avg")
+                except (ValueError, TypeError):
+                    v = None
+            else:
+                v = s[field] if field else None
+            if v is not None and (peak is None or v > peak):
+                peak = v
+        outcome = "unknown" if peak is None else ("came_true" if peak >= (r["threshold"] or 0) else "missed")
+        conn.execute("UPDATE forecast_log SET outcome = ?, peak_value = ? WHERE id = ?", (outcome, peak, r["id"]))
+    conn.commit()
+    return len(rows)
+
+
+def forecast_track_record(days: int = 90) -> Dict[str, Any]:
+    """How the forecasts of the last ``days`` turned out: {made, came_true, missed, open}."""
+    from proxbalance.db import get_connection
+    conn = get_connection()
+    _forecast_table(conn)
+    since = time.time() - days * 86400
+    counts = {"made": 0, "came_true": 0, "missed": 0, "open": 0}
+    for (outcome, n) in conn.execute(
+            "SELECT outcome, COUNT(*) FROM forecast_log WHERE made_at >= ? GROUP BY outcome", (since,)).fetchall():
+        counts["made"] += n
+        if outcome is None:
+            counts["open"] += n
+        elif outcome in counts:
+            counts[outcome] += n
+    return counts

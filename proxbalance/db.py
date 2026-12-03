@@ -374,6 +374,18 @@ def init_db() -> None:
         )
         conn.commit()
 
+    if conn.execute("SELECT version FROM schema_version WHERE version = 3").fetchone() is None:
+        try:
+            from proxbalance.outcomes import rejudge_outcomes
+            rejudge_outcomes(conn)
+        except Exception as e:  # noqa: BLE001 — a failed re-judge leaves the old verdicts
+            print(f"ProxBalance: could not re-judge outcomes: {e}", file=sys.stderr)
+        conn.execute(
+            "INSERT INTO schema_version (version, applied_at, description) VALUES (?, ?, ?)",
+            (3, datetime.now(timezone.utc).isoformat(), "Outcomes re-judged on day averages (window_v2)"),
+        )
+        conn.commit()
+
 
 def _backfill_migration_history(conn: sqlite3.Connection) -> None:
     """Fill columns older writers left empty, and mark naive timestamps as UTC.

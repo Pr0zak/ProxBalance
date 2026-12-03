@@ -1391,8 +1391,13 @@ def recently_left(vmid: int, target_node: str, days: int = RETURN_WINDOW_DAYS,
 
 def get_node_pair_outcome_stats(source_node: str, target_node: str) -> Dict[str, Any]:
     """
-    Analyze historical migration outcomes for a source->target node pair.
-    Returns stats on accuracy and success rate.
+    How moves from source_node to target_node have turned out, from the
+    windowed 24 h verdicts only (see outcomes.window_verdict).
+
+    The 5-minute deltas used before included the migration's own traffic, and
+    some "24 h" readings were taken weeks late, so this gate blocked useful
+    paths on noise. Inconclusive verdicts (too old, too small to measure) are
+    left out, as are outcomes older than 90 days.
     """
     try:
         from proxbalance.outcomes import get_migration_outcomes
@@ -1400,32 +1405,33 @@ def get_node_pair_outcome_stats(source_node: str, target_node: str) -> Dict[str,
     except Exception:
         return {"has_data": False}
 
-    pair_outcomes = [
-        o for o in outcomes
-        if o.get('source_node') == source_node
-        and o.get('target_node') == target_node
-        and o.get('status') == 'completed'
-    ]
+    cutoff = datetime.now(timezone.utc) - timedelta(days=90)
+    judged = []
+    for o in outcomes:
+        if o.get('source_node') != source_node or o.get('target_node') != target_node:
+            continue
+        if o.get('status') != 'completed' or o.get('verdict') in (None, 'inconclusive'):
+            continue
+        window = (o.get('sustained_improvement') or {}).get('window') or {}
+        if window.get('method') != 'window_v2':
+            continue
+        try:
+            when = datetime.strptime((o.get('pre_migration') or {}).get('timestamp', ''), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        except (ValueError, TypeError):
+            continue
+        if when >= cutoff:
+            judged.append(o)
 
-    if not pair_outcomes:
+    if not judged:
         return {"has_data": False}
 
-    accuracies = [o['accuracy_pct'] for o in pair_outcomes if o.get('accuracy_pct') is not None]
-    improvements = []
-    for o in pair_outcomes:
-        actual = o.get('actual_improvement', {})
-        cpu_delta = actual.get('source_cpu_delta') if actual else None
-        if cpu_delta is not None:
-            improvements.append(cpu_delta)
-
-    negative_outcomes = sum(1 for i in improvements if i < 0)
-
+    harmful = sum(1 for o in judged if o.get('verdict') == 'harmful')
+    accuracies = [o['accuracy_pct'] for o in judged if o.get('accuracy_pct') is not None]
     return {
         "has_data": True,
-        "count": len(pair_outcomes),
+        "count": len(judged),
         "avg_accuracy": round(sum(accuracies) / len(accuracies), 1) if accuracies else None,
-        "avg_improvement": round(sum(improvements) / len(improvements), 2) if improvements else None,
-        "negative_outcome_rate": negative_outcomes / len(improvements) if improvements else 0,
+        "negative_outcome_rate": harmful / len(judged),
     }
 
 
@@ -2103,7 +2109,7 @@ def main():
                 outcome_learning_enabled = resolved_features['outcome_learning']
                 if not is_maintenance_evac and not is_distribution_balancing and outcome_learning_enabled:
                     pair_stats = get_node_pair_outcome_stats(source_node, target_node)
-                    if pair_stats.get('has_data') and pair_stats.get('count', 0) >= 3:
+                    if pair_stats.get('has_data') and pair_stats.get('count', 0) >= 5:
                         neg_rate = pair_stats.get('negative_outcome_rate', 0)
                         if neg_rate > 0.5:
                             adjusted_min = min(100, min_confidence * 1.3)
@@ -2449,7 +2455,9 @@ def main():
                 try:
                     record_migration_outcome(
                         vmid, source, target, guest_type, pre_snapshot,
-                        predicted_improvement=rec.get('score_improvement'),
+                        # Points of source CPU the guest's load can free: the same
+                        # unit the 24 h verdict measures (score points were not).
+                        predicted_improvement=pre_snapshot.get('expected_cpu_relief'),
                         trend_evidence=rec.get('trend_evidence'),
                     )
                 except Exception as e:

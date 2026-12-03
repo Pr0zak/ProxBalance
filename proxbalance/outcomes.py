@@ -12,7 +12,7 @@ Multi-window verification:
 
 import json
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Union
 
 from proxbalance.config_manager import read_cache_file
@@ -31,6 +31,22 @@ from proxbalance.db import get_connection
 # Helpers
 # ---------------------------------------------------------------------------
 
+# Windowed verdict (method "window_v2"). A single reading before the move
+# against one 24 h later mostly measured a spike passing: with no move at all,
+# a node at 50%+ CPU is lower a day later most of the time. Instead compare
+# day averages either side of the move, skip the first hour (the migration's
+# own traffic), subtract what the untouched nodes did over the same day
+# (drift), and check the relief against what the guest's own load predicts.
+VERDICT_METHOD = "window_v2"
+WINDOW_BEFORE_S = 24 * 3600
+WINDOW_AFTER_START_S = 3600
+WINDOW_AFTER_END_S = 24 * 3600
+# Day averages of a node's CPU move by about this much from one day to the
+# next with no migration at all (one standard deviation, measured on a real
+# 5-node cluster). A change smaller than this can't be told from noise.
+NOISE_POINTS = 8.0
+CONCURRENT_GROUP_S = 1800    # moves off one node within 30 min share a verdict
+
 def _extract_node_metrics_from_cache(nodes: Dict[str, Any], node_name: str) -> Dict[str, Any]:
     """Extract node metrics from cache data."""
     node = nodes.get(node_name, {})
@@ -42,6 +58,79 @@ def _extract_node_metrics_from_cache(nodes: Dict[str, Any], node_name: str) -> D
         "iowait": round(metrics.get("current_iowait", 0), 2),
         "guest_count": len(guests) if isinstance(guests, list) else 0,
     }
+
+
+def _node_window_mean(conn, node_name: str, start_ts: float, end_ts: float) -> Optional[float]:
+    """Sample-weighted mean CPU of a node over [start_ts, end_ts) from the metrics store."""
+    rows = conn.execute(
+        "SELECT cpu, aggregated, sample_count, agg_stats FROM node_metrics "
+        "WHERE node_name = ? AND ts >= ? AND ts < ?",
+        (node_name, start_ts, end_ts),
+    ).fetchall()
+    total = weight = 0.0
+    for r in rows:
+        if r["aggregated"]:
+            try:
+                avg = (json.loads(r["agg_stats"] or "{}").get("cpu") or {}).get("avg")
+            except (json.JSONDecodeError, TypeError):
+                avg = None
+            w = r["sample_count"] or 1
+        else:
+            avg, w = r["cpu"], 1
+        if avg is None:
+            continue
+        total += float(avg) * w
+        weight += w
+    # Fewer than ~2 hours of samples isn't a day average worth judging on.
+    return round(total / weight, 2) if weight >= 24 else None
+
+
+def window_verdict(conn, source: str, target: str, others: List[str], move_ts: float,
+                   expected_relief: Optional[float]) -> Dict[str, Any]:
+    """Judge a move on day averages, corrected for cluster-wide drift.
+
+    Returns a dict with ``verdict`` (beneficial / neutral / harmful /
+    inconclusive), the before/after means, ``drift``, ``relief`` (points of
+    source CPU the move freed beyond drift), ``burden`` (points added to the
+    target beyond drift) and ``expected_relief``.
+    """
+    b0, b1 = move_ts - WINDOW_BEFORE_S, move_ts
+    a0, a1 = move_ts + WINDOW_AFTER_START_S, move_ts + WINDOW_AFTER_END_S
+    src_b, src_a = _node_window_mean(conn, source, b0, b1), _node_window_mean(conn, source, a0, a1)
+    tgt_b, tgt_a = _node_window_mean(conn, target, b0, b1), _node_window_mean(conn, target, a0, a1)
+    out: Dict[str, Any] = {"method": VERDICT_METHOD, "source_before": src_b, "source_after": src_a,
+                           "target_before": tgt_b, "target_after": tgt_a,
+                           "expected_relief": expected_relief}
+    if None in (src_b, src_a):
+        out["verdict"] = "inconclusive"
+        return out
+    changes = []
+    for n in others:
+        nb, na = _node_window_mean(conn, n, b0, b1), _node_window_mean(conn, n, a0, a1)
+        if nb is not None and na is not None:
+            changes.append(na - nb)
+    drift = round(sum(changes) / len(changes), 2) if changes else 0.0
+    relief = round((src_b - src_a) + drift, 2)
+    burden = round(((tgt_a - tgt_b) - drift), 2) if None not in (tgt_b, tgt_a) else None
+    out.update({"drift": drift, "relief": relief, "burden": burden})
+    # A move whose guest uses less than half the noise level can't show up in
+    # the source's day average either way: say so instead of guessing.
+    if expected_relief is not None and expected_relief < NOISE_POINTS / 2:
+        out["verdict"] = "inconclusive"
+        out["note"] = "too_small_to_measure"
+        return out
+    # Moved the problem: the target got busier because of the move and ended
+    # above where the source started. A target that was already busy, with
+    # no added load, is not the move's fault.
+    moved_problem = burden is not None and burden >= NOISE_POINTS and tgt_a > src_b
+    need = max(NOISE_POINTS, 0.5 * expected_relief) if expected_relief else NOISE_POINTS
+    if relief <= -NOISE_POINTS or moved_problem:
+        out["verdict"] = "harmful"
+    elif relief >= need and not (tgt_a is not None and tgt_a > src_a + 10):
+        out["verdict"] = "beneficial"
+    else:
+        out["verdict"] = "neutral"
+    return out
 
 
 def _row_to_outcome(row) -> Dict[str, Any]:
@@ -121,11 +210,19 @@ def capture_pre_migration_snapshot(vmid: Union[int, str], source_node: str, targ
         return None
 
     nodes = cache_data.get("nodes", {})
+    guest = (cache_data.get("guests") or {}).get(str(vmid)) or {}
+    expected = None
+    if guest and nodes.get(source_node):
+        # Points of source-node CPU this guest's own load accounts for: what
+        # moving it can free at most. Compared with the measured relief later.
+        from proxbalance.scoring import guest_node_cpu_share
+        expected = round(guest_node_cpu_share(guest, nodes[source_node]), 2)
 
     return {
         "timestamp": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source_node": _extract_node_metrics_from_cache(nodes, source_node),
         "target_node": _extract_node_metrics_from_cache(nodes, target_node),
+        "expected_cpu_relief": expected,
     }
 
 
@@ -264,7 +361,9 @@ def update_post_migration_metrics(vmid: Optional[Union[int, str]] = None) -> Dic
         if status == "pending_5min" and elapsed >= POST_CAPTURE_DELAY_SECONDS:
             snapshot = _capture_snapshot(POST_CAPTURE_DELAY_SECONDS)
             actual_imp = _calculate_improvement_dict(pre, snapshot)
-            accuracy = _calculate_accuracy(entry.get("predicted_improvement"), actual_imp)
+            # Accuracy is judged on the 24 h window, not on 5 minutes that
+            # include the migration's own traffic.
+            accuracy = None
 
             conn.execute(
                 "UPDATE migration_outcomes SET status = 'pending_1h', "
@@ -290,14 +389,41 @@ def update_post_migration_metrics(vmid: Optional[Union[int, str]] = None) -> Dic
         if status == "pending_24h" and elapsed >= POST_CAPTURE_24H_SECONDS:
             snapshot = _capture_snapshot(POST_CAPTURE_24H_SECONDS)
             sustained_imp = _calculate_improvement_dict(pre, snapshot)
-            verdict = _determine_verdict_from_deltas(
-                json.loads(entry.get("actual_improvement_json", "{}") or "{}"),
-                sustained_imp,
-            )
+            move_ts = entry_time.replace(tzinfo=timezone.utc).timestamp()  # stored as naive UTC
+            others = [n for n, d in nodes.items()
+                      if n not in (source_name, target_name) and d.get("status") == "online"]
+            # Moves off the same node within 30 minutes can't be told apart:
+            # they share one measurement, judged against their combined load.
+            group = conn.execute(
+                "SELECT pre_migration_json FROM migration_outcomes WHERE source_node = ? AND id != ?",
+                (source_name, entry["id"]),
+            ).fetchall()
+            group_expected = pre.get("expected_cpu_relief")
+            group_size = 1
+            for g in group:
+                try:
+                    gp = json.loads(g["pre_migration_json"] or "{}")
+                    gt = datetime.strptime(gp.get("timestamp", ""), "%Y-%m-%dT%H:%M:%SZ")
+                except (ValueError, TypeError, json.JSONDecodeError):
+                    continue
+                if abs((gt - entry_time).total_seconds()) <= CONCURRENT_GROUP_S:
+                    group_size += 1
+                    if group_expected is not None and gp.get("expected_cpu_relief") is not None:
+                        group_expected += gp["expected_cpu_relief"]
+            judged = window_verdict(conn, source_name, target_name, others, move_ts, group_expected)
+            judged["group_size"] = group_size
+            verdict = judged["verdict"]
+            if snapshot.get("late"):
+                verdict = "inconclusive"  # measured long after the window: not this move's effect
+            sustained_imp["window"] = judged
+            accuracy = None
+            exp, rel = judged.get("expected_relief"), judged.get("relief")
+            if exp is not None and rel is not None and exp >= 1 and verdict != "inconclusive" and group_size == 1:
+                accuracy = round(max(0.0, 100 - abs(rel - exp) / exp * 100), 1)
             conn.execute(
                 "UPDATE migration_outcomes SET status = 'completed', "
-                "post_24h_json = ?, sustained_improvement_json = ?, verdict = ? WHERE id = ?",
-                (json.dumps(snapshot), json.dumps(sustained_imp), verdict, entry["id"]),
+                "post_24h_json = ?, sustained_improvement_json = ?, verdict = ?, accuracy_pct = ? WHERE id = ?",
+                (json.dumps(snapshot), json.dumps(sustained_imp), verdict, accuracy, entry["id"]),
             )
             updated += 1
             continue
@@ -306,6 +432,60 @@ def update_post_migration_metrics(vmid: Optional[Union[int, str]] = None) -> Dic
 
     conn.commit()
     return {"updated": updated, "skipped": skipped}
+
+
+def rejudge_outcomes(conn=None) -> Dict[str, int]:
+    """Re-judge completed outcomes with the windowed verdict from stored metrics.
+
+    Older verdicts compared single readings (and some were taken weeks late),
+    so they mostly measured spikes passing. The metrics store keeps 90 days,
+    so those moves can be judged again the new way; moves older than that
+    become "inconclusive" and are left out of learning.
+    """
+    conn = conn or get_connection()
+    rows = [dict(r) for r in conn.execute(
+        "SELECT id, source_node, target_node, pre_migration_json, sustained_improvement_json "
+        "FROM migration_outcomes WHERE status = 'completed'").fetchall()]
+    node_names = [r[0] for r in conn.execute("SELECT DISTINCT node_name FROM node_metrics").fetchall()]
+    times = {}
+    for r in rows:
+        try:
+            pre = json.loads(r["pre_migration_json"] or "{}")
+            times[r["id"]] = (datetime.strptime(pre.get("timestamp", ""), "%Y-%m-%dT%H:%M:%SZ"), pre)
+        except (ValueError, TypeError, json.JSONDecodeError):
+            pass
+    counts = {"rejudged": 0, "inconclusive": 0}
+    for r in rows:
+        if r["id"] not in times:
+            continue
+        when, pre = times[r["id"]]
+        peers = [o for o in rows if o["id"] != r["id"] and o["source_node"] == r["source_node"] and o["id"] in times
+                 and abs((times[o["id"]][0] - when).total_seconds()) <= CONCURRENT_GROUP_S]
+        expected = pre.get("expected_cpu_relief")
+        if expected is not None:
+            for o in peers:
+                e = times[o["id"]][1].get("expected_cpu_relief")
+                expected = expected + e if e is not None else expected
+        others = [n for n in node_names if n not in (r["source_node"], r["target_node"])]
+        judged = window_verdict(conn, r["source_node"], r["target_node"], others,
+                                when.replace(tzinfo=timezone.utc).timestamp(), expected)
+        judged["group_size"] = 1 + len(peers)
+        try:
+            sustained = json.loads(r["sustained_improvement_json"] or "{}")
+        except (json.JSONDecodeError, TypeError):
+            sustained = {}
+        sustained["window"] = judged
+        exp, rel = judged.get("expected_relief"), judged.get("relief")
+        accuracy = (round(max(0.0, 100 - abs(rel - exp) / exp * 100), 1)
+                    if exp is not None and rel is not None and exp >= 1 and not peers
+                    and judged["verdict"] != "inconclusive" else None)
+        conn.execute(
+            "UPDATE migration_outcomes SET verdict = ?, accuracy_pct = ?, sustained_improvement_json = ? WHERE id = ?",
+            (judged["verdict"], accuracy, json.dumps(sustained), r["id"]),
+        )
+        counts["inconclusive" if judged["verdict"] == "inconclusive" else "rejudged"] += 1
+    conn.commit()
+    return counts
 
 
 def _calculate_improvement_dict(pre: Dict[str, Any], post_snapshot: Dict[str, Any]) -> Dict[str, Any]:
@@ -379,7 +559,10 @@ def get_outcome_statistics(source_node: Optional[str] = None,
     """
     conn = get_connection()
 
-    query = "SELECT * FROM migration_outcomes WHERE status = 'completed' AND verdict IS NOT NULL"
+    # Only verdicts from the windowed method; "inconclusive" ones (too old,
+    # no data) say nothing about whether moves help.
+    query = ("SELECT * FROM migration_outcomes WHERE status = 'completed' AND verdict IS NOT NULL "
+             "AND verdict != 'inconclusive' AND sustained_improvement_json LIKE '%window_v2%'")
     params = []
     if source_node:
         query += " AND source_node = ?"
@@ -433,6 +616,7 @@ def get_outcome_statistics(source_node: Optional[str] = None,
         "success_rate": round((beneficial + neutral) / total * 100, 1) if total > 0 else None,
         "beneficial_rate": round(beneficial / total * 100, 1) if total > 0 else None,
         "avg_accuracy_pct": round(sum(accuracies) / len(accuracies), 1) if accuracies else None,
+        "accuracy_count": len(accuracies),
         "avg_cpu_improvement": round(sum(cpu_improvements) / len(cpu_improvements), 2) if cpu_improvements else None,
         "avg_sustained_cpu_improvement": round(sum(sustained_cpu) / len(sustained_cpu), 2) if sustained_cpu else None,
         "verdict_counts": {

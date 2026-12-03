@@ -43,8 +43,10 @@ function dayVerdict(moves) {
   // Measured on the move's own metric: a memory move with no memory reading isn't measured.
   const measured = moves.filter(m => m.metricBefore != null && m.after?.[shownMetric(m.kind)] != null);
   if (!measured.length) return { key: 'measuring', measured, judged: [] };
-  const judged = measured.filter(m => !notJudged(m.kind));
-  if (!judged.length) return { key: 'placement', measured, judged };
+  const judged = measured.filter(m => !notJudged(m.kind) && m.result !== 'too small');
+  if (!judged.length) {
+    return { key: measured.some(m => m.result === 'too small') ? 'too small to tell' : 'placement', measured, judged };
+  }
   const helped = judged.filter(m => m.result === 'helped').length;
   if (judged.length === 1) {
     const r = judged[0].result;
@@ -57,12 +59,16 @@ function dayVerdict(moves) {
 /** helped / worse / no change on the move's own metric (CPU keeps the backend verdict). */
 function moveResult(kind, verdict, before, after) {
   if (notJudged(kind) || before == null || after == null) return null;
-  if (kind === 'cpu' && verdict) return verdict === 'beneficial' ? 'helped' : verdict === 'harmful' ? 'worse' : 'no change';
+  // CPU moves use the server's day-average verdict; "inconclusive" means the
+  // guest's load is smaller than normal day-to-day swing, so no reading can tell.
+  if (kind === 'cpu' && verdict) {
+    return verdict === 'beneficial' ? 'helped' : verdict === 'harmful' ? 'worse' : verdict === 'inconclusive' ? 'too small' : 'no change';
+  }
   const d = before - after;
   return d >= 2 ? 'helped' : d <= -2 ? 'worse' : 'no change';
 }
 
-const VERDICT_TONE = { effective: 'green', 'not effective': 'red', mixed: 'yellow', neutral: 'gray', placement: 'gray', measuring: 'gray' };
+const VERDICT_TONE = { effective: 'green', 'not effective': 'red', mixed: 'yellow', neutral: 'gray', placement: 'gray', measuring: 'gray', 'too small to tell': 'gray' };
 
 const pct = (v) => (typeof v === 'number' ? `${Math.round(v)}%` : '—');
 const dayKey = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -73,6 +79,7 @@ function MoveResult({ m }) {
   if (m.pending && !m.after) return <span className="text-pb-text3 dark:text-pb-text3-dark">measuring</span>;
   if (m.kind === 'rule') return <span className={statusBadge('gray')} title="A placement-rule or guest-count move; it isn't judged on load">rule move</span>;
   if (m.kind === 'manual') return <span className={statusBadge('gray')} title="Moved by hand; it isn't judged on load">by hand</span>;
+  if (m.result === 'too small') return <span className={statusBadge('gray')} title="The guest's load is smaller than the node's normal day-to-day change, so its effect can't be measured">too small to tell</span>;
   if (m.result) return <span className={statusBadge(m.result === 'helped' ? 'green' : m.result === 'worse' ? 'red' : 'gray')} title={`Judged on source ${KIND_LABEL[m.kind]}`}>{m.result}</span>;
   if (m.pending) return <span className="text-pb-text3 dark:text-pb-text3-dark">measuring 24 h</span>;
   return <span className="text-pb-text3 dark:text-pb-text3-dark">—</span>;
@@ -278,7 +285,7 @@ export default function OutcomesByDay() {
       <MoreInfo
         className="text-[11px] text-pb-text3 dark:text-pb-text3-dark"
         label="How outcomes are measured"
-        detail={'Each move is judged on what it was for, read from its reason: a CPU move on the source node\'s CPU, a memory move on its memory, an IO-wait move on its IO wait (helped = down 2+ points). Placement-rule, guest-count and by-hand moves are shown on CPU but not judged. After is 24 h after the move, else 1 h, else 5 min. Day: effective if most moves helped, not effective if none did, mixed otherwise.'
+        detail={'Each move is judged on what it was for, read from its reason: a CPU move on the source node\'s CPU, a memory move on its memory, an IO-wait move on its IO wait (helped = down 2+ points). Placement-rule, guest-count and by-hand moves are shown on CPU but not judged. CPU moves use the server\'s verdict: day averages before and after, corrected for how the other nodes changed; a guest using less than about 4 points of its node\'s CPU is "too small to tell", since day-to-day swing is bigger than that. After is 24 h after the move, else 1 h, else 5 min. Day: effective if most moves helped, not effective if none did, mixed otherwise.'
           + (hidden > 0 ? ` ${hidden} older record${hidden !== 1 ? 's' : ''} hidden: their after-move metrics were captured long after the move.` : '')}
       >
         Source node before → after the move, on the metric the move was for.

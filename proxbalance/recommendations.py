@@ -1244,15 +1244,18 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
     # F1: Proactive forecast recommendations based on trend projection
     forecasts = []
     try:
-        score_history = []
-        if os.path.exists(SCORE_HISTORY_FILE):
-            with open(SCORE_HISTORY_FILE, 'r') as f:
-                score_history = json.load(f)
-            if not isinstance(score_history, list):
-                score_history = []
+        # Score history lives in SQLite since the JSON migration; the old file
+        # (renamed .migrated) meant no forecast had been made since.
+        from proxbalance.forecasting import get_score_history, record_forecasts, score_due_forecasts
+        score_history = get_score_history(limit=1100)  # ~7 days of 10-minute snapshots
         forecasts = _generate_forecast_recommendations(nodes, score_history, cpu_threshold, mem_threshold)
         if forecasts:
             print(f"Generated {len(forecasts)} forecast recommendation(s)", file=sys.stderr)
+        try:
+            record_forecasts(forecasts)
+            score_due_forecasts()
+        except Exception as e:
+            print(f"Warning: could not record forecasts: {e}", file=sys.stderr)
     except Exception as e:
         print(f"Warning: Failed to generate forecast recommendations: {e}", file=sys.stderr)
 

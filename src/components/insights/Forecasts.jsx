@@ -136,6 +136,16 @@ export default function Forecasts({ trendsState, days, engineState, chartReady, 
             </ul>
           </div>
         )}
+      {(() => {
+        // How automation's past forecasts turned out, so a warning can be weighed.
+        const tr = data?.track_record;
+        const scored = tr ? tr.came_true + tr.missed : 0;
+        return scored > 0 ? (
+          <p className="text-xs text-pb-text2 dark:text-gray-400">
+            Past 90 days: {scored} forecast{scored !== 1 ? 's' : ''} checked, {tr.came_true} came true{tr.open ? `, ${tr.open} still open` : ''}.
+          </p>
+        ) : null;
+      })()}
     </div>
   );
 }

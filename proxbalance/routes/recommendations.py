@@ -484,11 +484,18 @@ def get_forecasts():
     if param_metric:
         forecasts = [f for f in forecasts if f.get("metric") == param_metric]
 
+    try:
+        from proxbalance.forecasting import forecast_track_record
+        track_record = forecast_track_record()
+    except Exception:
+        track_record = None
     return jsonify({
         "success": True,
         "forecasts": forecasts,
         "count": len(forecasts),
         "generated_at": cached_data.get("generated_at"),
+        # How past forecasts turned out (last 90 days): made / came_true / missed / open.
+        "track_record": track_record,
     })
 
 

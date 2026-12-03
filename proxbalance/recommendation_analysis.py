@@ -99,8 +99,9 @@ def calculate_confidence(score_improvement: float, target_details: Optional[Dict
         if beneficial_rate is not None and beneficial_rate > 70:
             outcome_factor = min(100, outcome_factor + 10)
         # Penalize if accuracy is consistently poor
+        # Only once enough moves have a measured prediction to judge by.
         avg_accuracy = outcome_stats.get("avg_accuracy_pct")
-        if avg_accuracy is not None and avg_accuracy < 40:
+        if avg_accuracy is not None and outcome_stats.get("accuracy_count", 0) >= 5 and avg_accuracy < 40:
             outcome_factor = max(0, outcome_factor - 15)
 
     # Trend evidence bonus — if trend analysis strongly supports the migration
