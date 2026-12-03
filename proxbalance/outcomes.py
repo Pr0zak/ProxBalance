@@ -63,10 +63,18 @@ def _extract_node_metrics_from_cache(nodes: Dict[str, Any], node_name: str) -> D
 def _node_window_mean(conn, node_name: str, start_ts: float, end_ts: float) -> Optional[float]:
     """Sample-weighted mean CPU of a node over [start_ts, end_ts) from the metrics store."""
     rows = conn.execute(
-        "SELECT cpu, aggregated, sample_count, agg_stats FROM node_metrics "
+        "SELECT ts, ts_start, ts_end, cpu, aggregated, sample_count, agg_stats FROM node_metrics "
         "WHERE node_name = ? AND ts >= ? AND ts < ?",
         (node_name, start_ts, end_ts),
     ).fetchall()
+    # Enough of the window has to be covered, whatever the collection interval
+    # (5 minutes to 2 hours): at least three readings spanning half of it.
+    stamps = []
+    for r in rows:
+        stamps.append(r["ts_start"] if r["aggregated"] and r["ts_start"] else r["ts"])
+        stamps.append(r["ts_end"] if r["aggregated"] and r["ts_end"] else r["ts"])
+    if len(rows) < 3 or not stamps or max(stamps) - min(stamps) < 0.5 * (end_ts - start_ts):
+        return None
     total = weight = 0.0
     for r in rows:
         if r["aggregated"]:
@@ -81,8 +89,7 @@ def _node_window_mean(conn, node_name: str, start_ts: float, end_ts: float) -> O
             continue
         total += float(avg) * w
         weight += w
-    # Fewer than ~2 hours of samples isn't a day average worth judging on.
-    return round(total / weight, 2) if weight >= 24 else None
+    return round(total / weight, 2) if weight else None
 
 
 def window_verdict(conn, source: str, target: str, others: List[str], move_ts: float,

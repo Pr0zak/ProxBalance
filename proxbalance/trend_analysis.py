@@ -134,6 +134,24 @@ def _stability_label(score: int) -> str:
 # Per-metric trend analysis
 # ---------------------------------------------------------------------------
 
+def _hour_means(samples: List[Dict], field: str) -> List[Tuple[float, float]]:
+    """(hour mid-point ts, mean) per clock hour, oldest first.
+
+    History mixes densities: five-minute raw samples for the last two days,
+    hourly and six-hourly aggregates before that. Fitting or averaging rows
+    directly would weight the last two days about twelve times more than the
+    rest; one point per hour keeps every hour equal.
+    """
+    buckets: Dict[int, List[float]] = {}
+    for sample in samples:
+        val = get_metric_value(sample, field)
+        ts = sample.get("ts", 0)
+        if val is None or not ts or ts <= 0:
+            continue
+        buckets.setdefault(int(ts // 3600), []).append(val)
+    return [(h * 3600 + 1800, statistics.mean(v)) for h, v in sorted(buckets.items())]
+
+
 def _analyze_metric_trend(
     samples: List[Dict],
     field: str,
@@ -159,6 +177,13 @@ def _analyze_metric_trend(
         if val is not None and ts > 0:
             values.append(val)
             timestamps.append(ts)
+
+    # Current value: the last few readings as collected.
+    raw_values = list(values)
+    hourly = _hour_means(samples, field)
+    if len(hourly) >= MIN_SAMPLES_FOR_TREND:
+        timestamps = [t for t, _ in hourly]
+        values = [v for _, v in hourly]
 
     if len(values) < MIN_SAMPLES_FOR_TREND:
         return {
@@ -201,9 +226,9 @@ def _analyze_metric_trend(
     projected_value = slope * (max_x + 48) + intercept
     projected_value = max(0, min(100, projected_value))
 
-    # Current value (recent average of last few samples)
-    recent_count = min(3, len(values))
-    current_avg = statistics.mean(values[-recent_count:])
+    # Current value (recent average of the last few readings as collected)
+    recent_count = min(3, len(raw_values))
+    current_avg = statistics.mean(raw_values[-recent_count:])
 
     # Threshold crossing estimate
     hours_to_threshold = None
@@ -227,7 +252,7 @@ def _analyze_metric_trend(
         "stability_label": _stability_label(stab_score),
         "projected_value": round(projected_value, 2),
         "hours_to_threshold": hours_to_threshold,
-        "data_points": len(values),
+        "data_points": len(raw_values),
     }
     if series:
         result["forecast"] = projection_series(
@@ -286,16 +311,12 @@ def _compute_baseline(
     Groups historical samples by hour-of-day and returns stats for the
     matching hour bucket.
     """
+    from datetime import datetime, timezone
     hourly_buckets: Dict[int, List[float]] = {}
-    for sample in samples:
-        ts = sample.get("ts", 0)
-        if ts <= 0:
-            continue
-        from datetime import datetime, timezone
+    # One value per clock hour (see _hour_means), grouped by hour of day.
+    for ts, val in _hour_means(samples, field):
         hour = datetime.fromtimestamp(ts, tz=timezone.utc).hour
-        val = get_metric_value(sample, field)
-        if val is not None:
-            hourly_buckets.setdefault(hour, []).append(val)
+        hourly_buckets.setdefault(hour, []).append(val)
 
     bucket = hourly_buckets.get(current_hour, [])
     if len(bucket) < 3:

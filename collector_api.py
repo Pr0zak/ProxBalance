@@ -851,6 +851,11 @@ class ProxmoxAPICollector:
         # regularly lands on a short burst (a NAS scrub, a transcode).
         rrd_hour = timeframes['hour']
         if rrd_hour:
+            hour_cpu_values = self._extract_rrd_values(rrd_hour, "cpu")
+            if hour_cpu_values:
+                # Hour average, the same window as each guest's cpu_avg_hour, so
+                # node minus guests (host load) compares like with like.
+                metrics["hour_cpu"] = sum(hour_cpu_values) / len(hour_cpu_values)
             recent_cpu_values = self._extract_rrd_values(rrd_hour, "cpu")[-15:]
             recent_iowait_values = self._extract_rrd_values(rrd_hour, "iowait")[-15:]
             if recent_cpu_values:

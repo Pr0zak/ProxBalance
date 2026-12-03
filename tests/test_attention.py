@@ -71,5 +71,5 @@ def test_host_cpu_counts_as_unmovable_above_the_margin():
     guests = {"1": {"node": "n", "status": "running", "cpu_avg_hour": 20, "cpu_cores": 1},
               "2": {"node": "m", "status": "running", "cpu_avg_hour": 20, "cpu_cores": 2}}
     annotate_anchored_load(nodes, guests)
-    assert nodes["n"]["host_cpu"] == 40.0 and nodes["n"]["anchored_cpu"] == 40.0
+    assert nodes["n"]["host_cpu"] == 40.0 and nodes["n"]["anchored_cpu"] == 40.0  # over the 15-point margin
     assert nodes["m"]["host_cpu"] == 2.0 and nodes["m"]["anchored_cpu"] == 0.0

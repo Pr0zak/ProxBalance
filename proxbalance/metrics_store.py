@@ -372,6 +372,7 @@ def _merge_fragments(conn, table: str, entity_col: str, fields: tuple, tier: str
         (bucket, tier),
     ).fetchall()
     merged_rows = 0
+    merged_groups = 0
     for entity_name, key in groups:
         rows = [dict(r) for r in conn.execute(
             f"SELECT id, ts, ts_start, ts_end, sample_count, agg_stats FROM {table} "
@@ -392,6 +393,12 @@ def _merge_fragments(conn, table: str, entity_col: str, fields: tuple, tier: str
             batch = ids[i:i + 500]
             conn.execute(f"DELETE FROM {table} WHERE id IN ({','.join('?' * len(batch))})", batch)
         merged_rows += len(rows)
+        merged_groups += 1
+        # Commit in batches: the first pass on an old database merges many
+        # thousands of groups, and one long write would lock out the other
+        # services (their busy timeout is 5 s).
+        if merged_groups % 200 == 0:
+            conn.commit()
     return merged_rows
 
 

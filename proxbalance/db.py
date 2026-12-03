@@ -358,7 +358,7 @@ def init_db() -> None:
     if cur.fetchone() is None:
         _migrate_json_to_sqlite(conn)
         conn.execute(
-            "INSERT INTO schema_version (version, applied_at, description) VALUES (?, ?, ?)",
+            "INSERT OR IGNORE INTO schema_version (version, applied_at, description) VALUES (?, ?, ?)",
             (1, datetime.now(timezone.utc).isoformat(), "Initial JSON to SQLite migration"),
         )
         conn.commit()
@@ -369,7 +369,7 @@ def init_db() -> None:
     if conn.execute("SELECT version FROM schema_version WHERE version = 2").fetchone() is None:
         _backfill_migration_history(conn)
         conn.execute(
-            "INSERT INTO schema_version (version, applied_at, description) VALUES (?, ?, ?)",
+            "INSERT OR IGNORE INTO schema_version (version, applied_at, description) VALUES (?, ?, ?)",
             (2, datetime.now(timezone.utc).isoformat(), "Migration history: columns from extra_json, UTC timestamps"),
         )
         conn.commit()
@@ -381,7 +381,7 @@ def init_db() -> None:
         except Exception as e:  # noqa: BLE001 — a failed re-judge leaves the old verdicts
             print(f"ProxBalance: could not re-judge outcomes: {e}", file=sys.stderr)
         conn.execute(
-            "INSERT INTO schema_version (version, applied_at, description) VALUES (?, ?, ?)",
+            "INSERT OR IGNORE INTO schema_version (version, applied_at, description) VALUES (?, ?, ?)",
             (3, datetime.now(timezone.utc).isoformat(), "Outcomes re-judged on day averages (window_v2)"),
         )
         conn.commit()

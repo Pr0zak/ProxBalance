@@ -72,6 +72,7 @@ def get_recommendations():
             initial_pending_guests=initial_pending,
             pve_crs=cache_data.get('pve_crs') or {},
             ha_rules=cache_data.get('ha_rules'),
+            persist=data.get("persist", True) is not False,
         )
         recommendations = result.get("recommendations", [])
         skipped_guests = result.get("skipped_guests", [])

@@ -74,3 +74,16 @@ def test_forecasts_are_recorded_once_and_scored(conn):
     assert forecasting.score_due_forecasts(now=T0 + 20 * H) == 1
     row = conn.execute("SELECT outcome, peak_value FROM forecast_log").fetchone()
     assert (row["outcome"], row["peak_value"]) == ("came_true", 63)
+
+
+def test_slow_collection_interval_still_judged(conn):
+    # Two-hourly collection: 12 readings a day still cover the windows.
+    for node, before, after in (("src", 70, 50), ("tgt", 20, 30)):
+        for i in range(12):
+            conn.execute("INSERT INTO node_metrics (node_name, ts, cpu, aggregated) VALUES (?, ?, ?, 0)",
+                         (node, T0 - 24 * H + i * 2 * H, before))
+            conn.execute("INSERT INTO node_metrics (node_name, ts, cpu, aggregated) VALUES (?, ?, ?, 0)",
+                         (node, T0 + H + i * 2 * H, after))
+    conn.commit()
+    v = outcomes.window_verdict(conn, "src", "tgt", [], T0, expected_relief=None)
+    assert v["verdict"] == "beneficial"

@@ -93,7 +93,7 @@ def attention_items(cache: Dict[str, Any], config: Optional[Dict[str, Any]] = No
                       "detail": m.get("error_message") or m.get("error") or "Proxmox gave no reason."})
 
     collected = _parse(cache.get("collected_at"))
-    interval = ((config or {}).get("collection_interval_minutes") or 5) * 60
+    interval = ((config or {}).get("collection_interval_minutes") or 60) * 60
     if collected and now - collected.timestamp() > STALE_DATA_FACTOR * interval:
         age_min = round((now - collected.timestamp()) / 60)
         items.append({"kind": "stale_data", "subject": "collector", "severity": "bad",
@@ -104,9 +104,10 @@ def attention_items(cache: Dict[str, Any], config: Optional[Dict[str, Any]] = No
     return sorted(items, key=lambda i: rank.get(i["severity"], 2))
 
 
-# Kinds sent as notifications. Node offline already has its own event
-# (node_status), and stale data its own (collector_failure).
-NOTIFY_KINDS = ("disk_failed", "host_load", "backup_failed", "move_failed")
+# Kinds sent as notifications. Others already have their own event: node
+# offline (node_status), stale data (collector_failure), a failed move (the
+# migration's own "action" notification), so they aren't sent twice.
+NOTIFY_KINDS = ("disk_failed", "host_load", "backup_failed")
 
 
 def notify_attention(config: Dict[str, Any], items: List[Dict[str, Any]]) -> int:

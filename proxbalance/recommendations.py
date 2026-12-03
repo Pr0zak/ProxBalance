@@ -303,7 +303,7 @@ def _calculate_cost_benefit(recommendation: Dict[str, Any], guest: Dict[str, Any
 # ---------------------------------------------------------------------------
 
 
-def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_threshold: float = 60.0, mem_threshold: float = 70.0, iowait_threshold: float = 30.0, maintenance_nodes: Optional[Set[str]] = None, initial_pending_guests: Optional[Dict[str, List[Dict[str, Any]]]] = None, pve_crs: Optional[Dict[str, Any]] = None, ha_rules: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_threshold: float = 60.0, mem_threshold: float = 70.0, iowait_threshold: float = 30.0, maintenance_nodes: Optional[Set[str]] = None, initial_pending_guests: Optional[Dict[str, List[Dict[str, Any]]]] = None, pve_crs: Optional[Dict[str, Any]] = None, ha_rules: Optional[Dict[str, Any]] = None, persist: bool = True) -> Dict[str, Any]:
     """
     Generate intelligent migration recommendations using pure score-based analysis.
 
@@ -1239,7 +1239,10 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                              limits={"cpu": _conflict_cpu, "mem": _conflict_mem})
 
     # Save score history snapshot
-    _save_score_snapshot(nodes, recommendations, penalty_cfg)
+    # A what-if run (persist=False) with other thresholds must leave no trace
+    # in score history or the forecast log.
+    if persist:
+        _save_score_snapshot(nodes, recommendations, penalty_cfg)
 
     # F1: Proactive forecast recommendations based on trend projection
     forecasts = []
@@ -1252,8 +1255,9 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
         if forecasts:
             print(f"Generated {len(forecasts)} forecast recommendation(s)", file=sys.stderr)
         try:
-            record_forecasts(forecasts)
-            score_due_forecasts()
+            if persist:
+                record_forecasts(forecasts)
+                score_due_forecasts()
         except Exception as e:
             print(f"Warning: could not record forecasts: {e}", file=sys.stderr)
     except Exception as e:

@@ -237,9 +237,10 @@ def guest_node_cpu_share(guest: Dict[str, Any], node: Dict[str, Any]) -> float:
     return guest_cpu * guest_cores / node_cores
 
 
-# Host CPU below this is normal overhead (the hypervisor, monitoring) and is
-# left out of anchored load; above it, something on the host itself is busy.
-HOST_CPU_MIN = 10.0
+# Host CPU below this is normal overhead (the hypervisor, monitoring, and the
+# gap between node and guest averages) and is left out of anchored load; above
+# it, something on the host itself is busy. Same level as the attention alert.
+HOST_CPU_MIN = 15.0
 
 
 def annotate_anchored_load(nodes: Dict[str, Any], guests: Dict[str, Any]) -> None:
@@ -262,7 +263,8 @@ def annotate_anchored_load(nodes: Dict[str, Any], guests: Dict[str, Any]) -> Non
         # guests were suggested that couldn't help.
         guest_total = sum(guest_node_cpu_share(g, node) for g in guests.values()
                           if g.get("node") == node_name and g.get("status") == "running")
-        node_cpu = recent_cpu(node.get("metrics") or {}) or node.get("cpu_percent") or 0
+        nm = node.get("metrics") or {}
+        node_cpu = nm.get("hour_cpu", recent_cpu(nm)) or node.get("cpu_percent") or 0
         host_cpu = max(0.0, float(node_cpu) - guest_total)
         node["host_cpu"] = round(host_cpu, 1)
         if host_cpu >= HOST_CPU_MIN:
