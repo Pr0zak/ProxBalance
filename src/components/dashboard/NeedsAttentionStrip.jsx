@@ -2,7 +2,7 @@ import { AlertTriangle, ChevronRight } from '../Icons.jsx';
 import { parseTimestamp, runStatusLabel, runFailureReason } from '../../utils/formatters.js';
 import { DetailModal } from './RunHistoryDisplay.jsx';
 import { LogViewer, unitState, STATE_TEXT } from '../settings/AdvancedSystemSettings.jsx';
-import { MODAL_OVERLAY, MODAL_CONTAINER, BTN_PRIMARY, BTN_SECONDARY } from '../../utils/designTokens.js';
+import { MODAL_OVERLAY, MODAL_CONTAINER, BTN_PRIMARY, BTN_SECONDARY, CLOSE_BTN } from '../../utils/designTokens.js';
 import { API_BASE } from '../../utils/constants.js';
 import { X, RefreshCw } from '../Icons.jsx';
 
@@ -178,7 +178,7 @@ function CollectorModal({ collectedAt, onClose, onCollect }) {
       <div role="dialog" aria-modal="true" aria-label="Data collector" className={`${MODAL_CONTAINER} max-w-3xl`} onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-lg font-bold text-pb-text dark:text-white">Data collector</h3>
-          <button onClick={onClose} aria-label="Close" className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200"><X size={18} /></button>
+          <button onClick={onClose} aria-label="Close" className={CLOSE_BTN}><X size={18} /></button>
         </div>
         <div className="text-sm space-y-1 mb-3">
           <p className="text-pb-text2 dark:text-gray-400">
@@ -241,7 +241,7 @@ export default function NeedsAttentionStrip(props) {
       </span>
       {items.map((item, i) => (
         <React.Fragment key={item.id}>
-          {i > 0 && <span className="text-pb-text2 dark:text-pb-text3-dark shrink-0" aria-hidden="true">·</span>}
+          {i > 0 && <span className="hidden sm:inline text-pb-text2 dark:text-pb-text3-dark shrink-0" aria-hidden="true">·</span>}
           {item.run || item.collector || item.retryScores ? (
             // Actions (open a run, open the collector, retry) are buttons, not links.
             <button

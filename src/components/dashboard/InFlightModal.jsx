@@ -1,4 +1,4 @@
-import { MODAL_OVERLAY, MODAL_CONTAINER, BTN_DANGER, PROGRESS_BAR_BG } from '../../utils/designTokens.js';
+import { MODAL_OVERLAY, MODAL_CONTAINER, BTN_DANGER, PROGRESS_BAR_BG, CLOSE_BTN } from '../../utils/designTokens.js';
 import { X, ArrowRight, Loader } from '../Icons.jsx';
 
 /**
@@ -74,7 +74,7 @@ export default function InFlightModal({ open, onClose, migrations, canMigrate, s
               Migrations Proxmox reports as running right now
             </p>
           </div>
-          <button onClick={onClose} aria-label="Close" className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200 p-1">
+          <button onClick={onClose} aria-label="Close" className={CLOSE_BTN}>
             <X size={18} />
           </button>
         </div>

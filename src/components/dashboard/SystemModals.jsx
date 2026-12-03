@@ -1,5 +1,5 @@
 import { AlertTriangle, RefreshCw, CheckCircle, X } from '../Icons.jsx';
-import { MODAL_OVERLAY, MODAL_CONTAINER, BTN_PRIMARY, BTN_SECONDARY, INNER_CARD } from '../../utils/designTokens.js';
+import { MODAL_OVERLAY, MODAL_CONTAINER, BTN_PRIMARY, BTN_SECONDARY, INNER_CARD, CLOSE_BTN } from '../../utils/designTokens.js';
 
 const CHANNELS = [
   { id: 'stable', label: 'Stable', help: 'Tested releases only' },
@@ -36,7 +36,7 @@ const SystemModals = ({
             {!updating && updateResult !== 'success' && (
               <button
                 onClick={() => { setShowUpdateModal(false); setUpdateLog([]); setUpdateResult(null); }}
-                className="p-2 rounded-lg hover:bg-pb-surface2 dark:hover:bg-gray-700 transition-all duration-200"
+                className={CLOSE_BTN}
                 aria-label="Close"
               >
                 <X size={20} className="text-pb-text2 dark:text-gray-400" />

@@ -1,5 +1,5 @@
 import { HardDrive, ChevronDown, Eye, TrendingUp, TrendingDown, Minus, X } from '../Icons.jsx';
-import { GLASS_CARD, GLASS_CARD_SUBTLE, INNER_CARD, iconBadge, BTN_PRIMARY, BTN_SECONDARY, BTN_ICON, ICON, SELECT_FIELD, MODAL_OVERLAY, MODAL_CONTAINER, FILTER_CHIP, FILTER_CHIP_INACTIVE, statusBadge, headroomBadge, headroomTextColor, TAP_TARGET } from '../../utils/designTokens.js';
+import { GLASS_CARD, GLASS_CARD_SUBTLE, INNER_CARD, iconBadge, BTN_PRIMARY, BTN_SECONDARY, BTN_ICON, ICON, SELECT_FIELD, MODAL_OVERLAY, MODAL_CONTAINER, FILTER_CHIP, FILTER_CHIP_INACTIVE, statusBadge, headroomBadge, headroomTextColor, TAP_TARGET, CLOSE_BTN } from '../../utils/designTokens.js';
 import NodeChart from './NodeChart.jsx';
 import NodeCompareChart from './NodeCompareChart.jsx';
 import { usePhoneOptions, PhoneOptionsButton, PhoneOptionsPanel } from './PhoneOptions.jsx';
@@ -545,7 +545,7 @@ export default function NodeStatusSection({
               <div role="dialog" aria-modal="true" aria-label="Node chart" className={`${MODAL_CONTAINER.replace('max-w-md', 'max-w-5xl')} !overflow-visible`} onClick={(e) => e.stopPropagation()}>
                 <div className="flex items-center justify-between p-4 border-b border-pb-border dark:border-slate-700">
                   <h3 className="text-lg font-bold text-pb-text dark:text-white">{expandedNode} — resource trend</h3>
-                  <button onClick={() => setExpandedNode(null)} aria-label="Close" className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200"><X size={22} /></button>
+                  <button onClick={() => setExpandedNode(null)} aria-label="Close" className={CLOSE_BTN}><X size={22} /></button>
                 </div>
                 <div className="p-4">
                   <div className="mb-3"><MetricChips node={data.nodes[expandedNode]} hidden={hiddenMetrics} onToggle={toggleMetric} thresholds={thresholds} chartPeriod={chartPeriod} fullGpu /></div>

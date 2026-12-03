@@ -1,4 +1,4 @@
-import { MODAL_OVERLAY, MODAL_CONTAINER, BTN_PRIMARY, BTN_SECONDARY } from '../../../../utils/designTokens.js';
+import { MODAL_OVERLAY, MODAL_CONTAINER, BTN_PRIMARY, BTN_SECONDARY, CLOSE_BTN } from '../../../../utils/designTokens.js';
 import { X, Play, ArrowRight, CheckCircle, XCircle, RefreshCw, Loader, AlertTriangle, Moon } from '../../../Icons.jsx';
 
 import { haBlocks, storageEntries, storageLine } from '../cardModel.js';
@@ -97,7 +97,7 @@ export default function RunPlanModal({
           </div>
           <button
             onClick={close}
-            className="p-1 rounded text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200"
+            className={CLOSE_BTN}
             aria-label="Close"
             title={running ? 'Hide — the plan keeps running in the background' : 'Close'}
           >

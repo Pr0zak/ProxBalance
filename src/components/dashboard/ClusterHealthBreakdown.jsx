@@ -1,4 +1,4 @@
-import { MODAL_OVERLAY, MODAL_CONTAINER, headroomLevel, levelTextColor, levelDotColor } from '../../utils/designTokens.js';
+import { MODAL_OVERLAY, MODAL_CONTAINER, headroomLevel, levelTextColor, levelDotColor, CLOSE_BTN } from '../../utils/designTokens.js';
 import { X } from '../Icons.jsx';
 import { ScoreBreakdown } from './ScoreBreakdown.jsx';
 
@@ -142,7 +142,7 @@ export default function ClusterHealthBreakdown({
           <Figure label="Capacity" fig={capacity} />
           <span className="w-px self-stretch bg-slate-200 dark:bg-pb-border-dark" aria-hidden="true" />
           <Figure label="Balance" fig={balanceFig} />
-          <button onClick={onClose} aria-label="Close" className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200 shrink-0 p-1">
+          <button onClick={onClose} aria-label="Close" className={CLOSE_BTN}>
             <X size={18} />
           </button>
         </div>

@@ -110,6 +110,10 @@ export const BTN_DANGER =
  *  least 44 px tall on phones; desktop keeps the compact size. */
 export const TAP_TARGET = 'min-h-[44px] sm:min-h-0';
 
+/** Close (×) button of a dialog or panel: 44 px on phones, the negative margin keeps the header's layout. */
+export const CLOSE_BTN =
+  'inline-flex items-center justify-center shrink-0 min-w-[44px] min-h-[44px] sm:min-w-[32px] sm:min-h-[32px] -m-2 sm:-m-1 rounded-lg text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200 hover:bg-pb-surface2 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
+
 export const BTN_ICON =
   'inline-flex items-center justify-center p-2 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 rounded-lg bg-white dark:bg-transparent hover:bg-slate-100 dark:hover:bg-pb-hover-dark border border-slate-200 dark:border-pb-border-dark text-slate-600 dark:text-pb-text2-dark hover:text-slate-900 dark:hover:text-pb-text-dark transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-pb-accent/30';
 

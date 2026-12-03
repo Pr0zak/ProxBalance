@@ -215,6 +215,14 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                       <div className="space-y-4 mt-4">
                         <ActiveAlerts />
 
+                        {/* Which events: all on by default and refined later, so they fold
+                            away and the channels (what makes anything send) come first. */}
+                        <details className={`${INNER_CARD} !p-0 group`}>
+                          <summary className="flex items-center gap-2 px-4 py-3 min-h-[44px] cursor-pointer list-none text-sm font-semibold text-pb-text dark:text-white">
+                            <ChevronDown size={16} className="transition-transform duration-200 group-open:rotate-180" />
+                            Which events are sent
+                          </summary>
+                          <div className="space-y-4 px-4 pb-4">
                         {/* Migration Events */}
                         <div className={INNER_CARD}>
                           <fieldset className="min-w-0 border-0 p-0 m-0">
@@ -326,6 +334,8 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                           </div>
                           </fieldset>
                         </div>
+                          </div>
+                        </details>
 
                         <h3 id="settings-notif-channels" className={`${SUB_HEADING} pt-2 scroll-mt-20`}>Channels</h3>
                         {/* Pushover */}

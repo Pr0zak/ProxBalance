@@ -1,5 +1,5 @@
 import { Save, RotateCcw, Loader } from './Icons.jsx';
-import { BTN_PRIMARY, BTN_SECONDARY } from '../utils/designTokens.js';
+import { BTN_PRIMARY, BTN_SECONDARY, TAP_TARGET } from '../utils/designTokens.js';
 import { notify, errorToastCount } from './Toast.jsx';
 
 const { createContext, useContext, useState, useRef, useCallback, useEffect, useMemo } = React;
@@ -149,20 +149,34 @@ export function useBeforeUnload(active) {
 }
 
 export function UnsavedBar({ total, saving, onSave, onDiscard }) {
+  // Discarding several edits asks once in place (a second tap), so a slip
+  // next to Save doesn't lose everything.
+  const [confirming, setConfirming] = useState(false);
+  useEffect(() => {
+    if (!confirming) return undefined;
+    const t = setTimeout(() => setConfirming(false), 5000);
+    return () => clearTimeout(t);
+  }, [confirming]);
+  useEffect(() => { if (!total) setConfirming(false); }, [total]);
   if (!total && !saving) return null;
+  const discard = () => {
+    if (total > 1 && !confirming) { setConfirming(true); return; }
+    setConfirming(false);
+    onDiscard();
+  };
   return (
     <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] sm:bottom-4 z-40 mt-4">
       <div className="mx-auto max-w-3xl flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border border-amber-300 dark:border-amber-500/40 bg-white/95 dark:bg-slate-900/95 backdrop-blur shadow-pb-modal">
         <span className="text-sm text-pb-text dark:text-gray-200" role="status">
           <span className="inline-block w-2 h-2 rounded-full bg-amber-400 mr-2 align-middle" aria-hidden="true" />
-          {saving ? 'Saving…' : `${total} unsaved change${total !== 1 ? 's' : ''}`}
+          {saving ? 'Saving…' : <>{total} unsaved<span className="hidden sm:inline"> change{total !== 1 ? 's' : ''}</span></>}
         </span>
         <div className="flex items-center gap-2">
-          <button onClick={onDiscard} disabled={saving} className={`${BTN_SECONDARY} text-sm`}>
-            <RotateCcw size={14} /> Discard
+          <button type="button" onClick={discard} disabled={saving} className={`${BTN_SECONDARY} ${TAP_TARGET} text-sm whitespace-nowrap`}>
+            <RotateCcw size={14} /> {confirming ? `Discard all ${total}?` : 'Discard'}
           </button>
-          <button onClick={onSave} disabled={saving} className={`${BTN_PRIMARY} text-sm`}>
-            {saving ? <Loader size={14} className="animate-spin" /> : <Save size={14} />} Save changes
+          <button type="button" onClick={onSave} disabled={saving} className={`${BTN_PRIMARY} ${TAP_TARGET} text-sm whitespace-nowrap`}>
+            {saving ? <Loader size={14} className="animate-spin" /> : <Save size={14} />} Save<span className="hidden sm:inline"> changes</span>
           </button>
         </div>
       </div>

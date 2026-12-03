@@ -850,7 +850,7 @@ function Delta({ v }) {
 
 function Pills({ options, value, onChange }) {
   return (
-    <div role="group" className="flex items-center gap-1 rounded-lg bg-white dark:bg-slate-800/60 border border-pb-border dark:border-slate-700/50 p-0.5 max-w-full overflow-x-auto">
+    <div role="group" className="flex items-center gap-1 rounded-lg bg-white dark:bg-slate-800/60 border border-pb-border dark:border-slate-700/50 p-0.5 max-w-full overflow-x-auto fade-x-end">
       {options.map(o => (
         <button
           key={o.id}

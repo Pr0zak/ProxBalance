@@ -806,7 +806,8 @@ export default function NodeSummaryTable({
                           </button>
                         </td>
                         <td className="px-2 py-3 md:p-3">
-                          <div className="flex items-center gap-2">
+                          {/* Wraps on phones so the badges don't push Room off the screen. */}
+                          <div className="flex flex-wrap md:flex-nowrap items-center gap-x-2 gap-y-0.5">
                             <span className={`md:hidden w-2 h-2 rounded-full shrink-0 ${node.online ? 'bg-green-400' : 'bg-red-400'}`} />
                             <span className="text-sm font-medium text-pb-text dark:text-white">{node.name}</span>
                             {/* Maintenance already reads in the Condition column on md+; the

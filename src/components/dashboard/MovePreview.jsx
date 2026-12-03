@@ -1,7 +1,6 @@
 import { MoveRight, AlertTriangle, Info, XCircle, Eye, ChevronDown } from '../Icons.jsx';
 import {
-  INNER_CARD, BTN_PRIMARY, BTN_SECONDARY, ICON, MODAL_OVERLAY, MODAL_CONTAINER,
-} from '../../utils/designTokens.js';
+  INNER_CARD, BTN_PRIMARY, BTN_SECONDARY, ICON, MODAL_OVERLAY, MODAL_CONTAINER, CLOSE_BTN } from '../../utils/designTokens.js';
 import { nodePreview, CPU_WARN, MEM_WARN } from './clusterMapHelpers.js';
 import { GuestFlagList } from './GuestFlags.jsx';
 
@@ -149,7 +148,7 @@ export function MoveToSheet({
             </h3>
             <p className="text-xs text-pb-text2 dark:text-gray-400">on {guest.node} · {guest.status}</p>
           </div>
-          <button onClick={onClose} aria-label="Close" className="shrink-0">
+          <button onClick={onClose} aria-label="Close" className={CLOSE_BTN}>
             <XCircle size={22} className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-300" />
           </button>
         </div>

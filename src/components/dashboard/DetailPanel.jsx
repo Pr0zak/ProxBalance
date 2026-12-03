@@ -1,4 +1,4 @@
-import { TAP_TARGET } from '../../utils/designTokens.js';
+import { TAP_TARGET, CLOSE_BTN } from '../../utils/designTokens.js';
 import { X } from '../Icons.jsx';
 
 const { useEffect, useRef } = React;
@@ -29,6 +29,7 @@ export default function DetailPanel({ onClose, header, footer, children, label }
   // Keyboard and screen-reader users land in the panel when it opens, and back
   // on what opened it when it closes (if that is still on the page).
   const asideRef = useRef(null);
+  const narrow = typeof window !== 'undefined' && window.innerWidth < 640;
   useEffect(() => {
     const opener = document.activeElement;
     if (asideRef.current && !asideRef.current.contains(document.activeElement)) asideRef.current.focus({ preventScroll: true });
@@ -46,16 +47,24 @@ export default function DetailPanel({ onClose, header, footer, children, label }
         tabIndex={-1}
         role="dialog"
         aria-label={label}
-        className="fixed z-[60] focus:outline-none inset-x-0 bottom-0 top-10 rounded-t-2xl sm:top-0 sm:left-auto sm:right-0 sm:w-[480px] sm:rounded-none flex flex-col bg-pb-surface dark:bg-slate-900 border-t sm:border-t-0 sm:border-l border-pb-border dark:border-slate-700 shadow-2xl"
+        // On phones it covers the page behind a scrim, so it is modal there:
+        // Tab cycles inside it. On wider screens the page stays usable beside it.
+        aria-modal={narrow ? 'true' : undefined}
+        onKeyDown={(e) => {
+          if (e.key !== 'Tab' || !narrow) return;
+          const items = [...e.currentTarget.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(x => x.offsetParent);
+          if (!items.length) return;
+          const first = items[0], last = items[items.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }}
+        className="fixed z-[60] focus:outline-none inset-x-0 bottom-0 top-10 rounded-t-2xl pt-1 sm:pt-0 sm:top-0 sm:left-auto sm:right-0 sm:w-[480px] sm:rounded-none flex flex-col bg-pb-surface dark:bg-slate-900 border-t sm:border-t-0 sm:border-l border-pb-border dark:border-slate-700 shadow-2xl"
       >
-        <div className="flex justify-center pt-2 sm:hidden" aria-hidden="true">
-          <span className="w-10 h-1 rounded-full bg-pb-border dark:bg-slate-600" />
-        </div>
         <div className="flex items-center gap-2 px-4 sm:px-5 py-3 border-b border-pb-border dark:border-slate-700 shrink-0">
           <div className="flex-1 min-w-0">{header}</div>
           <button
             onClick={onClose}
-            className="shrink-0 p-2 -mr-1 rounded-lg text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200 hover:bg-pb-surface2 dark:hover:bg-slate-800"
+            className={CLOSE_BTN}
             aria-label="Close"
           >
             <X size={20} />

@@ -82,7 +82,7 @@ function TargetList({ opts, canMove, hostNode, hostRating, onMove, nodes }) {
               ))}
             </div>
             {canMove && (
-              <button onClick={() => onMove(opt)} className={`${i === 0 && (hostRating == null || opt.suitability_rating > hostRating) ? BTN_PRIMARY : BTN_SECONDARY} !px-2.5 !py-1 !text-xs shrink-0`}>
+              <button onClick={() => onMove(opt)} className={`${i === 0 && (hostRating == null || opt.suitability_rating > hostRating) ? BTN_PRIMARY : BTN_SECONDARY} !px-2.5 !py-1 !text-xs shrink-0 ${TAP_TARGET}`}>
                 Move here
               </button>
             )}
@@ -417,14 +417,14 @@ export default function GuestDetailPanel({
             )}
             {(verdict.action || showMoveButtons || optsFailed || (canMove && candidates.length > 0)) && (
               <div className="flex flex-wrap gap-2 mt-2.5">
-                {verdict.action && <button onClick={verdict.action.run} className={`${BTN_PRIMARY} !px-3 !py-1.5 !text-xs`}><MoveRight size={14} /> {verdict.action.label}</button>}
-                {showMoveButtons && <button onClick={() => migrateTo(best)} className={`${BTN_PRIMARY} !px-3 !py-1.5 !text-xs`}><MoveRight size={14} /> Move to {best.node}</button>}
+                {verdict.action && <button onClick={verdict.action.run} className={`${BTN_PRIMARY} !px-3 !py-1.5 !text-xs ${TAP_TARGET}`}><MoveRight size={14} /> {verdict.action.label}</button>}
+                {showMoveButtons && <button onClick={() => migrateTo(best)} className={`${BTN_PRIMARY} !px-3 !py-1.5 !text-xs ${TAP_TARGET}`}><MoveRight size={14} /> Move to {best.node}</button>}
                 {moveOpts && candidates.length > 0 && !pinned && !hostFolder && mob.key !== 'ha' && (
-                  <button onClick={() => setShowTargets(s => !s)} className={`${BTN_SECONDARY} !px-3 !py-1.5 !text-xs`}>
+                  <button onClick={() => setShowTargets(s => !s)} className={`${BTN_SECONDARY} !px-3 !py-1.5 !text-xs ${TAP_TARGET}`}>
                     {showTargets ? 'Hide nodes' : 'Other nodes…'}
                   </button>
                 )}
-                {optsFailed && <button onClick={loadOptions} className={`${BTN_SECONDARY} !px-3 !py-1.5 !text-xs`}><RefreshCw size={12} /> Retry</button>}
+                {optsFailed && <button onClick={loadOptions} className={`${BTN_SECONDARY} !px-3 !py-1.5 !text-xs ${TAP_TARGET}`}><RefreshCw size={12} /> Retry</button>}
               </div>
             )}
           </div>

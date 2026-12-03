@@ -1,5 +1,5 @@
 import { Filter } from '../../Icons.jsx';
-import { INNER_CARD, BTN_SECONDARY } from '../../../utils/designTokens.js';
+import { INNER_CARD, BTN_SECONDARY, TAP_TARGET } from '../../../utils/designTokens.js';
 
 export default function RecommendationFilters({
   recommendations,
@@ -15,11 +15,13 @@ export default function RecommendationFilters({
   return (
     <div className="mb-3">
       <button
+        type="button"
         onClick={() => setShowRecFilters(prev => !prev)}
-        className="flex items-center gap-1.5 text-xs text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-300 transition-colors mb-2"
+        aria-expanded={showRecFilters}
+        className={`${TAP_TARGET} flex items-center gap-1.5 text-xs text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-300 transition-colors mb-2`}
       >
         <Filter size={12} />
-        {showRecFilters ? 'Hide Filters' : 'Filter & Sort'}
+        {showRecFilters ? 'Hide filters' : 'Filter and sort'}
         {(recFilterConfidence || recFilterTargetNode || recFilterSourceNode || recSortBy) && (
           <span className="ml-1 px-1.5 py-0.5 bg-orange-50 dark:bg-orange-900/40 text-orange-700 dark:text-orange-400 rounded text-[11px] font-medium">Active</span>
         )}

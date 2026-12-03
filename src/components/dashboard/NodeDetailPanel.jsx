@@ -319,7 +319,7 @@ export default function NodeDetailPanel({
 
   const online = node.status === 'online';
   const disksView = diskHealthView(node.disks);
-  const stepBtn = 'shrink-0 w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg border border-pb-border dark:border-slate-700 text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200 hover:bg-pb-surface2 dark:hover:bg-slate-800';
+  const stepBtn = 'shrink-0 w-11 h-11 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg border border-pb-border dark:border-slate-700 text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200 hover:bg-pb-surface2 dark:hover:bg-slate-800';
 
   const header = (
     <div className="flex items-center gap-2">

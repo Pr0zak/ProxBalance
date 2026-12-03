@@ -1,4 +1,4 @@
-import { GLASS_CARD, MODAL_OVERLAY, MODAL_CONTAINER, iconBadge, ICON, statusBadge } from '../../utils/designTokens.js';
+import { GLASS_CARD, MODAL_OVERLAY, MODAL_CONTAINER, iconBadge, ICON, statusBadge, CLOSE_BTN } from '../../utils/designTokens.js';
 import { ClipboardList, X } from '../Icons.jsx';
 import { stripLayout, CATEGORY_LABELS, runSummary, lastCheckParts, clockTime, agoText } from '../../utils/automationStory.js';
 import RunDetailBlock from './RunDetailBlock.jsx';
@@ -12,7 +12,7 @@ export function DetailModal({ run, onClose, ctx }) {
       <div role="dialog" aria-modal="true" aria-label="Automation run details" className={`${MODAL_CONTAINER} max-w-3xl`} onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-bold text-pb-text dark:text-white">Check details</h3>
-          <button onClick={onClose} aria-label="Close" className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200"><X size={18} /></button>
+          <button onClick={onClose} aria-label="Close" className={CLOSE_BTN}><X size={18} /></button>
         </div>
         <RunDetailBlock run={run} ctx={ctx} />
       </div>
@@ -122,9 +122,10 @@ export function RunStrip({ runs, ctx: parentCtx = {} }) {
         {days.map(d => (
           <div key={d.key}>
             <div className="text-[11px] text-pb-text2 dark:text-pb-text3-dark mb-0.5">{d.label}</div>
-            <div className="grid gap-0.5" style={{ gridTemplateColumns: 'repeat(24, minmax(0, 1fr))' }}>
+            {/* 12 to a row: squares about 28 x 32 px, big enough to tap (24 to a row were ~12 px). */}
+            <div className="grid gap-1" style={{ gridTemplateColumns: 'repeat(12, minmax(0, 1fr))' }}>
               {d.items.map(it => (
-                <Square key={keyOf(it)} item={it} selected={selected === it} onSelect={() => toggle(it)} className="w-full h-4" />
+                <Square key={keyOf(it)} item={it} selected={selected === it} onSelect={() => toggle(it)} className="w-full h-8" />
               ))}
             </div>
           </div>

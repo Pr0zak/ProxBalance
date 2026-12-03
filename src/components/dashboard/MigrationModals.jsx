@@ -4,7 +4,7 @@ import {
 } from '../Icons.jsx';
 import { failedDisks, failedDiskTargetNote } from '../../utils/diskHealth.js';
 import { API_BASE } from '../../utils/constants.js';
-import { MODAL_OVERLAY, MODAL_CONTAINER, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, ICON, INPUT_FIELD, SELECT_FIELD, guestTypeBadge } from '../../utils/designTokens.js';
+import { MODAL_OVERLAY, MODAL_CONTAINER, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, ICON, INPUT_FIELD, SELECT_FIELD, guestTypeBadge, CLOSE_BTN } from '../../utils/designTokens.js';
 import { haPlacementChecks } from './clusterMapHelpers.js';
 import { storageEntries, storageLine, reasonSentence } from './recommendations/cardModel.js';
 import { fetchGuestMigrationOptions } from '../../api/client.js';
@@ -223,13 +223,13 @@ export default function MigrationModals({
     {/* Tag Management Modal */}
     {showTagModal && tagModalGuest && (
       <div className={MODAL_OVERLAY} onClick={() => { setShowTagModal(false); setNewTag(''); setTagModalGuest(null); }}>
-        <div role="dialog" aria-modal="true" aria-labelledby="tag-dialog-title" className={MODAL_CONTAINER} onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" aria-labelledby="tag-dialog-title" className={`${MODAL_CONTAINER} !p-0`} onClick={(e) => e.stopPropagation()}>
           {/* Modal Header */}
           <div className="flex items-center justify-between p-4 sm:p-6 border-b border-pb-border dark:border-slate-700">
             <h3 id="tag-dialog-title" className="text-lg sm:text-xl font-semibold text-pb-text dark:text-white">Add Tag</h3>
             <button
               onClick={() => { setShowTagModal(false); setNewTag(''); setTagModalGuest(null); }}
-              className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-300"
+              className={CLOSE_BTN}
               aria-label="Close"
             >
               <XCircle size={24} />
@@ -446,10 +446,10 @@ export default function MigrationModals({
     {/* Remove Tag Confirmation Modal */}
     {confirmRemoveTag && (
       <div className={MODAL_OVERLAY} onClick={() => setConfirmRemoveTag(null)}>
-        <div role="dialog" aria-modal="true" aria-labelledby="tag-remove-dialog-title" className={MODAL_CONTAINER} onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" aria-labelledby="tag-remove-dialog-title" className={`${MODAL_CONTAINER} !p-0`} onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between p-4 sm:p-6 border-b border-pb-border dark:border-slate-700">
             <h3 id="tag-remove-dialog-title" className="text-lg sm:text-xl font-semibold text-pb-text dark:text-white">Confirm Tag Removal</h3>
-            <button onClick={() => setConfirmRemoveTag(null)} aria-label="Close">
+            <button onClick={() => setConfirmRemoveTag(null)} aria-label="Close" className={CLOSE_BTN}>
               <XCircle size={24} className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-300" />
             </button>
           </div>
@@ -484,7 +484,7 @@ export default function MigrationModals({
         <div role="dialog" aria-modal="true" aria-labelledby="confirm-migration-dialog-title" className={MODAL_CONTAINER.replace('max-w-md', 'max-w-lg')} onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between p-4 sm:p-6 border-b border-pb-border dark:border-slate-700">
             <h3 id="confirm-migration-dialog-title" className="text-lg sm:text-xl font-semibold text-pb-text dark:text-white">Confirm Migration</h3>
-            <button onClick={() => setConfirmMigration(null)} aria-label="Close">
+            <button onClick={() => setConfirmMigration(null)} aria-label="Close" className={CLOSE_BTN}>
               <XCircle size={24} className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-300" />
             </button>
           </div>

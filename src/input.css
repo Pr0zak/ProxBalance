@@ -73,6 +73,16 @@
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
+/* Phones: a row that scrolls sideways fades at its right edge, so it is clear
+   there is more; the end padding lets the last item scroll clear of the fade. */
+@media (max-width: 639px) {
+  .fade-x-end {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    padding-right: 2rem;
+  }
+}
+
 /* Native controls (scrollbars, select lists, number spinners) follow the theme. */
 html { color-scheme: light; }
 html.dark { color-scheme: dark; }
