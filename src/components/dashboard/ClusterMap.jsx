@@ -17,6 +17,7 @@ import {
 import { fetchPlacementRules } from '../../api/client.js';
 import { MovePreviewPanel, MoveToSheet } from './MovePreview.jsx';
 import { GuestFlagTray, GuestFlagList, GuestFlagLegend } from './GuestFlags.jsx';
+import { scrollBehavior } from '../../utils/motion.js';
 
 const { useState, useRef, useEffect, useLayoutEffect } = React;
 
@@ -235,7 +236,7 @@ export default function ClusterMap({
   // Bring the dropped-move panel into view and let Escape cancel it.
   useEffect(() => {
     if (!pendingMove) return undefined;
-    previewPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    previewPanelRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' });
     const onKey = (e) => { if (e.key === 'Escape') setPendingMove(null); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -486,7 +487,7 @@ export default function ClusterMap({
               {Object.keys(matchesByNode).sort().map(n => (
                 <button
                   key={n}
-                  onClick={() => nodeRefs.current[n]?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                  onClick={() => nodeRefs.current[n]?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' })}
                   className="tabular-nums hover:text-pb-text dark:hover:text-gray-200"
                   title={`Jump to ${n}`}
                 >
@@ -571,7 +572,10 @@ export default function ClusterMap({
                     className={`${t.text} cursor-pointer`}
                     style={{ pointerEvents: 'auto' }}
                     onClick={() => setOpenEdge(openEdge === a.key ? null : a.key)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpenEdge(openEdge === a.key ? null : a.key); } else if (e.key === 'Escape') setOpenEdge(null); }}
+                    tabIndex={0}
                     role="button"
+                    aria-expanded={openEdge === a.key}
                     aria-label={edgeTitle(a)}
                   >
                     <title>{edgeTitle(a)}</title>

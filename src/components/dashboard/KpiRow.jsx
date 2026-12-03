@@ -5,10 +5,11 @@ import InFlightModal, { inFlightMigrations } from './InFlightModal.jsx';
 import { tightestNode, toNodeSet } from '../../utils/nodeCondition.js';
 import { parseTimestamp } from '../../utils/formatters.js';
 import { balanceSummary } from '../../utils/healthSummary.js';
+import { scrollBehavior } from '../../utils/motion.js';
 
 const { useState, useMemo } = React;
 
-const CLICKABLE = 'hover:bg-white dark:hover:bg-slate-800/60 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500';
+const CLICKABLE = 'hover:bg-white dark:hover:bg-slate-800/60 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
 
 /** One of the health tile's two numbers: status dot + label, the number, a short line. */
 function Figure({ label, fig }) {
@@ -109,7 +110,7 @@ export default function KpiRow({
 
   const go = (tab) => {
     onNavigate?.(tab);
-    document.getElementById('cluster-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('cluster-section')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
   };
 
   const nodesSub = offline.length > 0

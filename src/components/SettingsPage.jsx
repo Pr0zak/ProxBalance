@@ -266,7 +266,8 @@ export default function SettingsPage(props) {
   return (
     <UnsavedContext.Provider value={registry.context}>
     <div className="pb-4 sm:pb-0">
-      <div className="max-w-screen-2xl mx-auto p-4">
+      <div id="main" role="main" tabIndex={-1} className="max-w-screen-2xl mx-auto p-4 focus:outline-none">
+        <h1 className="sr-only">Settings</h1>
         <div className="flex flex-col md:flex-row gap-4">
           {/* Section nav: vertical on desktop, a 3-column grid on phones so every section stays visible */}
           <nav className="md:w-64 shrink-0" aria-label="Settings sections">
@@ -280,6 +281,7 @@ export default function SettingsPage(props) {
                   <button
                     key={s.id}
                     data-active={isActive}
+                    aria-current={isActive ? 'page' : undefined}
                     onClick={() => onRouteTab?.(s.id)}
                     title={st ? `${s.label}: ${st.text}` : s.label}
                     className={`flex items-center justify-center md:justify-start md:items-start gap-1.5 md:gap-2.5 px-1.5 md:px-3 py-2 min-h-[44px] md:min-h-0 rounded-xl text-[13px] md:text-sm font-medium whitespace-nowrap text-left transition-colors border md:border-transparent ${
@@ -292,7 +294,11 @@ export default function SettingsPage(props) {
                     <span className="md:flex-1 min-w-0">
                       <span className="flex items-center justify-center md:justify-start gap-1.5 md:gap-2">
                         <span className="truncate">{s.label}</span>
-                        {st && !pending && <span className={`md:hidden w-1.5 h-1.5 rounded-full shrink-0 ${DOT[st.tone]}`} />}
+                        {/* Phones: a dot when fine, a "!" (shape, not only colour) when not. */}
+                        {st && !pending && (st.tone === 'amber' || st.tone === 'red'
+                          ? <span aria-hidden="true" className={`md:hidden inline-flex items-center justify-center w-3.5 h-3.5 rounded-full text-[10px] font-bold leading-none text-white shrink-0 ${DOT[st.tone]}`}>!</span>
+                          : <span aria-hidden="true" className={`md:hidden w-1.5 h-1.5 rounded-full shrink-0 ${DOT[st.tone]}`} />)}
+                        {st && <span className="sr-only md:hidden">: {st.text}</span>}
                         {pending > 0 && (
                           <span className={`${statusBadge('yellow')} md:ml-auto !px-1.5 !py-0 text-[11px]`} title={`${pending} unsaved change${pending !== 1 ? 's' : ''} here`}>
                             {pending}<span className="hidden md:inline">unsaved</span>

@@ -72,3 +72,18 @@
 /* Sideways-scrolling rows (tab bars on phones): scroll without a visible bar */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Native controls (scrollbars, select lists, number spinners) follow the theme. */
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+
+/* Reduced motion: no loops, no entrances, no smooth scrolling. State changes
+   still happen; they just don't move. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

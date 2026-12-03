@@ -11,6 +11,7 @@ import RollingUpdate from './insights/RollingUpdate.jsx';
 import { readStorageMode, writeStorageMode, ROUTE_PREFIX } from './insights/failureModel.js';
 import { RANGES, useLoad } from './insights/shared.jsx';
 import { fetchNodeTrends, fetchWorkloadPatterns, fetchForecasts, fetchRightsizing, fetchNodeFailure, fetchRollingUpdatePlan } from '../api/client.js';
+import { scrollBehavior } from '../utils/motion.js';
 
 const { useState, useEffect, useRef } = React;
 
@@ -55,7 +56,7 @@ const JUMPS = [
   { id: 'insights-rightsizing', label: 'Right-sizing' },
   { id: 'insights-outcomes', label: 'Migration outcomes' },
 ];
-const jumpTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+const jumpTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
 
 export default function InsightsPage({ cpuThreshold, memThreshold, iowaitThreshold, clusterNodes, automationConfig, routeTab, chartJsLoaded, loadChartJs }) {
   const [trendDays, setTrendDays] = useState(readRange);
@@ -90,7 +91,7 @@ export default function InsightsPage({ cpuThreshold, memThreshold, iowaitThresho
 
   return (
     <div className="pb-4 sm:pb-0">
-      <div className="max-w-screen-2xl mx-auto p-4 space-y-4">
+      <div id="main" role="main" tabIndex={-1} className="max-w-screen-2xl mx-auto p-4 space-y-4 focus:outline-none">
         <div>
           <h1 className="text-xl font-bold text-pb-text dark:text-white">Insights</h1>
           <p className="text-sm text-pb-text2 dark:text-gray-400">Where load is heading, and what the cluster can survive.</p>

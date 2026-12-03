@@ -28,7 +28,16 @@ function ArrangeBar({ slot, title }) {
   const sizes = SPANS.filter(x => x >= slot.minSpan);
   return (
     <div className="flex items-center gap-2 -mt-1 pb-2 border-b border-dashed border-blue-400/60">
-      <button type="button" onPointerDown={slot.onGrip} aria-label={`Drag ${title}`} title="Drag to move"
+      <button
+        type="button"
+        onPointerDown={slot.onGrip}
+        // Keyboard alternative to dragging: arrow keys move the card earlier or later.
+        onKeyDown={(e) => {
+          const dir = e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : 0;
+          if (dir && slot.onStep) { e.preventDefault(); slot.onStep(dir); }
+        }}
+        aria-label={`Move ${title}: drag, or use the arrow keys`}
+        title="Drag to move, or use the arrow keys"
         className="touch-none cursor-grab active:cursor-grabbing inline-flex items-center gap-1.5 px-2 py-1 min-h-[44px] sm:min-h-0 rounded-md bg-blue-500/10 text-blue-700 dark:text-blue-300 text-xs font-medium">
         <GripIcon /> Move
       </button>

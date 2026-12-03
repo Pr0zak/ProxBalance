@@ -18,6 +18,8 @@ export function useDarkMode() {
     const root = document.documentElement;
     if (darkMode) root.classList.add('dark');
     else root.classList.remove('dark');
+    // The phone's browser bar matches the page.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', darkMode ? '#0B1220' : '#F4F6FA');
     localStorage.setItem('darkMode', String(darkMode));
   }, [darkMode]);
 

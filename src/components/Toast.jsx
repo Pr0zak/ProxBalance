@@ -74,9 +74,12 @@ export function Toaster() {
     listeners.add(setItems);
     return () => listeners.delete(setItems);
   }, []);
-  if (!items.length) return null;
+  // Always mounted: screen readers announce text added to a live region that
+  // already exists, and often skip one inserted together with its text.
   return (
     <div
+      aria-live="polite"
+      aria-relevant="additions"
       className="fixed z-[80] left-4 right-4 top-16 sm:left-auto sm:right-4 sm:top-auto sm:bottom-16 sm:w-96 flex flex-col gap-2 pointer-events-none"
     >
       {items.map(t => {
@@ -84,8 +87,8 @@ export function Toaster() {
         return (
           <div
             key={t.id}
-            // Errors interrupt (alert); the rest wait their turn (status).
-            role={t.tone === 'error' ? 'alert' : 'status'}
+            // Errors interrupt (alert); the rest are read by the polite region around them.
+            role={t.tone === 'error' ? 'alert' : undefined}
             className={`pointer-events-auto flex items-start gap-2 px-3 py-2.5 rounded-xl border bg-white/95 dark:bg-slate-900/95 backdrop-blur shadow-pb-modal ${cls}`}
           >
             <Icon size={16} className={`shrink-0 mt-0.5 ${icon}`} />

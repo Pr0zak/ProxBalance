@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -14,7 +14,19 @@
 
     <!-- Installable app (PWA) -->
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#111827">
+    <meta name="theme-color" content="#0B1220">
+    <!-- Theme before first paint, so light mode doesn't flash the dark splash. -->
+    <script>
+      (function () {
+        try {
+          var light = localStorage.getItem('darkMode') === 'false';
+          var el = document.documentElement;
+          if (!light) el.classList.add('dark');
+          if (light) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F4F6FA');
+          window.__pbLight = light;
+        } catch (e) {}
+      })();
+    </script>
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
@@ -38,12 +50,20 @@
 </head>
 <body>
     <!-- Simple centered loading screen -->
-    <div id="static-skeleton" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #111827; display: flex; align-items: center; justify-content: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; transition: opacity 0.5s ease-out;">
+    <div id="static-skeleton" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #0B1220; display: flex; align-items: center; justify-content: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; transition: opacity 0.5s ease-out;">
       <div style="text-align: center;">
         <div style="font-size: 2rem; font-weight: 700; color: #f9fafb; margin-bottom: 1rem;">ProxBalance</div>
-        <div style="font-size: 1rem; color: #9ca3af;">Loading...</div>
+        <div style="font-size: 1rem; color: #9ca3af;">Loading…</div>
       </div>
     </div>
+    <script>
+      if (window.__pbLight) {
+        var sk = document.getElementById('static-skeleton');
+        sk.style.background = '#F4F6FA';
+        sk.firstElementChild.firstElementChild.style.color = '#0F172A';
+        sk.firstElementChild.lastElementChild.style.color = '#475569';
+      }
+    </script>
 
     <div id="root"></div>
     <script src="/assets/js/app.js?v=20260207-0001"></script>

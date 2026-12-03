@@ -183,7 +183,8 @@ export default function DashboardPage({
 
   return (<>
     <div className={`p-4 overflow-x-hidden ${panelOpen ? 'xl:pr-[496px]' : ''}`}>
-      <div className="max-w-screen-2xl mx-auto">
+      <div id="main" role="main" tabIndex={-1} className="max-w-screen-2xl mx-auto focus:outline-none">
+        <h1 className="sr-only">Dashboard</h1>
         {/* Token Authentication Error Banner */}
         {tokenAuthError && (
           <div className="mb-4 bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 p-4 rounded-r-lg">

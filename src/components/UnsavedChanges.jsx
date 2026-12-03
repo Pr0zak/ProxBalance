@@ -153,8 +153,8 @@ export function UnsavedBar({ total, saving, onSave, onDiscard }) {
   return (
     <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] sm:bottom-4 z-40 mt-4">
       <div className="mx-auto max-w-3xl flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border border-amber-300 dark:border-amber-500/40 bg-white/95 dark:bg-slate-900/95 backdrop-blur shadow-pb-modal">
-        <span className="text-sm text-pb-text dark:text-gray-200">
-          <span className="inline-block w-2 h-2 rounded-full bg-amber-400 mr-2 align-middle" />
+        <span className="text-sm text-pb-text dark:text-gray-200" role="status">
+          <span className="inline-block w-2 h-2 rounded-full bg-amber-400 mr-2 align-middle" aria-hidden="true" />
           {saving ? 'Saving…' : `${total} unsaved change${total !== 1 ? 's' : ''}`}
         </span>
         <div className="flex items-center gap-2">

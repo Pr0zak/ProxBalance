@@ -4,6 +4,7 @@ import {
   WEEK_DAYS, windowSegmentsOn, scheduleOutlook, nextCheckInfo,
   fmtClock, fmtDuration, reasonPhrase, flipPhrase, useNow,
 } from '../../utils/scheduleWindows.js';
+import { scrollBehavior } from '../../utils/motion.js';
 
 const AXIS_HOURS = [0, 3, 6, 9, 12, 15, 18, 21, 24];
 const DAY_COL = 'w-9 flex-shrink-0';   // day-label column; the now line is offset by it (2.25rem + 0.5rem gap)
@@ -41,7 +42,7 @@ export default function WeeklyScheduleOverview({ schedule, savedConfig, automati
     onEditWindow?.(globalIndex);
     setTimeout(() => {
       document.querySelector(`[data-window-index="${globalIndex}"]`)
-        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        ?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
     }, 100);
   };
 

@@ -172,7 +172,7 @@ export default function AutomationPage(props) {
     <UnsavedContext.Provider value={registry.context}>
     <div className="pb-4 sm:pb-0">
       {errorCard}
-      <div className="max-w-screen-2xl mx-auto p-4">
+      <div id="main" role="main" tabIndex={-1} className="max-w-screen-2xl mx-auto p-4 focus:outline-none">
         {/* Page header */}
         <div className="mb-3 sm:mb-4">
           <h1 className={TEXT_HEADING}>Automation</h1>

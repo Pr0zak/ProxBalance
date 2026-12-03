@@ -1,7 +1,7 @@
 import {
   ChevronDown, X, CheckCircle, Info
 } from '../Icons.jsx';
-import { GLASS_CARD, INNER_CARD, iconBadge, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, BTN_ICON, ICON, INPUT_FIELD } from '../../utils/designTokens.js';
+import { GLASS_CARD, INNER_CARD, iconBadge, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, BTN_ICON, ICON, INPUT_FIELD, TAP_TARGET } from '../../utils/designTokens.js';
 import NumberField from '../NumberField.jsx';
 import Toggle, { ToggleRow } from '../Toggle.jsx';
 import NumberRow from './NumberRow.jsx';
@@ -87,7 +87,7 @@ export default function SmartMigrationsSection({ automationConfig, saveAutomatio
                       </button>
                     </div>
                   </div>
-                  <button onClick={() => setDismissedSuggestion(true)} className="text-blue-600 dark:text-blue-400 hover:text-blue-600 shrink-0">
+                  <button type="button" onClick={() => setDismissedSuggestion(true)} aria-label="Dismiss this suggestion" className={`${TAP_TARGET} inline-flex items-center justify-center text-blue-600 dark:text-blue-400 hover:text-blue-700 shrink-0`}>
                     <X size={14} />
                   </button>
                 </div>

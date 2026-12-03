@@ -524,7 +524,15 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
           viewBox={`0 0 ${w} ${h + 8}`} className={`w-full ${hoverBin ? 'cursor-pointer' : 'cursor-crosshair'}`} style={{ height: 88 }}
           preserveAspectRatio="none" onMouseMove={handleMouseMove} onMouseLeave={() => setHover(null)}
           onPointerDown={(e) => { lastPointerRef.current = e.pointerType || 'mouse'; }} onClick={handleClick}
-          aria-label="Cluster health chart — click or tap to pin a moment"
+          tabIndex={hasData ? 0 : undefined}
+          role={hasData ? 'button' : 'img'}
+          // Keyboard: Enter pins the latest moment (then ←/→ step between migrations); again unpins.
+          onKeyDown={(e) => {
+            if (!hasData || (e.key !== 'Enter' && e.key !== ' ')) return;
+            e.preventDefault();
+            setPinnedT(pinnedT != null ? null : ts[ts.length - 1]);
+          }}
+          aria-label="Cluster health chart. Click, tap or press Enter to pin a moment"
         >
           <defs>
             <linearGradient id="clusterHealthGrad" x1="0" y1="0" x2="0" y2="1">
@@ -842,10 +850,12 @@ function Delta({ v }) {
 
 function Pills({ options, value, onChange }) {
   return (
-    <div className="flex items-center gap-1 rounded-lg bg-white dark:bg-slate-800/60 border border-pb-border dark:border-slate-700/50 p-0.5 max-w-full overflow-x-auto">
+    <div role="group" className="flex items-center gap-1 rounded-lg bg-white dark:bg-slate-800/60 border border-pb-border dark:border-slate-700/50 p-0.5 max-w-full overflow-x-auto">
       {options.map(o => (
         <button
           key={o.id}
+          type="button"
+          aria-pressed={value === o.id}
           onClick={() => onChange(o.id)}
           className={`${TAP_TARGET} px-2 py-1 text-[11px] font-medium rounded transition-colors ${
             value === o.id ? 'bg-blue-600 text-white' : 'text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200'

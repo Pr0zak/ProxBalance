@@ -30,7 +30,15 @@ export default function TopNav({
   const dataAge = describeDataAge(collectedAt, collectionIntervalMin, now);
 
   return (
-    <nav className={TOP_NAV}>
+    <nav className={TOP_NAV} aria-label="Main">
+      {/* Skip past the top bar's controls. Not a #main link: the hash is the router. */}
+      <a
+        href="#main"
+        onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[90] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-blue-600 focus:text-white focus:text-sm"
+      >
+        Skip to content
+      </a>
       <div className="max-w-screen-2xl mx-auto px-4">
         <div className="flex items-center justify-between h-14">
           {/* Logo + version */}
@@ -56,24 +64,37 @@ export default function TopNav({
           {/* Center tabs */}
           {/* Hidden on phones — MobileTabBar handles navigation there */}
           <div className="hidden sm:flex items-center gap-0 overflow-x-auto">
-            {TABS.map(tab => (
-              <button
-                key={tab.id}
-                onClick={() => setCurrentPage(tab.id)}
-                className={`${NAV_TAB} ${(currentPage === 'simple' ? 'dashboard' : currentPage) === tab.id ? NAV_TAB_ACTIVE : NAV_TAB_INACTIVE}`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            {TABS.map(tab => {
+              const active = (currentPage === 'simple' ? 'dashboard' : currentPage) === tab.id;
+              const href = tab.id === 'dashboard' ? (viewMode === 'simple' ? '#/overview' : '#/dashboard') : `#/${tab.id}`;
+              return (
+                // Links, so Ctrl-click and "open in new tab" work; a plain click
+                // still goes through the page's own navigation (unsaved-change guard).
+                <a
+                  key={tab.id}
+                  href={href}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={(e) => {
+                    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+                    e.preventDefault();
+                    setCurrentPage(tab.id);
+                  }}
+                  className={`${NAV_TAB} ${active ? NAV_TAB_ACTIVE : NAV_TAB_INACTIVE}`}
+                >
+                  {tab.label}
+                </a>
+              );
+            })}
           </div>
 
           {/* Right side */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Overview / Detailed: which dashboard this browser opens (ids stay simple / full) */}
-            {onViewMode && (
+            {/* Only where it applies: on other pages it would claim a state ("Detailed") that isn't shown. */}
+            {onViewMode && (currentPage === 'simple' || currentPage === 'dashboard') && (
               <div role="group" aria-label="Dashboard view" className="flex items-center p-0.5 rounded-lg border border-pb-border dark:border-slate-700 bg-pb-surface2 dark:bg-slate-800/60 text-xs">
                 {[['simple', 'Overview'], ['full', 'Detailed']].map(([id, label]) => {
-                  const on = (currentPage === 'simple' ? 'simple' : currentPage === 'dashboard' ? 'full' : viewMode) === id;
+                  const on = (currentPage === 'simple' ? 'simple' : 'full') === id;
                   return (
                     <button
                       key={id}

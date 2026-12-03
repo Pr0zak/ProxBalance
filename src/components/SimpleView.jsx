@@ -22,6 +22,7 @@ import {
   downsample, movesByDay, backupsByDay, clusterKpis, guestSpread, trackPos,
 } from '../utils/simpleView.js';
 import { WALL_PANEL, BTN_PRIMARY, BTN_SECONDARY, BTN_ICON, MODAL_OVERLAY, MODAL_CONTAINER, TAP_TARGET, INPUT_FIELD, SELECT_FIELD, BANNER_WARN } from '../utils/designTokens.js';
+import { scrollBehavior } from '../utils/motion.js';
 
 const { useState, useEffect, useMemo, useRef, useLayoutEffect } = React;
 
@@ -89,7 +90,7 @@ function StatusWidget({ ctx }) {
           {/* With the Needs-you card on the page (on a phone it can be far down), a jump to it. */}
           {ctx.needs.length > 0 && ctx.shown?.has('attention') && (
             <button type="button" className={`text-sm ${LINK} inline-flex items-center min-h-[44px] sm:min-h-0`}
-              onClick={() => document.querySelector('[data-widget="attention"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+              onClick={() => document.querySelector('[data-widget="attention"]')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })}>
               Show what needs you
             </button>
           )}
@@ -506,7 +507,7 @@ function ApprovalsWidget({ ctx }) {
         )}
       {dry && items.length > 0 && <p className={`text-xs ${TEXT.warn}`}>Dry run is on, so approving is off.</p>}
       {!ctx.canMigrate && !dry && items.length > 0 && <p className={`text-xs ${TEXT.muted}`}>The API token is read-only, so approving is off.</p>}
-      {msg && <p className={`text-xs ${msg.bad ? TEXT.bad : TEXT.muted}`}>{msg.text}</p>}
+      {msg && <p role={msg.bad ? 'alert' : 'status'} className={`text-xs ${msg.bad ? TEXT.bad : TEXT.muted}`}>{msg.text}</p>}
     </Card>
   );
 }
@@ -972,7 +973,7 @@ export default function SimpleView({
   };
 
   return (
-    <main className="max-w-[2200px] mx-auto px-4 py-4 sm:py-6">
+    <main id="main" tabIndex={-1} className="max-w-[2200px] mx-auto px-4 py-4 sm:py-6 focus:outline-none">
       <div className="flex items-center justify-between gap-3 mb-4">
         <h1 className="text-lg font-semibold text-pb-text dark:text-gray-100">Overview</h1>
         <div className="flex items-center gap-2 min-w-0">
@@ -1019,6 +1020,7 @@ export default function SimpleView({
                 onResizeRows: startResizeRows(it.id), arrange, dragging: dragId === it.id,
                 widthPx: colPx ? span * colPx + (span - 1) * GRID_GAP : null,
                 onGrip: startDrag(it.id), onResize: startResize(it.id),
+                onStep: (dir) => setLayout(moveWidget(layoutRef.current, it.id, dir)),
                 onSize: (x) => setLayout(setSpan(layoutRef.current, it.id, x)),
               };
               return (

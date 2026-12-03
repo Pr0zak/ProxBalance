@@ -84,10 +84,12 @@ export const PANEL_PERIODS = [
 
 export function PeriodChips({ value, onChange }) {
   return (
-    <div className="flex items-center gap-0.5 rounded-lg bg-pb-surface2 dark:bg-slate-800 p-0.5">
+    <div role="group" aria-label="Period" className="flex items-center gap-0.5 rounded-lg bg-pb-surface2 dark:bg-slate-800 p-0.5">
       {PANEL_PERIODS.map(p => (
         <button
           key={p.id}
+          type="button"
+          aria-pressed={value === p.id}
           onClick={() => onChange(p.id)}
           className={`${TAP_TARGET} px-2 py-0.5 text-[11px] font-medium rounded-md transition-colors ${
             value === p.id ? 'bg-blue-600 text-white' : 'text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200'

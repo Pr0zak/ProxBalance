@@ -31,6 +31,7 @@ import MobileTabBar from './components/MobileTabBar.jsx';
 import { useModalEscape, useModalFocus } from './utils/useModalEscape.js';
 import { Toaster, notifyError } from './components/Toast.jsx';
 import { AppStatusContext } from './components/AppStatus.jsx';
+import { scrollBehavior } from './utils/motion.js';
 
 const { useState, useEffect, useRef } = React;
 
@@ -180,7 +181,7 @@ const ProxmoxBalanceManager = () => {
         setTimeout(() => {
           const penaltySection = document.getElementById('penalty-config-section');
           if (penaltySection) {
-            penaltySection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            penaltySection.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
             penaltySection.style.boxShadow = '0 0 20px rgba(59, 130, 246, 0.5)';
             setTimeout(() => { penaltySection.style.boxShadow = ''; }, 2000);
           }
@@ -197,7 +198,7 @@ const ProxmoxBalanceManager = () => {
       setTimeout(() => {
         const element = document.getElementById('proxmox-api-config');
         if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          element.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
           element.classList.add('ring-4', 'ring-red-500', 'ring-opacity-50', 'rounded-lg');
           setTimeout(() => {
             element.classList.remove('ring-4', 'ring-red-500', 'ring-opacity-50', 'rounded-lg');
@@ -298,6 +299,12 @@ const ProxmoxBalanceManager = () => {
       <Toaster />
     </AppStatusContext.Provider>
   );
+
+  // Tab title and history entries name the page.
+  useEffect(() => {
+    const name = { simple: 'Overview', dashboard: 'Dashboard', insights: 'Insights', automation: 'Automation', settings: 'Settings' }[ui.currentPage];
+    document.title = name ? `${name} · ProxBalance` : 'ProxBalance';
+  }, [ui.currentPage]);
 
   // The Dashboard tab opens the view this browser chose last (Simple or Full).
   const navigate = (page) => ui.setCurrentPage(page === 'dashboard' && ui.viewMode === 'simple' ? 'simple' : page);

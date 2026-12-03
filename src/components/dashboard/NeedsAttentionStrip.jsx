@@ -10,6 +10,7 @@ const { useState, useEffect } = React;
 import { tightestNode, toNodeSet, overThresholds } from '../../utils/nodeCondition.js';
 import { describeDataAge } from '../../utils/dataAge.js';
 import { failedDisks } from '../../utils/diskHealth.js';
+import { scrollBehavior } from '../../utils/motion.js';
 
 // Below this headroom a node is called out even if nothing else is wrong.
 const LOW_HEADROOM = 30;
@@ -222,7 +223,7 @@ export default function NeedsAttentionStrip(props) {
   const go = (href) => {
     window.location.hash = href;
     if (href.startsWith('#/dashboard/')) {
-      document.getElementById('cluster-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('cluster-section')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
     }
   };
 
@@ -241,15 +242,27 @@ export default function NeedsAttentionStrip(props) {
       {items.map((item, i) => (
         <React.Fragment key={item.id}>
           {i > 0 && <span className="text-pb-text2 dark:text-pb-text3-dark shrink-0" aria-hidden="true">·</span>}
-          <a
-            href={item.href}
-            onClick={(e) => { e.preventDefault(); if (item.run) setOpenRun(item.run); else if (item.collector) setShowCollector(true); else if (item.retryScores) props.onRetryScores?.(); else go(item.href); }}
-            title={item.detail}
-            className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded shrink-0 transition-colors min-h-[44px] sm:min-h-0 ${TONE[item.tone]}`}
-          >
-            {item.label}
-            <ChevronRight size={12} className="opacity-60" />
-          </a>
+          {item.run || item.collector || item.retryScores ? (
+            // Actions (open a run, open the collector, retry) are buttons, not links.
+            <button
+              type="button"
+              onClick={() => { if (item.run) setOpenRun(item.run); else if (item.collector) setShowCollector(true); else props.onRetryScores?.(); }}
+              title={item.detail}
+              className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded shrink-0 transition-colors min-h-[44px] sm:min-h-0 ${TONE[item.tone]}`}
+            >
+              {item.label}
+            </button>
+          ) : (
+            <a
+              href={item.href}
+              onClick={(e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); go(item.href); }}
+              title={item.detail}
+              className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded shrink-0 transition-colors min-h-[44px] sm:min-h-0 ${TONE[item.tone]}`}
+            >
+              {item.label}
+              <ChevronRight size={12} className="opacity-60" />
+            </a>
+          )}
         </React.Fragment>
       ))}
     </div>

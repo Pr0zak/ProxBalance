@@ -8,6 +8,7 @@ import { INPUT_FIELD, SELECT_FIELD, ICON, BTN_PRIMARY, BTN_SECONDARY, INNER_CARD
 import TextField from '../TextField.jsx';
 import SecretField from '../SecretField.jsx';
 import ActiveAlerts from './ActiveAlerts.jsx';
+import { scrollBehavior } from '../../utils/motion.js';
 const { useState, useEffect } = React;
 
 const timeOf = (d) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -204,7 +205,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                           <AlertTriangle size={16} className="shrink-0" />
                           <span className="flex-1">No channel is on, so nothing is sent yet. Turn one on below.</span>
                           <a href="#settings-notif-channels" className="underline font-medium whitespace-nowrap"
-                            onClick={(e) => { e.preventDefault(); document.getElementById('settings-notif-channels')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>
+                            onClick={(e) => { e.preventDefault(); document.getElementById('settings-notif-channels')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }); }}>
                             Go to channels
                           </a>
                         </div>
@@ -508,7 +509,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                               </div>
                               <div>
                                 <label htmlFor="smtp-to" className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">To Addresses</label>
-                                <TextField id="smtp-to" type="email" multiple placeholder="admin@example.com, ops@example.com" spellCheck={false} autoCapitalize="off"
+                                <TextField id="smtp-to" type="text" inputMode="email" placeholder="admin@example.com, ops@example.com" spellCheck={false} autoCapitalize="off"
                                   value={Array.isArray(automationConfig.notifications?.providers?.email?.to_addresses) ? automationConfig.notifications.providers.email.to_addresses.join(', ') : (automationConfig.notifications?.providers?.email?.to_addresses || '')}
                                   onCommit={(v) => {
                                     const providers = { ...(automationConfig.notifications?.providers || {}) };

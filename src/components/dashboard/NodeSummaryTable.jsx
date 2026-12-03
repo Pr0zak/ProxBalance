@@ -733,7 +733,7 @@ export default function NodeSummaryTable({
               <button
                 key={node.name}
                 onClick={() => setCollapsedSections?.(prev => ({ ...prev, nodeOverview: false }))}
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800/60 border border-pb-border dark:border-slate-700/50 text-xs hover:bg-pb-surface2/60 dark:hover:bg-slate-700/40 transition-colors focus:outline-none ${ringClass}`}
+                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800/60 border border-pb-border dark:border-slate-700/50 text-xs hover:bg-pb-surface2/60 dark:hover:bg-slate-700/40 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${ringClass}`}
                 title={`${node.name} — click to expand`}
               >
                 <span className={`w-2 h-2 rounded-full shrink-0 ${node.online ? 'bg-green-400' : 'bg-red-400'}`} />

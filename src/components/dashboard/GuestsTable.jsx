@@ -277,7 +277,7 @@ function GuestCard({ g, verdict, hits, onOpen, canMigrate, setConfirmMigration, 
       tabIndex={0}
       onClick={open}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }}
-      className={`px-4 py-2.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-pb-hover-dark focus:outline-none focus-visible:bg-slate-50 dark:focus-visible:bg-pb-hover-dark ${verdict?.rec ? 'bg-orange-50 dark:bg-orange-900/15' : ''}`}
+      className={`px-4 py-2.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-pb-hover-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 ${verdict?.rec ? 'bg-orange-50 dark:bg-orange-900/15' : ''}`}
     >
       <div className="flex items-center gap-2 min-w-0">
         <StatusDot status={g.status} dotOnly />
