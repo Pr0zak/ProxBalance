@@ -4,7 +4,7 @@ import {
 import Toggle from '../Toggle.jsx';
 import NumberField from '../NumberField.jsx';
 import { API_BASE } from '../../utils/constants.js';
-import { INPUT_FIELD, SELECT_FIELD, ICON, BTN_PRIMARY, BTN_SECONDARY, INNER_CARD, statusBadge, TAP_TARGET, BANNER_WARN } from '../../utils/designTokens.js';
+import { INPUT_FIELD, SELECT_FIELD, ICON, BTN_PRIMARY, BTN_SECONDARY, INNER_CARD, statusBadge, TAP_TARGET, BANNER_WARN, SUB_HEADING } from '../../utils/designTokens.js';
 import TextField from '../TextField.jsx';
 import SecretField from '../SecretField.jsx';
 import ActiveAlerts from './ActiveAlerts.jsx';
@@ -14,8 +14,8 @@ const { useState, useEffect } = React;
 const timeOf = (d) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
 const SUMMARY_TONE = {
-  ok: 'text-emerald-600 dark:text-emerald-400',
-  warn: 'text-amber-600 dark:text-amber-400',
+  ok: 'text-emerald-700 dark:text-emerald-400',
+  warn: 'text-amber-700 dark:text-amber-400',
   error: 'text-red-600 dark:text-red-400',
 };
 
@@ -218,7 +218,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                         {/* Migration Events */}
                         <div className={INNER_CARD}>
                           <fieldset className="min-w-0 border-0 p-0 m-0">
-                          <legend className="font-medium text-pb-text dark:text-gray-300 mb-2">Migration Events</legend>
+                          <legend className={SUB_HEADING}>Migration events</legend>
                           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                             <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer">
                               <input type="checkbox" checked={automationConfig.notifications?.on_start !== false}
@@ -270,7 +270,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                         {/* Cluster Events */}
                         <div className={INNER_CARD}>
                           <fieldset className="min-w-0 border-0 p-0 m-0">
-                          <legend className="font-medium text-pb-text dark:text-gray-300 mb-2">Cluster Events</legend>
+                          <legend className={SUB_HEADING}>Cluster events</legend>
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert when a node goes offline or comes back online">
                               <input type="checkbox" checked={automationConfig.notifications?.on_node_status !== false}
@@ -303,7 +303,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                         {/* System Events */}
                         <div className={INNER_CARD}>
                           <fieldset className="min-w-0 border-0 p-0 m-0">
-                          <legend className="font-medium text-pb-text dark:text-gray-300 mb-2">System Events</legend>
+                          <legend className={SUB_HEADING}>System events</legend>
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert when new migration recommendations are generated">
                               <input type="checkbox" checked={automationConfig.notifications?.on_recommendations === true}
@@ -327,7 +327,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                           </fieldset>
                         </div>
 
-                        <h4 id="settings-notif-channels" className="text-sm font-semibold text-pb-text dark:text-white pt-2 scroll-mt-20">Channels</h4>
+                        <h3 id="settings-notif-channels" className={`${SUB_HEADING} pt-2 scroll-mt-20`}>Channels</h3>
                         {/* Pushover */}
                         <div className={`${INNER_CARD} !p-0 overflow-hidden`}>
                           <div className="flex items-center justify-between gap-3 p-3">

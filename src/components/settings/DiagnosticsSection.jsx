@@ -7,8 +7,8 @@ import { formatRelativeTime } from '../../utils/formatters.js';
 const { useState, useEffect } = React;
 
 const STATUS_ICON = {
-  pass: { Icon: CheckCircle, cls: 'text-emerald-600 dark:text-emerald-400', label: 'Pass' },
-  warn: { Icon: AlertTriangle, cls: 'text-amber-600 dark:text-amber-400', label: 'Warning' },
+  pass: { Icon: CheckCircle, cls: 'text-emerald-700 dark:text-emerald-400', label: 'Pass' },
+  warn: { Icon: AlertTriangle, cls: 'text-amber-700 dark:text-amber-400', label: 'Warning' },
   fail: { Icon: XCircle, cls: 'text-red-600 dark:text-red-400', label: 'Fail' },
   skip: { Icon: MinusCircle, cls: 'text-slate-400 dark:text-slate-500', label: 'Skipped' },
 };

@@ -53,6 +53,6 @@ export function describeDataAge(collectedAt, intervalMin, now = Date.now()) {
 /** Text colour classes for a data-age tone. */
 export const DATA_AGE_TONE = {
   ok: 'text-pb-text2 dark:text-pb-text3-dark',
-  stale: 'text-amber-600 dark:text-amber-400',
+  stale: 'text-amber-700 dark:text-amber-400',
   old: 'text-red-600 dark:text-red-400',
 };

@@ -190,7 +190,7 @@ export default function KpiRow({
 
       {/* Nodes online */}
       <Tile onClick={() => go('nodes')} title="Show the Nodes tab">
-        <Server size={18} className={`shrink-0 ${onlineNodes === totalNodes ? 'text-green-600 dark:text-green-400' : 'text-yellow-600 dark:text-yellow-400'}`} />
+        <Server size={18} className={`shrink-0 ${onlineNodes === totalNodes ? 'text-green-700 dark:text-green-400' : 'text-yellow-700 dark:text-yellow-400'}`} />
         <div className="min-w-0">
           <div className={`text-xl font-bold tabular-nums ${onlineNodes === totalNodes ? 'text-pb-text dark:text-white' : 'text-yellow-700 dark:text-yellow-400'}`}>{onlineNodes}/{totalNodes}</div>
           <Label>Nodes online</Label>

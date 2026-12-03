@@ -141,13 +141,13 @@ export function SelectionActionBar({ selectedRecs, overTargets, canRun, onRun, o
             {minutes > 0 && <span className="tabular-nums">~{Math.max(1, Math.round(minutes))} min</span>}
             {intoOver.length > 0 ? (
               <span
-                className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400"
+                className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400"
                 title={`Moving onto a node this selection puts over its limit: ${intoOver.map(r => r.name).join(', ')}`}
               >
                 <AlertTriangle size={11} /> {intoOver.length} into an over-limit node
               </span>
             ) : (
-              <span className="text-green-600 dark:text-green-400">no conflicts</span>
+              <span className="text-green-700 dark:text-green-400">no conflicts</span>
             )}
           </div>
         </div>

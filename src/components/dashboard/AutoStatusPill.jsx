@@ -77,7 +77,7 @@ async function togglePause(automationStatus, fetchAutomationStatus) {
   }
 }
 
-const COLOR_TO_TEXT = { green: 'text-green-600 dark:text-green-400', yellow: 'text-yellow-600 dark:text-yellow-400', orange: 'text-orange-600 dark:text-orange-400', gray: 'text-pb-text2 dark:text-gray-400' };
+const COLOR_TO_TEXT = { green: 'text-green-700 dark:text-green-400', yellow: 'text-yellow-700 dark:text-yellow-400', orange: 'text-orange-700 dark:text-orange-400', gray: 'text-pb-text2 dark:text-gray-400' };
 const COLOR_TO_BG = {
   green: 'bg-green-50 dark:bg-green-900/15 border-green-200 dark:border-green-800/40',
   yellow: 'bg-yellow-50 dark:bg-yellow-900/15 border-yellow-200 dark:border-yellow-800/40',

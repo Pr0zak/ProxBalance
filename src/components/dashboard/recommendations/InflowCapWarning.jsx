@@ -21,7 +21,7 @@ export default function InflowCapWarning({ over, cap, scoped, onDeferMany }) {
       className="mb-4 rounded-xl border p-3 sm:p-4 text-sm border-amber-300 dark:border-amber-700/50 bg-amber-50 dark:bg-amber-900/20"
     >
       <div className="flex items-start gap-2">
-        <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+        <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" />
         <div className="min-w-0 flex-1">
           <div className="font-semibold text-pb-text dark:text-gray-100">
             {scoped ? 'The selection sends' : 'This plan sends'} more than {cap} migration{cap === 1 ? '' : 's'} into one node

@@ -28,7 +28,7 @@ export function forecastsEmpty(trendsState, engineState) {
 export function ForecastsClear({ days, trends }) {
   return (
     <div className="flex items-start sm:items-center gap-2 text-sm text-pb-text2 dark:text-gray-400">
-      <CheckCircle size={16} className="shrink-0 mt-0.5 sm:mt-0 text-green-600 dark:text-green-400" />
+      <CheckCircle size={16} className="shrink-0 mt-0.5 sm:mt-0 text-green-700 dark:text-green-400" />
       <span>
         <span className="font-semibold text-pb-text dark:text-white">Forecasts:</span>{' '}
         {clearText(checkedHorizon(trends), days)} on the {RANGE_ADJ[days]} trend.
@@ -114,7 +114,7 @@ export default function Forecasts({ trendsState, days, engineState, chartReady, 
           )}
           {noCrossing && (
             <div className="flex items-start gap-2 text-sm text-pb-text2 dark:text-gray-400">
-              {crossings.length === 0 && overNow.length === 0 && <CheckCircle size={16} className="shrink-0 mt-0.5 text-green-600 dark:text-green-400" />}
+              {crossings.length === 0 && overNow.length === 0 && <CheckCircle size={16} className="shrink-0 mt-0.5 text-green-700 dark:text-green-400" />}
               <span>{clearText(checkedHorizon(trendsState.data), days)} on the {RANGE_ADJ[days]} trend.</span>
             </div>
           )}

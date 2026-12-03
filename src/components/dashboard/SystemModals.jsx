@@ -106,7 +106,7 @@ const SystemModals = ({
 
               {!available && !updateCheckError && !systemInfo.update_check_error && (
                 <p className="text-sm text-pb-text2 dark:text-gray-400 flex items-center gap-2">
-                  <CheckCircle size={16} className="text-green-600 dark:text-green-400" /> You're on the latest version for this channel.
+                  <CheckCircle size={16} className="text-green-700 dark:text-green-400" /> You're on the latest version for this channel.
                 </p>
               )}
 
@@ -178,7 +178,7 @@ const SystemModals = ({
               {updateLog.length > 0 && (
                 <ul className="w-full text-sm font-mono space-y-1">
                   {updateLog.map((line, idx) => (
-                    <li key={idx} className={line.startsWith('✓') ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>{line}</li>
+                    <li key={idx} className={line.startsWith('✓') ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>{line}</li>
                   ))}
                 </ul>
               )}
@@ -189,7 +189,7 @@ const SystemModals = ({
             <div className="space-y-4">
               <div className="bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 rounded p-4">
                 <div className="flex items-start gap-3">
-                  <AlertTriangle size={20} className="text-yellow-600 dark:text-yellow-400 flex-shrink-0 mt-0.5" />
+                  <AlertTriangle size={20} className="text-yellow-700 dark:text-yellow-400 flex-shrink-0 mt-0.5" />
                   <div>
                     <h3 className="font-semibold text-yellow-800 dark:text-yellow-200">Update failed; ProxBalance went back to the previous version</h3>
                     <p className="text-sm text-yellow-700 dark:text-yellow-300 mt-1 whitespace-pre-wrap">{updateError}</p>
@@ -198,7 +198,7 @@ const SystemModals = ({
               </div>
               <ul className="text-sm font-mono space-y-1 max-h-64 overflow-y-auto">
                 {updateLog.map((line, idx) => (
-                  <li key={idx} className={line.startsWith('✓') ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>{line}</li>
+                  <li key={idx} className={line.startsWith('✓') ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>{line}</li>
                 ))}
               </ul>
               <div className="flex justify-end">
@@ -212,7 +212,7 @@ const SystemModals = ({
           {!updating && updateResult === 'success' && (
             <div className="space-y-4">
               <div className="flex items-center gap-3">
-                <CheckCircle size={24} className="text-green-600 dark:text-green-400" />
+                <CheckCircle size={24} className="text-green-700 dark:text-green-400" />
                 <p className="text-lg font-semibold text-pb-text dark:text-white">Update complete!</p>
               </div>
               {updateLog.length > 0 && (
@@ -221,7 +221,7 @@ const SystemModals = ({
                     {updateLog.map((line, idx) => (
                       <div key={idx} className="text-pb-text dark:text-gray-200">
                         {line.includes('✓') ? (
-                          <span className="text-green-600 dark:text-green-400">{line}</span>
+                          <span className="text-green-700 dark:text-green-400">{line}</span>
                         ) : line.includes('Error') || line.includes('⚠') || line.includes('Failed') ? (
                           <span className="text-red-600 dark:text-red-400">{line}</span>
                         ) : line.includes('━') ? (
@@ -237,7 +237,7 @@ const SystemModals = ({
               <div className="flex justify-end">
                 <button
                   onClick={() => window.location.reload()}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+                  className={BTN_PRIMARY}
                 >
                   <RefreshCw size={16} />
                   Close & Reload
@@ -255,7 +255,7 @@ const SystemModals = ({
               </div>
               <button
                 onClick={() => { setShowUpdateModal(false); setUpdateLog([]); setUpdateResult(null); }}
-                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+                className={BTN_PRIMARY}
               >
                 Close
               </button>
@@ -284,7 +284,7 @@ const SystemModals = ({
                       {updateLog.map((line, idx) => (
                         <div key={idx} className="text-pb-text dark:text-gray-200">
                           {line.includes('✓') ? (
-                            <span className="text-green-600 dark:text-green-400">{line}</span>
+                            <span className="text-green-700 dark:text-green-400">{line}</span>
                           ) : line.includes('Error') || line.includes('⚠') || line.includes('Failed') ? (
                             <span className="text-red-600 dark:text-red-400">{line}</span>
                           ) : line.includes('━') ? (
@@ -302,7 +302,7 @@ const SystemModals = ({
               <div className="flex justify-end">
                 <button
                   onClick={() => { setShowUpdateModal(false); setUpdateLog([]); setUpdateResult(null); }}
-                  className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 flex items-center justify-center gap-1.5"
+                  className={`${BTN_PRIMARY} justify-center`}
                 >
                   <X size={14} /> Close
                 </button>

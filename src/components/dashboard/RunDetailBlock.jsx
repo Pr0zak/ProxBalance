@@ -78,7 +78,7 @@ function DecisionsList({ decisions, dry }) {
 
 function ActivityLogList({ log }) {
   if (!log || log.length === 0) return null;
-  const colorFor = (lv) => lv === 'error' ? 'text-red-600 dark:text-red-400' : lv === 'warn' ? 'text-yellow-600 dark:text-yellow-400' : 'text-pb-text2 dark:text-gray-400';
+  const colorFor = (lv) => lv === 'error' ? 'text-red-600 dark:text-red-400' : lv === 'warn' ? 'text-yellow-700 dark:text-yellow-400' : 'text-pb-text2 dark:text-gray-400';
   return (
     <div>
       <div className="text-[11px] font-semibold text-pb-text2 dark:text-gray-400 mb-1">Log ({log.length})</div>

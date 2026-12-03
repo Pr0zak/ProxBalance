@@ -1,7 +1,7 @@
 import {
   AlertTriangle, ChevronDown, Zap
 } from '../../Icons.jsx';
-import { INNER_CARD } from '../../../utils/designTokens.js';
+import { INNER_CARD, statusBadge } from '../../../utils/designTokens.js';
 
 export default function AlertsBanner({
   recommendationData, collapsedSections, setCollapsedSections
@@ -28,7 +28,7 @@ export default function AlertsBanner({
               <div className="flex items-start gap-2">
                 <AlertTriangle size={16} className={`shrink-0 mt-0.5 ${
                   adv.severity === 'critical' ? 'text-red-600 dark:text-red-400' :
-                  adv.severity === 'warning' ? 'text-yellow-600 dark:text-yellow-400' :
+                  adv.severity === 'warning' ? 'text-yellow-700 dark:text-yellow-400' :
                   'text-blue-600 dark:text-blue-400'
                 }`} />
                 <div className="flex-1">
@@ -72,15 +72,13 @@ export default function AlertsBanner({
                     fc.severity === 'critical' ? 'bg-red-100 dark:bg-red-800' : fc.severity === 'warning' ? 'bg-amber-100 dark:bg-amber-800' : 'bg-blue-100 dark:bg-blue-800'
                   }`}>
                     <AlertTriangle size={14} className={
-                      fc.severity === 'critical' ? 'text-red-600 dark:text-red-400' : fc.severity === 'warning' ? 'text-amber-600 dark:text-amber-400' : 'text-blue-600 dark:text-blue-400'
+                      fc.severity === 'critical' ? 'text-red-600 dark:text-red-400' : fc.severity === 'warning' ? 'text-amber-700 dark:text-amber-400' : 'text-blue-600 dark:text-blue-400'
                     } />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="font-semibold text-sm text-pb-text dark:text-white">{fc.node}</span>
-                      <span className={`px-1.5 py-0.5 text-[11px] font-bold rounded uppercase ${
-                        fc.severity === 'critical' ? 'bg-red-600 text-white' : fc.severity === 'warning' ? 'bg-amber-500 text-white' : 'bg-blue-500 text-white'
-                      }`}>{fc.severity}</span>
+                      <span className={statusBadge(fc.severity === 'critical' ? 'red' : fc.severity === 'warning' ? 'yellow' : 'blue')}>{fc.severity}</span>
                       <span className="px-1.5 py-0.5 text-[11px] font-medium rounded bg-pb-surface2 dark:bg-slate-700 text-pb-text2 dark:text-gray-400 uppercase">{fc.metric}</span>
                     </div>
                     <p className="text-xs text-pb-text2 dark:text-gray-400 mb-1">{fc.message}</p>
@@ -90,7 +88,7 @@ export default function AlertsBanner({
                       <span>Projected: <strong className="text-pb-text dark:text-gray-300">{fc.projected_value?.toFixed(1)}%</strong></span>
                       {fc.estimated_hours_to_crossing && <span>ETA: <strong className="text-pb-text dark:text-gray-300">~{fc.estimated_hours_to_crossing < 24 ? `${fc.estimated_hours_to_crossing.toFixed(0)}h` : `${(fc.estimated_hours_to_crossing / 24).toFixed(1)}d`}</strong></span>}
                       <span>Rate: <strong className="text-pb-text dark:text-gray-300">{fc.trend_rate_per_day > 0 ? '+' : ''}{fc.trend_rate_per_day?.toFixed(1)}%/day</strong></span>
-                      <span>Confidence: <strong className="text-pb-text dark:text-gray-300">{fc.confidence}</strong> (R²={fc.r_squared?.toFixed(2)})</span>
+                      <span title={`Fit r² ${fc.r_squared?.toFixed(2)}`}>Confidence: <strong className="text-pb-text dark:text-gray-300">{fc.confidence}</strong></span>
                     </div>
                   </div>
                 </div>

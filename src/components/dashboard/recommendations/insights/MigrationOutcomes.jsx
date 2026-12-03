@@ -84,7 +84,7 @@ function OutcomeDetail({ o, h }) {
 
 // Change text colour per verdict (the only colour on the row).
 const TONE_TEXT = {
-  green: 'text-emerald-600 dark:text-emerald-400',
+  green: 'text-emerald-700 dark:text-emerald-400',
   red: 'text-red-600 dark:text-red-400',
   gray: 'text-pb-text2 dark:text-gray-400',
   blue: 'text-pb-text2 dark:text-gray-400',

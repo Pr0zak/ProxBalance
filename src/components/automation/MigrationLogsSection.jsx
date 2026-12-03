@@ -96,7 +96,7 @@ function findOutcome(m, outcomes) {
 }
 
 const VERDICT = {
-  beneficial: ['helped', 'text-green-600 dark:text-green-400'],
+  beneficial: ['helped', 'text-green-700 dark:text-green-400'],
   neutral: ['made little difference', 'text-pb-text2 dark:text-gray-400'],
   harmful: ['made it worse', 'text-red-600 dark:text-red-400'],
 };

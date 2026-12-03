@@ -62,9 +62,9 @@ export function errorToastCount() {
 }
 
 const TONES = {
-  success: { Icon: CheckCircle, cls: 'border-green-300 dark:border-green-600/50', icon: 'text-green-600 dark:text-green-400' },
+  success: { Icon: CheckCircle, cls: 'border-green-300 dark:border-green-600/50', icon: 'text-green-700 dark:text-green-400' },
   error: { Icon: XCircle, cls: 'border-red-300 dark:border-red-600/50', icon: 'text-red-600 dark:text-red-400' },
-  warn: { Icon: AlertCircle, cls: 'border-amber-300 dark:border-amber-500/50', icon: 'text-amber-600 dark:text-amber-400' },
+  warn: { Icon: AlertCircle, cls: 'border-amber-300 dark:border-amber-500/50', icon: 'text-amber-700 dark:text-amber-400' },
   info: { Icon: Info, cls: 'border-blue-300 dark:border-blue-600/50', icon: 'text-blue-600 dark:text-blue-400' },
 };
 

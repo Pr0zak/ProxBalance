@@ -67,7 +67,7 @@ export default function CrsStatusBanner({ pveCrs, automationEnabled, onEdit }) {
   const tone = dueling
     ? {
         wrap: 'bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500',
-        icon: 'text-yellow-600 dark:text-yellow-400',
+        icon: 'text-yellow-700 dark:text-yellow-400',
         title: 'text-yellow-900 dark:text-yellow-200',
         body: 'text-yellow-800 dark:text-yellow-300/80',
         Icon: AlertTriangle,

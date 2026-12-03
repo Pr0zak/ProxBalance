@@ -59,7 +59,7 @@ export default function SkippedGuests({
                   <span className="text-pb-text3 dark:text-pb-text3-dark tabular-nums">{g.vmid}</span>
                   <span className="text-pb-text3 dark:text-pb-text3-dark">· {g.node}</span>
                   {g.score_improvement !== undefined && (
-                    <span className="text-yellow-600 dark:text-yellow-400 tabular-nums">
+                    <span className="text-yellow-700 dark:text-yellow-400 tabular-nums">
                       +{g.score_improvement}/{penaltyConfig?.min_score_improvement || 15} pts
                     </span>
                   )}

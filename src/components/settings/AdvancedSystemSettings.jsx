@@ -5,7 +5,7 @@ import {
 import { automigrateRunNote } from '../../utils/automationStory.js';
 import { API_BASE } from '../../utils/constants.js';
 import {
-  INPUT_FIELD, ICON, INNER_CARD, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, BANNER_SUCCESS, BANNER_WARN, statusBadge, TAP_TARGET } from '../../utils/designTokens.js';
+  INPUT_FIELD, ICON, INNER_CARD, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, BANNER_SUCCESS, BANNER_WARN, statusBadge, TAP_TARGET, SUB_HEADING } from '../../utils/designTokens.js';
 import { formatRelativeTime } from '../../utils/formatters.js';
 import MoreInfo from '../MoreInfo.jsx';
 const { useState, useEffect, useRef } = React;
@@ -28,7 +28,7 @@ function saveBlob(content, type, filename) {
 function ActionGroup({ title, note, children }) {
   return (
     <div>
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-pb-text2 dark:text-gray-400 mb-2">{title}</h3>
+      <h3 className={SUB_HEADING}>{title}</h3>
       <div className={`${INNER_CARD} !p-0 divide-y divide-slate-200/70 dark:divide-pb-border-dark/70`}>{children}</div>
       {note && <div className="text-xs text-pb-text2 dark:text-gray-400 mt-2">{note}</div>}
     </div>
@@ -91,7 +91,7 @@ export function LogViewer({ service, onClose }) {
           Warnings &amp; errors only
         </label>
         {text != null && (
-          <span className={problems.length ? 'text-amber-600 dark:text-amber-400' : 'text-pb-text2 dark:text-gray-400'}>
+          <span className={problems.length ? 'text-amber-700 dark:text-amber-400' : 'text-pb-text2 dark:text-gray-400'}>
             {lines.length} lines · {problems.length ? `${problems.length} warning/error line${problems.length !== 1 ? 's' : ''}` : 'no warnings or errors'}
           </span>
         )}
@@ -242,9 +242,9 @@ export function unitState(st) {
 }
 
 export const STATE_TEXT = {
-  green: 'text-emerald-600 dark:text-emerald-400',
+  green: 'text-emerald-700 dark:text-emerald-400',
   red: 'text-red-600 dark:text-red-400',
-  yellow: 'text-amber-600 dark:text-amber-400',
+  yellow: 'text-amber-700 dark:text-amber-400',
   blue: 'text-pb-accent dark:text-pb-accent-dark',
   gray: 'text-pb-text2 dark:text-gray-400',
 };
@@ -570,7 +570,7 @@ function ConnectionSettings({
   return (
     <div className="space-y-6">
       <div id="proxmox-api-config">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-pb-text2 dark:text-gray-400 mb-2">API token</h3>
+        <h3 className={SUB_HEADING}>API token</h3>
         <div className={`${INNER_CARD} space-y-4`}>
           <div>
             <label className={LABEL} htmlFor="pb-token-id">Token ID</label>
@@ -636,7 +636,7 @@ function ConnectionSettings({
             </button>
             {lastValidation && !validatingToken && (
               <span
-                className={`text-sm min-w-0 ${lastValidation.success ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}
+                className={`text-sm min-w-0 ${lastValidation.success ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}
                 title={lastValidation.message}
               >
                 {lastValidation.success
@@ -663,7 +663,7 @@ function ConnectionSettings({
       </div>
 
       <div>
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-pb-text2 dark:text-gray-400 mb-2">Proxmox host</h3>
+        <h3 className={SUB_HEADING}>Proxmox host</h3>
         <div className={`${INNER_CARD} space-y-3`}>
           <div className="text-sm text-pb-text2 dark:text-gray-400">
             Connected to <span className="font-mono font-medium text-pb-text dark:text-gray-200">{config?.proxmox_host || 'not configured'}</span>

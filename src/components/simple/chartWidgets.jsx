@@ -241,7 +241,8 @@ export function RhythmWidget({ ctx }) {
 // Busiest guests
 // ---------------------------------------------------------------------------
 
-const TYPE_FILL = { VM: 'bg-indigo-500', CT: 'bg-teal-500' };
+// Same as the tables, panels and dialogs: VM blue, CT orange.
+const TYPE_FILL = { VM: 'bg-blue-600', CT: 'bg-orange-600' };
 
 export function TopGuestsWidget({ ctx }) {
   const [metric, setMetric] = usePref('topguests.metric', 'cpu', GUEST_METRICS.map(m => m.id));
@@ -332,7 +333,7 @@ export function StorageWidget({ ctx }) {
 
 /**
  * A column per node, as tall as its memory: running guests stacked from the
- * bottom (largest first, VM indigo, CT teal), then the host and anything
+ * bottom (largest first, VM blue, CT orange), then the host and anything
  * else, then free. A line marks the memory limit. Tap a block to name it.
  */
 export function MemoryMapWidget({ ctx }) {

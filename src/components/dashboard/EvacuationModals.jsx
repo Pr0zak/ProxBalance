@@ -159,7 +159,7 @@ export default function EvacuationModals({
   // Target and action controls, shared by the table (sm and up) and the
   // phone list below it.
   const targetCell = (item) => (item.skipped ? (
-      <span className="text-yellow-600 dark:text-yellow-400 text-xs italic">{item.skip_reason}</span>
+      <span className="text-yellow-700 dark:text-yellow-400 text-xs italic">{item.skip_reason}</span>
     ) : (
       <>
         <select
@@ -238,8 +238,8 @@ export default function EvacuationModals({
                       as="span"
                       label="Why some guests can't move"
                       detail={'Shown in yellow below. Usual causes: no target has the guest\'s storage, an error reading the guest, or the \'ignore\' tag.'}
-                    ><span className="font-semibold text-yellow-600 dark:text-yellow-400">{evacuationPlan.will_skip}</span> can't move</MoreInfo></>}
-                    {restartCount > 0 && <> · <span className="font-semibold text-orange-600 dark:text-orange-400">{restartCount}</span> will restart</>}
+                    ><span className="font-semibold text-yellow-700 dark:text-yellow-400">{evacuationPlan.will_skip}</span> can't move</MoreInfo></>}
+                    {restartCount > 0 && <> · <span className="font-semibold text-orange-700 dark:text-orange-400">{restartCount}</span> will restart</>}
                   </div>
                   <label className="flex items-center gap-2 text-xs text-pb-text2 dark:text-gray-400">
                     Send all to
@@ -305,7 +305,7 @@ export default function EvacuationModals({
                       <span className="font-medium text-pb-text dark:text-white truncate">{item.name}</span>
                       <span className="ml-auto text-[11px] text-pb-text2 dark:text-gray-400 shrink-0">
                         {item.status !== 'running' && item.status}
-                        {!item.skipped && item.will_restart && <span className="text-orange-600 dark:text-orange-400">restarts</span>}
+                        {!item.skipped && item.will_restart && <span className="text-orange-700 dark:text-orange-400">restarts</span>}
                       </span>
                     </div>
                     {item.storage_volumes && item.storage_volumes.length > 0 && (
@@ -373,9 +373,9 @@ export default function EvacuationModals({
                         <td className="px-4 py-3">
                           {!item.skipped && (
                             item.will_restart ? (
-                              <span className="text-orange-600 dark:text-orange-400 font-medium">Yes</span>
+                              <span className="text-orange-700 dark:text-orange-400 font-medium">Yes</span>
                             ) : (
-                              <span className="text-green-600 dark:text-green-400">No</span>
+                              <span className="text-green-700 dark:text-green-400">No</span>
                             )
                           )}
                         </td>
@@ -532,7 +532,7 @@ export default function EvacuationModals({
                             <li key={item.vmid} className="flex flex-wrap items-baseline gap-x-2 text-pb-text dark:text-gray-200">
                               <span className="font-mono text-pb-text2 dark:text-gray-400">{item.vmid}</span>
                               <span className="truncate">{item.name}</span>
-                              {item.will_restart && <span className="text-orange-600 dark:text-orange-400">restarts</span>}
+                              {item.will_restart && <span className="text-orange-700 dark:text-orange-400">restarts</span>}
                               {missing.length > 0 && <span className="text-red-600 dark:text-red-400">will fail: missing {missing.join(', ')}</span>}
                               {haBlock(item) && <span className="text-red-600 dark:text-red-400">will fail: an HA rule forbids {target}</span>}
                             </li>

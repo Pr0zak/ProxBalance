@@ -149,7 +149,7 @@ export default function QuickSetupSection({
         <div className={`${INNER_CARD} !py-2 sm:!py-3 min-h-[44px] flex items-center justify-between gap-2`}>
           <div className="min-w-0">
             <div className="font-semibold text-sm text-pb-text dark:text-white leading-tight">Dry run</div>
-            <div className={`hidden sm:block text-xs ${dryRun ? 'text-pb-text2 dark:text-gray-400' : 'text-amber-600 dark:text-amber-400 font-medium'}`}>
+            <div className={`hidden sm:block text-xs ${dryRun ? 'text-pb-text2 dark:text-gray-400' : 'text-amber-700 dark:text-amber-400 font-medium'}`}>
               {dryRun ? 'On · decisions are logged, nothing moves' : 'Off · migrations are real'}
             </div>
           </div>
@@ -231,7 +231,7 @@ export default function QuickSetupSection({
         <div className="mt-3">
           <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-300 dark:border-orange-700 rounded-lg p-4">
             <div className="flex items-start gap-3">
-              <AlertTriangle size={20} className="text-orange-600 dark:text-orange-400 shrink-0 mt-0.5" />
+              <AlertTriangle size={20} className="text-orange-700 dark:text-orange-400 shrink-0 mt-0.5" />
               <div className="flex-1">
                 <div className="font-semibold text-orange-800 dark:text-orange-200 mb-1">Enable automated migrations?</div>
                 {!dryRun && unsavedNote && <div className="mb-2">{unsavedNote}</div>}

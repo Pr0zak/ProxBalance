@@ -369,7 +369,7 @@ export default function MigrationRecommendationsSection({
               <button
                 onClick={generateRecommendations}
                 disabled={loadingRecommendations || !data}
-                className="flex items-center gap-2 px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-all duration-200"
+                className={BTN_SECONDARY}
                 title="Manually generate new recommendations now"
               >
                 {loadingRecommendations ? (
@@ -415,7 +415,7 @@ export default function MigrationRecommendationsSection({
           <button
             onClick={generateRecommendations}
             disabled={loadingRecommendations || !data}
-            className={`${TAP_TARGET} flex items-center gap-1.5 px-3 py-1.5 text-xs bg-orange-500 text-white rounded-lg hover:bg-orange-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-all duration-200`}
+            className={`${BTN_SECONDARY} ${TAP_TARGET} !px-3 !py-1.5 !text-xs`}
             title="Generate now"
           >
             {loadingRecommendations ? (
@@ -526,7 +526,7 @@ export default function MigrationRecommendationsSection({
             </div>
           ) : recommendations.length === 0 ? (
             <div className="flex items-center gap-3 py-4">
-              <CheckCircle size={28} className="shrink-0 text-green-600 dark:text-green-400" />
+              <CheckCircle size={28} className="shrink-0 text-green-700 dark:text-green-400" />
               <div className="min-w-0">
                 <p className="font-medium text-pb-text dark:text-gray-200">Cluster is balanced — no migrations recommended right now</p>
                 <EngineDiagnostics recommendationData={recommendationData} recommendations={recommendations} />

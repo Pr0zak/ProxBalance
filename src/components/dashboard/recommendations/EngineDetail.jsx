@@ -35,7 +35,7 @@ export default function EngineDetail({ rec }) {
                   </div>
                 ))}
                 {Object.values(rec.score_details.source?.penalties || {}).every(v => v === 0) && (
-                  <div className="text-green-600 dark:text-green-400">No penalties</div>
+                  <div className="text-green-700 dark:text-green-400">No penalties</div>
                 )}
               </>
             )}
@@ -46,7 +46,7 @@ export default function EngineDetail({ rec }) {
                 <div>Memory: {rec.trend_evidence.source_node_trend?.mem_trend || 'N/A'}</div>
                 <div>Stability: {rec.trend_evidence.source_node_trend?.stability_score || '?'}/100</div>
                 {rec.trend_evidence.source_node_trend?.above_baseline && (
-                  <div className="text-orange-600 dark:text-orange-400 font-medium">
+                  <div className="text-orange-700 dark:text-orange-400 font-medium">
                     Above baseline ({rec.trend_evidence.source_node_trend.baseline_deviation_sigma?.toFixed(1) || '?'}σ)
                   </div>
                 )}
@@ -55,7 +55,7 @@ export default function EngineDetail({ rec }) {
           </div>
         </div>
         <div>
-          <div className="font-semibold text-green-600 dark:text-green-400 mb-1 flex items-center gap-1">
+          <div className="font-semibold text-green-700 dark:text-green-400 mb-1 flex items-center gap-1">
             Target: {rec.target_node}
             {rec.trend_evidence?.available && (() => {
               const dir = rec.trend_evidence.target_node_trend?.cpu_direction;
@@ -78,7 +78,7 @@ export default function EngineDetail({ rec }) {
                   </div>
                 ))}
                 {Object.values(rec.score_details.target?.penalties || {}).every(v => v === 0) && (
-                  <div className="text-green-600 dark:text-green-400">No penalties</div>
+                  <div className="text-green-700 dark:text-green-400">No penalties</div>
                 )}
               </>
             )}

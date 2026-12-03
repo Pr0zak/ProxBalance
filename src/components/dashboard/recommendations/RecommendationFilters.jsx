@@ -21,7 +21,7 @@ export default function RecommendationFilters({
         <Filter size={12} />
         {showRecFilters ? 'Hide Filters' : 'Filter & Sort'}
         {(recFilterConfidence || recFilterTargetNode || recFilterSourceNode || recSortBy) && (
-          <span className="ml-1 px-1.5 py-0.5 bg-orange-50 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 rounded text-[11px] font-medium">Active</span>
+          <span className="ml-1 px-1.5 py-0.5 bg-orange-50 dark:bg-orange-900/40 text-orange-700 dark:text-orange-400 rounded text-[11px] font-medium">Active</span>
         )}
       </button>
       {showRecFilters && (

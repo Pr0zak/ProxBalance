@@ -195,6 +195,9 @@ export const MOBILE_TABBAR_HEIGHT = 'calc(4rem + env(safe-area-inset-bottom))';
 export const TEXT_HEADING =
   'text-lg sm:text-xl font-bold text-slate-900 dark:text-pb-text-dark';
 
+/** Sub-heading inside a Settings or Automation card: one style for every group title. */
+export const SUB_HEADING = 'text-sm font-semibold text-pb-text dark:text-white mb-2';
+
 export const TEXT_SUBHEADING =
   'text-sm text-slate-500 dark:text-pb-text2-dark';
 
@@ -260,7 +263,7 @@ export const metricColor = (pct, limit) => ({
 })[metricBand(pct, limit)];
 
 export const metricTextColor = (pct, limit) => ({
-  red: 'text-red-600 dark:text-red-400', amber: 'text-amber-600 dark:text-amber-400', green: 'text-emerald-600 dark:text-emerald-400',
+  red: 'text-red-600 dark:text-red-400', amber: 'text-amber-700 dark:text-amber-400', green: 'text-emerald-700 dark:text-emerald-400',
 })[metricBand(pct, limit)];
 
 // ---------------------------------------------------------------------------
@@ -283,7 +286,7 @@ export const headroomLevel = (r) => {
 /** Tailwind text classes for a headroom value. */
 export const headroomTextColor = (r) => ({
   crit: 'text-red-600 dark:text-red-400',
-  warn: 'text-amber-600 dark:text-amber-400',
+  warn: 'text-amber-700 dark:text-amber-400',
   ok: 'text-pb-text dark:text-pb-text-dark',
 }[headroomLevel(r)] || 'text-pb-text2 dark:text-pb-text3-dark');
 
@@ -296,7 +299,7 @@ export const headroomHex = (r) => ({ crit: '#dc4c3f', warn: '#d9962b', ok: '#7c8
 /** Tailwind text classes for a level ('ok' | 'warn' | 'crit' | null). */
 export const levelTextColor = (level) => ({
   crit: 'text-red-600 dark:text-red-400',
-  warn: 'text-amber-600 dark:text-amber-400',
+  warn: 'text-amber-700 dark:text-amber-400',
   ok: 'text-pb-text dark:text-pb-text-dark',
 }[level] || 'text-pb-text2 dark:text-pb-text3-dark');
 

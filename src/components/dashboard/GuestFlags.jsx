@@ -23,7 +23,7 @@ const FLAG_META = {
   localMount: {
     icon: Folder,
     chip: 'bg-orange-500 text-white',
-    text: 'text-orange-600 dark:text-orange-400',
+    text: 'text-orange-700 dark:text-orange-400',
     label: 'Local bind mount: manual move',
   },
   sharedMount: {

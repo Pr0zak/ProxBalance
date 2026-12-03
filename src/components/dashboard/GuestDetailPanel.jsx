@@ -17,10 +17,10 @@ import BackupStrip from './BackupStrip.jsx';
 const { useState, useEffect, useRef } = React;
 
 const BEHAVIOR_META = {
-  steady:    { label: 'Steady',    cls: 'text-green-600 dark:text-green-400' },
-  bursty:    { label: 'Bursty',    cls: 'text-orange-600 dark:text-orange-400' },
-  growing:   { label: 'Growing',   cls: 'text-red-600 dark:text-red-400' },
-  cyclical:  { label: 'Cyclical',  cls: 'text-blue-600 dark:text-blue-400' },
+  steady:    { label: 'Steady',    cls: 'text-green-700 dark:text-green-400' },
+  bursty:    { label: 'Bursty',    cls: 'text-orange-700 dark:text-orange-400' },
+  growing:   { label: 'Growing',   cls: 'text-blue-700 dark:text-blue-300' },
+  cyclical:  { label: 'Cyclical',  cls: 'text-purple-700 dark:text-purple-300' },
   unknown:   { label: 'Unknown',   cls: 'text-pb-text2 dark:text-gray-400' },
 };
 
@@ -65,7 +65,7 @@ function TargetList({ opts, canMove, hostNode, hostRating, onMove, nodes }) {
               </div>
               <div className="text-[11px] text-pb-text2 dark:text-gray-400 tabular-nums">
                 after: CPU {Math.round(mt.predicted_cpu || 0)}% · RAM {Math.round(mt.predicted_mem || 0)}%
-                {oc > 1.0 && <span className="ml-1 text-orange-600 dark:text-orange-400" title={`Memory committed: ${(oc * 100).toFixed(0)}% of physical`}>· committed {(oc * 100).toFixed(0)}%</span>}
+                {oc > 1.0 && <span className="ml-1 text-orange-700 dark:text-orange-400" title={`Memory committed: ${(oc * 100).toFixed(0)}% of physical`}>· committed {(oc * 100).toFixed(0)}%</span>}
               </div>
               {failedDiskShort(nodes, opt.node) && (
                 <div className="flex items-start gap-1 text-[11px] text-red-600 dark:text-red-400">
@@ -392,7 +392,7 @@ export default function GuestDetailPanel({
         </div>
         <h3 className="text-lg font-bold text-pb-text dark:text-white truncate leading-tight">{guest.name || `Guest ${guest.vmid}`}</h3>
         <p className="text-xs text-pb-text2 dark:text-gray-400 truncate">
-          <span className={isRunning ? 'text-green-600 dark:text-green-400' : ''}>● <span className="capitalize">{guest.status}</span></span>
+          <span className={isRunning ? 'text-green-700 dark:text-green-400' : ''}>● <span className="capitalize">{guest.status}</span></span>
           {' · '}{isVM ? 'VM' : 'CT'} {guest.vmid} · {guest.cpu_cores || 0} core{guest.cpu_cores === 1 ? '' : 's'} · {(guest.mem_max_gb || 0).toFixed(guest.mem_max_gb >= 10 ? 0 : 1)} GB
         </p>
       </div>
@@ -500,7 +500,7 @@ export default function GuestDetailPanel({
           <FactRow label="Placement rules">
             <span className="flex flex-wrap justify-end gap-1">
               {affinityGroups.map(g => <span key={`a-${g}`} className="px-1.5 rounded bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs" title="Keep together">together: {g}</span>)}
-              {excludeGroups.map(g => <span key={`x-${g}`} className="px-1.5 rounded bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 text-xs" title="Keep apart">apart: {g}</span>)}
+              {excludeGroups.map(g => <span key={`x-${g}`} className="px-1.5 rounded bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs" title="Keep apart">apart: {g}</span>)}
             </span>
           </FactRow>
         )}
@@ -513,7 +513,7 @@ export default function GuestDetailPanel({
               {mp.is_bind_mount
                 ? (mp.is_shared
                   ? <span className="text-sky-700 dark:text-sky-300">shared</span>
-                  : <span className="text-orange-600 dark:text-orange-400">host folder</span>)
+                  : <span className="text-orange-700 dark:text-orange-400">host folder</span>)
                 : <span className="text-pb-text2 dark:text-gray-400">storage</span>}
             </span>
             {mp.is_bind_mount && !mp.is_shared && (

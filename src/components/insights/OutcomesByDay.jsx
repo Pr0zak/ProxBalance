@@ -83,7 +83,7 @@ function MetricChange({ m }) {
   const k = shownMetric(m.kind);
   const after = m.after ? m.after[k] : null;
   // Colour follows the result (with its ±2 point band), not the raw comparison.
-  const tone = m.result === 'helped' ? 'text-green-600 dark:text-green-400'
+  const tone = m.result === 'helped' ? 'text-green-700 dark:text-green-400'
     : m.result === 'worse' ? 'text-red-600 dark:text-red-400' : 'text-pb-text dark:text-gray-200';
   return (
     <span className="inline-flex items-center gap-1 tabular-nums whitespace-nowrap">

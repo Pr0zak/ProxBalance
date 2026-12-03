@@ -178,8 +178,8 @@ function IOWaitCell({ pct, avg, exempt, exemptGuests, ioPressure }) {
   const v = pct || 0;
   const cls = exempt ? 'text-pb-text2 dark:text-gray-400'
             : v > 30 ? 'text-red-600 dark:text-red-400'
-            : v > 15 ? 'text-orange-600 dark:text-orange-400'
-            : v > 5  ? 'text-yellow-600 dark:text-yellow-400'
+            : v > 15 ? 'text-orange-700 dark:text-orange-400'
+            : v > 5  ? 'text-yellow-700 dark:text-yellow-400'
             : 'text-pb-text2 dark:text-gray-400';
   const who = (exemptGuests || []).map(g => g.name).join(', ') || 'a passthrough guest';
   return (

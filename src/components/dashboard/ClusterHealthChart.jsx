@@ -502,7 +502,7 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
               <span className="text-xs text-pb-text2 dark:text-gray-400" title="The mean across online nodes at the last stored point of this history (smoothed). The Capacity tile shows the node with the least room right now, so it can be much lower.">{lastPointT ? `average at ${new Date(lastPointT < 1e12 ? lastPointT * 1000 : lastPointT).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'average, latest'}</span>
               <span className="font-bold text-pb-text dark:text-white tabular-nums">{latest.toFixed(1)}</span>
               {trend != null && (
-                <span className={`text-xs font-semibold tabular-nums ${trend >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                <span className={`text-xs font-semibold tabular-nums ${trend >= 0 ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                   {trend >= 0 ? '↑' : '↓'} {Math.abs(trend).toFixed(1)}
                 </span>
               )}
@@ -752,7 +752,7 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
                   <span className="flex items-center gap-1 font-medium text-pb-text dark:text-gray-200">
                     <span className="inline-block w-2 h-2 rounded-sm" style={{ background: n.color }} />{n.name}
                   </span>
-                  {n.name === pin.lowest && <span className="text-[11px] font-semibold uppercase tracking-wide text-orange-600 dark:text-orange-400">lowest</span>}
+                  {n.name === pin.lowest && <span className="text-[11px] font-semibold uppercase tracking-wide text-orange-700 dark:text-orange-400">lowest</span>}
                 </div>
                 <div className="flex flex-wrap items-baseline gap-x-1.5 mt-0.5">
                   <span className="text-base font-bold tabular-nums" style={{ color: n.headroom != null ? healthColor(n.headroom) : undefined }}>
@@ -842,7 +842,7 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
 function Delta({ v }) {
   if (Math.abs(v) < 0.05) return <span className="ml-1 text-[11px] text-pb-text2 dark:text-pb-text3-dark tabular-nums">±0</span>;
   return (
-    <span className={`ml-1 text-[11px] font-semibold tabular-nums ${v > 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+    <span className={`ml-1 text-[11px] font-semibold tabular-nums ${v > 0 ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
       {v > 0 ? '↑' : '↓'}{Math.abs(v).toFixed(1)}
     </span>
   );

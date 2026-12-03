@@ -40,7 +40,7 @@ export default function DataCollectionSection({
   // Same age rule and colours as the top bar: green only while the data is fresh.
   const collectedAge = describeDataAge(backendCollected, config?.collection_interval_minutes);
   const collectedTone = !collectedAge ? 'text-pb-text2 dark:text-gray-400'
-    : collectedAge.tone === 'ok' ? 'text-green-600 dark:text-green-400' : DATA_AGE_TONE[collectedAge.tone];
+    : collectedAge.tone === 'ok' ? 'text-green-700 dark:text-green-400' : DATA_AGE_TONE[collectedAge.tone];
   const saved = useMemo(() => fromConfig(config), [config]);
   const [form, setForm] = useState(saved);
   // Follow server changes, but never wipe edits the user hasn't saved yet.

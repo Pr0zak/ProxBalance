@@ -78,7 +78,7 @@ export default function WeeklyScheduleOverview({ schedule, savedConfig, automati
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 mb-2">
         <div className="text-sm font-semibold text-pb-text dark:text-gray-300">Weekly schedule</div>
         <div className="text-xs text-pb-text2 dark:text-pb-text3-dark">
-          {unsaved && <span className="text-amber-600 dark:text-amber-400 mr-2">Showing unsaved edits</span>}
+          {unsaved && <span className="text-amber-700 dark:text-amber-400 mr-2">Showing unsaved edits</span>}
           Times in {grid.zone} · now {grid.day.slice(0, 3)} {fmtClock(grid.minute)}
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { Cpu, HardDrive, Bell, Server, Settings, Activity } from './Icons.jsx';
 import NumberField from './NumberField.jsx';
-import { GLASS_CARD, INPUT_FIELD, statusBadge, TAP_TARGET, BTN_SECONDARY } from '../utils/designTokens.js';
+import { GLASS_CARD, INPUT_FIELD, statusBadge, TAP_TARGET, BTN_SECONDARY, SUB_HEADING } from '../utils/designTokens.js';
 import { parseTimestamp, formatRelativeTime } from '../utils/formatters.js';
 
 import AIProviderSection from './settings/AIProviderSection.jsx';
@@ -348,7 +348,7 @@ export default function SettingsPage(props) {
                   setError={setError}
                 />
                 <div className="pt-4 border-t border-pb-border dark:border-slate-700">
-                  <h3 className="text-sm font-semibold text-pb-text dark:text-white mb-2">Page refresh</h3>
+                  <h3 className={SUB_HEADING}>Page refresh</h3>
                   <label htmlFor="pb-ui-refresh" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">Dashboard auto-refresh (minutes)</label>
                   <NumberField
                     id="pb-ui-refresh" min="1" max="1440"

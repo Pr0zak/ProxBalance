@@ -21,7 +21,7 @@ import {
   readSaved, writeSaved, saveNamed, deleteNamed, matchingSaved, nameProblem, MAX_NAME,
   downsample, movesByDay, backupsByDay, clusterKpis, guestSpread, trackPos,
 } from '../utils/simpleView.js';
-import { WALL_PANEL, BTN_PRIMARY, BTN_SECONDARY, BTN_ICON, MODAL_OVERLAY, MODAL_CONTAINER, TAP_TARGET, INPUT_FIELD, SELECT_FIELD, BANNER_WARN } from '../utils/designTokens.js';
+import { WALL_PANEL, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, BTN_ICON, MODAL_OVERLAY, MODAL_CONTAINER, TAP_TARGET, INPUT_FIELD, SELECT_FIELD, BANNER_WARN } from '../utils/designTokens.js';
 import { scrollBehavior } from '../utils/motion.js';
 
 const { useState, useEffect, useMemo, useRef, useLayoutEffect } = React;
@@ -726,7 +726,7 @@ function CustomizeDialog({ layout, setLayout, saved, setSaved, onClose }) {
                 <span className="flex-1 min-w-[10rem]">Delete the saved layout "{askDelete}"? This can't be undone.</span>
                 <div className="flex gap-2">
                   <button type="button" data-confirm-cancel onClick={() => setAskDelete(null)} className={`${BTN_SECONDARY} ${TAP_TARGET} text-xs`}>Cancel</button>
-                  <button type="button" onClick={() => { setSaved(deleteNamed(saved, askDelete)); setAskDelete(null); }} className={`${BTN_PRIMARY} ${TAP_TARGET} text-xs`}>Delete</button>
+                  <button type="button" onClick={() => { setSaved(deleteNamed(saved, askDelete)); setAskDelete(null); }} className={`${BTN_DANGER} ${TAP_TARGET} text-xs`}>Delete</button>
                 </div>
               </div>
             )}

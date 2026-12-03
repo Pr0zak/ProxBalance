@@ -148,7 +148,7 @@ export default function CrsEditorModal({ pveCrs, automationEnabled, onClose, onS
 
           {willDuel && (
             <div className="flex items-start gap-2 p-3 bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500 rounded-r text-xs text-yellow-800 dark:text-yellow-300">
-              <AlertTriangle size={16} className="shrink-0 mt-0.5 text-yellow-600 dark:text-yellow-400" />
+              <AlertTriangle size={16} className="shrink-0 mt-0.5 text-yellow-700 dark:text-yellow-400" />
               <span>ProxBalance automigrate is also enabled. With dynamic auto-rebalance on, PVE will autonomously migrate HA-managed guests on a ~10s loop — ProxBalance already excludes those guests, but consider whether you want both engines active.</span>
             </div>
           )}

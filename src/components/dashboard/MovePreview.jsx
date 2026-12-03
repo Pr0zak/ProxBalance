@@ -82,7 +82,7 @@ export function MovePreviewPanel({
                 {
                   label: 'Committed',
                   el: r.p.committedPct != null
-                    ? <BeforeAfter before={committedPct(r.node)} after={r.p.committedPct} limit={100} overClass="text-orange-600 dark:text-orange-400" />
+                    ? <BeforeAfter before={committedPct(r.node)} after={r.p.committedPct} limit={100} overClass="text-orange-700 dark:text-orange-400" />
                     : <span className="text-pb-text2 dark:text-pb-text3-dark">—</span>,
                 },
               ].map(c => (
@@ -205,7 +205,7 @@ export function MoveToSheet({
                     >
                       <span className="flex items-center gap-2 min-w-0">
                         <span className="font-semibold text-sm text-pb-text dark:text-gray-100">{n.name}</span>
-                        {p.warn && <AlertTriangle size={12} className="text-amber-600 dark:text-amber-400 shrink-0" />}
+                        {p.warn && <AlertTriangle size={12} className="text-amber-700 dark:text-amber-400 shrink-0" />}
                       </span>
                       <span className={`text-xs tabular-nums text-right ${p.blocked ? 'text-red-600 dark:text-red-400' : p.warn ? 'text-amber-700 dark:text-amber-300' : 'text-pb-text2 dark:text-gray-400'}`}>
                         {reason || `If here: CPU ${pct(p.cpu)} · MEM ${pct(p.mem)}`}

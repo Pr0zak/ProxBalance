@@ -497,11 +497,11 @@ export default function MigrationModals({
             <div className="bg-pb-surface2 dark:bg-gray-900/50 rounded-lg p-4 space-y-2 text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-pb-text2 dark:text-gray-400">From:</span>
-                <span className="font-semibold text-red-600 dark:text-red-400">{confirmMigration.source_node}</span>
+                <span className="font-semibold text-pb-text dark:text-gray-100">{confirmMigration.source_node}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-pb-text2 dark:text-gray-400">To:</span>
-                <span className="font-semibold text-green-600 dark:text-green-400">{confirmMigration.target_node}</span>
+                <span className="font-semibold text-pb-text dark:text-gray-100">{confirmMigration.target_node}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-pb-text2 dark:text-gray-400">Memory:</span>
@@ -510,7 +510,7 @@ export default function MigrationModals({
               {confirmMigration.score_improvement !== undefined && (
                 <div className="flex items-center justify-between">
                   <span className="text-pb-text2 dark:text-gray-400">Improvement:</span>
-                  <span className="font-semibold text-green-600 dark:text-green-400">+{confirmMigration.score_improvement.toFixed(1)}</span>
+                  <span className="font-semibold text-green-700 dark:text-green-400">+{confirmMigration.score_improvement.toFixed(1)}</span>
                 </div>
               )}
             </div>

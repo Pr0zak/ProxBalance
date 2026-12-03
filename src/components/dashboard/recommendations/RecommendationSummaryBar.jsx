@@ -19,9 +19,9 @@ export default function RecommendationSummaryBar({ recommendationData }) {
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Activity size={18} className={
-            summary.urgency === 'high' ? 'text-yellow-600 dark:text-yellow-400' :
-            summary.urgency === 'medium' ? 'text-orange-600 dark:text-orange-400' :
-            summary.urgency === 'none' ? 'text-green-600 dark:text-green-400' :
+            summary.urgency === 'high' ? 'text-yellow-700 dark:text-yellow-400' :
+            summary.urgency === 'medium' ? 'text-orange-700 dark:text-orange-400' :
+            summary.urgency === 'none' ? 'text-green-700 dark:text-green-400' :
             'text-blue-600 dark:text-blue-400'
           } />
           <span className="font-semibold text-sm text-pb-text dark:text-white">
@@ -57,17 +57,17 @@ export default function RecommendationSummaryBar({ recommendationData }) {
           <span>({summary.reasons_breakdown.join(', ')})</span>
         )}
         {summary.total_improvement > 0 && (
-          <span className="text-green-600 dark:text-green-400 font-medium">
+          <span className="text-green-700 dark:text-green-400 font-medium">
             +{summary.total_improvement.toFixed(0)} pts total improvement
           </span>
         )}
         {summary.predicted_health > summary.cluster_health && (
-          <span className="text-green-600 dark:text-green-400">
+          <span className="text-green-700 dark:text-green-400">
             Predicted health after: {summary.predicted_health}/100
           </span>
         )}
         {summary.convergence_message && (
-          <span className="text-green-600 dark:text-green-400 font-medium flex items-center gap-1">
+          <span className="text-green-700 dark:text-green-400 font-medium flex items-center gap-1">
             <CheckCircle size={12} /> Converged
           </span>
         )}

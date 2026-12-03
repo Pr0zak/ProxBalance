@@ -191,7 +191,7 @@ export default function PenaltyScoringSection({
           {shownWeights && (
             <div className="text-xs mt-1 text-pb-text dark:text-gray-300 tabular-nums">
               <span className="text-pb-text2 dark:text-gray-400">Load is judged on: </span>{fmtWeights(shownWeights)}
-              {weightsPending && <span className="text-amber-600 dark:text-amber-400"> (after saving)</span>}
+              {weightsPending && <span className="text-amber-700 dark:text-amber-400"> (after saving)</span>}
               {!weightsPending && customized && <span className="text-pb-text2 dark:text-gray-400"> · customized</span>}
             </div>
           )}
@@ -327,9 +327,9 @@ export default function PenaltyScoringSection({
                         <div className="text-xs text-pb-text2 dark:text-gray-400 mb-1">Proposed Settings</div>
                         <div className={`text-2xl font-bold ${
                           simulatorResult.proposed_count > simulatorResult.current_count
-                            ? 'text-orange-600 dark:text-orange-400'
+                            ? 'text-orange-700 dark:text-orange-400'
                             : simulatorResult.proposed_count < simulatorResult.current_count
-                            ? 'text-green-600 dark:text-green-400'
+                            ? 'text-green-700 dark:text-green-400'
                             : 'text-pb-text dark:text-white'
                         }`}>{simulatorResult.proposed_count}</div>
                         <div className="text-xs text-pb-text2 dark:text-gray-400">recommendations</div>
@@ -344,7 +344,7 @@ export default function PenaltyScoringSection({
                             <div key={i} className="flex items-center gap-2 text-xs p-1.5 bg-white dark:bg-slate-800 rounded-lg">
                               <span className={`px-1.5 py-0.5 rounded-lg font-medium ${
                                 change.action === 'added'
-                                  ? 'bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400'
+                                  ? 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400'
                                   : 'bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400'
                               }`}>
                                 {change.action === 'added' ? '+New' : '-Removed'}
@@ -371,7 +371,7 @@ export default function PenaltyScoringSection({
                               <span className="text-pb-text2 dark:text-gray-400">
                                 {scores.current} &rarr; {scores.proposed}
                                 <span className={`ml-1 font-medium ${
-                                  scores.delta < 0 ? 'text-green-600 dark:text-green-400' :
+                                  scores.delta < 0 ? 'text-green-700 dark:text-green-400' :
                                   scores.delta > 0 ? 'text-red-600 dark:text-red-400' :
                                   'text-pb-text2 dark:text-pb-text3-dark'
                                 }`}>
@@ -410,7 +410,7 @@ export default function PenaltyScoringSection({
             <div className="mt-3 space-y-4">
               <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
                 <div className="flex items-start gap-2">
-                  <AlertTriangle size={16} className="text-yellow-600 dark:text-yellow-400 mt-0.5 shrink-0" />
+                  <AlertTriangle size={16} className="text-yellow-700 dark:text-yellow-400 mt-0.5 shrink-0" />
                   <p className="text-xs text-yellow-700 dark:text-yellow-300">
                     Set by the settings above. Editing here saves expert overrides that replace them.
                   </p>
@@ -480,7 +480,7 @@ export default function PenaltyScoringSection({
                       const sum = (penaltyConfig.weight_current || 0) + (penaltyConfig.weight_24h || 0) + (penaltyConfig.weight_7d || 0);
                       const isValid = Math.abs(sum - 1.0) < 0.01;
                       return (
-                        <div className={`text-xs font-medium ${isValid ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                        <div className={`text-xs font-medium ${isValid ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                           Sum: {sum.toFixed(2)} {isValid ? '\u2713 Valid' : '\u2717 Must equal 1.0'}
                         </div>
                       );

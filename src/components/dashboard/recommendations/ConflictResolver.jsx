@@ -37,8 +37,8 @@ export default function ConflictResolver({
       <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
         <div className="flex items-start gap-2 min-w-0">
           {st.fits
-            ? <CheckCircle size={16} className="shrink-0 mt-0.5 text-green-600 dark:text-green-400" />
-            : <AlertTriangle size={16} className="shrink-0 mt-0.5 text-orange-600 dark:text-orange-400" />}
+            ? <CheckCircle size={16} className="shrink-0 mt-0.5 text-green-700 dark:text-green-400" />
+            : <AlertTriangle size={16} className="shrink-0 mt-0.5 text-orange-700 dark:text-orange-400" />}
           <div className="min-w-0">
             <div className="font-semibold text-pb-text dark:text-gray-100">
               {st.fits
@@ -92,7 +92,7 @@ export default function ConflictResolver({
             title={g.deferred ? 'Left out of this run. Click to put it back' : 'Leave this migration out of this run'}
           >
             {g.name}
-            <span className={`tabular-nums ${g.deferred ? '' : 'text-orange-600 dark:text-orange-400'}`}>+{g.impact.toFixed(1)}%</span>
+            <span className={`tabular-nums ${g.deferred ? '' : 'text-orange-700 dark:text-orange-400'}`}>+{g.impact.toFixed(1)}%</span>
           </button>
         ))}
       </div>

@@ -183,7 +183,7 @@ export default function RunPlanModal({
                     <span className="shrink-0">
                       {st.status === 'pending' && <span className="text-pb-text3 dark:text-pb-text3-dark">○</span>}
                       {st.status === 'running' && <Loader size={12} className="animate-spin text-blue-600 dark:text-blue-400" />}
-                      {st.status === 'success' && <CheckCircle size={12} className="text-emerald-600 dark:text-emerald-400" />}
+                      {st.status === 'success' && <CheckCircle size={12} className="text-emerald-700 dark:text-emerald-400" />}
                       {(st.status === 'failed' || st.status === 'cancelled') && <XCircle size={12} className="text-red-600 dark:text-red-400" />}
                       {st.status === 'skipped' && <span className="text-pb-text3 dark:text-pb-text3-dark">⊘</span>}
                     </span>

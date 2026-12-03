@@ -39,8 +39,8 @@ const PENALTY_SEGMENTS = [
 // Text colour for each guestMobility() verdict in the guest list.
 const MOBILITY_TEXT = {
   green: 'text-blue-600 dark:text-blue-300',
-  orange: 'text-amber-600 dark:text-amber-400',
-  yellow: 'text-amber-600 dark:text-amber-400',
+  orange: 'text-amber-700 dark:text-amber-400',
+  yellow: 'text-amber-700 dark:text-amber-400',
   red: 'text-red-600 dark:text-red-400',
   blue: 'text-indigo-600 dark:text-indigo-300',
   gray: 'text-pb-text2 dark:text-gray-400',
@@ -333,7 +333,7 @@ export default function NodeDetailPanel({
           <NodeRoleMarker role={role} label size={13} className="text-xs" />
         </div>
         <p className="text-xs text-pb-text2 dark:text-gray-400">
-          <span className={`font-medium ${online ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+          <span className={`font-medium ${online ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
             ● <span className="capitalize">{node.status || 'unknown'}</span>
           </span>
           {fmtUptime(node.uptime) && <> · <span className="whitespace-nowrap">up {fmtUptime(node.uptime)}</span></>}
@@ -444,7 +444,7 @@ export default function NodeDetailPanel({
       {/* Maintenance state (wording follows what automation will actually do) */}
       {inMaintenance && (
         <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg flex items-start gap-2.5">
-          <AlertTriangle size={18} className="text-yellow-600 dark:text-yellow-400 flex-shrink-0 mt-0.5" />
+          <AlertTriangle size={18} className="text-yellow-700 dark:text-yellow-400 flex-shrink-0 mt-0.5" />
           <MoreInfo
             className="text-xs text-yellow-800 dark:text-yellow-200"
             detail={`No guests are placed here. ${guestCount === 0
@@ -569,7 +569,7 @@ export default function NodeDetailPanel({
       {(movingOff.length > 0 || movingHere.length > 0) && (
         <div>
           <div className="text-xs font-semibold text-pb-text dark:text-gray-200 mb-1 flex items-center gap-1.5">
-            <MoveRight size={14} className="text-amber-600 dark:text-amber-400" /> Suggested moves
+            <MoveRight size={14} className="text-amber-700 dark:text-amber-400" /> Suggested moves
           </div>
           {[...movingOff.map(r => ({ r, dir: 'off' })), ...movingHere.map(r => ({ r, dir: 'in' }))].map(({ r, dir }) => (
             <div key={`${dir}-${r.vmid}`} className="flex items-center justify-between gap-2 py-1.5 text-xs border-b border-pb-border dark:border-slate-700/70 last:border-b-0">
@@ -579,7 +579,7 @@ export default function NodeDetailPanel({
               {canMigrate && setConfirmMigration && (
                 <button
                   onClick={() => { setSelectedNode(null); setConfirmMigration(r); }}
-                  className="shrink-0 px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-medium"
+                  className={`${BTN_SECONDARY} ${TAP_TARGET} shrink-0 !px-2.5 !py-1 !text-xs`}
                 >Review</button>
               )}
             </div>
@@ -618,7 +618,7 @@ export default function NodeDetailPanel({
           <p className="text-xs text-pb-text2 dark:text-gray-400">
             Headroom is 0–100 (higher = more room to take guests): 100 minus a weighted base load (current and predicted CPU/RAM/IOWait, capacity in use, storage fill) minus penalty points for high load, sustained averages, IOWait, spikes and trends. The list above shows each part.
             Load is weighted {penaltyConfig ? `${(penaltyConfig.weight_current * 100).toFixed(0)}% now, ${(penaltyConfig.weight_24h * 100).toFixed(0)}% 24h avg, ${(penaltyConfig.weight_7d * 100).toFixed(0)}% 7-day avg` : '50% now, 30% 24h avg, 20% 7-day avg'}.
-            {' '}<span className="font-semibold">50+</span> fine · <span className="text-amber-600 dark:text-amber-400 font-semibold">30–49</span> tight · <span className="text-red-600 dark:text-red-400 font-semibold">under 30</span> under pressure.
+            {' '}<span className="font-semibold">50+</span> fine · <span className="text-amber-700 dark:text-amber-400 font-semibold">30–49</span> tight · <span className="text-red-600 dark:text-red-400 font-semibold">under 30</span> under pressure.
             {score.reason ? ` Engine summary: ${score.reason}.` : ''}
           </p>
         </Section>

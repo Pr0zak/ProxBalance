@@ -131,7 +131,7 @@ export default function GuestSelectionSection({
                   <div className="px-4 pb-4">
                     <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-300 dark:border-orange-700 rounded-lg p-3">
                       <div className="flex items-start gap-2">
-                        <AlertTriangle size={18} className="text-orange-600 dark:text-orange-400 shrink-0 mt-0.5" />
+                        <AlertTriangle size={18} className="text-orange-700 dark:text-orange-400 shrink-0 mt-0.5" />
                         <div className="flex-1">
                           <div className="font-semibold text-orange-800 dark:text-orange-200 text-sm mb-1">ALLOW CONTAINER RESTARTS?</div>
                           <div className="text-xs text-orange-700 dark:text-orange-300 space-y-1 mb-2">

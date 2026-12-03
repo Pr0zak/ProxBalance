@@ -95,7 +95,7 @@ const SWING_TITLE = 'Typical change in CPU from one hour to the next (median, pe
 function Swing({ n }) {
   const v = n.cpu_hourly_swing_pts;
   if (typeof v !== 'number') return <span title="Not enough hour-by-hour samples in this window">—</span>;
-  const tone = n.cpu_swing_label === 'spiky' ? 'text-orange-600 dark:text-orange-400' : n.cpu_swing_label === 'variable' ? 'text-pb-text dark:text-gray-200' : 'text-pb-text2 dark:text-gray-400';
+  const tone = n.cpu_swing_label === 'spiky' ? 'text-orange-700 dark:text-orange-400' : n.cpu_swing_label === 'variable' ? 'text-pb-text dark:text-gray-200' : 'text-pb-text2 dark:text-gray-400';
   return (
     <span title={SWING_TITLE}>
       <span className={tone}>{n.cpu_swing_label}</span>
@@ -166,7 +166,7 @@ function MetricCell({ node, metricKey, label, m, threshold, scaleTop, exempt, tr
         windowLabel={RANGE_LABEL[days]}
       />
       {toLimit != null && (
-        <div className="text-xs text-orange-600 dark:text-orange-400">threshold in {formatHorizon(toLimit)}</div>
+        <div className="text-xs text-orange-700 dark:text-orange-400">threshold in {formatHorizon(toLimit)}</div>
       )}
     </>
   );

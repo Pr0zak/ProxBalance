@@ -709,7 +709,7 @@ export default function ClusterMap({
                       )}
                       {/* Node header */}
                       <div className="flex flex-col items-center z-10">
-                        <Server className={`w-5 h-5 sm:w-7 sm:h-7 ${maintenanceNodes.has(node.name) ? 'text-yellow-600 dark:text-yellow-400' : node.status === 'online' ? 'text-blue-600 dark:text-blue-400' : 'text-pb-text2 dark:text-pb-text3-dark'}`} />
+                        <Server className={`w-5 h-5 sm:w-7 sm:h-7 ${maintenanceNodes.has(node.name) ? 'text-yellow-700 dark:text-yellow-400' : node.status === 'online' ? 'text-blue-600 dark:text-blue-400' : 'text-pb-text2 dark:text-pb-text3-dark'}`} />
                         <div className="text-sm font-bold text-pb-text dark:text-white mt-1">{node.name}</div>
                         <NodeRoleMarker role={role} label size={12} />
                         {failedDisks(node.disks).length > 0 && (
@@ -729,7 +729,7 @@ export default function ClusterMap({
                           label="CPU"
                           pct={node.cpu_percent}
                           detail={`${vcpus} vCPU / ${node.cpu_cores || 0}c`}
-                          barClass={limitBar(node.cpu_percent || 0, thresholds?.cpu ?? 60, 'bg-green-500')}
+                          barClass={limitBar(node.cpu_percent || 0, thresholds?.cpu ?? 60, 'bg-blue-500')}
                           ghost={pv && !pv.blocked ? pv.cpu : null}
                           anchored={anch ? anch.pct : 0}
                           title={anch ? anchoredTitle(node, anch) : undefined}
@@ -750,7 +750,7 @@ export default function ClusterMap({
                           label="MEM"
                           pct={node.mem_percent}
                           detail={node.total_mem_gb ? `${memUsedGb.toFixed(0)}/${node.total_mem_gb.toFixed(0)} GB` : null}
-                          barClass={limitBar(node.mem_percent || 0, thresholds?.mem ?? 70, 'bg-blue-500')}
+                          barClass={limitBar(node.mem_percent || 0, thresholds?.mem ?? 70, 'bg-emerald-500')}
                           ghost={pv && !pv.blocked ? pv.mem : null}
                         />
                         <NodeMeter
@@ -759,12 +759,12 @@ export default function ClusterMap({
                           dim={node.iowait_exempt}
                           barClass={node.iowait_exempt ? 'bg-slate-400' : limitBar(nodeIowait, thresholds?.iowait ?? 30, 'bg-orange-400', true)}
                           badge={node.iowait_exempt && (
-                            <span className="text-amber-600 dark:text-amber-400" title={`IOWait exempt — excluded from scoring (${(node.iowait_exempt_guests || []).map(g => g.name).join(', ') || 'passthrough'})`}>⊘</span>
+                            <span className="text-amber-700 dark:text-amber-400" title={`IOWait exempt — excluded from scoring (${(node.iowait_exempt_guests || []).map(g => g.name).join(', ') || 'passthrough'})`}>⊘</span>
                           )}
                         />
                         {committedPct != null && (
                           <div
-                            className={`text-[11px] text-center pt-0.5 tabular-nums ${committedPct > 100 ? 'text-orange-600 dark:text-orange-400 font-semibold' : 'text-pb-text2 dark:text-pb-text3-dark'}`}
+                            className={`text-[11px] text-center pt-0.5 tabular-nums ${committedPct > 100 ? 'text-orange-700 dark:text-orange-400 font-semibold' : 'text-pb-text2 dark:text-pb-text3-dark'}`}
                             title="Memory allocated to running guests vs. physical RAM (over 100% = overcommitted)"
                           >
                             {node.committed_mem_gb.toFixed(0)} GB committed ({Math.round(committedPct)}%)
@@ -790,7 +790,7 @@ export default function ClusterMap({
                         ? (pv.checks.find(c => c.level === 'block')?.text || 'Not available')
                         : `${pv.role === 'source' ? 'After (est.)' : 'If here (est.)'}: CPU ${Math.round(pv.cpu)}% · MEM ${Math.round(pv.mem)}%`}
                       {!pv.blocked && pv.role === 'target' && pv.committedPct != null && pv.committedPct > 100 && (
-                        <div className="font-normal text-orange-600 dark:text-orange-400">{Math.round(pv.committedPct)}% RAM committed</div>
+                        <div className="font-normal text-orange-700 dark:text-orange-400">{Math.round(pv.committedPct)}% RAM committed</div>
                       )}
                     </div>
                   )}
@@ -907,12 +907,12 @@ export default function ClusterMap({
                             </div>
 
                             {isMigrating && (
-                              <div className="text-yellow-600 dark:text-yellow-400 font-bold bg-yellow-50 dark:bg-yellow-900/30 px-2 py-1 rounded mb-2">
+                              <div className="text-yellow-700 dark:text-yellow-400 font-bold bg-yellow-50 dark:bg-yellow-900/30 px-2 py-1 rounded mb-2">
                                 🔄 Migrating... {progress?.percentage ? `${progress.percentage}%` : ''}
                               </div>
                             )}
                             {isCompleted && !isMigrating && (
-                              <div className="text-green-600 dark:text-green-400 font-bold bg-green-50 dark:bg-green-900/30 px-2 py-1 rounded mb-2">
+                              <div className="text-green-700 dark:text-green-400 font-bold bg-green-50 dark:bg-green-900/30 px-2 py-1 rounded mb-2">
                                 ✓ Migration Complete
                               </div>
                             )}
@@ -922,7 +922,7 @@ export default function ClusterMap({
                                 <>
                                   <div className="flex justify-between gap-4">
                                     <span className="text-pb-text dark:text-gray-300">CPU Cores:</span>
-                                    <span className="font-semibold text-orange-600 dark:text-orange-400">{guest.cpu_cores || 0}</span>
+                                    <span className="font-semibold text-orange-700 dark:text-orange-400">{guest.cpu_cores || 0}</span>
                                   </div>
                                   <div className="flex justify-between gap-4">
                                     <span className="text-pb-text dark:text-gray-300">Memory Allocated:</span>
@@ -933,7 +933,7 @@ export default function ClusterMap({
                                 <>
                                   <div className="flex justify-between gap-4">
                                     <span className="text-pb-text dark:text-gray-300">CPU Usage:</span>
-                                    <span className="font-semibold text-green-600 dark:text-green-400">{cpuUsage.toFixed(1)}%</span>
+                                    <span className="font-semibold text-green-700 dark:text-green-400">{cpuUsage.toFixed(1)}%</span>
                                   </div>
                                   <div className="flex justify-between gap-4">
                                     <span className="text-pb-text dark:text-gray-300">Memory Usage:</span>
@@ -947,7 +947,7 @@ export default function ClusterMap({
 
                               <div className="flex justify-between gap-4">
                                 <span className="text-pb-text dark:text-gray-300">Status:</span>
-                                <span className={`font-semibold ${guest.status === 'running' ? 'text-green-600 dark:text-green-400' : 'text-pb-text2 dark:text-gray-400'}`}>
+                                <span className={`font-semibold ${guest.status === 'running' ? 'text-green-700 dark:text-green-400' : 'text-pb-text2 dark:text-gray-400'}`}>
                                   {guest.status}
                                 </span>
                               </div>
@@ -977,14 +977,14 @@ export default function ClusterMap({
                                 const anti = r.kind === 'anti-affinity';
                                 return (
                                   <div key={r.id} className="border-t border-gray-200 dark:border-gray-700 pt-1.5 mt-1.5">
-                                    <div className={`font-semibold ${anti ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                                    <div className={`font-semibold ${anti ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                                       {anti ? 'Keep apart from' : 'Keep with'}
                                       <span className="ml-1.5 font-normal text-pb-text2 dark:text-gray-400">{r.name} · {r.hard ? 'required' : 'preferred'}</span>
                                     </div>
                                     {r.others.map(o => (
                                       <div key={o.vmid} className="flex justify-between gap-4">
                                         <span className="text-pb-text dark:text-gray-200">{o.name}</span>
-                                        <span className={o.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400 font-semibold'}>
+                                        <span className={o.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400 font-semibold'}>
                                           {o.ok ? '✓ ' : '✗ '}{anti ? (o.ok ? `on ${o.node || '?'}` : 'same node') : (o.ok ? 'same node' : `on ${o.node || '?'}`)}
                                         </span>
                                       </div>

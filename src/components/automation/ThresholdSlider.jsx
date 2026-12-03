@@ -159,7 +159,7 @@ export default function ThresholdSlider({ label, value, onChange, min, max, step
           return (
             <span
               key={g.items.map(n => n.name).join('|')}
-              className={`absolute top-0 text-[11px] leading-none font-medium whitespace-nowrap tabular-nums cursor-default ${anyOver ? 'text-amber-600 dark:text-amber-400' : 'text-pb-text2 dark:text-gray-400'}`}
+              className={`absolute top-0 text-[11px] leading-none font-medium whitespace-nowrap tabular-nums cursor-default ${anyOver ? 'text-amber-700 dark:text-amber-400' : 'text-pb-text2 dark:text-gray-400'}`}
               style={{ left: g.labelLeft, width: g.labelW, textAlign: 'center' }}
               title={tooltip(g)}
             >
@@ -217,7 +217,7 @@ export default function ThresholdSlider({ label, value, onChange, min, max, step
       {list.length > 0 ? (
         <p className="text-xs text-pb-text2 dark:text-gray-400 mt-1">
           {overNow.length > 0 ? (
-            <span className="font-semibold text-amber-600 dark:text-amber-400">
+            <span className="font-semibold text-amber-700 dark:text-amber-400">
               Over {value}% now, so a source: {overNow.map(n => `${n.name} ${pct(n.now)}`).join(', ')}.
             </span>
           ) : highest ? (

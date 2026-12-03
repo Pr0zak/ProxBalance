@@ -70,7 +70,7 @@ export default function ImpactStrip({ impact, summary, scopeLabel }) {
             Average headroom {Math.round(healthBefore)}{overNodes.length === 0 && <> → {healthAfter != null ? Math.round(healthAfter) : '?'}</>}
             {/* No green gain while the same plan pushes nodes past their cap. */}
             {delta != null && delta > 0.05 && overNodes.length === 0 && (
-              <span className="text-green-600 dark:text-green-400 font-medium ml-1">(+{delta.toFixed(1)})</span>
+              <span className="text-green-700 dark:text-green-400 font-medium ml-1">(+{delta.toFixed(1)})</span>
             )}
           </span>
         )}
@@ -79,12 +79,12 @@ export default function ImpactStrip({ impact, summary, scopeLabel }) {
             <AlertTriangle size={12} /> {overNodes.map(n => n.name).join(', ')} {overNodes.length === 1 ? 'ends' : 'end'} over the safety cap
           </span>
         ) : limits ? (
-          <span className="inline-flex items-center gap-1 text-green-600 dark:text-green-400">
+          <span className="inline-flex items-center gap-1 text-green-700 dark:text-green-400">
             <CheckCircle size={12} /> Every node stays under its safety cap
           </span>
         ) : null}
         {!resimulated && (
-          <span className="text-amber-600 dark:text-amber-400" title="This recommendation set predates per-move estimates; regenerate to update">
+          <span className="text-amber-700 dark:text-amber-400" title="This recommendation set predates per-move estimates; regenerate to update">
             Showing the estimate for all suggestions
           </span>
         )}
@@ -108,7 +108,7 @@ export default function ImpactStrip({ impact, summary, scopeLabel }) {
                 <span className="text-sm font-semibold text-pb-text dark:text-gray-100">{n.name}</span>
                 <span className="text-[11px] tabular-nums text-pb-text2 dark:text-gray-400 whitespace-nowrap">
                   {gDelta === 0 ? `${n.before.guest_count} guests` : (
-                    <>{n.before.guest_count} → <span className={gDelta > 0 ? 'text-orange-600 dark:text-orange-400' : 'text-blue-600 dark:text-blue-400'}>{n.after.guest_count}</span> guests</>
+                    <>{n.before.guest_count} → <span className={gDelta > 0 ? 'text-orange-700 dark:text-orange-400' : 'text-blue-600 dark:text-blue-400'}>{n.after.guest_count}</span> guests</>
                   )}
                 </span>
               </div>

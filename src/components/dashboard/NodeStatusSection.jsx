@@ -273,8 +273,8 @@ export default function NodeStatusSection({
                     <div className="flex items-center gap-1">
                       {showPredicted && predicted && before && (
                         <span className={`text-[11px] font-medium px-1 py-0.5 rounded ${
-                          predicted.cpu < before.cpu - 0.5 ? 'bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400' :
-                          predicted.cpu > before.cpu + 0.5 ? 'bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400' :
+                          predicted.cpu < before.cpu - 0.5 ? 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400' :
+                          predicted.cpu > before.cpu + 0.5 ? 'bg-orange-50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400' :
                           'bg-pb-surface2 dark:bg-slate-700 text-pb-text2 dark:text-pb-text3-dark'
                         }`}>
                           {predicted.guest_count !== before.guest_count
@@ -296,7 +296,7 @@ export default function NodeStatusSection({
                             const ta = node.score_details?.trend_analysis || nodeScores?.[node.name]?.trend_analysis;
                             const dir = ta?.cpu_direction || trend;
                             if (dir === 'sustained_increase') return <TrendingUp size={10} className="text-red-500" title={ta ? `CPU ${ta.cpu_rate_per_day > 0 ? '+' : ''}${ta.cpu_rate_per_day?.toFixed(1)}%/day` : 'Rising fast'} />;
-                            if (dir === 'rising') return <TrendingUp size={10} className="text-orange-600 dark:text-orange-400" title={ta ? `CPU ${ta.cpu_rate_per_day > 0 ? '+' : ''}${ta.cpu_rate_per_day?.toFixed(1)}%/day` : 'Rising'} />;
+                            if (dir === 'rising') return <TrendingUp size={10} className="text-orange-700 dark:text-orange-400" title={ta ? `CPU ${ta.cpu_rate_per_day > 0 ? '+' : ''}${ta.cpu_rate_per_day?.toFixed(1)}%/day` : 'Rising'} />;
                             if (dir === 'falling' || dir === 'sustained_decrease') return <TrendingDown size={10} className="text-green-500" title="Falling" />;
                             return null;
                           })()}
@@ -304,7 +304,7 @@ export default function NodeStatusSection({
                         {showPredicted && predicted ? (
                           <span className="font-semibold">
                             <span className="text-pb-text2 dark:text-gray-400 line-through mr-1">{(node.cpu_percent || 0).toFixed(0)}%</span>
-                            <span className={`${predicted.cpu < (node.cpu_percent || 0) - 0.5 ? 'text-green-600 dark:text-green-400' : predicted.cpu > (node.cpu_percent || 0) + 0.5 ? 'text-orange-600 dark:text-orange-400' : 'text-blue-600 dark:text-blue-400'}`}>
+                            <span className={`${predicted.cpu < (node.cpu_percent || 0) - 0.5 ? 'text-green-700 dark:text-green-400' : predicted.cpu > (node.cpu_percent || 0) + 0.5 ? 'text-orange-700 dark:text-orange-400' : 'text-blue-600 dark:text-blue-400'}`}>
                               {predicted.cpu.toFixed(1)}%
                             </span>
                           </span>
@@ -325,7 +325,7 @@ export default function NodeStatusSection({
                             const ta = node.score_details?.trend_analysis || nodeScores?.[node.name]?.trend_analysis;
                             const dir = ta?.mem_direction || trend;
                             if (dir === 'sustained_increase') return <TrendingUp size={10} className="text-red-500" title={ta ? `Mem ${ta.mem_rate_per_day > 0 ? '+' : ''}${ta.mem_rate_per_day?.toFixed(1)}%/day` : 'Rising fast'} />;
-                            if (dir === 'rising') return <TrendingUp size={10} className="text-orange-600 dark:text-orange-400" title="Rising" />;
+                            if (dir === 'rising') return <TrendingUp size={10} className="text-orange-700 dark:text-orange-400" title="Rising" />;
                             if (dir === 'falling' || dir === 'sustained_decrease') return <TrendingDown size={10} className="text-green-500" title="Falling" />;
                             return null;
                           })()}
@@ -333,7 +333,7 @@ export default function NodeStatusSection({
                         {showPredicted && predicted ? (
                           <span className="font-semibold">
                             <span className="text-pb-text2 dark:text-gray-400 line-through mr-1">{(node.mem_percent || 0).toFixed(0)}%</span>
-                            <span className={`${predicted.mem < (node.mem_percent || 0) - 0.5 ? 'text-green-600 dark:text-green-400' : predicted.mem > (node.mem_percent || 0) + 0.5 ? 'text-orange-600 dark:text-orange-400' : 'text-purple-600 dark:text-purple-400'}`}>
+                            <span className={`${predicted.mem < (node.mem_percent || 0) - 0.5 ? 'text-green-700 dark:text-green-400' : predicted.mem > (node.mem_percent || 0) + 0.5 ? 'text-orange-700 dark:text-orange-400' : 'text-purple-600 dark:text-purple-400'}`}>
                               {predicted.mem.toFixed(1)}%
                             </span>
                           </span>
@@ -353,7 +353,7 @@ export default function NodeStatusSection({
                             const iowait = node.metrics?.current_iowait || 0;
                             const avgIowait = node.metrics?.avg_iowait || 0;
                             if (iowait > 30) return <TrendingUp size={10} className="text-red-500" title={`IOWait ${iowait.toFixed(1)}% (critical)`} />;
-                            if (iowait > 15 && avgIowait > 10) return <TrendingUp size={10} className="text-orange-600 dark:text-orange-400" title={`IOWait ${iowait.toFixed(1)}% (elevated, avg ${avgIowait.toFixed(1)}%)`} />;
+                            if (iowait > 15 && avgIowait > 10) return <TrendingUp size={10} className="text-orange-700 dark:text-orange-400" title={`IOWait ${iowait.toFixed(1)}% (elevated, avg ${avgIowait.toFixed(1)}%)`} />;
                             return null;
                           })()}
                           {node.iowait_exempt && (
@@ -365,8 +365,8 @@ export default function NodeStatusSection({
                         </span>
                         <span className={`font-semibold ${
                           (node.metrics?.current_iowait || 0) > 30 ? 'text-red-600 dark:text-red-400' :
-                          (node.metrics?.current_iowait || 0) > 15 ? 'text-orange-600 dark:text-orange-400' :
-                          'text-orange-600 dark:text-orange-400'
+                          (node.metrics?.current_iowait || 0) > 15 ? 'text-orange-700 dark:text-orange-400' :
+                          'text-orange-700 dark:text-orange-400'
                         }`}>
                           {(node.metrics?.current_iowait || 0).toFixed(1)}%
                         </span>
@@ -522,7 +522,8 @@ export default function NodeStatusSection({
                       anchoredCpu={node.anchored_cpu}
                       chartPeriod={chartPeriod}
                       migrationHistory={migrationHistory}
-                      thresholds={thresholds}
+                      // An IOWait-exempt node isn't held to the IOWait limit: no line for it.
+                      thresholds={node?.iowait_exempt ? { ...thresholds, iowait: null } : thresholds}
                       hoverTime={hoverTime}
                       onHoverTime={setHoverTime}
                       showMarkers={showMarkers}
@@ -555,7 +556,8 @@ export default function NodeStatusSection({
                       anchoredCpu={data.nodes[expandedNode].anchored_cpu}
                       chartPeriod={chartPeriod}
                       migrationHistory={migrationHistory}
-                      thresholds={thresholds}
+                      // An IOWait-exempt node isn't held to the IOWait limit: no line for it.
+                      thresholds={data.nodes[expandedNode]?.iowait_exempt ? { ...thresholds, iowait: null } : thresholds}
                       hoverTime={hoverTime}
                       onHoverTime={setHoverTime}
                       showMarkers={showMarkers}
