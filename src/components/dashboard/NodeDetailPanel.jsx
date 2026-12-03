@@ -203,7 +203,7 @@ export default function NodeDetailPanel({
   // Automation only evacuates running guests; stopped ones stay until planned by hand.
   const running = nodeGuests.filter(g => g.status === 'running');
   const stopped = nodeGuests.filter(g => g.status !== 'running');
-  // Guests kept in place on purpose; maintenance moves them anyway, so the confirm names them.
+  // Guests tagged ignore stay put in maintenance too; the confirm names them so the owner handles them.
   const ignoredHere = nodeGuests.filter(g => g.tags?.has_ignore);
   const runningCount = running.length;
   const stoppedCount = stopped.length;
@@ -374,12 +374,12 @@ export default function NodeDetailPanel({
         ) : autoLive ? (
           <li className="text-amber-800 dark:text-amber-200 font-medium">
             Automation is live{autoInterval ? ` (runs every ${autoInterval} min)` : ''}: its next run starts moving
-            {' '}{guestCount === 1 ? 'the 1 guest' : `all ${guestCount} guests`} on this node to other nodes
+            {' '}{(guestCount - ignoredHere.length) === 1 ? 'the 1 guest' : `${ignoredHere.length ? 'the other ' : 'all '}${guestCount - ignoredHere.length} guests`} on this node to other nodes
             {stoppedCount > 0 ? `, stopped ones included` : ''}
             {maxPerRun ? `, up to ${maxPerRun} per run` : ''}{hasWindows ? ', inside its migration windows' : ''},
-            skipping the usual observation, cooldown and ignore-tag checks, and keeps going every run until none are left.
+            skipping the usual observation and cooldown checks, and keeps going every run until none are left.
             {runningCount > 0 ? ' Running containers restart when they move.' : ''}
-            {ignoredHere.length > 0 ? ` That includes ${ignoredHere.length === 1 ? 'one guest' : `${ignoredHere.length} guests`} tagged ignore: ${ignoredHere.map(g => g.name || g.vmid).join(', ')}.` : ''}
+            {ignoredHere.length > 0 ? ` Guests tagged ignore stay here; shut them down or move them yourself: ${ignoredHere.map(g => g.name || g.vmid).join(', ')}.` : ''}
           </li>
         ) : auto.enabled ? (
           <li>Automation is in dry-run, so nothing moves on its own; its runs only log the evacuation moves they would make.</li>

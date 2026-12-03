@@ -44,6 +44,13 @@ else:
     BASE_PATH = '/app/cache'
 
 CACHE_FILE = os.path.join(BASE_PATH, 'cluster_cache.json')
+
+# Container device nodes tied to one host's hardware: a container using one
+# can't simply restart on another node (see pin_for_passthrough_devices).
+HARDWARE_DEVICE_PREFIXES = (
+    '/dev/dri', '/dev/nvidia', '/dev/kfd', '/dev/accel', '/dev/video', '/dev/media',
+    '/dev/bus/usb', '/dev/ttyUSB', '/dev/ttyACM', '/dev/serial', '/dev/hidraw', '/dev/apex',
+)
 CONFIG_FILE = os.path.join(BASE_PATH, 'config.json')
 
 def load_config():
@@ -711,8 +718,11 @@ class ProxmoxAPICollector:
 
         Proxmox refuses to migrate a VM that has ``hostpciN`` or host ``usbN``
         devices, so such a VM is treated like one with passthrough disks.
-        Container ``devN`` entries do not pin: Proxmox can restart-migrate a
-        container whose device node also exists on the target.
+        A container ``devN`` pins it when the device is tied to this host's
+        hardware (GPU, accelerator, camera, USB or serial device): the move
+        restarts the container, which then fails to start where the hardware
+        is missing. Generic devices every node has (``/dev/net/tun``,
+        ``/dev/fuse``, ``/dev/kvm``) do not pin.
 
         ``has_passthrough`` and the disk counts keep describing disks only.
         Adds ``pinned_devices`` (the device keys that pin it) and
@@ -738,6 +748,12 @@ class ProxmoxAPICollector:
             if usb:
                 reasons.append(f"USB passthrough ({', '.join(usb)})")
             pinned_devices = pci + usb
+        else:
+            hw = [d.get("key", "") for d in devices
+                  if d.get("key", "").startswith("dev") and str(d.get("device", "")).startswith(HARDWARE_DEVICE_PREFIXES)]
+            if hw:
+                reasons.append(f"Host hardware devices ({', '.join(hw)})")
+            pinned_devices = hw
         out["pinned_devices"] = pinned_devices
         out["pinned_reasons"] = reasons
         if pinned_devices:

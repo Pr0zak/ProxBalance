@@ -143,11 +143,12 @@ def select_guests_to_migrate(node: Dict[str, Any], guests: Dict[str, Any], cpu_t
         if guest.get("status") != "running":
             continue
 
-        # For maintenance mode, ignore tags and HA status (evacuation is priority)
+        # The ignore tag holds in maintenance too: those guests stay on the node
+        # (as in the manual evacuation plan), and the owner shuts down or moves
+        # them. HA-managed guests are still evacuated in maintenance.
+        if guest.get("tags", {}).get("has_ignore", False):
+            continue
         if overload_reason != "maintenance":
-            # Skip ignored guests and HA-managed guests (only when NOT in maintenance)
-            if guest.get("tags", {}).get("has_ignore", False):
-                continue
             if guest.get("ha_managed", False):
                 continue  # Don't recommend migrating HA-managed guests
 
@@ -466,13 +467,15 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
             guest_name = guest.get("name", str(vmid_key))
             guest_type = guest.get("type", "VM")
 
-            # Skip guests with ignore tag (unless on maintenance node)
-            if guest.get("tags", {}).get("has_ignore", False) and src_node_name not in maintenance_nodes:
+            # Skip guests with the ignore tag, maintenance nodes included
+            if guest.get("tags", {}).get("has_ignore", False):
                 skipped_guests.append({
                     "vmid": int(vmid_key) if isinstance(vmid_key, str) and vmid_key.isdigit() else vmid_key,
                     "name": guest_name, "type": guest_type, "node": src_node_name,
                     "reason": "has_ignore_tag",
-                    "detail": "Guest has the 'ignore' tag and will not be considered for migration."
+                    "detail": ("Guest has the 'ignore' tag: it stays on this node during maintenance; shut it down or move it by hand."
+                               if src_node_name in maintenance_nodes
+                               else "Guest has the 'ignore' tag and will not be considered for migration."),
                 })
                 continue
 
@@ -1087,7 +1090,7 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                         continue  # Already on the target node
 
                     # Skip guests that can't be migrated (same filters as main loop)
-                    if guest.get('tags', {}).get('has_ignore', False) and src_node not in maintenance_nodes:
+                    if guest.get('tags', {}).get('has_ignore', False):
                         continue
                     if guest.get('ha_managed', False) and src_node not in maintenance_nodes:
                         continue

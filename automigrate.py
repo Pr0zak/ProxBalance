@@ -1327,6 +1327,68 @@ def is_cycle_migration(vmid: int, target_node: str, cycle_window_hours: int = DE
     return False, ""
 
 
+FAILURE_PARK_COUNT = 2          # failures to one target that park the move
+FAILURE_LOOKBACK_DAYS = 30
+FAILURE_BACKOFF_BASE_HOURS = 24  # doubles with each failure in the last week
+FAILURE_BACKOFF_MAX_HOURS = 168
+RETURN_WINDOW_DAYS = 14          # going back to a node left this recently needs more confidence
+RETURN_EXTRA_CONFIDENCE = 10
+
+
+def _history_rows(vmid: int, since: datetime, statuses: Tuple[str, ...]) -> List[Dict[str, Any]]:
+    from proxbalance.db import get_connection
+    conn = get_connection()
+    marks = ",".join("?" * len(statuses))
+    rows = conn.execute(
+        "SELECT source_node, target_node, timestamp, status FROM migration_history "
+        f"WHERE vmid = ? AND dry_run = 0 AND status IN ({marks}) ORDER BY timestamp DESC",
+        (vmid, *statuses),
+    ).fetchall()
+    out = []
+    for r in rows:
+        try:
+            ts = _parse_iso_utc(r["timestamp"])
+        except (ValueError, TypeError):
+            continue
+        if ts >= since:
+            out.append({"source_node": r["source_node"], "target_node": r["target_node"], "ts": ts})
+    return out
+
+
+def failed_move_block(vmid: int, target_node: str, now: Optional[datetime] = None) -> Optional[str]:
+    """Why a guest shouldn't be tried again yet after failed moves, or None.
+
+    A failed migration didn't count toward cooldown, so the same move was
+    retried at once (and a container restarted each time). Now: after a
+    failure the guest waits 24 h, doubling with each failure in the last week
+    (at most 7 days); two failures to the same target in 30 days park that
+    move until 30 days have passed since the last one.
+    """
+    now = now or datetime.now(timezone.utc)
+    failed = _history_rows(vmid, now - timedelta(days=FAILURE_LOOKBACK_DAYS), ("failed",))
+    if not failed:
+        return None
+    to_target = [f for f in failed if f["target_node"] == target_node]
+    if len(to_target) >= FAILURE_PARK_COUNT:
+        return (f"Moving it to {target_node} failed {len(to_target)} times in {FAILURE_LOOKBACK_DAYS} days; "
+                f"not tried again automatically (check why, or move it by hand)")
+    week = [f for f in failed if f["ts"] >= now - timedelta(days=7)]
+    if not week:
+        return None
+    hours = min(FAILURE_BACKOFF_MAX_HOURS, FAILURE_BACKOFF_BASE_HOURS * 2 ** (len(week) - 1))
+    if now - week[0]["ts"] < timedelta(hours=hours):
+        return f"Its last move failed; waiting {hours} h before trying again"
+    return None
+
+
+def recently_left(vmid: int, target_node: str, days: int = RETURN_WINDOW_DAYS,
+                  now: Optional[datetime] = None) -> bool:
+    """True when the guest left target_node within ``days`` (a move back would be a return)."""
+    now = now or datetime.now(timezone.utc)
+    rows = _history_rows(vmid, now - timedelta(days=days), ("success", "completed"))
+    return any(r["source_node"] == target_node for r in rows)
+
+
 def get_node_pair_outcome_stats(source_node: str, target_node: str) -> Dict[str, Any]:
     """
     Analyze historical migration outcomes for a source->target node pair.
@@ -1908,6 +1970,13 @@ def main():
             # Re-filter recommendations with current cooldown/confidence/tag rules
             filtered = []
             filtered_reasons = []  # Track why VMs were filtered out
+            # The guest ProxBalance itself runs in: moving it restarts this very
+            # process mid-run (a container) and loses the run's records.
+            try:
+                from proxbalance.rolling_update import find_self_guest
+                self_vmid = find_self_guest(cache_data.get('guests', {}), config)
+            except Exception:
+                self_vmid = None
             for r in recommendations:
                 vmid = r.get('vmid')
                 source_node = r.get('source_node')
@@ -1920,6 +1989,12 @@ def main():
                     continue
 
                 vm_name = guest.get('name', f'VM-{vmid}')
+
+                if self_vmid is not None and str(vmid) == str(self_vmid) and not is_maintenance_evac:
+                    reason = "ProxBalance runs in this guest; it doesn't move itself (move it by hand if needed)"
+                    filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
+                    last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', reason, r))
+                    continue
 
                 # Proxmox HA rules (always active, maintenance evacuations included)
                 ha_ok, ha_msg = check_ha_rules_for_move(vmid, target_node, cache_data)
@@ -1953,6 +2028,14 @@ def main():
                     last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', reason, r))
                     continue
 
+                # Failed moves back off, and a move that keeps failing is parked
+                if not is_maintenance_evac:
+                    blocked = failed_move_block(vmid, target_node)
+                    if blocked:
+                        filtered_reasons.append(f"{vm_name} ({vmid}): {blocked.lower()}")
+                        last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', blocked, r))
+                        continue
+
                 is_distribution_balancing = r.get('distribution_balancing', False)
 
                 # Cycle detection (catches both A->B->A rollbacks and A->B->C->A cycles)
@@ -1969,8 +2052,15 @@ def main():
                 # Check confidence threshold (bypass for distribution balancing and maintenance evacuations)
                 confidence = r.get('confidence_score', 0)
                 min_confidence = rules.get('min_confidence_score', 75)
+                # Going back to a node it left in the last two weeks needs more
+                # confidence: such returns were 20% of moves and mostly pointless
+                # restarts once the cycle window had passed.
+                if not is_maintenance_evac and recently_left(vmid, target_node):
+                    min_confidence = min(99, min_confidence + RETURN_EXTRA_CONFIDENCE)
                 if not is_maintenance_evac and not is_distribution_balancing and confidence < min_confidence:
-                    reason = f"Confidence {confidence}% below minimum {min_confidence}%"
+                    reason = (f"Confidence {confidence}% below the {min_confidence}% needed to move it back to {target_node}, which it left recently"
+                              if min_confidence != rules.get('min_confidence_score', 75)
+                              else f"Confidence {confidence}% below minimum {min_confidence}%")
                     filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
                     last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', reason, r))
                     continue

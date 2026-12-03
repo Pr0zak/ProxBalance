@@ -38,13 +38,23 @@ def test_host_usb_is_pinned():
     assert ld["pinned_reason"] == "USB passthrough (usb1)"
 
 
-def test_container_dev_is_not_pinned():
-    config = {"rootfs": "local-lvm:vm-244-disk-0,size=32G", "dev0": "/dev/dri/renderD128,gid=992"}
+def test_container_with_host_hardware_is_pinned():
+    # A GPU/render device ties the container to this host's hardware: a move
+    # restarts it on a node without that device and it fails to start.
+    config = {"rootfs": "local-lvm:vm-1-disk-0,size=32G", "dev0": "/dev/dri/renderD128,gid=992"}
     ld = _local_disks(config, guest_type="CT")
-    assert ld["is_pinned"] is False
-    assert ld["pinned_reason"] is None
-    # Still listed as passthrough hardware for the failure simulation.
+    assert ld["is_pinned"] is True
+    assert ld["pinned_devices"] == ["dev0"]
+    assert "Host hardware devices (dev0)" in ld["pinned_reason"]
     assert _collector().detect_passthrough_devices(config) == [{"key": "dev0", "device": "/dev/dri/renderD128"}]
+
+
+def test_container_with_generic_device_is_not_pinned():
+    # Every node has these, so the container can restart anywhere.
+    for dev in ("/dev/net/tun", "/dev/fuse", "/dev/kvm"):
+        ld = _local_disks({"rootfs": "local-lvm:vm-1-disk-0,size=8G", "dev0": dev}, guest_type="CT")
+        assert ld["is_pinned"] is False, dev
+        assert ld["pinned_reason"] is None
 
 
 def test_passthrough_disk_still_pinned_with_old_reason():
