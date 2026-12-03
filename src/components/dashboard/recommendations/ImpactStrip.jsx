@@ -66,7 +66,8 @@ export default function ImpactStrip({ impact, summary, scopeLabel }) {
         <span className="font-semibold text-pb-text dark:text-gray-200">{scopeLabel}</span>
         {healthBefore != null && (
           <span className="text-pb-text2 dark:text-gray-400">
-            Health {Math.round(healthBefore)} → {healthAfter != null ? Math.round(healthAfter) : '?'}
+            {/* Not a predicted score while the plan leaves nodes over their cap: the two would contradict. */}
+            Average headroom {Math.round(healthBefore)}{overNodes.length === 0 && <> → {healthAfter != null ? Math.round(healthAfter) : '?'}</>}
             {/* No green gain while the same plan pushes nodes past their cap. */}
             {delta != null && delta > 0.05 && overNodes.length === 0 && (
               <span className="text-green-600 dark:text-green-400 font-medium ml-1">(+{delta.toFixed(1)})</span>

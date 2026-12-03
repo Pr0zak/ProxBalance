@@ -12,6 +12,7 @@ import { runStatusLabel } from '../utils/formatters.js';
 import { RunStrip } from './dashboard/RunHistoryDisplay.jsx';
 import { Ring, Donut, Spark, DayBars, Legend, STROKE, FILL, FillBox } from './simple/charts.jsx';
 import { toNodeSet } from '../utils/nodeCondition.js';
+import { failedDiskTargetNote } from '../utils/diskHealth.js';
 import { agoText, approvalRow, pendingApprovals } from '../utils/automationStory.js';
 import {
   WIDGETS, WIDGET_GROUPS, PRESETS, widgetById, presetLayout, matchingPreset, readLayout, writeLayout,
@@ -155,10 +156,17 @@ function AttentionWidget({ ctx }) {
           <ul className="flex flex-col gap-1">
             {ctx.needs.map(n => (
               <li key={n.id}>
-                <a href={n.href} className={`flex items-center gap-2.5 text-sm rounded-md -mx-1.5 px-1.5 py-1 hover:bg-slate-100 dark:hover:bg-slate-700/40 border-l-4 ${n.tone === 'bad' ? 'border-red-500' : 'border-amber-500'} ${TAP_TARGET}`}>
-                  <span className="min-w-0 flex-1 text-pb-text dark:text-gray-200">{n.text}</span>
-                  <ChevronRight size={14} className="shrink-0 text-pb-text3 dark:text-pb-text3-dark" />
-                </a>
+                {n.retryScores && ctx.retryNodeScores ? (
+                  // An action, not a link: it fetches the scores again in place.
+                  <button type="button" onClick={() => ctx.retryNodeScores()} className={`w-full text-left flex items-center gap-2.5 text-sm rounded-md -mx-1.5 px-1.5 py-1 hover:bg-slate-100 dark:hover:bg-slate-700/40 border-l-4 ${n.tone === 'bad' ? 'border-red-500' : 'border-amber-500'} ${TAP_TARGET}`}>
+                    <span className="min-w-0 flex-1 text-pb-text dark:text-gray-200">{n.text}</span>
+                  </button>
+                ) : (
+                  <a href={n.href} className={`flex items-center gap-2.5 text-sm rounded-md -mx-1.5 px-1.5 py-1 hover:bg-slate-100 dark:hover:bg-slate-700/40 border-l-4 ${n.tone === 'bad' ? 'border-red-500' : 'border-amber-500'} ${TAP_TARGET}`}>
+                    <span className="min-w-0 flex-1 text-pb-text dark:text-gray-200">{n.text}</span>
+                    <ChevronRight size={14} className="shrink-0 text-pb-text3 dark:text-pb-text3-dark" />
+                  </a>
+                )}
               </li>
             ))}
           </ul>
@@ -233,12 +241,14 @@ function MovesWidget({ ctx }) {
     };
   });
   const week = days.reduce((a, d) => a + d.auto + d.manual, 0);
+  const weekFailed = days.reduce((a, d) => a + d.failed, 0);
   const moves = recentMoves(ctx.migrations, ctx.nowMs).slice(0, 3);
   return (
     <Card title="Moves" href="#/automation/history">
       <p className="text-pb-text dark:text-gray-100">
         <span className="text-2xl font-bold tabular-nums">{week}</span>
-        <span className={`text-sm ${TEXT.muted}`}> in 7 days</span>
+        <span className={`text-sm ${TEXT.muted}`}> {week === 1 ? 'move' : 'moves'} in 7 days</span>
+        {weekFailed > 0 && <span className={`text-sm font-medium ${TEXT.bad}`}> · {weekFailed} failed</span>}
       </p>
       {/* A week with no moves gets no chart: empty bars carry nothing. */}
       {days.some(d => d.auto + d.manual + d.failed > 0) && (
@@ -445,7 +455,7 @@ function AutomationWidget({ ctx }) {
 function ApprovalsWidget({ ctx }) {
   const { automationStatusError } = useAppStatus();
   const st = ctx.automationStatus;
-  const items = pendingApprovals(st?.approval_queue).map(e => approvalRow(e));
+  const items = pendingApprovals(st?.approval_queue).map(e => ({ ...approvalRow(e), disk: failedDiskTargetNote(ctx.data?.nodes, e?.target_node) }));
   const [busy, setBusy] = useState({});
   const [msg, setMsg] = useState(null);
   const [asking, setAsking] = useState(null); // vmid whose Approve is waiting for the second tap
@@ -469,6 +479,7 @@ function ApprovalsWidget({ ctx }) {
                 <div className="min-w-0 flex-1">
                   <div className="text-pb-text dark:text-gray-200"><b className="font-semibold">{it.name}</b> {it.route}</div>
                   <div className={`text-xs ${TEXT.muted}`}>{it.why}</div>
+                  {it.disk && <div className={`text-xs ${TEXT.bad}`}>{it.disk}</div>}
                 </div>
                 {ctx.canMigrate && !dry && asking !== it.vmid && (
                   <div className="flex gap-2 shrink-0">
@@ -778,6 +789,7 @@ export default function SimpleView({
   data, config, nodeScores, nodeScoresError, maintenanceNodes,
   cpuThreshold, memThreshold, iowaitThreshold,
   automationStatus, fetchAutomationStatus, runHistory, canMigrate, API_BASE,
+  retryNodeScores,
   recommendations, guestsMigrating, migrationProgress, completedMigrations,
   automationConfig, recommendationData, migrationHistory, chartJsLoaded, loadChartJs,
 }) {
@@ -954,7 +966,7 @@ export default function SimpleView({
   });
   const ctx = {
     shown: ids, data, nowMs, migrations, movesFailed, trends, backups, backupRuns, needs, maintenanceNodes, nodeScoresError,
-    cpuThreshold, memThreshold, iowaitThreshold, automationStatus, fetchAutomationStatus, runHistory, canMigrate,
+    cpuThreshold, memThreshold, iowaitThreshold, automationStatus, fetchAutomationStatus, runHistory, canMigrate, retryNodeScores,
     nodeScores, recommendations, guestsMigrating, migrationProgress, completedMigrations,
     config, automationConfig, recommendationData, migrationHistory, chartJsLoaded, loadChartJs,
   };

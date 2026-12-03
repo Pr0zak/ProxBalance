@@ -6,7 +6,7 @@ import { parseTimestamp } from '../../utils/formatters.js';
 import { isReliableOutcome } from '../dashboard/recommendations/insights/MigrationOutcomes.jsx';
 import { useLoad, Loading, Failed } from './shared.jsx';
 import MoreInfo from '../MoreInfo.jsx';
-import { moveKind, matchHistory, KIND_LABEL } from './outcomeReason.js';
+import { moveKind, matchHistory, KIND_LABEL, shownMetric, notJudged } from './outcomeReason.js';
 
 const { useState, useEffect, useMemo } = React;
 
@@ -40,9 +40,10 @@ function afterReading(o) {
  *  measuring     — no after values yet
  */
 function dayVerdict(moves) {
-  const measured = moves.filter(m => m.before != null && m.after != null);
+  // Measured on the move's own metric: a memory move with no memory reading isn't measured.
+  const measured = moves.filter(m => m.metricBefore != null && m.after?.[shownMetric(m.kind)] != null);
   if (!measured.length) return { key: 'measuring', measured, judged: [] };
-  const judged = measured.filter(m => m.kind !== 'rule');
+  const judged = measured.filter(m => !notJudged(m.kind));
   if (!judged.length) return { key: 'placement', measured, judged };
   const helped = judged.filter(m => m.result === 'helped').length;
   if (judged.length === 1) {
@@ -55,7 +56,7 @@ function dayVerdict(moves) {
 
 /** helped / worse / no change on the move's own metric (CPU keeps the backend verdict). */
 function moveResult(kind, verdict, before, after) {
-  if (kind === 'rule' || before == null || after == null) return null;
+  if (notJudged(kind) || before == null || after == null) return null;
   if (kind === 'cpu' && verdict) return verdict === 'beneficial' ? 'helped' : verdict === 'harmful' ? 'worse' : 'no change';
   const d = before - after;
   return d >= 2 ? 'helped' : d <= -2 ? 'worse' : 'no change';
@@ -66,11 +67,12 @@ const VERDICT_TONE = { effective: 'green', 'not effective': 'red', mixed: 'yello
 const pct = (v) => (typeof v === 'number' ? `${Math.round(v)}%` : '—');
 const dayKey = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 const dayLabel = (d) => d.toLocaleDateString([], { day: 'numeric', month: 'short', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
-const timeLabel = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const timeLabel = (d) => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
 function MoveResult({ m }) {
   if (m.pending && !m.after) return <span className="text-pb-text3 dark:text-pb-text3-dark">measuring</span>;
   if (m.kind === 'rule') return <span className={statusBadge('gray')} title="A placement-rule or guest-count move; it isn't judged on load">rule move</span>;
+  if (m.kind === 'manual') return <span className={statusBadge('gray')} title="Moved by hand; it isn't judged on load">by hand</span>;
   if (m.result) return <span className={statusBadge(m.result === 'helped' ? 'green' : m.result === 'worse' ? 'red' : 'gray')} title={`Judged on source ${KIND_LABEL[m.kind]}`}>{m.result}</span>;
   if (m.pending) return <span className="text-pb-text3 dark:text-pb-text3-dark">measuring 24 h</span>;
   return <span className="text-pb-text3 dark:text-pb-text3-dark">—</span>;
@@ -78,15 +80,18 @@ function MoveResult({ m }) {
 
 /** Source before → after on the move's own metric, then the window. */
 function MetricChange({ m }) {
-  const k = m.kind === 'rule' ? 'cpu' : m.kind;
+  const k = shownMetric(m.kind);
   const after = m.after ? m.after[k] : null;
+  // Colour follows the result (with its ±2 point band), not the raw comparison.
+  const tone = m.result === 'helped' ? 'text-green-600 dark:text-green-400'
+    : m.result === 'worse' ? 'text-red-600 dark:text-red-400' : 'text-pb-text dark:text-gray-200';
   return (
     <span className="inline-flex items-center gap-1 tabular-nums whitespace-nowrap">
       <span className="text-[11px] text-pb-text3 dark:text-pb-text3-dark">{KIND_LABEL[k]}</span>
       <span className="text-pb-text2 dark:text-gray-400">{pct(m.metricBefore)}</span>
       <ArrowRight size={10} className="text-pb-text3 dark:text-pb-text3-dark" />
       {after != null ? (
-        <span className={`font-medium ${m.kind === 'rule' ? 'text-pb-text dark:text-gray-200' : after < m.metricBefore ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>{pct(after)}</span>
+        <span className={`font-medium ${tone}`}>{pct(after)}</span>
       ) : <span className="text-pb-text3 dark:text-pb-text3-dark">—</span>}
       {m.after && <span className="text-[11px] text-pb-text3 dark:text-pb-text3-dark">{m.after.window}</span>}
     </span>
@@ -97,7 +102,8 @@ function DayGroup({ day, open, onToggle }) {
   const { date, moves, verdict } = day;
   const sources = Array.from(new Set(moves.map(m => m.source)));
   const where = sources.length === 1 ? `off ${sources[0]}` : `from ${sources.length} nodes`;
-  const flagged = verdict.key === 'not effective' || (verdict.key === 'mixed' && verdict.helped <= verdict.measured.length / 2);
+  // One tone per verdict: only a day where nothing helped is tinted red.
+  const flagged = verdict.key === 'not effective';
   return (
     <div className={`rounded-lg border ${flagged ? 'border-red-200 dark:border-red-500/30' : 'border-pb-border dark:border-slate-700'} overflow-hidden`}>
       <button
@@ -193,13 +199,17 @@ export default function OutcomesByDay() {
   }, [needNames]);
 
   // Migration history, to read what each move was for (its reason).
+  // null while loading, 'failed' when it couldn't be read.
   const [history, setHistory] = useState(null);
+  const [historyTry, setHistoryTry] = useState(0);
   useEffect(() => {
     let live = true;
     fetch(`${API_BASE}/automigrate/history?type=migrations&limit=5000`).then(r => r.json())
-      .then(j => { if (live && Array.isArray(j?.migrations)) setHistory(j.migrations); }).catch(() => {});
+      .then(j => { if (live) setHistory(Array.isArray(j?.migrations) ? j.migrations : 'failed'); })
+      .catch(() => { if (live) setHistory('failed'); });
     return () => { live = false; };
-  }, []);
+  }, [historyTry]);
+  const historyList = Array.isArray(history) ? history : null;
 
   const [openDays, setOpenDays] = useState(null);
 
@@ -216,12 +226,12 @@ export default function OutcomesByDay() {
       const after = afterReading(o);
       const before = o.pre_migration?.source_node?.cpu;
       // What the move was for, from its history reason; CPU when unknown.
-      const hist = matchHistory(o, history, when);
+      const hist = matchHistory(o, historyList, when);
       const kind = moveKind(hist?.reason);
       const pre = o.pre_migration?.source_node || {};
-      const metricBefore = typeof pre[kind === 'rule' ? 'cpu' : kind] === 'number' ? pre[kind === 'rule' ? 'cpu' : kind] : null;
+      const metricBefore = typeof pre[shownMetric(kind)] === 'number' ? pre[shownMetric(kind)] : null;
       const m = {
-        kind, metricBefore, result: moveResult(kind, o.verdict, metricBefore, after ? after[kind === 'rule' ? 'cpu' : kind] : null),
+        kind, metricBefore, result: moveResult(kind, o.verdict, metricBefore, after ? after[shownMetric(kind)] : null),
         key: o.key, when, vmid: o.vmid, type: o.guest_type || '',
         name: o.guest_name || names[String(o.vmid)] || `${o.guest_type || 'guest'} ${o.vmid}`,
         source: o.source_node, target: o.target_node,
@@ -243,6 +253,9 @@ export default function OutcomesByDay() {
 
   if (loading && !data) return <Loading />;
   if (error && !data) return <Failed error={error} onRetry={retry} />;
+  // Until the reasons are in, every move would be judged on CPU and day
+  // badges would change once they arrive: wait for them.
+  if (history === null && outcomes.length) return <Loading />;
   if (!days.length) {
     return <p className="text-sm text-pb-text2 dark:text-gray-400">No measured outcomes yet. Each live move is compared 5 min, 1 h and 24 h after.</p>;
   }
@@ -255,14 +268,20 @@ export default function OutcomesByDay() {
 
   return (
     <div className="space-y-2">
+      {history === 'failed' && (
+        <p className="text-xs text-amber-800 dark:text-amber-300">
+          Couldn't read what each move was for, so all are judged on CPU.{' '}
+          <button type="button" onClick={() => { setHistory(null); setHistoryTry(t => t + 1); }} className="underline">Retry</button>
+        </p>
+      )}
       {days.map(d => <DayGroup key={d.key} day={d} open={isOpen(d.key)} onToggle={() => toggle(d.key)} />)}
       <MoreInfo
         className="text-[11px] text-pb-text3 dark:text-pb-text3-dark"
         label="How outcomes are measured"
-        detail={'Each move is judged on what it was for, read from its reason: a CPU move on the source node\'s CPU, a memory move on its memory, an IO-wait move on its IO wait (helped = down 2+ points). Placement-rule and guest-count moves are shown but not judged. After is 24 h after the move, else 1 h, else 5 min. Day: effective if most moves helped, not effective if none did, mixed otherwise.'
+        detail={'Each move is judged on what it was for, read from its reason: a CPU move on the source node\'s CPU, a memory move on its memory, an IO-wait move on its IO wait (helped = down 2+ points). Placement-rule, guest-count and by-hand moves are shown on CPU but not judged. After is 24 h after the move, else 1 h, else 5 min. Day: effective if most moves helped, not effective if none did, mixed otherwise.'
           + (hidden > 0 ? ` ${hidden} older record${hidden !== 1 ? 's' : ''} hidden: their after-move metrics were captured long after the move.` : '')}
       >
-        CPU = source node, before → after the move.
+        Source node before → after the move, on the metric the move was for.
         {data?.total > outcomes.length && ` Latest ${outcomes.length} of ${data.total} moves.`}
       </MoreInfo>
     </div>

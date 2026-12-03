@@ -126,6 +126,8 @@ export default function MigrationModals({
   // Set by TargetStorageNotes when a disk won't fit on the chosen target.
   const [dialogStorageFull, setDialogStorageFull] = React.useState(false);
   const [confirmStorageFull, setConfirmStorageFull] = React.useState(false);
+  // A quick-add tag write in flight: a second tap would post the tag twice.
+  const [quickBusy, setQuickBusy] = React.useState(false);
   return (<>
     {/* Migration Dialog Modal */}
     {showMigrationDialog && selectedGuest && canMigrate && (
@@ -252,7 +254,10 @@ export default function MigrationModals({
               <div className="flex flex-wrap gap-2">
                 {!tagModalGuest.tags.has_ignore && (
                   <button
+                    disabled={quickBusy}
                     onClick={async () => {
+                      if (quickBusy) return;
+                      setQuickBusy(true);
                       try {
                         const vmid = tagModalGuest.vmid;
 
@@ -293,16 +298,21 @@ export default function MigrationModals({
                         }
                       } catch (error) {
                         setError(`Error adding tag: ${error.message}`);
+                      } finally {
+                        setQuickBusy(false);
                       }
                     }}
-                    className="px-3 py-1.5 text-sm bg-yellow-50 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 border border-yellow-300 dark:border-yellow-700 rounded hover:bg-yellow-50 dark:hover:bg-yellow-900/50"
+                    className="px-3 py-1.5 text-sm bg-yellow-50 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 border border-yellow-300 dark:border-yellow-700 rounded hover:bg-yellow-100 disabled:opacity-50 dark:hover:bg-yellow-900/50"
                   >
                     + ignore
                   </button>
                 )}
                 {!tagModalGuest.tags.all_tags?.some(t => t === 'auto_migrate_ok' || t === 'auto-migrate-ok') && (
                   <button
+                    disabled={quickBusy}
                     onClick={async () => {
+                      if (quickBusy) return;
+                      setQuickBusy(true);
                       try {
                         const vmid = tagModalGuest.vmid;
 
@@ -343,22 +353,24 @@ export default function MigrationModals({
                         }
                       } catch (error) {
                         setError(`Error adding tag: ${error.message}`);
+                      } finally {
+                        setQuickBusy(false);
                       }
                     }}
-                    className="px-3 py-1.5 text-sm bg-green-50 dark:bg-green-900/30 text-green-800 dark:text-green-200 border border-green-300 dark:border-green-700 rounded hover:bg-green-50 dark:hover:bg-green-900/50"
+                    className="px-3 py-1.5 text-sm bg-green-50 dark:bg-green-900/30 text-green-800 dark:text-green-200 border border-green-300 dark:border-green-700 rounded hover:bg-green-100 disabled:opacity-50 dark:hover:bg-green-900/50"
                   >
                     + auto_migrate_ok
                   </button>
                 )}
                 <button
                   onClick={() => setNewTag('exclude_')}
-                  className="px-3 py-1.5 text-sm bg-blue-50 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 border border-blue-300 dark:border-blue-700 rounded hover:bg-blue-50 dark:hover:bg-blue-900/50"
+                  className="px-3 py-1.5 text-sm bg-blue-50 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 border border-blue-300 dark:border-blue-700 rounded hover:bg-blue-100 disabled:opacity-50 dark:hover:bg-blue-900/50"
                 >
                   + exclude_...
                 </button>
                 <button
                   onClick={() => setNewTag('affinity_')}
-                  className="px-3 py-1.5 text-sm bg-purple-50 dark:bg-purple-900/30 text-purple-800 dark:text-purple-200 border border-purple-300 dark:border-purple-700 rounded hover:bg-purple-50 dark:hover:bg-purple-900/50"
+                  className="px-3 py-1.5 text-sm bg-purple-50 dark:bg-purple-900/30 text-purple-800 dark:text-purple-200 border border-purple-300 dark:border-purple-700 rounded hover:bg-purple-100 disabled:opacity-50 dark:hover:bg-purple-900/50"
                 >
                   + affinity_...
                 </button>
@@ -508,11 +520,11 @@ export default function MigrationModals({
               // The engine's sentence restates guest, source and target; show the
               // cause in a few words and keep the full sentence one tap away.
               <MoreInfo className="mt-4 text-xs text-pb-text2 dark:text-gray-400" label="Full reason" detail={confirmMigration.reason}>
-                <span className="font-medium">Why:</span> {reasonSentence(confirmMigration, recParams)}
+                <span className="font-medium">Why:</span> {reasonSentence(confirmMigration, recParams)}{(failedDiskTargetNote(data?.nodes, confirmMigration.target_node) ? ' (scored on load only; disk health is not part of the score)' : '')}
               </MoreInfo>
             ) : (
               <div className="mt-4 text-xs text-pb-text2 dark:text-gray-400">
-                <span className="font-medium">Why:</span> {confirmMigration.reason}
+                <span className="font-medium">Why:</span> {confirmMigration.reason}{(failedDiskTargetNote(data?.nodes, confirmMigration.target_node) ? ' (scored on load only; disk health is not part of the score)' : '')}
               </div>
             ))}
 
@@ -549,7 +561,7 @@ export default function MigrationModals({
 
     {/* Cancel Migration Confirmation Modal */}
     {cancelMigrationModal && (
-      <div className={MODAL_OVERLAY} onClick={() => setCancelMigrationModal(null)}>
+      <div className={MODAL_OVERLAY} onClick={() => { if (!cancellingMigration) setCancelMigrationModal(null); }}>
         <div role="dialog" aria-modal="true" className={MODAL_CONTAINER} onClick={(e) => e.stopPropagation()}>
           <div className="flex items-start gap-3 mb-4">
             <div className="p-2 bg-red-50 dark:bg-red-900/30 rounded-lg">
@@ -587,6 +599,7 @@ export default function MigrationModals({
           <div className="flex gap-3 justify-end">
             <button
               onClick={() => setCancelMigrationModal(null)}
+              disabled={cancellingMigration}
               className={BTN_SECONDARY}
             >
               <Play size={14} /> Keep Running

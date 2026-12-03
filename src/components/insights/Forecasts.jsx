@@ -1,9 +1,9 @@
-import { CheckCircle, ChevronDown } from '../Icons.jsx';
+import { AlertTriangle, CheckCircle, ChevronDown } from '../Icons.jsx';
 import { INNER_CARD, TAP_TARGET } from '../../utils/designTokens.js';
 import { RANGE_ADJ, RANGE_LABEL, Loading, Failed } from './shared.jsx';
 import ForecastChart from './ForecastChart.jsx';
 import {
-  VISIBLE_FORECASTS, projectedCrossings, risingBeyondHorizon, weakFits, checkedHorizon, engineCrossings,
+  VISIBLE_FORECASTS, projectedCrossings, risingBeyondHorizon, weakFits, checkedHorizon, engineCrossings, overNowUnclear, overNowText,
   headline, beyondText, weakText, clearText, nowText, spanPhrase, sharedDayRange,
 } from './forecastModel.js';
 
@@ -82,6 +82,7 @@ export default function Forecasts({ trendsState, days, engineState, chartReady, 
   const trendReady = trendsState.data?.data_available && !trendsState.error;
   const crossings = trendReady ? projectedCrossings(trendsState.data) : [];
   const beyond = trendReady ? risingBeyondHorizon(trendsState.data) : [];
+  const overNow = trendReady ? overNowUnclear(trendsState.data) : [];
   const weak = trendReady ? weakText(weakFits(trendsState.data)) : null;
   const noCrossing = !crossings.some(c => c.kind === 'crossing');
   const engine = engineCrossings(data?.forecasts);
@@ -106,9 +107,14 @@ export default function Forecasts({ trendsState, days, engineState, chartReady, 
             </button>
           )}
 
+          {overNow.length > 0 && (
+            <ul className="text-sm space-y-1 text-amber-800 dark:text-amber-300">
+              {overNow.map(o => <li key={`${o.node}-${o.metric}`} className="flex items-start gap-1.5"><AlertTriangle size={14} className="shrink-0 mt-0.5" aria-hidden="true" />{overNowText(o)}.</li>)}
+            </ul>
+          )}
           {noCrossing && (
             <div className="flex items-start gap-2 text-sm text-pb-text2 dark:text-gray-400">
-              {crossings.length === 0 && <CheckCircle size={16} className="shrink-0 mt-0.5 text-green-600 dark:text-green-400" />}
+              {crossings.length === 0 && overNow.length === 0 && <CheckCircle size={16} className="shrink-0 mt-0.5 text-green-600 dark:text-green-400" />}
               <span>{clearText(checkedHorizon(trendsState.data), days)} on the {RANGE_ADJ[days]} trend.</span>
             </div>
           )}

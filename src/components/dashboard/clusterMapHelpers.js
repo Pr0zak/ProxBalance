@@ -1,6 +1,8 @@
 // Pure helpers for the Cluster Map: find-on-map matching, bubble sizing and
 // the drag/tap "move preview" projections. No React in here.
 
+import { failedDisks } from '../../utils/diskHealth.js';
+
 // Quick filters for the find bar — each one is a guest predicate.
 export const QUICK_FILTERS = [
   { id: 'blocked',  label: "Can't migrate",  test: g => !!(g.local_disks?.is_pinned || g.mount_points?.has_unshared_bind_mount) },
@@ -86,6 +88,8 @@ export const moveChecks = (guest, target, proj, allGuests, maintenanceNodes) => 
   if (maintenanceNodes && maintenanceNodes.has(target.name)) out.push({ level: 'block', text: `${target.name} is in maintenance mode` });
   if (guest.local_disks?.is_pinned) out.push({ level: 'block', text: `Pinned to its host: ${guest.local_disks.pinned_reason || 'local/passthrough disk'}` });
   haPlacementChecks(guest, target.name).forEach(c => out.push(c));
+  const badDisks = failedDisks(target.disks);
+  if (badDisks.length) out.push({ level: 'warn', text: `${target.name} has a disk that failed SMART (${badDisks.join(', ')}); check it before moving guests there` });
 
   const excl = guest.tags?.exclude_groups || [];
   const aff = guest.tags?.affinity_groups || [];

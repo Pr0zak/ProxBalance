@@ -8,10 +8,14 @@
  * elevated memory usage (…)", "Balance Memory load (src: …)", "⚖️ DISTRIBUTION
  * BALANCING: …", "… also runs another exclude_dns guest (anti-affinity …)".
  *
- * @returns {'cpu'|'mem'|'iowait'|'rule'}
+ * Moves made by hand are about whatever the person wanted ("manual") and are
+ * shown but not judged either.
+ *
+ * @returns {'cpu'|'mem'|'iowait'|'rule'|'manual'}
  */
 export function moveKind(reason) {
   const r = String(reason || '');
+  if (/by hand|manual(ly)? (move|migrat)|moved manually/i.test(r)) return 'manual';
   if (/distribution balancing|anti-affinit|affinity rule|exclude_|placement rule|\bpool\b/i.test(r)) return 'rule';
   if (/i\/o wait|iowait|io wait/i.test(r)) return 'iowait';
   if (/memory (usage|load)|low on memory|Balance Memory/i.test(r)) return 'mem';
@@ -39,4 +43,10 @@ export function matchHistory(outcome, history, when) {
   return best ? best.h : null;
 }
 
-export const KIND_LABEL = { cpu: 'CPU', mem: 'memory', iowait: 'IO wait', rule: 'placement' };
+export const KIND_LABEL = { cpu: 'CPU', mem: 'memory', iowait: 'IO wait', rule: 'placement', manual: 'by hand' };
+
+/** The metric a move is shown on: its own, or CPU for moves not judged on load. */
+export const shownMetric = (kind) => (kind === 'rule' || kind === 'manual' ? 'cpu' : kind);
+
+/** Moves that aren't judged on load (placement rules, guest counts, by hand). */
+export const notJudged = (kind) => kind === 'rule' || kind === 'manual';

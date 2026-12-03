@@ -156,16 +156,21 @@ function EnforceModal({ onClose, onDone }) {
  * Affinity / anti-affinity rules from tags and pools, hard vs soft, with an
  * "Enforce now" action for hard rules that are broken.
  */
-export default function PlacementRules() {
+export default function PlacementRules({ canMigrate = true }) {
   const [data, setData] = useState(null);
   const [showEnforce, setShowEnforce] = useState(false);
 
   const load = useCallback(() => { fetchPlacementRules().then(setData); }, []);
   useEffect(load, [load]);
 
-  if (!data) return null;
+  if (!data) return <p className="text-xs text-pb-text2 dark:text-pb-text3-dark">Loading placement rules…</p>;
   if (data.error || data.success === false) {
-    return <p className="text-xs text-pb-text2 dark:text-pb-text3-dark">Rules unavailable: {data.message || data.error}</p>;
+    return (
+      <p className="text-xs text-pb-text2 dark:text-pb-text3-dark">
+        Couldn't load the placement rules: {data.message || data.error}.{' '}
+        <button type="button" onClick={() => { setData(null); load(); }} className="underline text-blue-600 dark:text-blue-400">Retry</button>
+      </p>
+    );
   }
   const rules = data.rules || [];
 
@@ -174,7 +179,13 @@ export default function PlacementRules() {
       <div className="flex items-center justify-between gap-2 mb-1">
         <h4 className="text-sm font-semibold text-pb-text dark:text-white">Placement rules</h4>
         {data.violations > 0 && (
-          <button type="button" onClick={() => setShowEnforce(true)} className={`${TAP_TARGET} ${BTN_PRIMARY} !px-2.5 !py-1 !text-xs`}>
+          <button
+            type="button"
+            onClick={() => setShowEnforce(true)}
+            disabled={!canMigrate}
+            title={canMigrate ? undefined : "The API token can't migrate guests, so enforcing is off"}
+            className={`${TAP_TARGET} ${BTN_PRIMARY} !px-2.5 !py-1 !text-xs`}
+          >
             Enforce now ({data.violations})
           </button>
         )}

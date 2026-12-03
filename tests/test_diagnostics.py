@@ -130,7 +130,9 @@ def files(tmp_path):
     cache = tmp_path / 'cluster_cache.json'
     cache.write_text(json.dumps({
         'collected_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
-        'nodes': {'lyra': {}, 'orion': {}}, 'guests': {'100': {}}, 'collection_errors': [],
+        'nodes': {n: {'disks': {'disks': [{'devpath': '/dev/sda', 'health': 'PASSED', 'wearout': 90}]}}
+                  for n in ('lyra', 'orion')},
+        'guests': {'100': {}}, 'collection_errors': [],
     }))
     db = tmp_path / 'proxbalance.db'
     conn = sqlite3.connect(db)
@@ -517,3 +519,38 @@ def test_route_returns_200_and_scrubs(monkeypatch, files):
     r = app.test_client().get('/api/diagnostics')
     assert r.status_code == 200
     assert SECRET not in r.get_data(as_text=True)
+
+
+# ---------------------------------------------------------------------------
+# Disk health
+# ---------------------------------------------------------------------------
+
+def _set_disks(files, node, disks):
+    with open(files['cache']) as f:
+        cache = json.load(f)
+    cache['nodes'][node]['disks'] = {'disks': disks} if disks is not None else None
+    with open(files['cache'], 'w') as f:
+        json.dump(cache, f)
+
+
+def test_failed_smart_disk_fails_its_node(files):
+    _set_disks(files, 'lyra', [{'devpath': '/dev/sda', 'health': 'FAILED', 'wearout': 50},
+                               {'devpath': '/dev/nvme0n1', 'health': 'PASSED', 'wearout': 80}])
+    ctx, _ = make_ctx(files)
+    r = by_id(D.check_disks(ctx))
+    assert r['disks:lyra']['status'] == D.FAIL and 'sda failed SMART' in r['disks:lyra']['fact']
+    assert r['disks:orion']['status'] == D.PASS
+
+
+def test_worn_disk_warns(files):
+    _set_disks(files, 'orion', [{'devpath': '/dev/sdb', 'health': 'PASSED', 'wearout': 12}])
+    ctx, _ = make_ctx(files)
+    assert by_id(D.check_disks(ctx))['disks:orion']['status'] == D.WARN
+
+
+def test_disks_not_read_is_skipped(files):
+    _set_disks(files, 'lyra', None)
+    _set_disks(files, 'orion', None)
+    ctx, _ = make_ctx(files)
+    out = D.check_disks(ctx)
+    assert len(out) == 1 and out[0]['status'] == D.SKIP

@@ -10,6 +10,7 @@ import { guestMobility } from './guestMobility.js';
 import { seenCountDetail } from './recommendations/seenCount.js';
 import { storageEntries, storageLine } from './recommendations/cardModel.js';
 import { panelParts } from '../../utils/rightsizing.js';
+import { failedDiskShort, failedDiskTargetNote } from '../../utils/diskHealth.js';
 import { backupView } from '../../utils/backupStatus.js';
 import BackupStrip from './BackupStrip.jsx';
 
@@ -41,7 +42,7 @@ const fmtRate = (bps) => {
 };
 
 // Every node ranked for this guest (from /api/guest/<vmid>/migration-options).
-function TargetList({ opts, canMove, hostNode, hostRating, onMove }) {
+function TargetList({ opts, canMove, hostNode, hostRating, onMove, nodes }) {
   const candidates = opts.options.filter(o => !o.is_current && !o.disqualified)
     .sort((a, b) => (b.suitability_rating || 0) - (a.suitability_rating || 0));
   const blocked = opts.options.filter(o => !o.is_current && o.disqualified);
@@ -66,6 +67,11 @@ function TargetList({ opts, canMove, hostNode, hostRating, onMove }) {
                 after: CPU {Math.round(mt.predicted_cpu || 0)}% · RAM {Math.round(mt.predicted_mem || 0)}%
                 {oc > 1.0 && <span className="ml-1 text-orange-600 dark:text-orange-400" title={`Memory committed: ${(oc * 100).toFixed(0)}% of physical`}>· committed {(oc * 100).toFixed(0)}%</span>}
               </div>
+              {failedDiskShort(nodes, opt.node) && (
+                <div className="flex items-start gap-1 text-[11px] text-red-600 dark:text-red-400">
+                  <AlertTriangle size={11} className="mt-0.5 shrink-0" /> <span>{failedDiskShort(nodes, opt.node)}: check the disk before moving guests here</span>
+                </div>
+              )}
               {storageEntries(opt, 'warning').map((e) => (
                 <div
                   key={e.storage}
@@ -404,6 +410,11 @@ export default function GuestDetailPanel({
             {verdict.detail
               ? <MoreInfo className={`text-[13px] mt-0.5 ${tone.body}`} detail={verdict.detail} label="Why">{verdict.short}</MoreInfo>
               : <p className={`text-[13px] mt-0.5 ${tone.body}`}>{verdict.short}</p>}
+            {best && bestHelps && failedDiskTargetNote(data?.nodes, best.node) && (
+              <p role="note" className="flex items-start gap-1 text-[13px] mt-1 text-red-600 dark:text-red-400">
+                <AlertTriangle size={13} className="mt-0.5 shrink-0" /> {failedDiskTargetNote(data.nodes, best.node)}
+              </p>
+            )}
             {(verdict.action || showMoveButtons || optsFailed || (canMove && candidates.length > 0)) && (
               <div className="flex flex-wrap gap-2 mt-2.5">
                 {verdict.action && <button onClick={verdict.action.run} className={`${BTN_PRIMARY} !px-3 !py-1.5 !text-xs`}><MoveRight size={14} /> {verdict.action.label}</button>}
@@ -419,7 +430,7 @@ export default function GuestDetailPanel({
           </div>
         </div>
         {showTargets && moveOpts && (
-          <TargetList opts={moveOpts} canMove={canMove && mob.key !== 'ha'} hostNode={hostNode} hostRating={hostRating} onMove={migrateTo} />
+          <TargetList opts={moveOpts} canMove={canMove && mob.key !== 'ha'} hostNode={hostNode} hostRating={hostRating} onMove={migrateTo} nodes={data?.nodes} />
         )}
       </div>
 

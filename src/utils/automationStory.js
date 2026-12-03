@@ -192,7 +192,8 @@ export function runSummary(run, ctx = {}) {
       return `held back ${guestName(first)} — ${heldReason(first)}${more}`;
     }
     case 'nothing':
-      return 'nothing to do — all nodes within thresholds';
+      // About a past run: it can't vouch for the nodes now, only that no move was found.
+      return 'nothing to do — no move recommended';
     case 'skipped':
       return o.reason || 'run exited early';
     case 'failed':

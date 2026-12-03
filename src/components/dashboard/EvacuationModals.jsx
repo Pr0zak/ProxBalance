@@ -4,6 +4,7 @@ import {
   BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, TAP_TARGET, metricColor, metricTextColor, guestTypeBadge
 } from '../../utils/designTokens.js';
 import { haPlacementChecks } from './clusterMapHelpers.js';
+import { failedDiskShort } from '../../utils/diskHealth.js';
 import MoreInfo from '../MoreInfo.jsx';
 import { notify } from '../Toast.jsx';
 
@@ -171,6 +172,7 @@ export default function EvacuationModals({
             <option key={target} value={target}>
               {target}{missingStorage(item, target, data).length ? ' (no storage)' : ''}
               {haPlacementChecks(data?.guests?.[String(item.vmid)], target).some(c => c.level === 'block') ? ' (HA rule)' : ''}
+              {failedDiskShort(data?.nodes, target) ? ' (failed disk)' : ''}
             </option>
           ))}
         </select>
@@ -182,6 +184,9 @@ export default function EvacuationModals({
             {c.text}
           </div>
         ))}
+        {actionFor(item) === 'migrate' && failedDiskShort(data?.nodes, targetFor(item)) && (
+          <div className="mt-1 text-[11px] text-red-600 dark:text-red-400">{targetFor(item)}: {failedDiskShort(data.nodes, targetFor(item))}</div>
+        )}
         {actionFor(item) === 'migrate' && missingStorage(item, targetFor(item), data).length > 0 && (
           <div className="mt-1 text-[11px] text-red-600 dark:text-red-400">
             missing {missingStorage(item, targetFor(item), data).join(', ')}
@@ -241,7 +246,7 @@ export default function EvacuationModals({
                     <select value={bulkTarget} onChange={(e) => setAllTargets(e.target.value)} className={`${SELECT_FIELD} !py-1 !text-xs`}>
                       <option value="">Auto (spread)</option>
                       {bulkTarget === '__mixed' && <option value="__mixed" disabled>Mixed</option>}
-                      {evacuationPlan.available_targets.map(t => <option key={t} value={t}>{t}</option>)}
+                      {evacuationPlan.available_targets.map(t => <option key={t} value={t}>{t}{failedDiskShort(data?.nodes, t) ? ' (failed disk)' : ''}</option>)}
                     </select>
                   </label>
                 </div>
@@ -511,6 +516,9 @@ export default function EvacuationModals({
                           <MoveRight size={14} className="text-blue-600 dark:text-blue-400" /> {target}
                           <span className="font-normal text-pb-text2 dark:text-gray-400">· {byTarget[target].length} guest{byTarget[target].length !== 1 ? 's' : ''}</span>
                         </span>
+                        {failedDiskShort(data?.nodes, target) && (
+                          <span className="text-[11px] font-medium text-red-600 dark:text-red-400">{failedDiskShort(data.nodes, target)}: check it before moving guests there</span>
+                        )}
                         {t && (
                           <span className={`text-[11px] tabular-nums ${tight ? 'text-red-600 dark:text-red-400 font-medium' : 'text-pb-text2 dark:text-gray-400'}`}>
                             RAM {t.memNow.toFixed(0)}% → {t.memAfter.toFixed(0)}% · CPU {t.cpuNow.toFixed(0)}% → {t.cpuAfter.toFixed(0)}%

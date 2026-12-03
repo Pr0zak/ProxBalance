@@ -16,7 +16,12 @@ const { useEffect, useRef } = React;
  */
 export default function DetailPanel({ onClose, header, footer, children, label }) {
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    // Not when something on top (Quick Search, a dialog) already handled Escape.
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (e.target?.closest?.('[data-own-escape], .pb-modal-overlay')) return;
+      onClose();
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);

@@ -251,6 +251,7 @@ export default function DashboardPage({
             runHistory={runHistory}
             API_BASE={API_BASE}
             automationConfig={automationConfig}
+            canMigrate={canMigrate}
           />
         </div>
 

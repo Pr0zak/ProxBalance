@@ -75,6 +75,8 @@ export default function QuickSearch({ open, setOpen, data, onSelect }) {
       e.preventDefault();
       if (results.length) setActive(a => (a - 1 + results.length) % results.length);
     } else if (e.key === 'Enter') {
+      // Only from the field (Enter on Close closes), and not while an IME is composing.
+      if (e.target !== inputRef.current || e.nativeEvent?.isComposing || e.keyCode === 229) return;
       e.preventDefault();
       choose(results[active]);
     } else if (e.key === 'Tab') {

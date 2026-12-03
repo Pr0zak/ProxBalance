@@ -181,6 +181,9 @@ export default function AutomationPage(props) {
 
         {/* Quick Setup — always visible above tabs */}
         <QuickSetupSection
+          canMigrate={props.canMigrate}
+          nodes={props.clusterData?.nodes}
+          thresholds={{ cpu: cpuThreshold, mem: memThreshold, iowait: iowaitThreshold }}
           automationConfig={automationConfig}
           automationStatus={automationStatus}
           saveAutomationConfig={saveAutomationConfig}
@@ -206,6 +209,7 @@ export default function AutomationPage(props) {
 
         <div hidden={activeTab !== 'filters'}>{(
           <GuestSelectionSection
+            canMigrate={props.canMigrate}
             automationConfig={draftConfig}
             nodes={props.clusterData?.nodes}
             memFloor={effectivePenaltyConfig?.source_mem_migration_floor ?? savedPenaltyConfig?.source_mem_migration_floor ?? 65}

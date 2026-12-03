@@ -47,7 +47,7 @@ export function ScoreBreakdown({ score, compact = false }) {
   return (
     <div className={`${text} space-y-1.5`}>
       {items.length === 0 ? (
-        <p className="text-green-700 dark:text-green-400">No penalties.</p>
+        <p className="text-green-700 dark:text-green-400">No load penalties.</p>
       ) : (
         <ul className="space-y-1">
           {items.map(item => (

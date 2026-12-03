@@ -270,18 +270,13 @@ function formatMem(gb) {
   return `${(gb * 1024).toFixed(0)} MB`;
 }
 
-function TagChips({ guest, canMigrate, handleRemoveTag }) {
-  const t = guest.tags || {};
-  const hasIgnore = !!t.has_ignore;
-  const hasAutoMigrate = t.all_tags?.some(t => t === 'auto_migrate_ok' || t === 'auto-migrate-ok');
-  const exclude = t.exclude_groups || [];
-  const affinity = t.affinity_groups || [];
-  if (!hasIgnore && !hasAutoMigrate && exclude.length === 0 && affinity.length === 0) return null;
-
-  const Chip = ({ label, color, onRemove }) => (
+// Module scope: declared inside a render they would remount each time and drop
+// keyboard focus (sorting with the keyboard, removing a tag).
+function RemovableChip({ label, color, onRemove, canRemove }) {
+  return (
     <span className={`inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded font-medium ${color}`}>
       {label}
-      {canMigrate && onRemove && (
+      {canRemove && onRemove && (
         <button
           onClick={(e) => { e.stopPropagation(); onRemove(); }}
           className="hover:bg-black/20 rounded-full p-0.5 -mr-0.5"
@@ -293,23 +288,51 @@ function TagChips({ guest, canMigrate, handleRemoveTag }) {
       )}
     </span>
   );
+}
+
+function SortTh({ field, children, title, className = '', sortField, sortDir, onSort }) {
+  return (
+    <th
+      title={title}
+      aria-sort={sortField === field ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
+      className={`${TABLE_HEADER} ${PHONE_PAD_X} ${className}`}
+    >
+      <button type="button" onClick={() => onSort(field)}
+        className="flex items-center gap-1 uppercase tracking-wider hover:text-pb-text dark:hover:text-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
+        {children}
+        {sortField === field && (
+          <ChevronDown size={12} className={`transition-transform ${sortDir === 'asc' ? '' : 'rotate-180'}`} />
+        )}
+      </button>
+    </th>
+  );
+}
+
+function TagChips({ guest, canMigrate, handleRemoveTag }) {
+  const t = guest.tags || {};
+  const hasIgnore = !!t.has_ignore;
+  const hasAutoMigrate = t.all_tags?.some(t => t === 'auto_migrate_ok' || t === 'auto-migrate-ok');
+  const exclude = t.exclude_groups || [];
+  const affinity = t.affinity_groups || [];
+  if (!hasIgnore && !hasAutoMigrate && exclude.length === 0 && affinity.length === 0) return null;
+
 
   return (
     <div className="flex flex-wrap gap-1">
       {hasIgnore && (
-        <Chip label="ignore" color="bg-yellow-50 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300"
+        <RemovableChip canRemove={canMigrate} label="ignore" color="bg-yellow-50 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300"
           onRemove={() => handleRemoveTag?.(guest, 'ignore')} />
       )}
       {hasAutoMigrate && (
-        <Chip label="auto" color="bg-green-50 dark:bg-green-900/40 text-green-700 dark:text-green-300"
+        <RemovableChip canRemove={canMigrate} label="auto" color="bg-green-50 dark:bg-green-900/40 text-green-700 dark:text-green-300"
           onRemove={() => handleRemoveTag?.(guest, 'auto_migrate_ok')} />
       )}
       {affinity.map(tag => (
-        <Chip key={`aff-${tag}`} label={tag} color="bg-purple-50 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300"
+        <RemovableChip canRemove={canMigrate} key={`aff-${tag}`} label={tag} color="bg-purple-50 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300"
           onRemove={() => handleRemoveTag?.(guest, tag)} />
       ))}
       {exclude.map(tag => (
-        <Chip key={`exc-${tag}`} label={tag} color="bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300"
+        <RemovableChip canRemove={canMigrate} key={`exc-${tag}`} label={tag} color="bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300"
           onRemove={() => handleRemoveTag?.(guest, tag)} />
       ))}
     </div>
@@ -380,7 +403,7 @@ function TypeBadge({ type }) {
 }
 
 function GuestList({
-  guests, node, onGuestClick, canMigrate, guestProfiles, handleRemoveTag, openTagModal,
+  guests, node, onGuestClick, canMigrate, canEditTags, guestProfiles, handleRemoveTag, openTagModal,
   guestRecMap, setConfirmMigration, forceShowStopped,
 }) {
   const [sortKey, setSortKey] = useState(readGuestSort);
@@ -443,8 +466,8 @@ function GuestList({
             ↗ {rec.target_node}
           </button>
         )}
-        <span className="hidden md:contents"><TagChips guest={g} canMigrate={canMigrate} handleRemoveTag={handleRemoveTag} /></span>
-        {canMigrate && openTagModal && (
+        <span className="hidden md:contents"><TagChips guest={g} canMigrate={canEditTags ?? canMigrate} handleRemoveTag={handleRemoveTag} /></span>
+        {(canEditTags ?? canMigrate) && openTagModal && (
           <button
             onClick={(e) => { e.stopPropagation(); openTagModal(g); }}
             className="hidden md:inline-flex p-1 text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-900/30 rounded transition-colors"
@@ -564,6 +587,8 @@ export default function NodeSummaryTable({
   embedded = false,
   // Tag management
   canMigrate, guestProfiles, handleRemoveTag, setTagModalGuest, setShowTagModal,
+  // Tag writes need VM.Config.Options; falls back to canMigrate when unknown.
+  canEditTags,
   // Each node's role in balancing (utils/nodeRoles.js) and per-guest suggestions
   nodeRoleMap, recommendations, guestRecMap, setConfirmMigration,
   // Nodes in maintenance (Set or array of names), for the Condition column
@@ -676,21 +701,7 @@ export default function NodeSummaryTable({
     else { setSortField(field); setSortDir('asc'); }
   };
 
-  const SortHeader = ({ field, children, title, className = '' }) => (
-    <th
-      title={title}
-      aria-sort={sortField === field ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
-      className={`${TABLE_HEADER} ${PHONE_PAD_X} ${className}`}
-    >
-      <button type="button" onClick={() => handleSort(field)}
-        className="flex items-center gap-1 uppercase tracking-wider hover:text-pb-text dark:hover:text-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
-        {children}
-        {sortField === field && (
-          <ChevronDown size={12} className={`transition-transform ${sortDir === 'asc' ? '' : 'rotate-180'}`} />
-        )}
-      </button>
-    </th>
-  );
+  const sortProps = { sortField, sortDir, onSort: handleSort };
 
   const Wrapper = embedded ? React.Fragment : 'div';
   const wrapperProps = embedded ? {} : { className: GLASS_CARD };
@@ -755,15 +766,15 @@ export default function NodeSummaryTable({
               <thead>
                 <tr className="border-b border-pb-border dark:border-slate-700/50">
                   <th className={`${TABLE_HEADER} ${PHONE_PAD_X} w-8`}></th>
-                  <SortHeader field="name">Node</SortHeader>
+                  <SortTh {...sortProps} field="name">Node</SortTh>
                   <th className={`${TABLE_HEADER} hidden md:table-cell`} title={`Offline, Maintenance, or what is over its threshold (CPU ${thresholds.cpu}%, memory ${thresholds.mem}%, IOWait ${thresholds.iowait}%); otherwise OK`}>Condition</th>
                   <th className={`${TABLE_HEADER} hidden md:table-cell`}>Uptime</th>
-                  <SortHeader field="cpu">CPU</SortHeader>
+                  <SortTh {...sortProps} field="cpu">CPU</SortTh>
                   <th className={`${TABLE_HEADER} hidden lg:table-cell`} title="CPU over the last 24 hours (20-minute averages). Hover the line for a time.">CPU · 24h</th>
-                  <SortHeader field="mem"><span className="hidden sm:inline">Memory</span><span className="sm:hidden">Mem</span></SortHeader>
-                  <SortHeader field="iowait" className="hidden md:table-cell">IOWait</SortHeader>
+                  <SortTh {...sortProps} field="mem"><span className="hidden sm:inline">Memory</span><span className="sm:hidden">Mem</span></SortTh>
+                  <SortTh {...sortProps} field="iowait" className="hidden md:table-cell">IOWait</SortTh>
                   <th className={`${TABLE_HEADER} hidden md:table-cell`} title="Fullest local storage pool on the node. Shared storage (CIFS/NFS/PBS/Ceph) is left out: it shows the same fill on every node.">Local disk</th>
-                  <SortHeader field="score" title={HEADROOM_HINT}><span className="hidden md:inline">Headroom</span><span className="md:hidden">Room</span></SortHeader>
+                  <SortTh {...sortProps} field="score" title={HEADROOM_HINT}><span className="hidden md:inline">Headroom</span><span className="md:hidden">Room</span></SortTh>
                   <th className={`${TABLE_HEADER} hidden md:table-cell`}>VMs</th>
                   <th className={`${TABLE_HEADER} hidden md:table-cell`}>CTs</th>
                 </tr>
@@ -862,6 +873,7 @@ export default function NodeSummaryTable({
                               node={node.raw}
                               onGuestClick={onGuestClick}
                               canMigrate={canMigrate}
+                              canEditTags={canEditTags}
                               guestProfiles={guestProfiles}
                               handleRemoveTag={handleRemoveTag}
                               openTagModal={openTagModal}

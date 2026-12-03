@@ -116,11 +116,12 @@ export function runStatusLabel(run) {
       banner: `No migrations this cycle — ${parts.join(', ')}. See decisions below for details.`,
     };
   }
-  // Genuinely no recommendations to act on.
+  // No recommendations to act on. Not "balanced": a node can be over a
+  // trigger with no move that helps (CPU that stays put, no node with room).
   return {
     label: 'No Action',
-    tone: 'success',
-    banner: 'No actionable recommendations — cluster is balanced this cycle.',
+    tone: 'neutral',
+    banner: 'No move recommended this cycle.',
   };
 }
 

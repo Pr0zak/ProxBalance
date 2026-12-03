@@ -498,6 +498,36 @@ def check_collector(ctx: DiagContext) -> List[Dict[str, Any]]:
     return [_result('collector', 'ProxBalance', name, PASS, f'Last run {_fmt_age(age)}, no errors{running}', details)]
 
 
+def check_disks(ctx: DiagContext) -> List[Dict[str, Any]]:
+    """SMART verdicts per node, from the last collection (the same data as the node panel)."""
+    cache = _read_cache(ctx) or {}
+    nodes = cache.get('nodes') or {}
+    out: List[Dict[str, Any]] = []
+    for name in sorted(nodes):
+        info = (nodes.get(name) or {}).get('disks')
+        if not isinstance(info, dict) or not isinstance(info.get('disks'), list) or not info['disks']:
+            continue
+        disks = info['disks']
+        failed = [str(d.get('devpath') or d.get('model') or 'disk').replace('/dev/', '')
+                  for d in disks if d.get('health') == 'FAILED']
+        worn = [str(d.get('devpath') or d.get('model') or 'disk').replace('/dev/', '')
+                for d in disks if d.get('health') == 'PASSED' and d.get('wearout') is not None
+                and d.get('wearout') <= 20]
+        details = {'disks': [{k: d.get(k) for k in ('devpath', 'model', 'health', 'wearout')} for d in disks]}
+        cid, label = f'disks:{name}', f'Disk health on {name}'
+        if failed:
+            out.append(_result(cid, 'Proxmox', label, FAIL,
+                               f'{", ".join(failed)} failed SMART; replace it before moving guests there', details))
+        elif worn:
+            out.append(_result(cid, 'Proxmox', label, WARN, f'{", ".join(worn)} has 20% or less life left', details))
+        else:
+            out.append(_result(cid, 'Proxmox', label, PASS, f'All {len(disks)} disks passed SMART', details))
+    if not out:
+        return [_result('disks', 'Proxmox', 'Disk health', SKIP,
+                        'Not read in the last collection (needs Sys.Audit on the nodes)')]
+    return out
+
+
 def check_timers(ctx: DiagContext) -> List[Dict[str, Any]]:
     """The collector, recommendation and automigrate timers are armed, and the
     last run of each service they start did not fail.
@@ -641,6 +671,7 @@ CHECKS: List[Tuple[str, str, str, Callable[[DiagContext], List[Dict[str, Any]]]]
     ('quorum', 'Proxmox', 'Cluster quorum', check_quorum),
     ('permissions', 'Proxmox', 'Token permissions', check_permissions),
     ('storage', 'Proxmox', 'Storage', check_storage),
+    ('disks', 'Proxmox', 'Disk health', check_disks),
     ('collector', 'ProxBalance', 'Collector', check_collector),
     ('timers', 'ProxBalance', 'Background timers', check_timers),
     ('database', 'ProxBalance', 'Database', check_database),

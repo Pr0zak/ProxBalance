@@ -150,3 +150,12 @@ test('engine alerts become crossings', () => {
   assert.deepEqual(c.map(x => x.node), ['orion', 'rigel']);
   assert.equal(M.headline(c[0]), 'orion memory reaches 85% in about 6 hours');
 });
+
+test('over its limit now without a firm rise still gets a line', () => {
+  const flat = { confidence: 'low', current_avg: 73, rate_per_day: 2.6, r_squared: 0.05, data_points: 100,
+    forecast: { days_to_limit: null, limit: 60, history: [], projection: [] } };
+  const t = trends({ draco: { cpu: flat }, lyra: { cpu: metric(5) } });
+  assert.deepEqual(M.overNowUnclear(t).map(o => o.node), ['draco']);
+  assert.equal(M.projectedCrossings(t).some(c => c.node === 'draco'), false);
+  assert.equal(M.overNowText(M.overNowUnclear(t)[0]), 'draco CPU is over its 60% limit now (73%), with no clear trend');
+});

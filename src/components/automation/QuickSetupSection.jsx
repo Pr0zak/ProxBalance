@@ -5,7 +5,8 @@ import {
   GLASS_CARD, INNER_CARD, ICON, iconBadge, statusBadge, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, BANNER_WARN, TAP_TARGET } from '../../utils/designTokens.js';
 import Toggle from '../Toggle.jsx';
 import ApprovalQueue from './ApprovalQueue.jsx';
-import { automationModes } from '../../utils/automationStory.js';
+import { automationModes, runOutcome, runSummary } from '../../utils/automationStory.js';
+import { overThresholds } from '../../utils/nodeCondition.js';
 import { parseTimestamp } from '../../utils/formatters.js';
 import {
   scheduleOutlook, nextCheckInfo, reasonPhrase, flipPhrase, fmtDuration, fmtClock, zonedParts, useNow,
@@ -39,7 +40,7 @@ function describeStatus(automationStatus, automationConfig, now) {
   return { color: 'green', label: 'Active', detail: `Live migrations${outlook.reason === 'window' ? ` (${reasonPhrase(outlook)})` : ''}${until}` };
 }
 
-function lastRunText(lastRun, tz) {
+function lastRunText(lastRun, tz, overNow = []) {
   if (!lastRun || typeof lastRun !== 'object' || !lastRun.timestamp) return null;
   const when = parseTimestamp(lastRun.timestamp);
   if (!when) return null;
@@ -55,8 +56,11 @@ function lastRunText(lastRun, tz) {
     // Semi-automatic: "no action" would hide that moves are waiting on you.
     const q = lastRun.decisions.filter(d => d.action === 'queued').length;
     what = `${q} waiting for approval`;
+  } else if (runOutcome(lastRun).kind === 'nothing' && overNow.length) {
+    // Same story as Reference's decision path: over a trigger, yet no move helps.
+    what = `no move found, though ${overNow.join(', ')} ${overNow.length === 1 ? 'is' : 'are'} over a trigger`;
   } else {
-    what = (lastRun.status || 'no action').replace(/_/g, ' ');
+    what = runSummary(lastRun);
   }
   return `Last run ${fmtTime(when, tz)} · ${what}`;
 }
@@ -73,7 +77,13 @@ export default function QuickSetupSection({
   // Edits waiting in the page's "Save changes" bar: these switches save at once,
   // so they run with the saved rules, not the ones on screen.
   unsavedCount = 0,
+  // API token rights and the cluster's nodes, for the approval list.
+  canMigrate = true, nodes, thresholds,
 }) {
+  const maint = automationConfig?.maintenance_nodes || [];
+  const overNow = nodes && thresholds
+    ? Object.values(nodes).filter(n => n.status === 'online' && !maint.includes(n.name) && overThresholds(n, thresholds).length > 0).map(n => n.name)
+    : [];
   const unsavedNote = unsavedCount > 0 && (
     <p className="basis-full text-sm font-semibold text-amber-800 dark:text-amber-200">
       {unsavedCount} change{unsavedCount === 1 ? '' : 's'} below {unsavedCount === 1 ? "isn't" : "aren't"} saved yet. This switch takes effect now with the saved rules; save first if those changes should apply.
@@ -85,7 +95,7 @@ export default function QuickSetupSection({
 
   const now = useNow(30000);
   const status = describeStatus(automationStatus, automationConfig, now);
-  const meta = [lastRunText(automationStatus?.state?.last_run, automationConfig.schedule?.timezone), nextCheckText(automationStatus, automationConfig, now)]
+  const meta = [lastRunText(automationStatus?.state?.last_run, automationConfig.schedule?.timezone, overNow), nextCheckText(automationStatus, automationConfig, now)]
     .filter(Boolean).join(' · ');
   const enabled = automationConfig.enabled || false;
   const dryRun = automationConfig.dry_run !== false;
@@ -210,6 +220,8 @@ export default function QuickSetupSection({
         <ApprovalQueue
           queue={automationStatus?.approval_queue}
           dryRun={dryRun}
+          canMigrate={canMigrate}
+          nodes={nodes}
           onChanged={fetchAutomationStatus}
         />
       )}

@@ -2,10 +2,11 @@ import { Check, X, ChevronDown, Loader } from '../Icons.jsx';
 import { BTN_PRIMARY, BTN_SECONDARY, TAP_TARGET, BANNER_WARN, statusBadge } from '../../utils/designTokens.js';
 import { approvalRow } from '../../utils/automationStory.js';
 import { approveQueuedMove, dismissQueuedMove } from '../../api/client.js';
+import { failedDiskTargetNote } from '../../utils/diskHealth.js';
 
 const { useState } = React;
 
-function QueueRow({ entry, dryRun, busy, onAction }) {
+function QueueRow({ entry, dryRun, busy, onAction, readOnly, nodes }) {
   const [open, setOpen] = useState(false);
   const [asking, setAsking] = useState(false);
   const r = approvalRow(entry);
@@ -31,8 +32,10 @@ function QueueRow({ entry, dryRun, busy, onAction }) {
             <button
               type="button"
               onClick={() => setAsking(true)}
-              disabled={dryRun || busy || asking}
-              title={dryRun ? 'Dry run is on: nothing would move' : 'Run this move now, with every rule checked again'}
+              disabled={dryRun || readOnly || busy || asking}
+              title={dryRun ? 'Dry run is on: nothing would move'
+                : readOnly ? "The API token can't migrate guests, so approving is off"
+                : 'Run this move now, with every rule checked again'}
               className={`${BTN_PRIMARY} ${TAP_TARGET} !px-2.5 !py-1 !text-xs !gap-1`}
             >
               {busy === 'approve' ? <Loader size={12} className="animate-spin" /> : <Check size={12} />}
@@ -51,6 +54,9 @@ function QueueRow({ entry, dryRun, busy, onAction }) {
           </button>
         </span>
       </div>
+      {failedDiskTargetNote(nodes, entry.target_node) && (
+        <p className="mt-1 text-[11px] text-red-600 dark:text-red-400">{failedDiskTargetNote(nodes, entry.target_node)}</p>
+      )}
       {asking && (
         <div className={`${BANNER_WARN} mt-1.5 flex-wrap text-xs`} role="group" aria-label={`Confirm moving ${r.name}`}>
           <span className="flex-1 min-w-[10rem]">Move {r.name} now? {r.effect} Every rule is checked again first.</span>
@@ -72,7 +78,7 @@ function QueueRow({ entry, dryRun, busy, onAction }) {
  * why, and Approve / Dismiss. Reads the queue from automation status and
  * refreshes it after each action. Renders nothing when the queue is empty.
  */
-export default function ApprovalQueue({ queue, dryRun, onChanged }) {
+export default function ApprovalQueue({ queue, dryRun, onChanged, canMigrate = true, nodes }) {
   const [busy, setBusy] = useState({}); // vmid -> 'approve' | 'dismiss'
   const [message, setMessage] = useState(null); // { tone, text }
   const items = (queue || []).filter(e => e?.status !== 'dismissed');
@@ -92,11 +98,12 @@ export default function ApprovalQueue({ queue, dryRun, onChanged }) {
       <div className="text-xs font-semibold text-pb-text dark:text-gray-200 mb-1.5">
         Waiting for approval{items.length > 0 && <span className="ml-1 tabular-nums text-pb-text2 dark:text-gray-400 font-normal">{items.length}</span>}
         {dryRun && items.length > 0 && <span className="ml-2 font-normal text-amber-700 dark:text-amber-400">dry run is on, approving is off</span>}
+        {!dryRun && !canMigrate && items.length > 0 && <span className="ml-2 font-normal text-pb-text2 dark:text-gray-400">the API token is read-only, so approving is off</span>}
       </div>
       {items.length > 0 && (
         <ul className="divide-y divide-slate-200/70 dark:divide-slate-700/60">
           {items.map(e => (
-            <QueueRow key={e.vmid} entry={e} dryRun={dryRun} busy={busy[e.vmid]} onAction={onAction} />
+            <QueueRow key={e.vmid} entry={e} dryRun={dryRun} readOnly={!canMigrate} nodes={nodes} busy={busy[e.vmid]} onAction={onAction} />
           ))}
         </ul>
       )}

@@ -97,6 +97,8 @@ export default function AutoStatusPill({
   automationConfig,
   // Wall monitor: no buttons and no expand control.
   readOnly = false,
+  // False when the API token can't migrate: a live run would only fail.
+  canMigrate = true,
   // "14h ago" when the collected data is older than it should be (banner only).
   dataAgo = null,
 }) {
@@ -267,9 +269,11 @@ export default function AutoStatusPill({
             {runAutomationNow && (
               <button
                 onClick={() => (runNote.live && !outsideWindow ? setAskRun(true) : runAutomationNow())}
-                disabled={runningAutomation}
+                disabled={runningAutomation || (!canMigrate && runNote.live)}
                 className={`${TAP_TARGET} ${outsideWindow ? BTN_SECONDARY : BTN_PRIMARY} !px-3 !py-1.5 sm:!px-2.5 sm:!py-1 !text-xs !gap-1`}
-                title={outsideWindow
+                title={!canMigrate && runNote.live
+                  ? "The API token can't migrate guests, so a live run would fail. Dry run still works."
+                  : outsideWindow
                   ? 'Outside migration window — the run will start but exit early. Click anyway to test.'
                   : 'Trigger an automation run now'}
               >

@@ -2,8 +2,9 @@ import {
   TABLE_HEADER, TABLE_ROW, INPUT_FIELD,
   FILTER_CHIP, FILTER_CHIP_ACTIVE, FILTER_CHIP_INACTIVE,
   metricTextColor, metricColor, PROGRESS_BAR_BG, statusBadge, SELECT_FIELD, TAP_TARGET, guestTypeBadge } from '../../utils/designTokens.js';
-import { ChevronDown, Filter, Tag, X } from '../Icons.jsx';
+import { AlertTriangle, ChevronDown, Filter, Tag, X } from '../Icons.jsx';
 import { recBadgeTooltip } from './recsHelpers.js';
+import { failedDiskShort } from '../../utils/diskHealth.js';
 import { guestMobility, MOBILITY, MOBILITY_ORDER } from './guestMobility.js';
 import { behaviorTitle } from './workloadBehavior.js';
 
@@ -186,28 +187,12 @@ function TagChips({ guest, canMigrate, handleRemoveTag, hits }) {
   const shown = [...matchedPlain, ...rest.slice(0, Math.max(0, slots - matchedPlain.length))];
   const hidden = plain.filter(tag => !shown.includes(tag));
 
-  // ProxBalance rule tags: coloured, removable. `tag` is the real Proxmox tag.
-  const Chip = ({ tag, label, color }) => (
-    <span className={`inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded font-medium whitespace-nowrap ${color} ${hitSet.has(tag) ? MATCH_RING : ''}`}>
-      {label || tag}
-      {canMigrate && handleRemoveTag && (
-        <button
-          onClick={(e) => { e.stopPropagation(); handleRemoveTag(guest, tag); }}
-          className="hover:bg-black/20 rounded-full p-0.5 -mr-0.5"
-          title={`Remove "${tag}"`}
-          aria-label={`Remove tag ${tag}`}
-        >
-          <X size={10} />
-        </button>
-      )}
-    </span>
-  );
   return (
     <div className="flex items-center gap-1">
-      {hasIgnore && <Chip tag="ignore" color="bg-yellow-50 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300" />}
-      {hasAuto && <Chip tag="auto_migrate_ok" label="auto" color="bg-green-50 dark:bg-green-900/40 text-green-700 dark:text-green-300" />}
-      {affinity.map(tag => <Chip key={`a-${tag}`} tag={tag} color="bg-purple-50 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300" />)}
-      {exclude.map(tag => <Chip key={`e-${tag}`} tag={tag} color="bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300" />)}
+      {hasIgnore && <RuleTagChip guest={guest} canRemove={canMigrate} handleRemoveTag={handleRemoveTag} matched={hitSet.has('ignore')} tag="ignore" color="bg-yellow-50 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300" />}
+      {hasAuto && <RuleTagChip guest={guest} canRemove={canMigrate} handleRemoveTag={handleRemoveTag} matched={hitSet.has('auto_migrate_ok')} tag="auto_migrate_ok" label="auto" color="bg-green-50 dark:bg-green-900/40 text-green-700 dark:text-green-300" />}
+      {affinity.map(tag => <RuleTagChip key={`a-${tag}`} guest={guest} canRemove={canMigrate} handleRemoveTag={handleRemoveTag} matched={hitSet.has(tag)} tag={tag} color="bg-purple-50 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300" />)}
+      {exclude.map(tag => <RuleTagChip key={`e-${tag}`} guest={guest} canRemove={canMigrate} handleRemoveTag={handleRemoveTag} matched={hitSet.has(tag)} tag={tag} color="bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300" />)}
       {shown.map(tag => <PlainTag key={`p-${tag}`} tag={tag} matched={hitSet.has(tag)} />)}
       {hidden.length > 0 && (
         <span className="text-[11px] px-1 py-0.5 whitespace-nowrap text-pb-text2 dark:text-pb-text3-dark" title={hidden.join(', ')}>
@@ -218,17 +203,20 @@ function TagChips({ guest, canMigrate, handleRemoveTag, hits }) {
   );
 }
 
-function MoveButton({ rec, canMigrate, setConfirmMigration }) {
+function MoveButton({ rec, canMigrate, setConfirmMigration, nodes }) {
   const clickable = canMigrate && setConfirmMigration;
+  // Moves onto a node with a failed disk stay allowed, but the chip says so.
+  const disk = failedDiskShort(nodes, rec.target_node);
   return (
     <button
       type="button"
       onClick={(e) => { e.stopPropagation(); if (clickable) setConfirmMigration(rec); }}
       disabled={!clickable}
-      title={recBadgeTooltip(rec)}
+      title={disk ? `${recBadgeTooltip(rec)}\n${rec.target_node}: ${disk}` : recBadgeTooltip(rec)}
       className={`${statusBadge('orange')} whitespace-nowrap ${clickable ? 'hover:brightness-110 cursor-pointer' : 'cursor-default'}`}
     >
       Move → {rec.target_node}
+      {disk && <span className="ml-1 inline-flex items-center gap-0.5 text-red-600 dark:text-red-400" aria-label={`${rec.target_node}: ${disk}`}><AlertTriangle size={11} aria-hidden="true" /> disk</span>}
     </button>
   );
 }
@@ -237,10 +225,10 @@ function MoveButton({ rec, canMigrate, setConfirmMigration }) {
  * Balancer verdict as one short chip; the full plain-language reason is the
  * tooltip. A current suggestion becomes the Move button instead.
  */
-function MobilityChip({ verdict, canMigrate, setConfirmMigration }) {
+function MobilityChip({ verdict, canMigrate, setConfirmMigration, nodes }) {
   if (!verdict) return null;
   if (verdict.key === 'suggested') {
-    return <MoveButton rec={verdict.rec} canMigrate={canMigrate} setConfirmMigration={setConfirmMigration} />;
+    return <MoveButton rec={verdict.rec} canMigrate={canMigrate} setConfirmMigration={setConfirmMigration} nodes={nodes} />;
   }
   // The normal states stay quiet (dot + text) so the blocked ones stand out.
   if (verdict.key === 'movable' || verdict.key === 'stopped') {
@@ -279,7 +267,7 @@ function MiniBar({ label, pct, title }) {
  * Two-line guest card for phones: name, node and state on top; CPU, memory
  * and the balancer chip underneath. Tapping it opens the guest details.
  */
-function GuestCard({ g, verdict, hits, onOpen, canMigrate, setConfirmMigration }) {
+function GuestCard({ g, verdict, hits, onOpen, canMigrate, setConfirmMigration, nodes }) {
   const live = isLive(g);
   const memPct = memPercent(g);
   const open = () => onOpen?.(g);
@@ -315,7 +303,7 @@ function GuestCard({ g, verdict, hits, onOpen, canMigrate, setConfirmMigration }
           </span>
         )}
         <span className="shrink-0" onClick={(e) => verdict?.rec && e.stopPropagation()}>
-          <MobilityChip verdict={verdict} canMigrate={canMigrate} setConfirmMigration={setConfirmMigration} />
+          <MobilityChip verdict={verdict} canMigrate={canMigrate} setConfirmMigration={setConfirmMigration} nodes={nodes} />
         </span>
       </div>
       {hits.length > 0 && (
@@ -335,12 +323,68 @@ const SORT_OPTIONS = [
   { value: 'mobility', label: 'Balancer' },
 ];
 
+// Module scope (see KpiRow): declared inside GuestsTable they would remount on
+// every sort or filter and keyboard focus would fall back to the page.
+function SortTh({ field, children, className = '', sortField, sortDir, onSort }) {
+  return (
+    <th
+      aria-sort={sortField === field ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
+      className={`${TABLE_HEADER} px-2 py-2 ${className}`}
+    >
+      <button type="button" onClick={() => onSort(field)}
+        className="flex items-center gap-1 uppercase tracking-wider hover:text-pb-text dark:hover:text-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
+        {children}
+        {sortField === field && (
+          <ChevronDown size={12} className={`transition-transform ${sortDir === 'asc' ? '' : 'rotate-180'}`} />
+        )}
+      </button>
+    </th>
+  );
+}
+
+function FacetChipButton({ facetId, option, selected, counts, toggleOption }) {
+  const isOn = (selected[facetId] || []).includes(option.value);
+  const n = counts[facetId]?.[option.value] ?? 0;
+  return (
+    <button
+      type="button"
+      onClick={() => toggleOption(facetId, option.value)}
+      aria-pressed={isOn}
+      title={option.title}
+      className={`${FILTER_CHIP} ${isOn ? FILTER_CHIP_ACTIVE : FILTER_CHIP_INACTIVE} inline-flex items-center gap-1.5 ${!isOn && n === 0 ? 'opacity-40' : ''}`}
+    >
+      {option.label}
+      <span className={`tabular-nums text-[11px] ${isOn ? '' : 'text-pb-text2 dark:text-pb-text3-dark'}`}>{n}</span>
+    </button>
+  );
+}
+
+// A ProxBalance rule tag: coloured, removable. `tag` is the real Proxmox tag.
+function RuleTagChip({ tag, label, color, guest, matched, canRemove, handleRemoveTag }) {
+  return (
+    <span className={`inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded font-medium whitespace-nowrap ${color} ${matched ? MATCH_RING : ''}`}>
+      {label || tag}
+      {canRemove && handleRemoveTag && (
+        <button
+          onClick={(e) => { e.stopPropagation(); handleRemoveTag(guest, tag); }}
+          className="hover:bg-black/20 rounded-full p-0.5 -mr-0.5"
+          title={`Remove "${tag}"`}
+          aria-label={`Remove tag ${tag}`}
+        >
+          <X size={10} />
+        </button>
+      )}
+    </span>
+  );
+}
+
 export default function GuestsTable({
   // Data
   data, guestProfiles, guestRecMap, skippedGuests,
   // Actions
   onGuestClick, canMigrate, canEditTags, handleRemoveTag, setTagModalGuest, setShowTagModal, setConfirmMigration,
 }) {
+  const tagsEditable = canEditTags ?? canMigrate;
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(EMPTY_SELECTION);
   const [sortField, setSortField] = useState('name');
@@ -477,37 +521,10 @@ export default function GuestsTable({
     return [...filtered].sort(cmp);
   }, [filtered, sortField, sortDir, verdicts]);
 
-  const SortHeader = ({ field, children, className = '' }) => (
-    <th
-      aria-sort={sortField === field ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
-      className={`${TABLE_HEADER} px-2 py-2 ${className}`}
-    >
-      <button type="button" onClick={() => handleSort(field)}
-        className="flex items-center gap-1 uppercase tracking-wider hover:text-pb-text dark:hover:text-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
-        {children}
-        {sortField === field && (
-          <ChevronDown size={12} className={`transition-transform ${sortDir === 'asc' ? '' : 'rotate-180'}`} />
-        )}
-      </button>
-    </th>
-  );
+  const sortProps = { sortField, sortDir, onSort: handleSort };
 
-  const FacetChip = ({ facetId, option }) => {
-    const isOn = (selected[facetId] || []).includes(option.value);
-    const n = counts[facetId]?.[option.value] ?? 0;
-    return (
-      <button
-        type="button"
-        onClick={() => toggleOption(facetId, option.value)}
-        aria-pressed={isOn}
-        title={option.title}
-        className={`${FILTER_CHIP} ${isOn ? FILTER_CHIP_ACTIVE : FILTER_CHIP_INACTIVE} inline-flex items-center gap-1.5 ${!isOn && n === 0 ? 'opacity-40' : ''}`}
-      >
-        {option.label}
-        <span className={`tabular-nums text-[11px] ${isOn ? '' : 'text-pb-text2 dark:text-pb-text3-dark'}`}>{n}</span>
-      </button>
-    );
-  };
+  const facetProps = { selected, counts, toggleOption };
+
 
   const narrowed = activeCount > 0 || !!q;
   const sep = <span className="text-pb-text2/60 dark:text-pb-text3-dark" aria-hidden="true">·</span>;
@@ -600,7 +617,7 @@ export default function GuestsTable({
           {chipFacets.map(f => (
             <div key={f.id} className="flex flex-wrap items-center gap-1.5 max-w-full">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-pb-text2 dark:text-pb-text3-dark mr-0.5">{f.label}</span>
-              {f.options.map(o => <FacetChip key={o.value} facetId={f.id} option={o} />)}
+              {f.options.map(o => <FacetChipButton {...facetProps} key={o.value} facetId={f.id} option={o} />)}
             </div>
           ))}
         </div>
@@ -641,6 +658,7 @@ export default function GuestsTable({
               onOpen={onGuestClick}
               canMigrate={canMigrate}
               setConfirmMigration={setConfirmMigration}
+              nodes={data?.nodes}
             />
           ))}
         </ul>
@@ -651,15 +669,15 @@ export default function GuestsTable({
         <table className="w-full md:min-w-[820px]">
           <thead>
             <tr className="border-b border-pb-border dark:border-slate-700/50">
-              <SortHeader field="vmid">ID</SortHeader>
-              <SortHeader field="name">Name</SortHeader>
-              <SortHeader field="node">Node</SortHeader>
-              {showStopped && <SortHeader field="status" className="hidden md:table-cell">State</SortHeader>}
-              <SortHeader field="cpu">CPU</SortHeader>
-              <SortHeader field="mem">Memory</SortHeader>
-              <SortHeader field="mobility" className="hidden md:table-cell">Balancer</SortHeader>
+              <SortTh {...sortProps} field="vmid">ID</SortTh>
+              <SortTh {...sortProps} field="name">Name</SortTh>
+              <SortTh {...sortProps} field="node">Node</SortTh>
+              {showStopped && <SortTh {...sortProps} field="status" className="hidden md:table-cell">State</SortTh>}
+              <SortTh {...sortProps} field="cpu">CPU</SortTh>
+              <SortTh {...sortProps} field="mem">Memory</SortTh>
+              <SortTh {...sortProps} field="mobility" className="hidden md:table-cell">Balancer</SortTh>
               <th className={`${TABLE_HEADER} px-2 py-2 hidden md:table-cell`}>Tags</th>
-              {canMigrate && <th className={TABLE_HEADER + ' px-2 py-2 w-8 hidden md:table-cell'}></th>}
+              {tagsEditable && <th className={TABLE_HEADER + ' px-2 py-2 w-8 hidden md:table-cell'}><span className="sr-only">Edit tags</span></th>}
             </tr>
           </thead>
           <tbody>
@@ -697,7 +715,7 @@ export default function GuestsTable({
                           keep the Move button and the tag the search matched. */}
                       {rec && (
                         <span className="md:hidden">
-                          <MoveButton rec={rec} canMigrate={canMigrate} setConfirmMigration={setConfirmMigration} />
+                          <MoveButton rec={rec} canMigrate={canMigrate} setConfirmMigration={setConfirmMigration} nodes={data?.nodes} />
                         </span>
                       )}
                       {hits.map(tag => (
@@ -723,12 +741,12 @@ export default function GuestsTable({
                     />
                   </td>
                   <td className={`${cell} hidden md:table-cell`}>
-                    <MobilityChip verdict={verdict} canMigrate={canMigrate} setConfirmMigration={setConfirmMigration} />
+                    <MobilityChip verdict={verdict} canMigrate={canMigrate} setConfirmMigration={setConfirmMigration} nodes={data?.nodes} />
                   </td>
                   <td className={`${cell} hidden md:table-cell`}>
-                    <TagChips guest={g} canMigrate={canEditTags ?? canMigrate} handleRemoveTag={handleRemoveTag} hits={hits} />
+                    <TagChips guest={g} canMigrate={tagsEditable} handleRemoveTag={handleRemoveTag} hits={hits} />
                   </td>
-                  {canMigrate && (
+                  {tagsEditable && (
                     <td className="px-2 py-1.5 hidden md:table-cell">
                       {openTagModal && (
                         <button

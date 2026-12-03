@@ -358,7 +358,7 @@ export function eventTime(ms, nowMs = Date.now()) {
  * rules plus approvals waiting, failed backups and limits coming up.
  */
 export function needsYou({ attention = [], approvals = [], backups = null, crossings = [] }) {
-  const rows = attention.map(a => ({ id: a.id, tone: a.tone === 'error' ? 'bad' : 'warn', text: a.label, href: a.href, node: a.node, nodes: a.nodes }));
+  const rows = attention.map(a => ({ id: a.id, tone: a.tone === 'error' ? 'bad' : 'warn', text: a.label, href: a.href, node: a.node, nodes: a.nodes, ...(a.retryScores ? { retryScores: true } : {}) }));
   if (approvals.length) {
     rows.push({
       id: 'approvals', tone: 'warn', href: '#/automation',

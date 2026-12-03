@@ -83,6 +83,22 @@ export function projectedCrossings(trends) {
 }
 
 /**
+ * Already over the limit now, but without a firm rise to chart (flat, falling
+ * or a weak fit): [{ node, metric, current, limit }]. Without this the page
+ * that answers "where is load heading" would not mention a node that is over.
+ */
+export function overNowUnclear(trends) {
+  return metricsOf(trends)
+    .filter(x => x.status === 'over_limit' && typeof x.m.forecast.limit === 'number' && !risingFirmly(x.m))
+    .map(({ node, metric, m }) => ({ node, metric, current: m.current_avg, limit: m.forecast.limit }))
+    .sort(byNodeMetric);
+}
+
+export function overNowText({ node, metric, current, limit }) {
+  return `${node} ${METRIC_WORDS[metric] || metric} is over its ${Math.round(limit)}% limit now (${Math.round(current)}%), with no clear trend`;
+}
+
+/**
  * Confident rises that stay under the limit for the whole horizon:
  * [{ node, metric, rate, limit, horizon }].
  */

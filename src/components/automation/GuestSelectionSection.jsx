@@ -16,6 +16,7 @@ export default function GuestSelectionSection({
   config, fetchConfig, setConfig,
   collapsedSections, setCollapsedSections,
   nodes, memFloor,
+  canMigrate = true,
 }) {
   const [confirmAllowContainerRestarts, setConfirmAllowContainerRestarts] = useState(false);
 
@@ -112,7 +113,7 @@ export default function GuestSelectionSection({
                 checked={automationConfig.rules?.respect_exclude_affinity !== false}
                 onChange={(e) => saveAutomationConfig({ rules: { ...automationConfig.rules, respect_exclude_affinity: e.target.checked } })}
               />
-              <PlacementRules />
+              <PlacementRules canMigrate={canMigrate} />
               <ToggleRow
                 label="Allow container restarts"
                 description="Restarts CTs: brief downtime"

@@ -9,6 +9,7 @@ import ChangeLog from './ChangeLog.jsx';
 import TabBar from '../TabBar.jsx';
 import { parseTimestamp } from '../../utils/formatters.js';
 import { API_BASE } from '../../utils/constants.js';
+import { moveKind, shownMetric, KIND_LABEL } from '../insights/outcomeReason.js';
 
 const { useState, useEffect, useMemo } = React;
 
@@ -24,7 +25,8 @@ const STATUS_COLOR = { completed: 'green', failed: 'red', timeout: 'orange', run
 // ..."); a finished move reads better in the past tense.
 const reasonText = (m) => {
   const r = m?.reason;
-  if (!r || m.status !== 'completed') return r;
+  // A dry run only logged the move: keep "should move to".
+  if (!r || m.status !== 'completed' || m.dry_run) return r;
   return r.replace(/^(.+?) should move to (\S+)/, '$1 moved to $2');
 };
 
@@ -99,17 +101,23 @@ const VERDICT = {
   harmful: ['made it worse', 'text-red-600 dark:text-red-400'],
 };
 
-/** "rigel CPU 89% -> 70% after the move, 73% after 1h, 75% after 24h · helped". */
+/**
+ * "rigel memory 89% -> 70% after the move, 73% after 1h, 75% after 24h · helped",
+ * on the metric the move was for (as on Insights). The backend verdict is about
+ * CPU, so it is shown only for CPU moves.
+ */
 function OutcomeLine({ m, o }) {
-  const before = o.pre_migration?.source_node?.cpu;
-  const after = (o.post_migration || o.post_5min)?.source_node?.cpu;
+  const kind = moveKind(m.reason);
+  const k = shownMetric(kind);
+  const before = o.pre_migration?.source_node?.[k];
+  const after = (o.post_migration || o.post_5min)?.source_node?.[k];
   if (typeof before !== 'number' || typeof after !== 'number') return null;
-  const h1 = o.post_1h?.source_node?.cpu;
-  const h24 = o.post_24h?.source_node?.cpu;
-  const verdict = VERDICT[o.verdict];
+  const h1 = o.post_1h?.source_node?.[k];
+  const h24 = o.post_24h?.source_node?.[k];
+  const verdict = kind === 'cpu' ? VERDICT[o.verdict] : null;
   return (
     <span>
-      {m.source_node} CPU {pct(before)} just before → {pct(after)} after the move
+      {m.source_node} {KIND_LABEL[k]} {pct(before)} just before → {pct(after)} after the move
       {typeof h1 === 'number' && `, ${pct(h1)} after 1h`}
       {typeof h24 === 'number' && `, ${pct(h24)} after 24h`}
       {verdict

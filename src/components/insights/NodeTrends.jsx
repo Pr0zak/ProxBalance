@@ -55,9 +55,11 @@ function windowSeries(trendData, key, days) {
 }
 
 /** Sparkline scaled 0 → max(threshold, peak) so the gap to the dashed line is the headroom. */
-function Spark({ series, threshold, rgb, label, windowLabel }) {
+function Spark({ series, threshold, scaleTop, rgb, label, windowLabel }) {
   if (!series || series.pts.length < 2) return null;
-  const top = Math.max(threshold || 0, series.peak, 1) * 1.1;
+  // scaleTop keeps an exempt metric on the column's usual scale, so a flat 1%
+  // doesn't fill the box just because it has no limit line.
+  const top = Math.max(threshold || scaleTop || 0, series.peak, 1) * 1.1;
   const over = threshold > 0 && series.peak >= threshold;
   const y = v => SPARK_H - (v / top) * SPARK_H;
   const step = SPARK_W / (series.pts.length - 1);
@@ -132,8 +134,9 @@ function hoursToLimit(m) {
 }
 
 /** Value, rate, sparkline and projection for one node metric. */
-function MetricCell({ node, metricKey, label, m, threshold, trendData, days }) {
+function MetricCell({ node, metricKey, label, m, threshold, scaleTop, exempt, trendData, days }) {
   const noTrend = m.confidence === 'low';
+  const overNow = threshold > 0 && typeof m.current_avg === 'number' && m.current_avg >= threshold;
   const toLimit = hoursToLimit(m);
   const rateTitle = noTrend
     ? `No clear trend (r² ${m.r_squared ?? 0}): day-to-day noise outweighs the slope`
@@ -141,15 +144,23 @@ function MetricCell({ node, metricKey, label, m, threshold, trendData, days }) {
   return (
     <>
       <div className="flex items-center gap-1.5 tabular-nums text-pb-text dark:text-gray-200">
-        {DIRECTION_ICON[m.direction] || DIRECTION_ICON.stable}
-        <span className="font-medium">{m.current_avg != null ? `${Math.round(m.current_avg)}%` : '—'}</span>
-        <span className={`text-xs ${noTrend ? 'text-pb-text3/70 dark:text-pb-text3-dark' : 'text-pb-text2 dark:text-gray-400'}`} title={rateTitle}>
-          {m.rate_display}
+        {/* A weak fit gets no direction arrow: the arrow would claim a trend the fit doesn't show. */}
+        {noTrend ? DIRECTION_ICON.stable : (DIRECTION_ICON[m.direction] || DIRECTION_ICON.stable)}
+        <span
+          className={`font-medium ${overNow ? 'text-red-700 dark:text-red-300 font-semibold' : ''}`}
+          title={overNow ? `Over its ${threshold}% limit now` : undefined}
+        >
+          {m.current_avg != null ? `${Math.round(m.current_avg)}%` : '—'}{overNow && <span className="sr-only"> (over its limit)</span>}
         </span>
+        <span className="text-xs text-pb-text2 dark:text-gray-400" title={rateTitle}>
+          {noTrend ? 'no clear trend' : m.rate_display}
+        </span>
+        {exempt && <span className="text-xs text-pb-text2 dark:text-gray-400">· exempt</span>}
       </div>
       <Spark
         series={windowSeries(trendData, SERIES[metricKey].key, days)}
         threshold={threshold}
+        scaleTop={scaleTop}
         rgb={SERIES[metricKey].rgb}
         label={`${node} ${label}`}
         windowLabel={RANGE_LABEL[days]}
@@ -182,6 +193,8 @@ export default function NodeTrends({ state, days, thresholds, clusterNodes }) {
     // An IOWait-exempt node (passthrough / NAS storage) isn't held to the IOWait limit.
     node: n.node, metricKey: k, label, m: n[k] || {},
     threshold: k === 'iowait' && clusterNodes?.[n.node]?.iowait_exempt ? null : thresholds[k],
+    exempt: k === 'iowait' && !!clusterNodes?.[n.node]?.iowait_exempt,
+    scaleTop: thresholds[k],
     trendData: clusterNodes?.[n.node]?.trend_data, days,
   });
 

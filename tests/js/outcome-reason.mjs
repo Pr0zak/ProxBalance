@@ -32,3 +32,13 @@ test('history match: same guest and nodes, nearest within 14 h', () => {
   assert.equal(M.matchHistory(o, [{ ...hist[1], timestamp: '2026-12-01T16:06:00Z' }], when).reason, 'near');
   assert.equal(M.matchHistory(o, null, when), null);
 });
+
+test('moves by hand are not judged on load', () => {
+  assert.equal(M.moveKind('Moved by hand from the dashboard.'), 'manual');
+  assert.equal(M.notJudged('manual'), true);
+  assert.equal(M.notJudged('rule'), true);
+  assert.equal(M.notJudged('mem'), false);
+  assert.equal(M.shownMetric('manual'), 'cpu');
+  assert.equal(M.shownMetric('iowait'), 'iowait');
+  assert.equal(M.KIND_LABEL.manual, 'by hand');
+});

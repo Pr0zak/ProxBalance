@@ -44,6 +44,16 @@ function PhoneFigure({ label, fig }) {
  * the migrations running right now) and suggestions. Phones: one compact
  * status line so the node table is on the first screen.
  */
+// Module scope, not inside KpiRow: a component declared in a render is a new
+// type each render, so React would remount the tile and drop keyboard focus.
+const Tile = ({ onClick, title, className = '', children }) => (
+  <button type="button" onClick={onClick} title={title} className={`${KPI_CARD} ${CLICKABLE} text-left min-w-0 ${className}`}>
+    {children}
+  </button>
+);
+const Label = ({ children }) => <div className="text-xs text-pb-text2 dark:text-gray-400 truncate">{children}</div>;
+const Sub = ({ children, title }) => <div className="text-[11px] text-pb-text2 dark:text-pb-text3-dark truncate" title={title}>{children}</div>;
+
 export default function KpiRow({
   data, nodeScores, nodeScoresError, automationStatus, automationConfig, recommendations, recommendationData,
   onNavigate, onOpenAutomation,
@@ -165,13 +175,6 @@ export default function KpiRow({
   );
 
   // ─────────────────────────── desktop / tablet tiles ───────────────────────────
-  const Tile = ({ onClick, title, className = '', children }) => (
-    <button type="button" onClick={onClick} title={title} className={`${KPI_CARD} ${CLICKABLE} text-left min-w-0 ${className}`}>
-      {children}
-    </button>
-  );
-  const Label = ({ children }) => <div className="text-xs text-pb-text2 dark:text-gray-400 truncate">{children}</div>;
-  const Sub = ({ children, title }) => <div className="text-[11px] text-pb-text2 dark:text-pb-text3-dark truncate" title={title}>{children}</div>;
 
   const suggestionsActive = recCount > 0;
 

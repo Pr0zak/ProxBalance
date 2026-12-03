@@ -74,6 +74,10 @@ export function useUnsavedRegistry() {
   }, []);
 
   const total = Object.values(counts).reduce((a, b) => a + (b || 0), 0);
+  // Read by discardAll, so a navigation guard set up earlier (it keeps the
+  // closure it was made with) still discards the groups edited since.
+  const countsRef = useRef(counts);
+  countsRef.current = counts;
 
   const saveAll = useCallback(async () => {
     setSaving(true);
@@ -105,9 +109,9 @@ export function useUnsavedRegistry() {
 
   const discardAll = useCallback(() => {
     for (const key of orderRef.current) {
-      if (counts[key]) saversRef.current[key]?.discard();
+      if (countsRef.current[key]) saversRef.current[key]?.discard();
     }
-  }, [counts]);
+  }, []);
 
   const context = useMemo(() => ({ register, unregister }), [register, unregister]);
   return { context, counts, total, saving, saveAll, discardAll };

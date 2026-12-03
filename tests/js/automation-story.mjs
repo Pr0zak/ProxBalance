@@ -47,7 +47,7 @@ const held = { ...nothing(3), decisions: [{ action: 'filtered', name: 'db01', vm
 eq('dry run sentence', S.lastCheckSentence(dryRun, { now }),
   'Last check 3 min ago: would have moved worker-02 rigel → lyra — dry run, nothing moved.');
 eq('real move sentence', S.lastCheckSentence(realMove, { now }), 'Last check 3 min ago: moved web01 rigel → lyra.');
-eq('nothing-to-do sentence', S.lastCheckSentence(nothing(3), { now }), 'Last check 3 min ago: nothing to do — all nodes within thresholds.');
+eq('nothing-to-do sentence', S.lastCheckSentence(nothing(3), { now }), 'Last check 3 min ago: nothing to do — no move recommended.');
 eq('waiting sentence', S.lastCheckSentence(waiting, { now }), 'Last check 3 min ago: 1 suggestion still waiting (2 of 3 checks).');
 eq('skipped outside window', S.lastCheckSentence(skippedWindow, { now, opensAt: '03:00' }),
   'Last check skipped (3 min ago): outside the migration window (opens 03:00).');

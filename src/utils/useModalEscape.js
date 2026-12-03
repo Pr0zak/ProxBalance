@@ -109,6 +109,8 @@ export function useModalFocus() {
     obs.observe(document.body, { childList: true, subtree: true });
     const onKey = (e) => {
       if (e.key !== 'Tab') return;
+      // A dialog with its own keys (Quick Search) traps Tab itself, above any modal.
+      if (e.target?.closest?.('[data-own-escape]')) return;
       const ov = topOverlay();
       if (!ov) return;
       const items = [...ov.querySelectorAll(FOCUSABLE)].filter(visible);
