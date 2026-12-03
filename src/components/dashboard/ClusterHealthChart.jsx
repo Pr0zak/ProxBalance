@@ -131,7 +131,7 @@ const binTitle = (items) => {
 export function ChartPeriodBar() {
   const [period, setPeriod] = useChartPeriod('nodes');
   return (
-    <div className="flex items-center gap-2 mb-3 min-w-0">
+    <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-2 mb-3 min-w-0">
       <span className="text-sm text-pb-text2 dark:text-gray-400 shrink-0">Period, both charts:</span>
       <Pills options={PERIODS} value={period} onChange={setPeriod} />
     </div>
@@ -850,7 +850,7 @@ function Delta({ v }) {
 
 function Pills({ options, value, onChange }) {
   return (
-    <div role="group" className="flex items-center gap-1 rounded-lg bg-white dark:bg-slate-800/60 border border-pb-border dark:border-slate-700/50 p-0.5 max-w-full overflow-x-auto fade-x-end">
+    <div role="group" className={`${options.length > 5 ? 'grid grid-cols-4' : 'flex flex-wrap'} sm:flex sm:flex-nowrap items-center gap-1 rounded-lg bg-white dark:bg-slate-800/60 border border-pb-border dark:border-slate-700/50 p-0.5 max-w-full sm:overflow-x-auto`}>
       {options.map(o => (
         <button
           key={o.id}

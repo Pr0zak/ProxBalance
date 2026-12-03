@@ -38,12 +38,13 @@ function StepDetails({ step, selfGuest }) {
       )}
       <Group title="Move" items={step.moves}>
         {m => (
-          <li key={m.vmid} className="flex items-center gap-2">
+          // Phones: the route and size drop to their own line, so the name isn't cut.
+          <li key={m.vmid} className="flex flex-wrap sm:flex-nowrap items-center gap-x-2 gap-y-0.5">
             <GuestName g={m} />
             {m.restarts && <span className={`${statusBadge('gray')} !px-1.5 !py-0 shrink-0`} title="Containers restart when they migrate">restarts</span>}
             {m.ignored && <span className={`${statusBadge('yellow')} !px-1.5 !py-0 shrink-0`} title="Tagged ignore: the maintenance flow skips it, so move it by hand">ignored</span>}
             {m.ha_managed && <span className={`${statusBadge('blue')} !px-1.5 !py-0 shrink-0 !hidden sm:!inline-flex`} title="Proxmox HA moves it when the node enters maintenance">HA</span>}
-            <span className="ml-auto shrink-0 tabular-nums text-pb-text2 dark:text-gray-400 whitespace-nowrap">
+            <span className="basis-full sm:basis-auto sm:ml-auto shrink-0 tabular-nums text-pb-text2 dark:text-gray-400 whitespace-nowrap">
               → {m.to} · {fmtGb(m.mem_gb)}{m.copy_gb ? <span className="hidden sm:inline"> · copy {fmtGb(m.copy_gb)}</span> : null}
             </span>
           </li>
@@ -68,7 +69,7 @@ function StepDetails({ step, selfGuest }) {
       {step.targets.length > 0 && (
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-wide text-pb-text2 dark:text-gray-400 mb-1">Memory after</div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 tabular-nums">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1 sm:flex sm:flex-wrap tabular-nums">
             {step.targets.map(t => (
               <span key={t.node} className="whitespace-nowrap text-pb-text2 dark:text-gray-400">
                 <span className="font-semibold text-pb-text dark:text-gray-200">{t.node}</span>{' '}

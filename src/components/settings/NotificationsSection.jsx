@@ -203,11 +203,14 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                       {automationConfig.notifications?.enabled && enabledChannels.length === 0 && (
                         <div className={`${BANNER_WARN} text-sm`} role="status">
                           <AlertTriangle size={16} className="shrink-0" />
-                          <span className="flex-1">No channel is on, so nothing is sent yet. Turn one on below.</span>
+                          {/* Phones: the link goes under the text instead of squeezing it into a column. */}
+                          <div className="flex-1 min-w-0 flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3">
+                          <span className="sm:flex-1">No channel is on, so nothing is sent yet. Turn one on below.</span>
                           <a href="#settings-notif-channels" className="underline font-medium whitespace-nowrap"
                             onClick={(e) => { e.preventDefault(); document.getElementById('settings-notif-channels')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }); }}>
                             Go to channels
                           </a>
+                          </div>
                         </div>
                       )}
 

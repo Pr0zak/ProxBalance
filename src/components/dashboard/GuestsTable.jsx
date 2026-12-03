@@ -256,7 +256,7 @@ function MiniBar({ label, pct, title }) {
       <div className={`${PROGRESS_BAR_BG} flex-1 min-w-[1.5rem]`}>
         {has && <div className={`h-full rounded-full ${metricColor(pct)}`} style={{ width: `${clamped > 0 ? Math.max(clamped, 3) : 0}%` }} />}
       </div>
-      <span className={`text-[11px] font-mono tabular-nums w-8 text-right shrink-0 ${has ? metricTextColor(pct) : 'text-pb-text2 dark:text-pb-text3-dark'}`}>
+      <span className={`text-[11px] font-mono tabular-nums min-w-[2rem] text-right shrink-0 ${has ? metricTextColor(pct) : 'text-pb-text2 dark:text-pb-text3-dark'}`}>
         {has ? `${pct.toFixed(0)}%` : '—'}
       </span>
     </div>
@@ -287,9 +287,11 @@ function GuestCard({ g, verdict, hits, onOpen, canMigrate, setConfirmMigration, 
         <TypeBadge type={g.type} />
         <span className="ml-auto shrink-0 text-xs text-pb-text2 dark:text-gray-400">{g.node}</span>
       </div>
-      <div className="mt-1.5 flex items-center gap-3 min-w-0">
+      {/* Wraps: when the meters and the balancer chip don't fit on one line
+          (narrow phone, larger text) the chip moves below instead of covering them. */}
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
         {live ? (
-          <div className="grid grid-cols-2 gap-3 flex-1 min-w-0">
+          <div className="grid grid-cols-2 gap-3 grow basis-[15rem] min-w-0">
             <MiniBar label="CPU" pct={g.cpu_current != null ? g.cpu_current : null} title={g.cpu_cores ? `${g.cpu_cores} vCPU` : undefined} />
             <MiniBar
               label="MEM"

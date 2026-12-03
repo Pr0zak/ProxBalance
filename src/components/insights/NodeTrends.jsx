@@ -143,7 +143,7 @@ function MetricCell({ node, metricKey, label, m, threshold, scaleTop, exempt, tr
     : `${m.confidence || 'unknown'} confidence (r² ${m.r_squared ?? '—'})`;
   return (
     <>
-      <div className="flex items-center gap-1.5 tabular-nums text-pb-text dark:text-gray-200">
+      <div className="flex flex-wrap items-center gap-x-1.5 tabular-nums text-pb-text dark:text-gray-200">
         {/* A weak fit gets no direction arrow: the arrow would claim a trend the fit doesn't show. */}
         {noTrend ? DIRECTION_ICON.stable : (DIRECTION_ICON[m.direction] || DIRECTION_ICON.stable)}
         <span
@@ -152,10 +152,10 @@ function MetricCell({ node, metricKey, label, m, threshold, scaleTop, exempt, tr
         >
           {m.current_avg != null ? `${Math.round(m.current_avg)}%` : '—'}{overNow && <span className="sr-only"> (over its limit)</span>}
         </span>
-        <span className="text-xs text-pb-text2 dark:text-gray-400" title={rateTitle}>
+        <span className="text-xs text-pb-text2 dark:text-gray-400 whitespace-nowrap" title={rateTitle}>
           {noTrend ? 'no clear trend' : m.rate_display}
         </span>
-        {exempt && <span className="text-xs text-pb-text2 dark:text-gray-400">· exempt</span>}
+        {exempt && <span className="text-xs text-pb-text2 dark:text-gray-400 whitespace-nowrap">· exempt</span>}
       </div>
       <Spark
         series={windowSeries(trendData, SERIES[metricKey].key, days)}

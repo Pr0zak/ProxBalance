@@ -26,10 +26,14 @@ export default function Toggle({ checked, onChange, color = 'green', className =
  * Keep `description` to one short line saying what the option does; put the
  * how/why/edge cases in `detail`, which sits one tap away (MoreInfo).
  */
-export function SettingRow({ label, description, detail, control, children }) {
+export function SettingRow({ label, description, detail, control, children, stackOnPhone = false }) {
   return (
     <div className={INNER_CARD}>
-      <div className="flex items-center justify-between gap-4">
+      {/* stackOnPhone: a wide control (number box + unit) goes under the text on
+          phones, so the description isn't squeezed into a narrow column. */}
+      <div className={stackOnPhone
+        ? 'flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4'
+        : 'flex items-center justify-between gap-4'}>
         <div className="min-w-0">
           <div className="font-medium text-pb-text dark:text-white">{label}</div>
           {description && (detail

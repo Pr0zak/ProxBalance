@@ -33,13 +33,14 @@ function RuleRow({ rule }) {
   return (
     <li className="border-b last:border-b-0 border-pb-border dark:border-slate-700/60">
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}
-        className={`${TAP_TARGET} w-full flex items-center gap-2 py-2 text-left`}>
-        <span className="font-mono text-sm text-pb-text dark:text-gray-100 truncate min-w-0">
+        className={`${TAP_TARGET} w-full flex flex-wrap sm:flex-nowrap items-center gap-x-2 gap-y-0.5 py-2 text-left`}>
+        <span className="font-mono text-sm text-pb-text dark:text-gray-100 break-all sm:truncate min-w-0">
           {rule.source === 'pool' ? `pool ${rule.name}` : rule.name}
         </span>
         <span className={`${statusBadge(rule.hard ? 'purple' : 'gray')} shrink-0`}>{rule.hard ? 'Hard' : 'Soft'}</span>
-        <span className={`ml-auto text-xs text-right shrink-0 ${TONE[state.tone]}`}>{state.text}</span>
-        <ChevronDown size={14} className={`shrink-0 text-pb-text2 dark:text-pb-text3-dark transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+        {/* Phones: the state gets its own line, so the rule name keeps the width. */}
+        <span className={`basis-full order-last sm:order-none sm:basis-auto sm:ml-auto text-xs sm:text-right sm:shrink-0 ${TONE[state.tone]}`}>{state.text}</span>
+        <ChevronDown size={14} className={`ml-auto sm:ml-0 shrink-0 text-pb-text2 dark:text-pb-text3-dark transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <ul className="pb-2 pl-1 space-y-0.5">

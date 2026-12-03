@@ -49,7 +49,7 @@ function AlertRow({ alert, settings, onSilence, busy }) {
           <ChevronDown size={14} className={`mt-0.5 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
           <span className="min-w-0 [overflow-wrap:anywhere]">
             {alert.label || alert.subject}
-            <span className="text-pb-text2 dark:text-gray-400"> · since {whenText(alert.first_seen)}</span>
+            <span className="block sm:inline text-xs sm:text-sm text-pb-text2 dark:text-gray-400"><span className="hidden sm:inline"> · </span>since <span className="whitespace-nowrap">{whenText(alert.first_seen)}</span></span>
           </span>
         </button>
         {alert.silence && (
@@ -63,7 +63,7 @@ function AlertRow({ alert, settings, onSilence, busy }) {
             const [scope, duration] = e.target.value.split('|');
             if (duration) setPending({ scope, duration });
           }}
-          className={`${SELECT_FIELD} ${TAP_TARGET} !w-auto !py-1 text-xs`}
+          className={`${SELECT_FIELD} ${TAP_TARGET} !w-auto !py-1 text-xs ml-5 sm:ml-0`}
         >
           <option value="">Silence</option>
           <optgroup label="This alert">

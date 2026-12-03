@@ -255,7 +255,8 @@ export default function DecisionTreeFlowchart({ automationConfig, automationStat
                 {passed ? <CheckCircle size={14} /> : i + 1}
               </span>
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                {/* Phones: "No → …" always sits under the title, not wherever it fits. */}
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between gap-x-3">
                   <span className="text-sm font-semibold text-pb-text dark:text-white">{s.title}</span>
                   {s.no && <span className="text-xs text-pb-text2 dark:text-gray-400">No → {s.no}</span>}
                 </div>

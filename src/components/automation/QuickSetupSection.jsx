@@ -120,10 +120,12 @@ export default function QuickSetupSection({
         )}
       </div>
 
-      {/* The two master switches, side by side (stacked on the narrowest phones) */}
-      <div className="grid grid-cols-1 min-[375px]:grid-cols-2 gap-2 sm:gap-3">
+      {/* The two master switches: side by side while each card has 10rem (so they
+          stack on narrow phones and with larger text); the label can wrap but never
+          slides under its switch. */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] sm:grid-cols-2 gap-2 sm:gap-3">
         <div className={`${INNER_CARD} !py-2 sm:!py-3 min-h-[44px] flex items-center justify-between gap-2`}>
-          <div className="min-w-0">
+          <div className="min-w-0 break-words">
             <div className="font-semibold text-sm text-pb-text dark:text-white leading-tight">
               <span className="sm:hidden">Automation</span>
               <span className="hidden sm:inline">Automated migrations</span>
@@ -147,7 +149,7 @@ export default function QuickSetupSection({
         </div>
 
         <div className={`${INNER_CARD} !py-2 sm:!py-3 min-h-[44px] flex items-center justify-between gap-2`}>
-          <div className="min-w-0">
+          <div className="min-w-0 break-words">
             <div className="font-semibold text-sm text-pb-text dark:text-white leading-tight">Dry run</div>
             <div className={`hidden sm:block text-xs ${dryRun ? 'text-pb-text2 dark:text-gray-400' : 'text-amber-700 dark:text-amber-400 font-medium'}`}>
               {dryRun ? 'On · decisions are logged, nothing moves' : 'Off · migrations are real'}
@@ -172,7 +174,7 @@ export default function QuickSetupSection({
       {/* Mode: what runs without asking. Acts immediately, like the switches. */}
       {/* Phones: the two modes side by side with only their names; the chosen
           mode's description sits under them, so the card stays short. */}
-      <div role="radiogroup" aria-label="Automation mode" className="grid grid-cols-2 gap-2 sm:gap-3 mt-2 sm:mt-3">
+      <div role="radiogroup" aria-label="Automation mode" className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] sm:grid-cols-2 gap-2 sm:gap-3 mt-2 sm:mt-3">
         {modes.map(m => {
           const selected = mode === m.id;
           return (

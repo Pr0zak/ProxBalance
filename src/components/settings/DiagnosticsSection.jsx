@@ -49,13 +49,14 @@ function CheckRow({ r }) {
         aria-expanded={hasDetails ? open : undefined}
         className={`w-full flex items-start gap-2.5 text-left ${hasDetails ? 'cursor-pointer' : 'cursor-default'}`}
       >
-        <span className={`mt-0.5 shrink-0 ${s.cls}`} title={s.label} aria-label={s.label}><s.Icon size={16} /></span>
+        {/* h-5 = the first text line's height (in rem), so the icon stays level with it at any text size. */}
+        <span className={`h-5 inline-flex items-center shrink-0 ${s.cls}`} title={s.label} aria-label={s.label}><s.Icon size={16} /></span>
         <span className="flex-1 min-w-0 sm:flex sm:gap-3">
           <span className="block sm:w-44 shrink-0 text-sm font-medium text-pb-text dark:text-gray-200">{r.name}</span>
           <span className="block text-sm text-pb-text2 dark:text-gray-400 break-words">{r.fact}</span>
         </span>
         {hasDetails && (
-          <ChevronDown size={14} className={`mt-1 shrink-0 text-pb-text3 dark:text-pb-text3-dark transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+          <span className="h-5 inline-flex items-center shrink-0"><ChevronDown size={14} className={`shrink-0 text-pb-text3 dark:text-pb-text3-dark transition-transform duration-200 ${open ? 'rotate-180' : ''}`} /></span>
         )}
       </button>
       {open && hasDetails && (

@@ -325,7 +325,7 @@ export default function AutoStatusPill({
                   <span className="text-pb-text dark:text-gray-200">{realMove.name || realMove.vmid}</span>
                   <span className="font-mono">{realMove.source_node} → {realMove.target_node}</span>
                   {realMove.status === 'failed' && <span className="text-red-600 dark:text-red-400">failed</span>}
-                  <span className="text-pb-text2 dark:text-pb-text3-dark">· {shortDateTime(realMove.timestamp)}</span>
+                  <span className="text-pb-text2 dark:text-pb-text3-dark whitespace-nowrap"><span className="hidden sm:inline">· </span>{shortDateTime(realMove.timestamp)}</span>
                 </span>
               )}
               {awaiting.length > 0 && (

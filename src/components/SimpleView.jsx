@@ -976,8 +976,8 @@ export default function SimpleView({
     <main id="main" tabIndex={-1} className="max-w-[2200px] mx-auto px-4 py-4 sm:py-6 focus:outline-none">
       <div className="flex items-center justify-between gap-3 mb-4">
         <h1 className="text-lg font-semibold text-pb-text dark:text-gray-100">Overview</h1>
-        <div className="flex items-center gap-2 min-w-0">
-          <select aria-label="Layout" value={current} onChange={(e) => pickLayout(e.target.value)} className={`${SELECT_FIELD} ${TAP_TARGET} min-w-0 max-w-[10rem] sm:max-w-[14rem] !py-1.5`}>
+        <div className="flex flex-wrap items-center justify-end gap-2 min-w-0">
+          <select aria-label="Layout" value={current} onChange={(e) => pickLayout(e.target.value)} className={`${SELECT_FIELD} ${TAP_TARGET} shrink-0 !w-auto min-w-[7rem] max-w-[10rem] sm:max-w-[14rem] !py-1.5`}>
             {current === 'custom' && <option value="custom">Custom</option>}
             <optgroup label="Presets">
               {PRESETS.map(p => <option key={p.id} value={`preset:${p.id}`}>{p.label}</option>)}

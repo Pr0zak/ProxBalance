@@ -114,7 +114,9 @@ export function PeriodChips({ value, onChange }) {
 /** Label/value row for the facts lists at the bottom of each panel. */
 export function FactRow({ label, children }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-2 border-b border-pb-border dark:border-slate-700/70 last:border-b-0 text-[13px]">
+    // Centred: values holding 44 px tap targets (tag chips, Exempt) would
+    // otherwise sit well below their label.
+    <div className="flex items-center justify-between gap-4 py-2 border-b border-pb-border dark:border-slate-700/70 last:border-b-0 text-[13px]">
       <span className="shrink-0 text-pb-text2 dark:text-gray-400">{label}</span>
       <div className="min-w-0 text-right text-pb-text dark:text-gray-200">{children}</div>
     </div>

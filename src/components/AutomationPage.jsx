@@ -23,7 +23,7 @@ const TABS = [
   { id: 'schedule', label: 'Schedule' },
   { id: 'filters', label: 'Filters' },
   { id: 'behavior', label: 'Behavior' },
-  { id: 'history', label: 'History & Logs' },
+  { id: 'history', label: 'History & Logs', shortLabel: 'History' },
   { id: 'reference', label: 'Reference' },
 ];
 

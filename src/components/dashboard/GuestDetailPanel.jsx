@@ -443,10 +443,10 @@ export default function GuestDetailPanel({
           <div className={`text-xl font-bold tabular-nums ${metricTextColor(memPct)}`}>{memPct.toFixed(0)}%</div>
         </StatTile>
         <StatTile label="Disk read / write">
-          <div className="text-sm font-semibold tabular-nums text-pb-text dark:text-white">{fmtRate(guest.disk_read_bps)} / {fmtRate(guest.disk_write_bps)}</div>
+          <div className="text-sm font-semibold tabular-nums text-pb-text dark:text-white"><span className="whitespace-nowrap">{fmtRate(guest.disk_read_bps)}</span> / <span className="whitespace-nowrap">{fmtRate(guest.disk_write_bps)}</span></div>
         </StatTile>
         <StatTile label="Network in / out">
-          <div className="text-sm font-semibold tabular-nums text-pb-text dark:text-white">{fmtRate(guest.net_in_bps)} / {fmtRate(guest.net_out_bps)}</div>
+          <div className="text-sm font-semibold tabular-nums text-pb-text dark:text-white"><span className="whitespace-nowrap">{fmtRate(guest.net_in_bps)}</span> / <span className="whitespace-nowrap">{fmtRate(guest.net_out_bps)}</span></div>
         </StatTile>
       </div>
 

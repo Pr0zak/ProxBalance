@@ -421,7 +421,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                               )}
                             </div>
                             <div className="mt-1 text-sm text-pb-text2 dark:text-gray-400 tabular-nums">
-                              {describeDays(window.days)} · {window.start_time}–{window.end_time}
+                              {describeDays(window.days)} · <span className="whitespace-nowrap">{window.start_time}–{window.end_time}</span>
                               {isOvernight(window) && (
                                 <span
                                   className="ml-1 text-xs"

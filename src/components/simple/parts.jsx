@@ -95,8 +95,10 @@ export function Card({ title, href, linkText = 'Open', tools, bare = false, chil
       {arranging && <ArrangeBar slot={slot} title={title} />}
       {!bare && <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <h2 className="text-xs font-semibold uppercase tracking-wider text-pb-text2 dark:text-gray-400">{title}</h2>
-        <div className="flex items-center gap-3 ml-auto">
-          {tools}
+        {/* Phones: a card's own controls (tools) get a full row under the title, so
+            they don't wrap in a narrow column beside the Open link. */}
+        {tools && <div className="order-last basis-full sm:order-none sm:basis-auto sm:ml-auto flex flex-wrap items-center gap-2">{tools}</div>}
+        <div className="flex items-center gap-3 ml-auto sm:ml-0">
           {href && <a href={href} aria-label={`${linkText} ${title}`} className={`text-xs ${LINK} inline-flex items-center py-3 -my-3 sm:py-0 sm:my-0`}>{linkText}<ChevronRight size={12} /></a>}
         </div>
       </div>}

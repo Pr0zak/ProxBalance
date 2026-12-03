@@ -270,7 +270,8 @@ export default function RecommendationCard({
             </span>
           )}
           <span className={`font-semibold min-w-0 break-words ${isCompleted ? 'text-green-700 dark:text-green-300' : 'text-pb-text dark:text-white'}`}>
-            <span className="text-pb-text2 dark:text-gray-400 font-medium">{rec.type} {rec.vmid}</span> {rec.name}
+            {/* The name wraps as a whole (after the type and ID), never at its hyphen. */}
+            <span className="text-pb-text2 dark:text-gray-400 font-medium whitespace-nowrap">{rec.type} {rec.vmid}</span> <span className="whitespace-nowrap">{rec.name}</span>
           </span>
           {isCompleted
             ? <span className={statusBadge('green')}><CheckCircle size={12} /> Migrated</span>

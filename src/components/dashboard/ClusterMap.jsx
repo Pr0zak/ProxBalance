@@ -353,8 +353,9 @@ export default function ClusterMap({
               <span className="text-sm text-pb-text2 dark:text-gray-400" id="map-powered-off">Show powered off:</span>
               <Toggle className="" label="Show powered-off guests" checked={showPoweredOffGuests} onChange={() => setShowPoweredOffGuests(!showPoweredOffGuests)} />
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-pb-text2 dark:text-gray-400">View by:</span>
+            {/* Phones: the label sits above the buttons, which then get the full width. */}
+            <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
+              <span className="text-sm text-pb-text2 dark:text-gray-400 whitespace-nowrap shrink-0">View by:</span>
               <div role="group" aria-label="View the map by" className="flex flex-wrap rounded-lg bg-pb-surface2 dark:bg-slate-700 p-1">
                 <button
                   onClick={() => setClusterMapViewMode('cpu')}
@@ -1029,15 +1030,15 @@ export default function ClusterMap({
                 <div className="w-5 h-5 rounded-full bg-green-600"></div>
                 <span>Container</span>
               </div>
-              <div className="flex items-center gap-1.5" title="Node border colour by headroom score">
-                <span>Border = headroom</span>
+              <div className="flex flex-wrap justify-center items-center gap-x-1.5 gap-y-1" title="Node border colour by headroom score">
+                <span className="whitespace-nowrap">Border = headroom</span>
                 {[[headroomHex(80), '50+'], [headroomHex(40), '30–49'], [headroomHex(10), 'under 30']].map(([c, l]) => (
-                  <span key={l} className="inline-flex items-center gap-1 ml-1">
+                  <span key={l} className="inline-flex items-center gap-1 ml-1 whitespace-nowrap">
                     <span className="inline-block w-3 h-3 rounded-full" style={{ background: c }} />{l}
                   </span>
                 ))}
                 {Object.values(data.nodes || {}).some(n => n.status === 'online' && !maintenanceNodes.has(n.name) && !(nodeScores && nodeScores[n.name])) && (
-                  <span className="flex items-center gap-1" title="Headroom couldn't be worked out for this node yet">
+                  <span className="flex items-center gap-1 whitespace-nowrap" title="Headroom couldn't be worked out for this node yet">
                     <span className="inline-block w-3 h-3 rounded-full border-2 border-dashed border-slate-400 dark:border-slate-500" />no score yet
                   </span>
                 )}

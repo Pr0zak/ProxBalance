@@ -53,7 +53,9 @@ export default function TabBar({ tabs, active, onChange, className = '' }) {
         ref={rowRef}
         role="tablist"
         onScroll={measure}
-        className="flex items-center overflow-x-auto no-scrollbar"
+        // Phones: the tabs wrap onto a second line rather than scroll, so none is
+        // hidden (a sideways row cut labels mid-word, worse with larger text).
+        className="flex flex-wrap sm:flex-nowrap items-center sm:overflow-x-auto no-scrollbar"
         style={mask ? { WebkitMaskImage: mask, maskImage: mask } : undefined}
       >
         {tabs.map(tab => (
@@ -65,7 +67,7 @@ export default function TabBar({ tabs, active, onChange, className = '' }) {
             onClick={() => onChange(tab.id)}
             className={`${SUB_TAB} ${tab.id === active ? SUB_TAB_ACTIVE : SUB_TAB_INACTIVE} shrink-0`}
           >
-            {tab.label}
+            {tab.shortLabel ? <><span className="sm:hidden">{tab.shortLabel}</span><span className="hidden sm:inline">{tab.label}</span></> : tab.label}
             {tab.badge != null && tab.badge !== '' && (
               <span className="ml-1.5 text-xs font-semibold text-pb-accent dark:text-pb-accent-dark">{tab.badge}</span>
             )}

@@ -65,7 +65,7 @@ export function Ring({ value, max = 100, tone = 'ok', size = 64, stroke = 7, cen
           style={{ height: stroke + 4, transform: `translate(-50%, -50%) rotate(${limitAngle}deg) translateY(-${r}px)` }} />
       )}
       <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-        <span className={`font-bold tabular-nums text-pb-text dark:text-gray-100 ${size >= 72 ? 'text-lg' : 'text-sm'}`}>
+        <span className={`font-bold tabular-nums text-pb-text dark:text-gray-100 ${size >= 72 ? 'text-[18px]' : 'text-[13px]'}`}>
           {center ?? (has ? `${Math.round(value)}%` : '—')}
         </span>
         {sub && <span className="text-[11px] text-pb-text2 dark:text-gray-400 mt-0.5">{sub}</span>}

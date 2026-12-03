@@ -12,6 +12,7 @@ export default function NumberRow({ label, description, detail, value, onCommit,
       label={label}
       description={description}
       detail={detail}
+      stackOnPhone
       control={(
         <div className="flex items-center gap-1.5 shrink-0">
           <NumberField
@@ -24,7 +25,7 @@ export default function NumberRow({ label, description, detail, value, onCommit,
             aria-label={typeof label === 'string' ? (unit ? `${label} (${unit})` : label) : undefined}
             className={`${INPUT_FIELD} !w-20 text-right tabular-nums`}
           />
-          {unit && <span className="text-xs text-pb-text2 dark:text-gray-400 w-8">{unit}</span>}
+          {unit && <span className="text-xs text-pb-text2 dark:text-gray-400 min-w-[2rem] whitespace-nowrap">{unit}</span>}
         </div>
       )}
     >

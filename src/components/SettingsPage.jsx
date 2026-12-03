@@ -292,11 +292,11 @@ export default function SettingsPage(props) {
                   >
                     <Icon size={16} className="hidden md:block md:mt-0.5 shrink-0" />
                     <span className="md:flex-1 min-w-0">
-                      <span className="flex items-center justify-center md:justify-start gap-1.5 md:gap-2">
+                      <span className="flex items-center justify-center md:justify-start gap-1 md:gap-2 min-w-0">
                         <span className="truncate">{s.label}</span>
                         {/* Phones: a dot when fine, a "!" (shape, not only colour) when not. */}
                         {st && !pending && (st.tone === 'amber' || st.tone === 'red'
-                          ? <span aria-hidden="true" className={`md:hidden inline-flex items-center justify-center w-3.5 h-3.5 rounded-full text-[10px] font-bold leading-none text-white shrink-0 ${DOT[st.tone]}`}>!</span>
+                          ? <span aria-hidden="true" className={`md:hidden inline-flex items-center justify-center w-3 h-3 rounded-full text-[9px] font-bold leading-none text-white shrink-0 ${DOT[st.tone]}`}>!</span>
                           : <span aria-hidden="true" className={`md:hidden w-1.5 h-1.5 rounded-full shrink-0 ${DOT[st.tone]}`} />)}
                         {st && <span className="sr-only md:hidden">: {st.text}</span>}
                         {pending > 0 && (

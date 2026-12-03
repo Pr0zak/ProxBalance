@@ -119,14 +119,15 @@ export default function DataCollectionSection({
       {/* Status + last-run performance */}
       <div className={`${INNER_CARD} p-4`}>
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2 text-sm text-pb-text dark:text-gray-300">
-            <Server size={16} className={collectedTone} />
-            Last collected:{' '}
+          {/* One flowing line of text (not flex items), so it wraps as a sentence on phones. */}
+          <p className="min-w-0 text-sm text-pb-text dark:text-gray-300">
+            <Server size={16} className={`inline-block align-[-3px] mr-1.5 ${collectedTone}`} />
+            <span className="whitespace-nowrap">Last collected:</span>{' '}
             <span className={`font-semibold ${collectedTone}`}>
               {backendCollected ? `${formatLocalTime(backendCollected)} ${getTimezoneAbbr()}` : '—'}
             </span>
-            {collectedAge && <span className={`text-xs ${collectedTone}`}>({collectedAge.ago})</span>}
-          </div>
+            {collectedAge && <span className={`text-xs whitespace-nowrap ${collectedTone}`}> ({collectedAge.ago})</span>}
+          </p>
           <button
             onClick={handleRefresh}
             disabled={loading}
@@ -142,7 +143,7 @@ export default function DataCollectionSection({
               ['Total time', `${perf.total_time}s`],
               ['Node processing', `${perf.node_processing_time}s`, perf.parallel_enabled ? 'parallel' : 'sequential'],
               ['Guest processing', `${perf.guest_processing_time}s`],
-              ['Workers', perf.max_workers, `${perf.node_count} nodes · ${perf.guest_count} guests`],
+              ['Workers', perf.max_workers, `${perf.node_count}\u00a0nodes · ${perf.guest_count}\u00a0guests`],
             ].map(([label, value, sub]) => (
               <div key={label}>
                 <div className="text-xs text-pb-text2 dark:text-gray-400">{label}</div>

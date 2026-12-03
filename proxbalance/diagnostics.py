@@ -269,7 +269,7 @@ def check_api_host(ctx: DiagContext) -> List[Dict[str, Any]]:
     if ms > SLOW_API_MS:
         return [_result('api_host', 'Proxmox', name, WARN,
                         f'Reachable but slow: {ms:.0f} ms (Proxmox VE {ver})', details)]
-    return [_result('api_host', 'Proxmox', name, PASS, f'Reachable in {ms:.0f} ms (Proxmox VE {ver})', details)]
+    return [_result('api_host', 'Proxmox', name, PASS, f'Reachable in {ms:.0f}\u00a0ms (Proxmox\u00a0VE\u00a0{ver})', details)]
 
 
 def check_nodes(ctx: DiagContext) -> List[Dict[str, Any]]:
@@ -616,7 +616,7 @@ def check_cache(ctx: DiagContext) -> List[Dict[str, Any]]:
         return [_result('cache', 'ProxBalance', name, WARN,
                         f'Data is from {_fmt_age(age)} — older than two collection runs', details)]
     return [_result('cache', 'ProxBalance', name, PASS,
-                    f'Collected {_fmt_age(age)}: {details["nodes"]} nodes, {details["guests"]} guests', details)]
+                    f'Collected {_fmt_age(age)}: {details["nodes"]}\u00a0nodes, {details["guests"]}\u00a0guests', details)]
 
 
 def check_updates(ctx: DiagContext) -> List[Dict[str, Any]]:

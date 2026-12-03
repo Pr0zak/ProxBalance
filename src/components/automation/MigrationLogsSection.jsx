@@ -280,7 +280,8 @@ export default function MigrationLogsSection({
         <div>
           {/* Filters */}
           <div className="flex flex-wrap items-center gap-2 mb-3">
-            <div className="relative flex-1 min-w-[10rem] sm:max-w-xs">
+            {/* Phones: search on its own line, the filters share the next one evenly. */}
+            <div className="relative basis-full sm:basis-auto sm:flex-1 min-w-[10rem] sm:max-w-xs">
               <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-pb-text2 dark:text-pb-text3-dark pointer-events-none" />
               <input
                 type="search"
@@ -294,7 +295,7 @@ export default function MigrationLogsSection({
             <select
               value={nodeFilter}
               onChange={(e) => { setNodeFilter(e.target.value); setMigrationHistoryPage(1); }}
-              className={`${TAP_TARGET} ${SELECT_FIELD} !py-1.5 text-xs`}
+              className={`${TAP_TARGET} ${SELECT_FIELD} !py-1.5 text-xs flex-1 sm:flex-none !w-auto`}
               aria-label="Filter by node"
             >
               <option value="">All nodes</option>
@@ -304,7 +305,7 @@ export default function MigrationLogsSection({
               <select
                 value={statusFilter}
                 onChange={(e) => { setStatusFilter(e.target.value); setMigrationHistoryPage(1); }}
-                className={`${TAP_TARGET} ${SELECT_FIELD} !py-1.5 text-xs`}
+                className={`${TAP_TARGET} ${SELECT_FIELD} !py-1.5 text-xs flex-1 sm:flex-none !w-auto`}
                 aria-label="Filter by outcome"
               >
                 <option value="">All outcomes</option>
@@ -314,7 +315,7 @@ export default function MigrationLogsSection({
             <select
               value={pageSize}
               onChange={(e) => { setMigrationHistoryPageSize(Number(e.target.value)); setMigrationHistoryPage(1); }}
-              className={`${TAP_TARGET} ${SELECT_FIELD} !py-1.5 text-xs`}
+              className={`${TAP_TARGET} ${SELECT_FIELD} !py-1.5 text-xs flex-1 sm:flex-none !w-auto`}
               aria-label="Rows per page"
             >
               {[10, 25, 50, 100].map(n => <option key={n} value={n}>{n} / page</option>)}

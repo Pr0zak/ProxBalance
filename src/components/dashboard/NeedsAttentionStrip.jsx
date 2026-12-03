@@ -231,14 +231,16 @@ export default function NeedsAttentionStrip(props) {
     <>
     <div
       role="status"
-      className={`mb-3 flex flex-wrap sm:flex-nowrap items-center gap-x-2 gap-y-0 px-3 py-1.5 rounded-lg border text-xs sm:overflow-x-auto sm:whitespace-nowrap ${anyError
+      className={`mb-3 flex items-start sm:items-center gap-x-2 px-3 py-1.5 rounded-lg border text-xs sm:overflow-x-auto sm:whitespace-nowrap ${anyError
         ? 'bg-red-50 dark:bg-red-900/35 border-red-300 dark:border-red-700/70'
         : 'bg-amber-50 dark:bg-amber-900/35 border-amber-300 dark:border-amber-600/70'}`}
     >
-      <span className={`inline-flex items-center gap-1.5 font-semibold shrink-0 ${anyError ? 'text-red-700 dark:text-red-300' : 'text-amber-700 dark:text-amber-300'}`}>
+      {/* Phones: the icon on the left, the items in one aligned column beside it. */}
+      <span className={`inline-flex items-center gap-1.5 font-semibold shrink-0 min-h-[44px] sm:min-h-0 ${anyError ? 'text-red-700 dark:text-red-300' : 'text-amber-700 dark:text-amber-300'}`}>
         <AlertTriangle size={14} />
         <span className="hidden sm:inline">Needs attention</span>
       </span>
+      <div className="flex flex-col items-start sm:flex-row sm:items-center gap-x-2 min-w-0">
       {items.map((item, i) => (
         <React.Fragment key={item.id}>
           {i > 0 && <span className="hidden sm:inline text-pb-text2 dark:text-pb-text3-dark shrink-0" aria-hidden="true">·</span>}
@@ -248,7 +250,7 @@ export default function NeedsAttentionStrip(props) {
               type="button"
               onClick={() => { if (item.run) setOpenRun(item.run); else if (item.collector) setShowCollector(true); else props.onRetryScores?.(); }}
               title={item.detail}
-              className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded shrink-0 transition-colors min-h-[44px] sm:min-h-0 ${TONE[item.tone]}`}
+              className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded sm:shrink-0 text-left transition-colors min-h-[44px] sm:min-h-0 ${TONE[item.tone]}`}
             >
               {item.label}
             </button>
@@ -257,7 +259,7 @@ export default function NeedsAttentionStrip(props) {
               href={item.href}
               onClick={(e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); go(item.href); }}
               title={item.detail}
-              className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded shrink-0 transition-colors min-h-[44px] sm:min-h-0 ${TONE[item.tone]}`}
+              className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded sm:shrink-0 text-left transition-colors min-h-[44px] sm:min-h-0 ${TONE[item.tone]}`}
             >
               {item.label}
               <ChevronRight size={12} className="opacity-60" />
@@ -265,6 +267,7 @@ export default function NeedsAttentionStrip(props) {
           )}
         </React.Fragment>
       ))}
+      </div>
     </div>
     {openRun && <DetailModal run={openRun} onClose={() => setOpenRun(null)} />}
     {showCollector && (

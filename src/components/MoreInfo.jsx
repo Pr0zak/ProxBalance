@@ -24,6 +24,8 @@ export default function MoreInfo({ children, detail, className = '', label = 'Mo
   return (
     <Wrap className={className}>
       {children}
+      {/* Word joiner: the (i) button never wraps onto a line by itself. */}
+      {'\u2060'}
       <button
         type="button"
         onClick={(e) => { e.stopPropagation(); setOpen(o => !o); }}

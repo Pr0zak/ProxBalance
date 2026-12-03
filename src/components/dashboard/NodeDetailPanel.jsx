@@ -72,10 +72,10 @@ function LoadRow({ label, sub, now, avg24, avg7, peak, anchored = 0, limit }) {
   const n = now || 0;
   const a = Math.min(anchored || 0, n);
   return (
-    <div className="grid grid-cols-[4.5rem_1fr_3.5rem] items-center gap-x-3 gap-y-0.5">
+    <div className="grid grid-cols-[5.5rem_1fr_3.5rem] items-center gap-x-3 gap-y-0.5">
       <div className="min-w-0 row-span-2 self-start">
         <div className="text-xs font-semibold text-pb-text dark:text-white">{label}</div>
-        {sub && <div className="text-[11px] text-pb-text2 dark:text-pb-text3-dark truncate">{sub}</div>}
+        {sub && <div className="text-[11px] leading-tight text-pb-text2 dark:text-pb-text3-dark">{sub}</div>}
       </div>
       <div className={`${PROGRESS_BAR_BG} flex overflow-hidden`}>
         {a > 0 && <div className="h-full" style={{ width: `${a}%`, ...HATCH }} />}
@@ -322,7 +322,9 @@ export default function NodeDetailPanel({
   const stepBtn = 'shrink-0 w-11 h-11 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg border border-pb-border dark:border-slate-700 text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-200 hover:bg-pb-surface2 dark:hover:bg-slate-800';
 
   const header = (
-    <div className="flex items-center gap-2">
+    // Phones: the status line drops under the whole row (order-last, full width),
+    // so the name column isn't squeezed between the step buttons and the score.
+    <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-2 gap-y-1">
       {nodeNames.length > 1 && (
         <button onClick={() => goTo(prevNode)} className={stepBtn} aria-label={`Previous node, ${prevNode}`} title={prevNode}><ChevronLeft size={16} /></button>
       )}
@@ -332,7 +334,7 @@ export default function NodeDetailPanel({
           {/* Count only; who moves where is listed under Suggested moves */}
           <NodeRoleMarker role={role} label size={13} className="text-xs" />
         </div>
-        <p className="text-xs text-pb-text2 dark:text-gray-400">
+        <p className="hidden sm:block text-xs text-pb-text2 dark:text-gray-400">
           <span className={`font-medium ${online ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
             ● <span className="capitalize">{node.status || 'unknown'}</span>
           </span>
@@ -349,6 +351,13 @@ export default function NodeDetailPanel({
       {nodeNames.length > 1 && (
         <button onClick={() => goTo(nextNode)} className={stepBtn} aria-label={`Next node, ${nextNode}`} title={nextNode}><ChevronRight size={16} /></button>
       )}
+      <p className="sm:hidden basis-full text-xs text-pb-text2 dark:text-gray-400">
+        <span className={`font-medium ${online ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+          ● <span className="capitalize">{node.status || 'unknown'}</span>
+        </span>
+        {fmtUptime(node.uptime) && <span className="whitespace-nowrap"> · up {fmtUptime(node.uptime)}</span>}
+        <span className="whitespace-nowrap"> · {runningCount}/{nodeGuests.length} running</span>
+      </p>
     </div>
   );
 
@@ -392,11 +401,13 @@ export default function NodeDetailPanel({
   ) : (
     <div>
       {maintError && <p className="mb-2 text-xs text-red-600 dark:text-red-400">{maintError}</p>}
-      <div className="flex items-center gap-2">
+      {/* Two equal columns that can shrink: with larger text the labels truncate
+          instead of pushing the buttons past the screen edge. */}
+      <div className="grid grid-cols-2 gap-2">
         <button
           onClick={() => (inMaintenance ? applyMaintenance(false) : setConfirmMaint(true))}
           disabled={!setNodeMaintenance || savingMaint}
-          className={`${BTN_SECONDARY} flex-1 justify-center whitespace-nowrap !px-3`}
+          className={`${BTN_SECONDARY} min-w-0 justify-center whitespace-nowrap !px-3 [&>*]:shrink-0 overflow-hidden`}
         >
           {savingMaint ? <><Loader className="animate-spin" size={16} /> Saving…</>
             : inMaintenance
@@ -406,7 +417,7 @@ export default function NodeDetailPanel({
         <button
           onClick={handlePlanEvacuation}
           disabled={!canPlan}
-          className={`${BTN_PRIMARY} flex-1 justify-center whitespace-nowrap !px-3`}
+          className={`${BTN_PRIMARY} min-w-0 justify-center whitespace-nowrap !px-3 overflow-hidden`}
           title={!canMigrate ? 'Read-only API token - Cannot migrate' : guestCount === 0 ? 'No guests to evacuate' : 'Build a plan to move every guest off this node (nothing moves until you confirm)'}
         >
           {!canMigrate ? <><Lock size={16} /> Read-only</>
@@ -489,7 +500,7 @@ export default function NodeDetailPanel({
             <NodeFact label="Stays put">
               <MoreInfo as="span" detail={`${anchoredShown.toFixed(0)}% of ${node.name}'s CPU is guests that won't be moved (hatched on the CPU bar): ${nameList(anchoredGuests.map(a => a.name))}.`}>
                 <span className="inline-block w-2.5 h-2.5 rounded-sm align-middle mr-1" style={HATCH} />
-                {anchoredShown.toFixed(0)}% CPU · {nameList(anchoredGuests.filter(a => (a.cpu_share || 0) >= 0.5).map(a => a.name).slice(0, 2))}
+                {anchoredShown.toFixed(0)}% CPU{(() => { const big = anchoredGuests.filter(a => (a.cpu_share || 0) >= 0.5).map(a => a.name).slice(0, 2); return big.length ? ` · ${nameList(big)}` : ''; })()}
               </MoreInfo>
             </NodeFact>
           )}
