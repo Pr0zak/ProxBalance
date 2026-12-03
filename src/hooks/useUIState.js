@@ -1,4 +1,5 @@
 import { readViewMode, writeViewMode } from '../utils/simpleView.js';
+import { lsGet, lsSet, lsRemove } from '../utils/storage.js';
 
 const { useState, useEffect, useCallback } = React;
 
@@ -79,7 +80,7 @@ export function useUIState() {
   const [scrollToApiConfig, setScrollToApiConfig] = useState(false);
 
   const [nodeGridColumns, setNodeGridColumns] = useState(() => {
-    const saved = localStorage.getItem('nodeGridColumns');
+    const saved = lsGet('nodeGridColumns');
     return saved ? parseInt(saved) : 3;
   });
 
@@ -111,7 +112,7 @@ export function useUIState() {
       passthroughDisks: true,
       notificationSettings: true
     };
-    const saved = localStorage.getItem('collapsedSections');
+    const saved = lsGet('collapsedSections');
     if (!saved) return defaults;
     // Drop legacy per-card keys ("details-3", "command-3") older builds stored here.
     const parsed = Object.fromEntries(
@@ -121,13 +122,13 @@ export function useUIState() {
   });
 
   const [clusterMapViewMode, setClusterMapViewMode] = useState(() => {
-    const saved = localStorage.getItem('clusterMapViewMode');
+    const saved = lsGet('clusterMapViewMode');
     if (saved === 'usage') return 'cpu';
     return saved || 'cpu';
   });
 
   const [showPoweredOffGuests, setShowPoweredOffGuests] = useState(() => {
-    const saved = localStorage.getItem('showPoweredOffGuests');
+    const saved = lsGet('showPoweredOffGuests');
     return saved === null ? true : saved === 'true';
   });
 
@@ -138,19 +139,19 @@ export function useUIState() {
 
   // localStorage persistence effects
   useEffect(() => {
-    localStorage.setItem('collapsedSections', JSON.stringify(collapsedSections));
+    lsSet('collapsedSections', JSON.stringify(collapsedSections));
   }, [collapsedSections]);
 
   useEffect(() => {
-    localStorage.setItem('nodeGridColumns', nodeGridColumns.toString());
+    lsSet('nodeGridColumns', nodeGridColumns.toString());
   }, [nodeGridColumns]);
 
   useEffect(() => {
-    localStorage.setItem('clusterMapViewMode', clusterMapViewMode);
+    lsSet('clusterMapViewMode', clusterMapViewMode);
   }, [clusterMapViewMode]);
 
   useEffect(() => {
-    localStorage.setItem('showPoweredOffGuests', showPoweredOffGuests.toString());
+    lsSet('showPoweredOffGuests', showPoweredOffGuests.toString());
   }, [showPoweredOffGuests]);
 
   const toggleSection = (section) => {

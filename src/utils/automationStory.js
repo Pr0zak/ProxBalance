@@ -44,16 +44,16 @@ export function agoText(ts, now = new Date()) {
 export function shortDateTime(ts) {
   const d = ts instanceof Date ? ts : parseTimestamp(ts);
   if (!d) return '';
-  const date = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  const time = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const date = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const time = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   return `${date}, ${time}`;
 }
 
-/** "14:00" — local wall clock, 24 h. */
+/** "14:00" or "2:00 PM" — local wall clock in the browser's own 12/24 h style, as everywhere else. */
 export function clockTime(ts) {
   const d = ts instanceof Date ? ts : parseTimestamp(ts);
   if (!d) return '';
-  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }
 
 /** "2 of 3" from an observing decision ("Observing 2/3 consecutive runs"). */

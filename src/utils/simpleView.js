@@ -348,7 +348,7 @@ export function timelineEvents({ migrations, guests, nowMs = Date.now(), hours =
 export function eventTime(ms, nowMs = Date.now()) {
   const d = new Date(ms);
   const now = new Date(nowMs);
-  const hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  const hm = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   return d.toDateString() === now.toDateString() ? hm : `${d.toLocaleDateString([], { weekday: 'short' })} ${hm}`;
 }
 

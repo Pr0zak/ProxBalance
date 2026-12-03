@@ -16,12 +16,12 @@ const typeLabel = (t) => TYPE_LABELS[t] || `${String(t || '').replace(/_/g, ' ')
 // Threshold alerts where a low value is the bad side.
 const LOWER_IS_WORSE = new Set(['capacity_warning']);
 
-const timeOf = (d) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+const timeOf = (d) => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 function whenText(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   if (d.toDateString() === new Date().toDateString()) return timeOf(d);
-  return `${d.getDate()} ${d.toLocaleDateString('en-US', { month: 'short' })} ${timeOf(d)}`;
+  return `${d.getDate()} ${d.toLocaleDateString(undefined, { month: 'short' })} ${timeOf(d)}`;
 }
 const untilText = (s) => (s.until_resolved ? 'until resolved' : `until ${whenText(s.expires_at)}`);
 

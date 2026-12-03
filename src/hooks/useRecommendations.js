@@ -1,4 +1,5 @@
 import { DEFAULT_CPU_THRESHOLD, DEFAULT_MEM_THRESHOLD, DEFAULT_IOWAIT_THRESHOLD } from '../utils/constants.js';
+import { lsGet, lsSet, lsRemove } from '../utils/storage.js';
 
 const { useState, useEffect } = React;
 
@@ -13,15 +14,15 @@ export function useRecommendations(API_BASE, deps = {}) {
   const [feedbackGiven, setFeedbackGiven] = useState({});
 
   const [cpuThreshold, setCpuThreshold] = useState(() => {
-    const saved = localStorage.getItem('proxbalance_cpu_threshold');
+    const saved = lsGet('proxbalance_cpu_threshold');
     return saved ? Number(saved) : DEFAULT_CPU_THRESHOLD;
   });
   const [memThreshold, setMemThreshold] = useState(() => {
-    const saved = localStorage.getItem('proxbalance_mem_threshold');
+    const saved = lsGet('proxbalance_mem_threshold');
     return saved ? Number(saved) : DEFAULT_MEM_THRESHOLD;
   });
   const [iowaitThreshold, setIowaitThreshold] = useState(() => {
-    const saved = localStorage.getItem('proxbalance_iowait_threshold');
+    const saved = lsGet('proxbalance_iowait_threshold');
     return saved ? Number(saved) : DEFAULT_IOWAIT_THRESHOLD;
   });
 
@@ -35,9 +36,9 @@ export function useRecommendations(API_BASE, deps = {}) {
           setMemThreshold(result.thresholds.mem_threshold);
           setIowaitThreshold(result.thresholds.iowait_threshold);
           // Sync localStorage
-          localStorage.setItem('proxbalance_cpu_threshold', result.thresholds.cpu_threshold.toString());
-          localStorage.setItem('proxbalance_mem_threshold', result.thresholds.mem_threshold.toString());
-          localStorage.setItem('proxbalance_iowait_threshold', result.thresholds.iowait_threshold.toString());
+          lsSet('proxbalance_cpu_threshold', result.thresholds.cpu_threshold.toString());
+          lsSet('proxbalance_mem_threshold', result.thresholds.mem_threshold.toString());
+          lsSet('proxbalance_iowait_threshold', result.thresholds.iowait_threshold.toString());
         }
       })
       .catch(() => {}); // Fall back to localStorage/defaults on error
@@ -58,15 +59,15 @@ export function useRecommendations(API_BASE, deps = {}) {
 
   // Save thresholds to localStorage
   useEffect(() => {
-    localStorage.setItem('proxbalance_cpu_threshold', cpuThreshold.toString());
+    lsSet('proxbalance_cpu_threshold', cpuThreshold.toString());
   }, [cpuThreshold]);
 
   useEffect(() => {
-    localStorage.setItem('proxbalance_mem_threshold', memThreshold.toString());
+    lsSet('proxbalance_mem_threshold', memThreshold.toString());
   }, [memThreshold]);
 
   useEffect(() => {
-    localStorage.setItem('proxbalance_iowait_threshold', iowaitThreshold.toString());
+    lsSet('proxbalance_iowait_threshold', iowaitThreshold.toString());
   }, [iowaitThreshold]);
 
   // Fetch cached recommendations (GET - fast, no regeneration)

@@ -130,10 +130,10 @@ export default function DataCollectionSection({
           <button
             onClick={handleRefresh}
             disabled={loading}
-            className={`${TAP_TARGET} inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded hover:bg-pb-hover dark:hover:bg-slate-600 text-pb-text2 dark:text-gray-400 disabled:opacity-50`}
-            title="Collect now"
+            className={`${BTN_SECONDARY} ${TAP_TARGET} !px-3 !py-1.5 !text-xs`}
+            title="Run a collection now"
           >
-            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Collect now
+            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> {loading ? 'Collecting…' : 'Collect now'}
           </button>
         </div>
         {perf && (
@@ -186,11 +186,11 @@ export default function DataCollectionSection({
 
         <ToggleRow label="Parallel collection" description="Process multiple nodes at once (3–5× faster)"
           checked={form.parallel_collection_enabled} onChange={(e) => set('parallel_collection_enabled', e.target.checked)} />
-        <ToggleRow label="Skip RRD for stopped guests" description="No history fetch for stopped guests (faster)"
+        <ToggleRow label="Skip history for stopped guests" description="Don't fetch load history for powered-off guests (faster collection)"
           checked={form.skip_stopped_guest_rrd} onChange={(e) => set('skip_stopped_guest_rrd', e.target.checked)} />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {[['node_rrd_timeframe', 'Node RRD timeframe'], ['guest_rrd_timeframe', 'Guest RRD timeframe']].map(([key, label]) => (
+          {[['node_rrd_timeframe', 'Node history window'], ['guest_rrd_timeframe', 'Guest history window']].map(([key, label]) => (
             <div key={key}>
               <label htmlFor={`pb-${key}`} className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">{label}</label>
               <select id={`pb-${key}`} value={form[key]} onChange={(e) => { set(key, e.target.value); set('cluster_size', 'custom'); }} className={`${SELECT_FIELD} w-full`}>

@@ -166,7 +166,7 @@ export default function MigrationModals({
               onChange={(e) => setMigrationTarget(e.target.value)}
               className={`${SELECT_FIELD} w-full`}
             >
-              <option value="">Select target node...</option>
+              <option value="">Select target node…</option>
               {data && data.nodes && Object.values(data.nodes)
                 .filter(node => node.name !== (selectedGuest.currentNode || selectedGuest.node) && node.status === 'online')
                 // Most room first, so the likely choice is at the top.

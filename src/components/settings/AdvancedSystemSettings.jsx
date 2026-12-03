@@ -204,7 +204,7 @@ const SERVICES = [
   },
 ];
 
-const clock = (d) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+const clock = (d) => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 
 /** "in 12m" / "in 2h" / "now" for a future ISO time. */
 function untilText(iso) {

@@ -133,7 +133,7 @@ export default function QuickSearch({ open, setOpen, data, onSelect }) {
 
         <ul id={LIST_ID} role="listbox" aria-label="Results" className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden py-1">
           {results.length === 0 && (
-            <li role="presentation" className="px-4 py-6 text-sm text-center text-slate-500 dark:text-pb-text2-dark">No matches</li>
+            <li role="presentation" className="px-4 py-6 text-sm text-center text-slate-500 dark:text-pb-text2-dark">No guest, node or page matches “{query}”. Search by name, VMID, tag, IP or page.</li>
           )}
           {results.map((item, i) => (
             <li

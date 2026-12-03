@@ -163,7 +163,7 @@ export default function AutomationPage(props) {
   if (!automationConfig) {
     return errorCard || (
       <div className="flex items-center justify-center p-8">
-        <div className="text-pb-text2 dark:text-gray-400">Loading automation settings...</div>
+        <div className="text-pb-text2 dark:text-gray-400">Loading automation settings…</div>
       </div>
     );
   }

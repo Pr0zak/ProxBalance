@@ -1,3 +1,4 @@
+import { lsGet, lsSet, lsRemove } from '../utils/storage.js';
 const { useState, useEffect } = React;
 
 /**
@@ -8,7 +9,7 @@ const { useState, useEffect } = React;
  */
 export function useDarkMode() {
   const [darkMode, setDarkMode] = useState(() => {
-    const saved = localStorage.getItem('darkMode');
+    const saved = lsGet('darkMode');
     if (saved === 'true') return true;
     if (saved === 'false') return false;
     return true; // default
@@ -20,7 +21,7 @@ export function useDarkMode() {
     else root.classList.remove('dark');
     // The phone's browser bar matches the page.
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', darkMode ? '#0B1220' : '#F4F6FA');
-    localStorage.setItem('darkMode', String(darkMode));
+    lsSet('darkMode', String(darkMode));
   }, [darkMode]);
 
   const toggleDarkMode = () => setDarkMode(d => !d);

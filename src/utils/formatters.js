@@ -1,12 +1,12 @@
 export function formatLocalTime(dateInput) {
-  return new Date(dateInput).toLocaleString('en-US', {
+  // The browser's own clock (12 or 24 h), like every other time in the app.
+  return new Date(dateInput).toLocaleString(undefined, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
-    hour: '2-digit',
+    hour: 'numeric',
     minute: '2-digit',
     second: '2-digit',
-    hour12: true
   });
 }
 

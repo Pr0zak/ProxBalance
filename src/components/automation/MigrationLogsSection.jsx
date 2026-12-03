@@ -179,6 +179,28 @@ export default function MigrationLogsSection({
   const [fullHistory, setFullHistory] = useState(null);
   const [historyError, setHistoryError] = useState(null);
   const [logsError, setLogsError] = useState(null);
+  const loadLogs = async () => {
+    setLogsError(null);
+    try {
+      const response = await fetch(`${API_BASE}/automigrate/logs?lines=500`);
+      const data = await response.json();
+      if (data.success) {
+        setAutomigrateLogs(data.logs);
+        setLogRefreshTime(new Date().toLocaleTimeString());
+      } else {
+        setLogsError(data.error || 'the server sent no logs');
+      }
+    } catch (error) {
+      console.error('Error fetching logs:', error);
+      setLogsError(error.message || 'request failed');
+    }
+  };
+
+  // Load the script log the first time its tab is opened, not on a Refresh tap.
+  useEffect(() => {
+    if (active && migrationLogsTab === 'logs' && !automigrateLogs) loadLogs();
+  }, [active, migrationLogsTab]);
+
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [query, setQuery] = useState('');
   const [nodeFilter, setNodeFilter] = useState('');
@@ -445,22 +467,7 @@ export default function MigrationLogsSection({
             </div>
             <div className="flex items-center gap-2 flex-wrap shrink-0">
               <button
-                onClick={async () => {
-                  setLogsError(null);
-                  try {
-                    const response = await fetch(`${API_BASE}/automigrate/logs?lines=500`);
-                    const data = await response.json();
-                    if (data.success) {
-                      setAutomigrateLogs(data.logs);
-                      setLogRefreshTime(new Date().toLocaleTimeString());
-                    } else {
-                      setLogsError(data.error || 'the server sent no logs');
-                    }
-                  } catch (error) {
-                    console.error('Error fetching logs:', error);
-                    setLogsError(error.message || 'request failed');
-                  }
-                }}
+                onClick={loadLogs}
                 className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}
                 title="Refresh logs"
               >
@@ -495,7 +502,7 @@ export default function MigrationLogsSection({
           )}
           <div className="bg-slate-900 dark:bg-black rounded-lg border border-slate-700 p-4 max-h-96 overflow-y-auto">
             <pre className="text-xs text-green-400 font-mono whitespace-pre-wrap">
-              {automigrateLogs || 'Click "Refresh" to load logs...'}
+              {automigrateLogs || (logsError ? '' : 'Loading logs…')}
             </pre>
           </div>
         </div>

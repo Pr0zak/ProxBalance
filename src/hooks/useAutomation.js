@@ -173,7 +173,7 @@ export function useAutomation(API_BASE, deps = {}) {
 
           setTimeout(() => fetchAutomationStatus(), 2000);
         } else {
-          setRunNowMessage({ type: 'info', text: 'Automation check running... checking for recommendations and filtering rules.' });
+          setRunNowMessage({ type: 'info', text: 'Automation check running… checking for recommendations and filtering rules.' });
 
           const runStartTime = new Date();
 

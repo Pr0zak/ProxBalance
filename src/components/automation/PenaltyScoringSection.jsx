@@ -308,7 +308,7 @@ export default function PenaltyScoringSection({
                     className="px-3 py-1.5 bg-indigo-500 text-white text-sm font-medium rounded-lg hover:bg-indigo-600 disabled:opacity-50 transition-colors flex items-center gap-1.5 shrink-0 ml-4"
                   >
                     {simulatingConfig ? (
-                      <><RefreshCw size={14} className="animate-spin" /> Simulating...</>
+                      <><RefreshCw size={14} className="animate-spin" /> Simulating…</>
                     ) : (
                       <><Eye size={14} /> Simulate</>
                     )}

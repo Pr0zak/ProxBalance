@@ -16,7 +16,7 @@ export default function AIProviderSection({
   return (<>
                     <div className="mb-4">
                       <ToggleRow
-                        label="AI-enhanced recommendations"
+                        label="AI-enhanced suggestions"
                         description="Ask an LLM to review and annotate migration suggestions"
                         checked={aiEnabled}
                         onChange={(e) => setAiEnabled(e.target.checked)}
@@ -135,7 +135,7 @@ export default function AIProviderSection({
                                   onClick={async () => {
                                     setLocalLoadingModels(true);
                                     try {
-                                      const response = await fetch('/api/ai-models', {
+                                      const response = await fetch(`${API_BASE}/ai-models`, {
                                         method: 'POST',
                                         headers: { 'Content-Type': 'application/json' },
                                         body: JSON.stringify({
@@ -159,7 +159,7 @@ export default function AIProviderSection({
                                   className="flex items-center gap-1 px-2 py-1 text-xs bg-blue-500 text-white rounded hover:bg-blue-600 disabled:bg-gray-400"
                                 >
                                   <RefreshCw size={12} className={localLoadingModels ? 'animate-spin' : ''} />
-                                  {localLoadingModels ? 'Loading...' : 'Refresh Models'}
+                                  {localLoadingModels ? 'Loading…' : 'Refresh Models'}
                                 </button>
                               </div>
                               {localAvailableModels.length > 0 ? (

@@ -563,7 +563,7 @@ export default function GuestsTable({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-2">
         <input
           type="text"
-          placeholder="Search name, VMID, tag or IP..."
+          placeholder="Search name, VMID, tag or IP…"
           value={search}
           onChange={e => setSearch(e.target.value)}
           className={`${INPUT_FIELD} sm:max-w-xs`}

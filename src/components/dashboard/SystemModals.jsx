@@ -172,7 +172,7 @@ const SystemModals = ({
             <div className="flex flex-col items-center justify-center py-12 space-y-4">
               <RefreshCw size={40} className="text-blue-600 dark:text-blue-400 animate-spin" />
               <div className="text-center">
-                <p className="text-lg font-semibold text-pb-text dark:text-white">Updating ProxBalance...</p>
+                <p className="text-lg font-semibold text-pb-text dark:text-white">Updating ProxBalance…</p>
                 <p className="text-sm text-pb-text2 dark:text-gray-400 mt-1">This may take a minute. The page may briefly lose connection while ProxBalance restarts.</p>
               </div>
               {updateLog.length > 0 && (

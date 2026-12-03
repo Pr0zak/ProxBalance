@@ -375,7 +375,7 @@ export default function MigrationRecommendationsSection({
                 {loadingRecommendations ? (
                   <>
                     <RefreshCw size={18} className="animate-spin" />
-                    Generating...
+                    Generating…
                   </>
                 ) : (
                   <>
@@ -419,7 +419,7 @@ export default function MigrationRecommendationsSection({
             title="Generate now"
           >
             {loadingRecommendations ? (
-              <><RefreshCw size={14} className="animate-spin" />Generating...</>
+              <><RefreshCw size={14} className="animate-spin" />Generating…</>
             ) : (
               <><RefreshCw size={14} />Generate Now</>
             )}
@@ -505,7 +505,7 @@ export default function MigrationRecommendationsSection({
           {loadingRecommendations ? (
             <div className="text-center py-8">
               <RefreshCw size={48} className="mx-auto mb-3 text-blue-600 dark:text-blue-400 animate-spin" />
-              <p className="font-medium text-pb-text dark:text-gray-300">Generating recommendations...</p>
+              <p className="font-medium text-pb-text dark:text-gray-300">Generating suggestions…</p>
               {recommendationData?.ai_enhanced && (
                 <p className="text-sm text-purple-600 dark:text-purple-400 mt-1">AI enhancement in progress</p>
               )}

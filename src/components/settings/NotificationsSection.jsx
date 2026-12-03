@@ -11,7 +11,7 @@ import ActiveAlerts from './ActiveAlerts.jsx';
 import { scrollBehavior } from '../../utils/motion.js';
 const { useState, useEffect } = React;
 
-const timeOf = (d) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+const timeOf = (d) => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 
 const SUMMARY_TONE = {
   ok: 'text-emerald-700 dark:text-emerald-400',
@@ -31,7 +31,7 @@ function whenText(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   if (d.toDateString() === new Date().toDateString()) return timeOf(d);
-  return `${d.getDate()} ${d.toLocaleDateString('en-US', { month: 'short' })} ${timeOf(d)}`;
+  return `${d.getDate()} ${d.toLocaleDateString(undefined, { month: 'short' })} ${timeOf(d)}`;
 }
 
 /**
@@ -317,7 +317,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                               <input type="checkbox" checked={automationConfig.notifications?.on_recommendations === true}
                                 onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_recommendations: e.target.checked } })}
                                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
-                              New recommendations
+                              New suggestions
                             </label>
                             <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert when data collection succeeds or fails">
                               <input type="checkbox" checked={automationConfig.notifications?.on_collector_status === true}
@@ -565,7 +565,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
                                 <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">Bot Token</label>
-                                <SecretField type="password" label="Telegram bot token" placeholder="123456:ABC-DEF..."
+                                <SecretField type="password" label="Telegram bot token" placeholder="123456:ABC-DEF…"
                                   value={automationConfig.notifications?.providers?.telegram?.bot_token}
                                   onCommit={(v) => {
                                     const providers = { ...(automationConfig.notifications?.providers || {}) };

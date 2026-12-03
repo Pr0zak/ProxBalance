@@ -3,6 +3,7 @@ import { RunStrip } from './RunHistoryDisplay.jsx';
 import RunDetailBlock from './RunDetailBlock.jsx';
 import MigrationOutcomes from './recommendations/insights/MigrationOutcomes.jsx';
 import { parseTimestamp } from '../../utils/formatters.js';
+import { API_BASE as API_BASE_URL } from '../../utils/constants.js';
 import { nextActionWindow, formatInZone, formatIn } from '../../utils/schedule.js';
 import { useAppStatus } from '../AppStatus.jsx';
 import { notifyError } from '../Toast.jsx';
@@ -64,7 +65,7 @@ function relativeAgo(ts) {
 async function togglePause(automationStatus, fetchAutomationStatus) {
   if (!automationStatus?.enabled) return;
   try {
-    const r = await fetch('/api/automigrate/toggle-timer', {
+    const r = await fetch(`${API_BASE_URL}/automigrate/toggle-timer`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ active: !automationStatus.timer_active }),

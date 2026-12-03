@@ -908,7 +908,7 @@ export default function ClusterMap({
 
                             {isMigrating && (
                               <div className="text-yellow-700 dark:text-yellow-400 font-bold bg-yellow-50 dark:bg-yellow-900/30 px-2 py-1 rounded mb-2">
-                                🔄 Migrating... {progress?.percentage ? `${progress.percentage}%` : ''}
+                                Migrating… {progress?.percentage ? `${progress.percentage}%` : ''}
                               </div>
                             )}
                             {isCompleted && !isMigrating && (

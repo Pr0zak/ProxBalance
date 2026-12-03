@@ -13,7 +13,7 @@ import {
 
 const { useState, useMemo, useRef, useLayoutEffect } = React;
 
-const hm = (sec) => new Date(sec * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+const hm = (sec) => new Date(sec * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const fmtPct = (v) => (typeof v === 'number' ? `${v < 10 ? v.toFixed(1) : Math.round(v)}%` : '—');
 
 /** A size from the card's width, kept between `min` and `max` px. */
