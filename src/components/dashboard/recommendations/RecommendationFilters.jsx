@@ -27,6 +27,7 @@ export default function RecommendationFilters({
       {showRecFilters && (
         <div className={`flex flex-wrap items-center gap-2 p-2 mb-2 ${INNER_CARD}`}>
           <select
+            aria-label="Minimum confidence"
             value={recFilterConfidence}
             onChange={e => setRecFilterConfidence(e.target.value)}
             className="text-xs px-2 py-1.5 rounded border border-pb-border dark:border-slate-600 bg-pb-surface2 dark:bg-slate-700 text-pb-text dark:text-gray-300"
@@ -38,6 +39,7 @@ export default function RecommendationFilters({
             <option value="20">&ge; 20%</option>
           </select>
           <select
+            aria-label="Source node"
             value={recFilterSourceNode}
             onChange={e => setRecFilterSourceNode(e.target.value)}
             className="text-xs px-2 py-1.5 rounded border border-pb-border dark:border-slate-600 bg-pb-surface2 dark:bg-slate-700 text-pb-text dark:text-gray-300"
@@ -48,6 +50,7 @@ export default function RecommendationFilters({
             ))}
           </select>
           <select
+            aria-label="Target node"
             value={recFilterTargetNode}
             onChange={e => setRecFilterTargetNode(e.target.value)}
             className="text-xs px-2 py-1.5 rounded border border-pb-border dark:border-slate-600 bg-pb-surface2 dark:bg-slate-700 text-pb-text dark:text-gray-300"
@@ -58,6 +61,7 @@ export default function RecommendationFilters({
             ))}
           </select>
           <select
+            aria-label="Sort by"
             value={recSortBy}
             onChange={e => setRecSortBy(e.target.value)}
             className="text-xs px-2 py-1.5 rounded border border-pb-border dark:border-slate-600 bg-pb-surface2 dark:bg-slate-700 text-pb-text dark:text-gray-300"

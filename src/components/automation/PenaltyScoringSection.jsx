@@ -256,7 +256,7 @@ export default function PenaltyScoringSection({
               {/* Min Score Improvement */}
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <label className="block text-sm font-medium text-pb-text dark:text-gray-300">Min Score Improvement</label>
+                  <label htmlFor="ps-min-score" className="block text-sm font-medium text-pb-text dark:text-gray-300">Min Score Improvement</label>
                   {settings.min_score_improvement != null && (
                     <button
                       onClick={() => updateSetting('min_score_improvement', null)}
@@ -271,6 +271,7 @@ export default function PenaltyScoringSection({
                 </p>
                 <div className="flex items-center gap-3">
                   <NumberField
+                    id="ps-min-score"
                     min="1"
                     max="100"
                     value={effectiveMsi}
@@ -439,10 +440,11 @@ export default function PenaltyScoringSection({
                     </p>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       <div>
-                        <label className="block text-xs text-pb-text dark:text-gray-300 mb-1">
+                        <label htmlFor="pc-weight-current" className="block text-xs text-pb-text dark:text-gray-300 mb-1">
                           Current Weight (default: {penaltyDefaults.weight_current})
                         </label>
                         <NumberField
+                          id="pc-weight-current"
                           step="0.1" min="0" max="1" isFloat
                           value={penaltyConfig.weight_current}
                           onCommit={(val) => setPenaltyConfig({...penaltyConfig, weight_current: val})}
@@ -450,10 +452,11 @@ export default function PenaltyScoringSection({
                         />
                       </div>
                       <div>
-                        <label className="block text-xs text-pb-text dark:text-gray-300 mb-1">
+                        <label htmlFor="pc-weight-24h" className="block text-xs text-pb-text dark:text-gray-300 mb-1">
                           24h Weight (default: {penaltyDefaults.weight_24h})
                         </label>
                         <NumberField
+                          id="pc-weight-24h"
                           step="0.1" min="0" max="1" isFloat
                           value={penaltyConfig.weight_24h}
                           onCommit={(val) => setPenaltyConfig({...penaltyConfig, weight_24h: val})}
@@ -461,10 +464,11 @@ export default function PenaltyScoringSection({
                         />
                       </div>
                       <div>
-                        <label className="block text-xs text-pb-text dark:text-gray-300 mb-1">
+                        <label htmlFor="pc-weight-7d" className="block text-xs text-pb-text dark:text-gray-300 mb-1">
                           7d Weight (default: {penaltyDefaults.weight_7d})
                         </label>
                         <NumberField
+                          id="pc-weight-7d"
                           step="0.1" min="0" max="1" isFloat
                           value={penaltyConfig.weight_7d}
                           onCommit={(val) => setPenaltyConfig({...penaltyConfig, weight_7d: val})}
@@ -489,10 +493,11 @@ export default function PenaltyScoringSection({
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       {[['cpu_high_penalty', 'High'], ['cpu_very_high_penalty', 'Very High'], ['cpu_extreme_penalty', 'Extreme']].map(([key, label]) => (
                         <div key={key}>
-                          <label className="block text-xs text-pb-text dark:text-gray-300 mb-1">
+                          <label htmlFor={`pc-${key}`} className="block text-xs text-pb-text dark:text-gray-300 mb-1">
                             {label} (default: {penaltyDefaults[key]})
                           </label>
                           <NumberField
+                            id={`pc-${key}`}
                             min="0"
                             value={penaltyConfig[key]}
                             onCommit={(val) => setPenaltyConfig({...penaltyConfig, [key]: val})}
@@ -512,10 +517,11 @@ export default function PenaltyScoringSection({
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       {[['mem_high_penalty', 'High'], ['mem_very_high_penalty', 'Very High'], ['mem_extreme_penalty', 'Extreme']].map(([key, label]) => (
                         <div key={key}>
-                          <label className="block text-xs text-pb-text dark:text-gray-300 mb-1">
+                          <label htmlFor={`pc-${key}`} className="block text-xs text-pb-text dark:text-gray-300 mb-1">
                             {label} (default: {penaltyDefaults[key]})
                           </label>
                           <NumberField
+                            id={`pc-${key}`}
                             min="0"
                             value={penaltyConfig[key]}
                             onCommit={(val) => setPenaltyConfig({...penaltyConfig, [key]: val})}
@@ -532,10 +538,11 @@ export default function PenaltyScoringSection({
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       {[['iowait_high_penalty', 'Over 10%'], ['iowait_very_high_penalty', 'Over 20%'], ['iowait_extreme_penalty', 'Over 30%']].map(([key, label]) => (
                         <div key={key}>
-                          <label className="block text-xs text-pb-text dark:text-gray-300 mb-1">
+                          <label htmlFor={`pc-${key}`} className="block text-xs text-pb-text dark:text-gray-300 mb-1">
                             {label} (default: {penaltyDefaults[key]})
                           </label>
                           <NumberField
+                            id={`pc-${key}`}
                             min="0"
                             value={penaltyConfig[key]}
                             onCommit={(val) => setPenaltyConfig({...penaltyConfig, [key]: val})}
@@ -550,10 +557,11 @@ export default function PenaltyScoringSection({
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       {[['io_pressure_sustained_high', 'IO pressure 7d > 30%'], ['io_pressure_sustained_critical', 'IO pressure 7d > 50%']].map(([key, label]) => (
                         <div key={key}>
-                          <label className="block text-xs text-pb-text dark:text-gray-300 mb-1">
+                          <label htmlFor={`pc-${key}`} className="block text-xs text-pb-text dark:text-gray-300 mb-1">
                             {label} (default: {penaltyDefaults[key]})
                           </label>
                           <NumberField
+                            id={`pc-${key}`}
                             min="0"
                             value={penaltyConfig[key]}
                             onCommit={(val) => setPenaltyConfig({...penaltyConfig, [key]: val})}
@@ -566,12 +574,13 @@ export default function PenaltyScoringSection({
 
                   {/* Minimum Score Improvement */}
                   <div className="space-y-3 p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
-                    <label className="block text-sm font-medium text-pb-text dark:text-gray-300">Minimum Score Improvement</label>
+                    <label htmlFor="pc-min-score" className="block text-sm font-medium text-pb-text dark:text-gray-300">Minimum Score Improvement</label>
                     <p className="text-xs text-pb-text2 dark:text-gray-400">
                       Points a move must gain to be suggested.
                     </p>
                     <div className="max-w-md">
                       <NumberField
+                        id="pc-min-score"
                         min="1" max="100"
                         value={penaltyConfig.min_score_improvement !== undefined ? penaltyConfig.min_score_improvement : 15}
                         onCommit={(val) => setPenaltyConfig({...penaltyConfig, min_score_improvement: val})}

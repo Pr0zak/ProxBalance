@@ -132,13 +132,13 @@ export default function MigrationModals({
     {/* Migration Dialog Modal */}
     {showMigrationDialog && selectedGuest && canMigrate && (
       <div className={MODAL_OVERLAY} onClick={() => setShowMigrationDialog(false)}>
-        <div role="dialog" aria-modal="true" className={MODAL_CONTAINER} onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" aria-labelledby="migrate-dialog-title" className={MODAL_CONTAINER} onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center gap-3 mb-6">
             <div className="p-2.5 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-lg shadow-md">
               <Activity size={24} className="text-white" />
             </div>
             <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-pb-text dark:text-white">Migrate Guest</h2>
+              <h2 id="migrate-dialog-title" className="text-xl sm:text-2xl font-bold text-pb-text dark:text-white">Migrate Guest</h2>
               <p className="text-sm text-pb-text2 dark:text-gray-400 mt-0.5">Move VM or container</p>
             </div>
           </div>
@@ -157,10 +157,11 @@ export default function MigrationModals({
           </div>
 
           <div className="mb-4">
-            <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-2">
+            <label htmlFor="migrate-target-node" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-2">
               Target Node
             </label>
             <select
+              id="migrate-target-node"
               value={migrationTarget}
               onChange={(e) => setMigrationTarget(e.target.value)}
               className={`${SELECT_FIELD} w-full`}
@@ -222,10 +223,10 @@ export default function MigrationModals({
     {/* Tag Management Modal */}
     {showTagModal && tagModalGuest && (
       <div className={MODAL_OVERLAY} onClick={() => { setShowTagModal(false); setNewTag(''); setTagModalGuest(null); }}>
-        <div role="dialog" aria-modal="true" className={MODAL_CONTAINER} onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" aria-labelledby="tag-dialog-title" className={MODAL_CONTAINER} onClick={(e) => e.stopPropagation()}>
           {/* Modal Header */}
           <div className="flex items-center justify-between p-4 sm:p-6 border-b border-pb-border dark:border-slate-700">
-            <h3 className="text-lg sm:text-xl font-semibold text-pb-text dark:text-white">Add Tag</h3>
+            <h3 id="tag-dialog-title" className="text-lg sm:text-xl font-semibold text-pb-text dark:text-white">Add Tag</h3>
             <button
               onClick={() => { setShowTagModal(false); setNewTag(''); setTagModalGuest(null); }}
               className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-300"
@@ -378,11 +379,14 @@ export default function MigrationModals({
             </div>
 
             <div className="mb-4">
-              <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-2">
+              <label htmlFor="tag-custom" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-2">
                 Or Enter Custom Tag
               </label>
               <input
+                id="tag-custom"
                 type="text"
+                spellCheck={false}
+                autoCapitalize="off"
                 value={newTag}
                 onChange={(e) => setNewTag(e.target.value)}
                 onKeyPress={(e) => {
@@ -442,9 +446,9 @@ export default function MigrationModals({
     {/* Remove Tag Confirmation Modal */}
     {confirmRemoveTag && (
       <div className={MODAL_OVERLAY} onClick={() => setConfirmRemoveTag(null)}>
-        <div role="dialog" aria-modal="true" className={MODAL_CONTAINER} onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" aria-labelledby="tag-remove-dialog-title" className={MODAL_CONTAINER} onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between p-4 sm:p-6 border-b border-pb-border dark:border-slate-700">
-            <h3 className="text-lg sm:text-xl font-semibold text-pb-text dark:text-white">Confirm Tag Removal</h3>
+            <h3 id="tag-remove-dialog-title" className="text-lg sm:text-xl font-semibold text-pb-text dark:text-white">Confirm Tag Removal</h3>
             <button onClick={() => setConfirmRemoveTag(null)} aria-label="Close">
               <XCircle size={24} className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-300" />
             </button>
@@ -477,9 +481,9 @@ export default function MigrationModals({
     {/* Migration Confirmation Modal */}
     {confirmMigration && (
       <div className={MODAL_OVERLAY} onClick={() => setConfirmMigration(null)}>
-        <div role="dialog" aria-modal="true" className={MODAL_CONTAINER.replace('max-w-md', 'max-w-lg')} onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" aria-labelledby="confirm-migration-dialog-title" className={MODAL_CONTAINER.replace('max-w-md', 'max-w-lg')} onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between p-4 sm:p-6 border-b border-pb-border dark:border-slate-700">
-            <h3 className="text-lg sm:text-xl font-semibold text-pb-text dark:text-white">Confirm Migration</h3>
+            <h3 id="confirm-migration-dialog-title" className="text-lg sm:text-xl font-semibold text-pb-text dark:text-white">Confirm Migration</h3>
             <button onClick={() => setConfirmMigration(null)} aria-label="Close">
               <XCircle size={24} className="text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-300" />
             </button>
@@ -562,13 +566,13 @@ export default function MigrationModals({
     {/* Cancel Migration Confirmation Modal */}
     {cancelMigrationModal && (
       <div className={MODAL_OVERLAY} onClick={() => { if (!cancellingMigration) setCancelMigrationModal(null); }}>
-        <div role="dialog" aria-modal="true" className={MODAL_CONTAINER} onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" aria-labelledby="cancel-migration-dialog-title" className={MODAL_CONTAINER} onClick={(e) => e.stopPropagation()}>
           <div className="flex items-start gap-3 mb-4">
             <div className="p-2 bg-red-50 dark:bg-red-900/30 rounded-lg">
               <AlertTriangle className="text-red-600 dark:text-red-400" size={24} />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-pb-text dark:text-gray-100">Cancel Migration?</h3>
+              <h3 id="cancel-migration-dialog-title" className="text-lg font-bold text-pb-text dark:text-gray-100">Cancel Migration?</h3>
               <p className="text-sm text-pb-text2 dark:text-gray-400 mt-1">
                 This will stop the migration in progress
               </p>

@@ -487,7 +487,7 @@ function SystemActions({ data, config, automationConfig, systemInfo, onShowUpdat
             <Notice notice={importNotice} onDismiss={() => setImportNotice(null)} />
           </>}
         >
-          <input type="file" ref={importRef} accept=".json" className="hidden" onChange={pickImportFile} />
+          <input type="file" ref={importRef} accept=".json" aria-label="Settings file to import" className="hidden" onChange={pickImportFile} />
           <button onClick={() => importRef.current?.click()} disabled={importing} className={BTN_ROW}>
             <Upload size={12} /> Import…
           </button>
@@ -575,7 +575,7 @@ function ConnectionSettings({
           <div>
             <label className={LABEL} htmlFor="pb-token-id">Token ID</label>
             <input
-              id="pb-token-id" type="text" value={proxmoxTokenId}
+              id="pb-token-id" type="text" value={proxmoxTokenId} spellCheck={false} autoCapitalize="off"
               onChange={(e) => setProxmoxTokenId(e.target.value)}
               placeholder="proxbalance@pam!proxbalance"
               className={`${INPUT_FIELD} font-mono sm:max-w-lg`}
@@ -672,7 +672,7 @@ function ConnectionSettings({
             <label className={LABEL} htmlFor="proxmoxHostInput">New host IP or hostname</label>
             <div className="flex flex-col sm:flex-row sm:items-center gap-2">
               <input
-                type="text" id="proxmoxHostInput"
+                type="text" id="proxmoxHostInput" spellCheck={false} autoCapitalize="off"
                 value={hostDraft}
                 onChange={(e) => { setHostDraft(e.target.value); if (confirmHostChange) setConfirmHostChange(null); }}
                 placeholder="192.168.1.10 or pve-node1"

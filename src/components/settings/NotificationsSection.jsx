@@ -216,7 +216,8 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
 
                         {/* Migration Events */}
                         <div className={INNER_CARD}>
-                          <div className="font-medium text-pb-text dark:text-gray-300 mb-2">Migration Events</div>
+                          <fieldset className="min-w-0 border-0 p-0 m-0">
+                          <legend className="font-medium text-pb-text dark:text-gray-300 mb-2">Migration Events</legend>
                           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                             <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer">
                               <input type="checkbox" checked={automationConfig.notifications?.on_start !== false}
@@ -262,11 +263,13 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                               </label>
                             </div>
                           )}
+                          </fieldset>
                         </div>
 
                         {/* Cluster Events */}
                         <div className={INNER_CARD}>
-                          <div className="font-medium text-pb-text dark:text-gray-300 mb-2">Cluster Events</div>
+                          <fieldset className="min-w-0 border-0 p-0 m-0">
+                          <legend className="font-medium text-pb-text dark:text-gray-300 mb-2">Cluster Events</legend>
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert when a node goes offline or comes back online">
                               <input type="checkbox" checked={automationConfig.notifications?.on_node_status !== false}
@@ -293,11 +296,13 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                               Waiting for approval
                             </label>
                           </div>
+                          </fieldset>
                         </div>
 
                         {/* System Events */}
                         <div className={INNER_CARD}>
-                          <div className="font-medium text-pb-text dark:text-gray-300 mb-2">System Events</div>
+                          <fieldset className="min-w-0 border-0 p-0 m-0">
+                          <legend className="font-medium text-pb-text dark:text-gray-300 mb-2">System Events</legend>
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert when new migration recommendations are generated">
                               <input type="checkbox" checked={automationConfig.notifications?.on_recommendations === true}
@@ -318,6 +323,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                               Update available
                             </label>
                           </div>
+                          </fieldset>
                         </div>
 
                         <h4 id="settings-notif-channels" className="text-sm font-semibold text-pb-text dark:text-white pt-2 scroll-mt-20">Channels</h4>
@@ -367,8 +373,8 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">Priority</label>
-                                <select value={automationConfig.notifications?.providers?.pushover?.priority ?? 0}
+                                <label htmlFor="pushover-priority" className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">Priority</label>
+                                <select id="pushover-priority" value={automationConfig.notifications?.providers?.pushover?.priority ?? 0}
                                   onChange={(e) => {
                                     const providers = { ...(automationConfig.notifications?.providers || {}) };
                                     providers.pushover = { ...(providers.pushover || {}), priority: parseInt(e.target.value) };
@@ -382,8 +388,8 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                                 </select>
                               </div>
                               <div>
-                                <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">Sound</label>
-                                <select value={automationConfig.notifications?.providers?.pushover?.sound || 'pushover'}
+                                <label htmlFor="pushover-sound" className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">Sound</label>
+                                <select id="pushover-sound" value={automationConfig.notifications?.providers?.pushover?.sound || 'pushover'}
                                   onChange={(e) => {
                                     const providers = { ...(automationConfig.notifications?.providers || {}) };
                                     providers.pushover = { ...(providers.pushover || {}), sound: e.target.value };
@@ -442,8 +448,8 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                           <div id="settings-notif-email" hidden={!openChannels.email} className="p-3 pt-0 space-y-3">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">SMTP Host</label>
-                                <TextField type="text" placeholder="smtp.gmail.com"
+                                <label htmlFor="smtp-host" className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">SMTP Host</label>
+                                <TextField id="smtp-host" type="text" placeholder="smtp.gmail.com" spellCheck={false} autoCapitalize="off"
                                   value={automationConfig.notifications?.providers?.email?.smtp_host || ''}
                                   onCommit={(v) => {
                                     const providers = { ...(automationConfig.notifications?.providers || {}) };
@@ -453,8 +459,8 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                                   className={INPUT_FIELD} />
                               </div>
                               <div>
-                                <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">SMTP Port</label>
-                                <NumberField min="1" max="65535"
+                                <label htmlFor="smtp-port" className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">SMTP Port</label>
+                                <NumberField id="smtp-port" min="1" max="65535"
                                   value={automationConfig.notifications?.providers?.email?.smtp_port || 587}
                                   onCommit={(val) => {
                                     const providers = { ...(automationConfig.notifications?.providers || {}) };
@@ -466,8 +472,8 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">Username</label>
-                                <TextField type="text" placeholder="user@example.com"
+                                <label htmlFor="smtp-username" className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">Username</label>
+                                <TextField id="smtp-username" type="text" placeholder="user@example.com" spellCheck={false} autoCapitalize="off"
                                   value={automationConfig.notifications?.providers?.email?.smtp_username || ''}
                                   onCommit={(v) => {
                                     const providers = { ...(automationConfig.notifications?.providers || {}) };
@@ -490,8 +496,8 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">From Address</label>
-                                <TextField type="email" placeholder="proxbalance@example.com"
+                                <label htmlFor="smtp-from" className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">From Address</label>
+                                <TextField id="smtp-from" type="email" placeholder="proxbalance@example.com" spellCheck={false} autoCapitalize="off"
                                   value={automationConfig.notifications?.providers?.email?.from_address || ''}
                                   onCommit={(v) => {
                                     const providers = { ...(automationConfig.notifications?.providers || {}) };
@@ -501,8 +507,8 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                                   className={INPUT_FIELD} />
                               </div>
                               <div>
-                                <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">To Addresses</label>
-                                <TextField type="text" placeholder="admin@example.com, ops@example.com"
+                                <label htmlFor="smtp-to" className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">To Addresses</label>
+                                <TextField id="smtp-to" type="email" multiple placeholder="admin@example.com, ops@example.com" spellCheck={false} autoCapitalize="off"
                                   value={Array.isArray(automationConfig.notifications?.providers?.email?.to_addresses) ? automationConfig.notifications.providers.email.to_addresses.join(', ') : (automationConfig.notifications?.providers?.email?.to_addresses || '')}
                                   onCommit={(v) => {
                                     const providers = { ...(automationConfig.notifications?.providers || {}) };
@@ -558,8 +564,8 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                                   className={INPUT_FIELD} />
                               </div>
                               <div>
-                                <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">Chat ID</label>
-                                <TextField type="text" placeholder="-1001234567890"
+                                <label htmlFor="telegram-chat-id" className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">Chat ID</label>
+                                <TextField id="telegram-chat-id" type="text" placeholder="-1001234567890" spellCheck={false} autoCapitalize="off"
                                   value={automationConfig.notifications?.providers?.telegram?.chat_id || ''}
                                   onCommit={(v) => {
                                     const providers = { ...(automationConfig.notifications?.providers || {}) };

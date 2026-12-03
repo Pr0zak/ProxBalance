@@ -42,10 +42,11 @@ export default function DistributionBalancingSection({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {/* Guest Count Threshold */}
               <div>
-                <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
+                <label htmlFor="db-guest-count" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
                   Guest Count Threshold
                 </label>
                 <NumberField
+                  id="db-guest-count"
                   min="1"
                   max="10"
                   value={config.distribution_balancing?.guest_count_threshold ?? 2}
@@ -65,10 +66,11 @@ export default function DistributionBalancingSection({
 
               {/* Max CPU Cores */}
               <div>
-                <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
+                <label htmlFor="db-max-cpu" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
                   Max CPU Cores
                 </label>
                 <NumberField
+                  id="db-max-cpu"
                   min="0"
                   max="32"
                   value={config.distribution_balancing?.max_cpu_cores ?? 2}
@@ -88,10 +90,11 @@ export default function DistributionBalancingSection({
 
               {/* Max Memory GB */}
               <div>
-                <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
+                <label htmlFor="db-max-memory" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
                   Max Memory (GB)
                 </label>
                 <NumberField
+                  id="db-max-memory"
                   min="0"
                   max="256"
                   value={config.distribution_balancing?.max_memory_gb ?? 4}

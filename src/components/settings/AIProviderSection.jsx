@@ -62,6 +62,8 @@ export default function AIProviderSection({
                               <input
                                 type="text"
                                 aria-label="OpenAI model"
+                                spellCheck={false}
+                                autoCapitalize="off"
                                 value={openaiModel}
                                 onChange={(e) => setOpenaiModel(e.target.value)}
                                 placeholder="gpt-4o"
@@ -91,6 +93,8 @@ export default function AIProviderSection({
                               <input
                                 type="text"
                                 aria-label="Anthropic model"
+                                spellCheck={false}
+                                autoCapitalize="off"
                                 value={anthropicModel}
                                 onChange={(e) => setAnthropicModel(e.target.value)}
                                 placeholder="claude-sonnet-5-5"
@@ -113,6 +117,8 @@ export default function AIProviderSection({
                               <input
                                 type="text"
                                 aria-label="Ollama base URL"
+                                spellCheck={false}
+                                autoCapitalize="off"
                                 value={localUrl}
                                 onChange={(e) => setLocalUrl(e.target.value)}
                                 className={INPUT_FIELD}
@@ -175,6 +181,8 @@ export default function AIProviderSection({
                                 <input
                                   type="text"
                                   aria-label="Ollama model"
+                                  spellCheck={false}
+                                  autoCapitalize="off"
                                   value={localModel}
                                   onChange={(e) => setLocalModel(e.target.value)}
                                   className={INPUT_FIELD}

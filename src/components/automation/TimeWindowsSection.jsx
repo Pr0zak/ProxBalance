@@ -189,8 +189,9 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
 
                           {/* Window Name */}
                           <div>
-                            <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">Window Name</label>
+                            <label htmlFor={`tw-name-${idx}`} className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">Window Name</label>
                             <input
+                              id={`tw-name-${idx}`}
                               type="text"
                               value={window.name}
                               onChange={(e) => {
@@ -210,9 +211,9 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                           </div>
 
                           {/* Days of Week */}
-                          <div>
+                          <fieldset className="min-w-0 border-0 p-0 m-0" aria-labelledby={`tw-days-${idx}`}>
                             <div className="flex items-center justify-between mb-2">
-                              <label className="block text-sm font-medium text-pb-text dark:text-gray-300">Days of Week</label>
+                              <label id={`tw-days-${idx}`} className="block text-sm font-medium text-pb-text dark:text-gray-300">Days of Week</label>
                               <label className="flex items-center cursor-pointer">
                                 <input
                                   type="checkbox"
@@ -273,14 +274,16 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                                 </label>
                               ))}
                             </div>
-                          </div>
+                          </fieldset>
 
                           {/* Start/End Time */}
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                              <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">Start Time</label>
+                              <label htmlFor={`tw-start-${idx}`} className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">Start Time</label>
                               <div className="flex gap-2">
                                 <select
+                                  id={`tw-start-${idx}`}
+                                  aria-label="Start hour"
                                   value={window.start_time?.split(':')[0] || '00'}
                                   onChange={(e) => {
                                     const targetArray = isMigration ? migrationWindows : blackoutWindows;
@@ -304,6 +307,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                                 </select>
                                 <span className="flex items-center text-pb-text2 dark:text-gray-400">:</span>
                                 <select
+                                  aria-label="Start minute"
                                   value={window.start_time?.split(':')[1] || '00'}
                                   onChange={(e) => {
                                     const targetArray = isMigration ? migrationWindows : blackoutWindows;
@@ -329,9 +333,11 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                               </div>
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">End Time</label>
+                              <label htmlFor={`tw-end-${idx}`} className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">End Time</label>
                               <div className="flex gap-2">
                                 <select
+                                  id={`tw-end-${idx}`}
+                                  aria-label="End hour"
                                   value={window.end_time?.split(':')[0] || '00'}
                                   onChange={(e) => {
                                     const targetArray = isMigration ? migrationWindows : blackoutWindows;
@@ -355,6 +361,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                                 </select>
                                 <span className="flex items-center text-pb-text2 dark:text-gray-400">:</span>
                                 <select
+                                  aria-label="End minute"
                                   value={window.end_time?.split(':')[1] || '00'}
                                   onChange={(e) => {
                                     const targetArray = isMigration ? migrationWindows : blackoutWindows;
@@ -497,10 +504,11 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
 
                 {/* Window Name */}
                 <div>
-                  <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
+                  <label htmlFor="tw-new-name" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
                     Window Name
                   </label>
                   <input
+                    id="tw-new-name"
                     type="text"
                     value={newWindowData.name}
                     onChange={(e) => setNewWindowData({ ...newWindowData, name: e.target.value })}
@@ -510,9 +518,9 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                 </div>
 
                 {/* Days of Week */}
-                <div>
+                <fieldset className="min-w-0 border-0 p-0 m-0" aria-labelledby="tw-new-days">
                   <div className="flex items-center justify-between mb-2">
-                    <label className="block text-sm font-medium text-pb-text dark:text-gray-300">
+                    <label id="tw-new-days" className="block text-sm font-medium text-pb-text dark:text-gray-300">
                       Days of Week
                     </label>
                     <label className="flex items-center cursor-pointer">
@@ -559,7 +567,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                       </label>
                     ))}
                   </div>
-                </div>
+                </fieldset>
 
                 {/* Start/End Time */}
                 <div>
@@ -590,11 +598,13 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
+                      <label htmlFor="tw-new-start" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
                         Start Time
                       </label>
                       <div className="flex gap-2">
                         <select
+                          id="tw-new-start"
+                          aria-label="Start hour"
                           value={newWindowData.start_time?.split(':')[0] || '00'}
                           onChange={(e) => {
                             const currentMinute = newWindowData.start_time?.split(':')[1] || '00';
@@ -610,6 +620,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                         </select>
                         <span className="flex items-center text-pb-text2 dark:text-gray-400">:</span>
                         <select
+                          aria-label="Start minute"
                           value={newWindowData.start_time?.split(':')[1] || '00'}
                           onChange={(e) => {
                             const currentHour = newWindowData.start_time?.split(':')[0] || '00';
@@ -627,11 +638,13 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                       </div>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
+                      <label htmlFor="tw-new-end" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
                         End Time
                       </label>
                       <div className="flex gap-2">
                         <select
+                          id="tw-new-end"
+                          aria-label="End hour"
                           value={newWindowData.end_time?.split(':')[0] || '00'}
                           onChange={(e) => {
                             const currentMinute = newWindowData.end_time?.split(':')[1] || '00';
@@ -647,6 +660,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                         </select>
                         <span className="flex items-center text-pb-text2 dark:text-gray-400">:</span>
                         <select
+                          aria-label="End minute"
                           value={newWindowData.end_time?.split(':')[1] || '00'}
                           onChange={(e) => {
                             const currentHour = newWindowData.end_time?.split(':')[0] || '00';

@@ -210,7 +210,7 @@ export default function DataCollectionSection({
           </p>
           <label htmlFor="prometheus-url" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">Prometheus URL</label>
           <div className="flex gap-2">
-            <input id="prometheus-url" type="url" placeholder="http://192.168.1.50:9090" value={form.prometheus_url}
+            <input id="prometheus-url" type="url" placeholder="http://192.168.1.50:9090" value={form.prometheus_url} spellCheck={false} autoCapitalize="off"
               aria-describedby="prometheus-url-help"
               onChange={(e) => { set('prometheus_url', e.target.value); clearPromTest(); }}
               className={INPUT_FIELD} />

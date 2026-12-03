@@ -153,10 +153,11 @@ export default function SmartMigrationsSection({ automationConfig, saveAutomatio
                 </summary>
                 <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
+                    <label htmlFor="im-observation-window" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
                       Observation Window (hours)
                     </label>
                     <NumberField
+                      id="im-observation-window"
                       min="1"
                       max="72"
                       value={imConfig?.observation_window_hours || 24}
@@ -168,10 +169,11 @@ export default function SmartMigrationsSection({ automationConfig, saveAutomatio
                     </p>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
+                    <label htmlFor="im-cycle-window" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
                       Cycle Detection Window (hours)
                     </label>
                     <NumberField
+                      id="im-cycle-window"
                       min="1"
                       max="168"
                       value={imConfig?.cycle_window_hours || 48}
@@ -184,10 +186,11 @@ export default function SmartMigrationsSection({ automationConfig, saveAutomatio
                   </div>
                   {(currentLevel === 'standard' || currentLevel === 'full') && (
                     <div>
-                      <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
+                      <label htmlFor="im-min-cost-benefit" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
                         Min Cost-Benefit Ratio
                       </label>
                       <NumberField
+                        id="im-min-cost-benefit"
                         min="0.1"
                         max="10.0"
                         step="0.1"
@@ -203,10 +206,11 @@ export default function SmartMigrationsSection({ automationConfig, saveAutomatio
                   )}
                   {currentLevel === 'full' && (
                     <div>
-                      <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
+                      <label htmlFor="im-risk-multiplier" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
                         Risk Confidence Multiplier
                       </label>
                       <NumberField
+                        id="im-risk-multiplier"
                         min="0.1"
                         max="5.0"
                         step="0.1"
@@ -221,10 +225,11 @@ export default function SmartMigrationsSection({ automationConfig, saveAutomatio
                     </div>
                   )}
                   <div>
-                    <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
+                    <label htmlFor="im-stale-retention" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
                       Stale Data Retention (hours)
                     </label>
                     <NumberField
+                      id="im-stale-retention"
                       min="1"
                       max="168"
                       value={imConfig?.stale_retention_hours || 48}
