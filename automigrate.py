@@ -14,6 +14,8 @@ import time as time_module
 from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Optional, Tuple, Dict, List, Any
+
+from proxbalance.pve_client import pick_proxmox_host
 import uuid
 import re
 import pytz
@@ -913,7 +915,7 @@ def is_migration_in_progress(vmid: int, source_node: str, config: Dict[str, Any]
     """
     try:
         # Query Proxmox cluster tasks API
-        proxmox_host = config.get('proxmox_host', 'localhost')
+        proxmox_host = pick_proxmox_host(config)
         proxmox_port = config.get('proxmox_port', 8006)
         token_id = config.get('proxmox_api_token_id', '')
         token_secret = config.get('proxmox_api_token_secret', '')
@@ -964,7 +966,7 @@ def verify_guest_on_node(vmid: int, expected_node: str, config: Dict[str, Any]) 
         Tuple of (verified, message)
     """
     try:
-        proxmox_host = config.get('proxmox_host', 'localhost')
+        proxmox_host = pick_proxmox_host(config)
         proxmox_port = config.get('proxmox_port', 8006)
         token_id = config.get('proxmox_api_token_id', '')
         token_secret = config.get('proxmox_api_token_secret', '')
@@ -1742,7 +1744,7 @@ def main():
         # Count currently running migrations across the entire cluster
         running_count = 0
         try:
-            proxmox_host = config.get('proxmox_host', 'localhost')
+            proxmox_host = pick_proxmox_host(config)
             proxmox_port = config.get('proxmox_port', 8006)
             token_id = config.get('proxmox_api_token_id', '')
             token_secret = config.get('proxmox_api_token_secret', '')

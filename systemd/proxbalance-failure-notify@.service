@@ -1,0 +1,10 @@
+[Unit]
+Description=ProxBalance: notify that %i failed
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/opt/proxmox-balance-manager
+Environment="PATH=/opt/proxmox-balance-manager/venv/bin"
+ExecStart=/opt/proxmox-balance-manager/venv/bin/python3 /opt/proxmox-balance-manager/notify_unit_failure.py %i
+TimeoutStartSec=2min

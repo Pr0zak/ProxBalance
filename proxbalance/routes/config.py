@@ -206,6 +206,11 @@ def update_config():
         config["ui_refresh_interval_minutes"] = int(data["ui_refresh_interval_minutes"])
     if "proxmox_host" in data:
         config["proxmox_host"] = str(data["proxmox_host"])
+    if "proxmox_fallback_hosts" in data:
+        raw = data["proxmox_fallback_hosts"] or []
+        if isinstance(raw, str):
+            raw = raw.split(",")
+        config["proxmox_fallback_hosts"] = [str(h).strip() for h in raw if str(h).strip()][:8]
 
     # Update Proxmox API credentials
     if "proxmox_auth_method" in data:

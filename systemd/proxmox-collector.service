@@ -1,8 +1,12 @@
 [Unit]
+# Push a notification when a run fails or times out (see notify_unit_failure.py)
+OnFailure=proxbalance-failure-notify@%n.service
 Description=Proxmox Balance Manager Data Collector
 After=network.target
 
 [Service]
+# A hung run would otherwise stop the timer from ever firing again
+TimeoutStartSec=15min
 Type=oneshot
 User=root
 WorkingDirectory=/opt/proxmox-balance-manager

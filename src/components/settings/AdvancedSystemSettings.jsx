@@ -559,6 +559,21 @@ function ConnectionSettings({
   const perms = tokenValidationResult?.success ? tokenValidationResult.permissions || [] : [];
 
   const [hostDraft, setHostDraft] = useState(config?.proxmox_host || '');
+  // Other nodes to use when the main host doesn't answer (any node serves the cluster API).
+  const savedFallback = (Array.isArray(config?.proxmox_fallback_hosts) ? config.proxmox_fallback_hosts : []).join(', ');
+  const [fallbackDraft, setFallbackDraft] = useState(savedFallback);
+  const [fallbackNote, setFallbackNote] = useState(null);
+  const saveFallback = async () => {
+    const hosts = fallbackDraft.split(',').map(h => h.trim()).filter(Boolean);
+    setFallbackNote(null);
+    try {
+      const r = await fetch(`${API_BASE}/config`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ proxmox_fallback_hosts: hosts }) });
+      const j = await r.json().catch(() => ({}));
+      setFallbackNote(r.ok && j.success !== false ? { ok: true, text: hosts.length ? 'Saved' : 'Cleared' } : { ok: false, text: j.error || `Couldn't save (HTTP ${r.status})` });
+    } catch (e) {
+      setFallbackNote({ ok: false, text: `Couldn't save: ${e.message}` });
+    }
+  };
   useEffect(() => { setHostDraft(config?.proxmox_host || ''); }, [config?.proxmox_host]);
   const submitHost = () => {
     const newHost = hostDraft.trim();
@@ -697,6 +712,23 @@ function ConnectionSettings({
               </div>
             )}
             <p className={HELP}>Any node in the cluster works; the collector restarts against the new host.</p>
+          </div>
+          <div>
+            <label className={LABEL} htmlFor="proxmoxFallbackInput">Fallback hosts</label>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+              <input
+                type="text" id="proxmoxFallbackInput" spellCheck={false} autoCapitalize="off"
+                value={fallbackDraft}
+                onChange={(e) => { setFallbackDraft(e.target.value); setFallbackNote(null); }}
+                placeholder="pve-node2, pve-node3"
+                className={`${INPUT_FIELD} sm:max-w-xs`}
+              />
+              <button onClick={saveFallback} disabled={fallbackDraft === savedFallback} className={`${BTN_SECONDARY} !py-2 self-start sm:self-auto`}>
+                Save fallbacks
+              </button>
+            </div>
+            {fallbackNote && <p role="status" className={`text-xs mt-1 ${fallbackNote.ok ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>{fallbackNote.text}</p>}
+            <p className={HELP}>Used in turn when the host above doesn't answer, so a node being down or rebooting doesn't blind ProxBalance. Separate with commas.</p>
           </div>
         </div>
       </div>

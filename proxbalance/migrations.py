@@ -202,7 +202,8 @@ def cancel_migration(config: Dict[str, Any], task_id: str) -> Tuple[Dict[str, An
         Tuple of (result_dict, http_status_code).
     """
     try:
-        proxmox_host = config.get('proxmox_host', 'localhost')
+        from proxbalance.pve_client import pick_proxmox_host
+        proxmox_host = pick_proxmox_host(config)
         proxmox_port = config.get('proxmox_port', 8006)
         token_id = config.get('proxmox_api_token_id', '')
         token_secret = config.get('proxmox_api_token_secret', '')

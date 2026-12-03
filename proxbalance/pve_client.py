@@ -36,7 +36,7 @@ import json
 import logging
 import math
 import time
-from typing import Any, Callable, Dict, Optional, Tuple, TypeVar, Union
+from typing import Any, Callable, Dict, List, Optional, Tuple, TypeVar, Union
 
 from proxbalance.pve_errors import (
     NETWORK,
@@ -179,6 +179,64 @@ def install_sanitizing_serializer(client: Any) -> bool:
         return False
     store["serializer"] = serializer_cls()
     return True
+
+
+# ---------------------------------------------------------------------------
+# Which host to talk to
+# ---------------------------------------------------------------------------
+
+_HOST_CACHE: Dict[str, Any] = {"key": None, "host": None, "at": 0.0}
+HOST_RECHECK_SECONDS = 60
+
+
+def candidate_hosts(config: Dict[str, Any]) -> List[str]:
+    """``proxmox_host`` first, then ``proxmox_fallback_hosts`` (a list or a
+    comma-separated string), without duplicates."""
+    hosts: List[str] = []
+    primary = str(config.get("proxmox_host") or "").strip()
+    if primary:
+        hosts.append(primary)
+    extra = config.get("proxmox_fallback_hosts") or []
+    if isinstance(extra, str):
+        extra = extra.split(",")
+    for h in extra:
+        h = str(h).strip()
+        if h and h not in hosts:
+            hosts.append(h)
+    return hosts or ["localhost"]
+
+
+def pick_proxmox_host(config: Dict[str, Any], connect_timeout: float = 2.0) -> str:
+    """The first configured host whose API port accepts a connection.
+
+    Any node in a Proxmox cluster serves the whole cluster's API, so when the
+    configured node is down or rebooting another one answers instead (one
+    host used to be a single point of failure). Falls back to the primary
+    when none answers, so errors still name it. The choice is cached for a
+    minute.
+    """
+    import socket
+    import time as _time
+    hosts = candidate_hosts(config)
+    if len(hosts) == 1:
+        return hosts[0]
+    port = int(config.get("proxmox_port", 8006) or 8006)
+    key = (tuple(hosts), port)
+    now = _time.time()
+    if _HOST_CACHE["key"] == key and now - _HOST_CACHE["at"] < HOST_RECHECK_SECONDS:
+        return _HOST_CACHE["host"]
+    chosen = hosts[0]
+    for h in hosts:
+        try:
+            with socket.create_connection((h, port), timeout=connect_timeout):
+                chosen = h
+                break
+        except OSError:
+            continue
+    _HOST_CACHE.update(key=key, host=chosen, at=now)
+    if chosen != hosts[0]:
+        logger.warning(f"Proxmox host {hosts[0]} not answering; using {chosen}")
+    return chosen
 
 
 # ---------------------------------------------------------------------------

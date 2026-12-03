@@ -253,3 +253,18 @@ def delete_silence(silence_id):
     audit_log.record("silence.remove", f"Silence on {target} removed", source="user", subject=target,
                      details={"silence_id": silence_id})
     return jsonify({"success": True})
+
+
+@notifications_bp.route("/api/attention", methods=["GET"])
+@api_route
+def get_attention():
+    """What needs the owner's attention now (failed disk, host load, failed
+    backup or move, stale data, offline node), worst first. The same rules
+    drive the 'attention' notifications; the MCP server reads this too."""
+    from proxbalance.attention import attention_items
+    from proxbalance.config_manager import read_cache_file
+    cache = read_cache_file() or {}
+    config = load_config()
+    items = attention_items(cache, config if not config.get("error") else {})
+    return jsonify({"success": True, "items": items, "count": len(items),
+                    "collected_at": cache.get("collected_at")})

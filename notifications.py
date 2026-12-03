@@ -831,6 +831,19 @@ class NotificationManager:
                 priority = "normal"
             message = "\n".join(lines)
 
+        elif event_type == "attention":
+            title = data.get("title", "Needs your attention")
+            message = data.get("detail", "")
+            priority = "high" if data.get("severity") == "bad" else "normal"
+            return title, message, priority
+
+        elif event_type == "collector_failure":
+            title = "Data Collection Failed"
+            lines = [f"Error: {data.get('error', 'Unknown')}"]
+            if data.get("nodes"):
+                lines.append(f"Nodes affected: {data['nodes']}")
+            return title, "\n".join(lines), "high"
+
         elif event_type == "collector_status":
             status = data.get("status", "unknown")
             if status == "failure":
@@ -1010,6 +1023,11 @@ def get_default_notifications_config() -> Dict[str, Any]:
         "on_evacuation": True,
         "on_queued": True,
         "on_collector_status": False,
+        # A failing collection is its own event, on by default: before, it
+        # shared on_collector_status with the success notice and stayed off.
+        "on_collector_failure": True,
+        # Problems that need the owner: failed disk, host load, failed backup or move.
+        "on_attention": True,
         "on_update_available": True,
         # Hysteresis for threshold alerts: an active alert resolves after this
         # many consecutive checks at least this many points under its level.

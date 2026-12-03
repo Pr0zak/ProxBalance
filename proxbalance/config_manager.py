@@ -262,7 +262,8 @@ def get_proxmox_client(config: Optional[Dict] = None, **kwargs: Any) -> Any:
 
     token_id = config.get('proxmox_api_token_id', '')
     token_secret = config.get('proxmox_api_token_secret', '')
-    proxmox_host = config.get('proxmox_host', 'localhost')
+    from proxbalance.pve_client import pick_proxmox_host
+    proxmox_host = pick_proxmox_host(config)
     proxmox_port = config.get('proxmox_port', 8006)
     verify_ssl = config.get('proxmox_verify_ssl', False)
 

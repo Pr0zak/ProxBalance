@@ -93,7 +93,8 @@ class ProxmoxAPICollector:
 
     def __init__(self, config: Dict):
         self.config = config
-        self.proxmox_host = config['proxmox_host']
+        from proxbalance.pve_client import pick_proxmox_host
+        self.proxmox_host = pick_proxmox_host(config)
         self.proxmox_port = config.get('proxmox_port', 8006)
         self.verify_ssl = config.get('proxmox_verify_ssl', False)
         self.auth_method = config.get('proxmox_auth_method', 'api_token')
@@ -1611,9 +1612,17 @@ def collect_data():
         # A successful collection counts towards resolving a failing-collector alert.
         try:
             from notifications import notify_condition
-            notify_condition(config, "collector_status", "collector", False, {})
+            notify_condition(config, "collector_failure", "collector", False, {})
         except Exception:
             pass
+
+        # Problems that need the owner (failed disk, host load, failed backup or
+        # move): the same rules as GET /api/attention, sent once each.
+        try:
+            from proxbalance.attention import attention_items, notify_attention
+            notify_attention(config, attention_items(data, config))
+        except Exception as e:
+            print(f"Warning: attention alerts failed: {e}", file=sys.stderr)
 
         # Collector success notification (off by default — on_collector_status is False)
         try:
@@ -1640,7 +1649,7 @@ def collect_data():
         try:
             _cfg = load_config() if 'config' not in dir() else config
             from notifications import notify_condition
-            notify_condition(_cfg, "collector_status", "collector", True, {
+            notify_condition(_cfg, "collector_failure", "collector", True, {
                 "status": "failure",
                 "error": str(e),
             }, label="Data collection failing")
@@ -1662,7 +1671,7 @@ def collect_data():
         try:
             _cfg = load_config() if 'config' not in dir() else config
             from notifications import notify_condition
-            notify_condition(_cfg, "collector_status", "collector", True, {
+            notify_condition(_cfg, "collector_failure", "collector", True, {
                 "status": "failure",
                 "error": str(e),
             }, label="Data collection failing")

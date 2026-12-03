@@ -208,12 +208,12 @@ class DiagContext:
         self.update_manager = update_manager
 
     def _default_client(self, timeout: Tuple[float, float] = DIAG_TIMEOUT) -> Any:
-        from proxbalance.pve_client import build_proxmox_client
+        from proxbalance.pve_client import build_proxmox_client, pick_proxmox_host
         c = self.config
         token_id, token_secret = c.get('proxmox_api_token_id'), c.get('proxmox_api_token_secret')
         use_password = c.get('proxmox_auth_method') == 'password' or not (token_id and token_secret)
         return build_proxmox_client(
-            c.get('proxmox_host', 'localhost'),
+            pick_proxmox_host(c),
             port=c.get('proxmox_port', 8006),
             verify_ssl=c.get('proxmox_verify_ssl', False),
             token_id=None if use_password else token_id,

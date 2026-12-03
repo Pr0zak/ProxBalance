@@ -237,6 +237,11 @@ def guest_node_cpu_share(guest: Dict[str, Any], node: Dict[str, Any]) -> float:
     return guest_cpu * guest_cores / node_cores
 
 
+# Host CPU below this is normal overhead (the hypervisor, monitoring) and is
+# left out of anchored load; above it, something on the host itself is busy.
+HOST_CPU_MIN = 10.0
+
+
 def annotate_anchored_load(nodes: Dict[str, Any], guests: Dict[str, Any]) -> None:
     """Set ``anchored_cpu`` (% of node CPU) and ``anchored_guests`` on every node in place."""
     for node_name, node in nodes.items():
@@ -250,6 +255,18 @@ def annotate_anchored_load(nodes: Dict[str, Any], guests: Dict[str, Any]) -> Non
             if share >= 1.0:
                 anchored.append({"vmid": guest.get("vmid"), "name": guest.get("name"),
                                  "cpu_share": round(share, 1)})
+        # Host load: CPU the node uses that no guest accounts for (a busy host
+        # daemon, ZFS, backups). No migration can move it, so above a small
+        # margin it counts as anchored too. Without this a host process
+        # spinning at 90% of a core looked like guest load, and moves of small
+        # guests were suggested that couldn't help.
+        guest_total = sum(guest_node_cpu_share(g, node) for g in guests.values()
+                          if g.get("node") == node_name and g.get("status") == "running")
+        node_cpu = recent_cpu(node.get("metrics") or {}) or node.get("cpu_percent") or 0
+        host_cpu = max(0.0, float(node_cpu) - guest_total)
+        node["host_cpu"] = round(host_cpu, 1)
+        if host_cpu >= HOST_CPU_MIN:
+            total += host_cpu
         node["anchored_cpu"] = round(min(total, MAX_ANCHORED_CPU), 1)
         node["anchored_guests"] = sorted(anchored, key=lambda g: -g["cpu_share"])
 

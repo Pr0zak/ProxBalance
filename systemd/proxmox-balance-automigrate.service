@@ -1,9 +1,13 @@
 [Unit]
+# Push a notification when a run fails or times out (see notify_unit_failure.py)
+OnFailure=proxbalance-failure-notify@%n.service
 Description=ProxBalance Automated Migration Service
 After=network.target proxmox-balance.service
 Requires=proxmox-balance.service
 
 [Service]
+# Longer than any run can need: up to 6 migrations per run x the 2 h poll limit
+TimeoutStartSec=12h
 Type=oneshot
 ExecStart=/opt/proxmox-balance-manager/venv/bin/python3 /opt/proxmox-balance-manager/automigrate.py
 WorkingDirectory=/opt/proxmox-balance-manager

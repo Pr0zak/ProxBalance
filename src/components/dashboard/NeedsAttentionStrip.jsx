@@ -12,6 +12,9 @@ import { describeDataAge } from '../../utils/dataAge.js';
 import { failedDisks } from '../../utils/diskHealth.js';
 import { scrollBehavior } from '../../utils/motion.js';
 
+// Host CPU (not any guest) worth flagging: a host process using this much is unusual.
+const HOST_CPU_ALERT = 15;
+
 // Below this headroom a node is called out even if nothing else is wrong.
 const LOW_HEADROOM = 30;
 
@@ -100,6 +103,20 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
       });
     });
   }
+
+  // Host load: CPU the node itself uses (a stuck daemon, ZFS, a backup job),
+  // which moving guests can't fix. Server sets host_cpu = node minus guests.
+  Object.values(nodes).forEach(n => {
+    if (n.status !== 'online' || typeof n.host_cpu !== 'number' || n.host_cpu < HOST_CPU_ALERT) return;
+    items.push({
+      id: `host-${n.name}`,
+      label: `${n.name}: ${Math.round(n.host_cpu)}% CPU is the host itself, not guests`,
+      detail: `${n.name} uses ${Math.round(n.host_cpu)}% of its CPU outside any guest. Moving guests won't fix it: check its processes (top on the node).`,
+      href: `#/dashboard/nodes/node/${encodeURIComponent(n.name)}`,
+      tone: 'warn',
+      node: n.name,
+    });
+  });
 
   // A disk that failed SMART: hardware, so first after offline nodes.
   Object.values(nodes).forEach(n => {

@@ -496,6 +496,13 @@ export default function NodeDetailPanel({
               >{compactVerdict(failure) || shortVerdict(failure)}</a>
             </NodeFact>
           )}
+          {typeof node.host_cpu === 'number' && node.host_cpu >= 5 && (
+            <NodeFact label="Host load">
+              <MoreInfo as="span" detail={`${Math.round(node.host_cpu)}% of ${node.name}'s CPU is used outside any guest: the host itself (a busy daemon, ZFS, a backup job). Moving guests can't free it; from 10% it counts as CPU that stays put.`}>
+                <span className={node.host_cpu >= 15 ? 'text-amber-700 dark:text-amber-300 font-medium' : ''}>{Math.round(node.host_cpu)}% CPU, not guests</span>
+              </MoreInfo>
+            </NodeFact>
+          )}
           {anchoredShown >= 1 && (
             <NodeFact label="Stays put">
               <MoreInfo as="span" detail={`${anchoredShown.toFixed(0)}% of ${node.name}'s CPU is guests that won't be moved (hatched on the CPU bar): ${nameList(anchoredGuests.map(a => a.name))}.`}>
