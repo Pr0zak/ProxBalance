@@ -226,10 +226,18 @@ def get_recommendations():
         print(f"Warning: Failed to compute recommendation change log: {changelog_err}", file=sys.stderr)
         recommendations_cache["changes_since_last"] = None
 
-    # Save to cache file
+    # Save to cache file, unless the caller asked for a one-off look ("persist":
+    # false), e.g. the MCP server trying other thresholds: that must not replace
+    # what the dashboard and automation show.
+    persist = True
     try:
-        with open(recommendations_cache_file, 'w') as f:
-            json.dump(recommendations_cache, f, indent=2)
+        persist = (request.get_json(silent=True) or {}).get("persist", True) is not False
+    except Exception:
+        pass
+    try:
+        if persist:
+            with open(recommendations_cache_file, 'w') as f:
+                json.dump(recommendations_cache, f, indent=2)
     except Exception as cache_err:
         print(f"Warning: Failed to cache recommendations: {cache_err}", file=sys.stderr)
 

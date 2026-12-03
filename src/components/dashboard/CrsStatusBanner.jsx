@@ -86,9 +86,13 @@ export default function CrsStatusBanner({ pveCrs, automationEnabled, onEdit }) {
   // Informational (not dueling): one quiet line, details on demand. Only the
   // dueling state earns a full-width warning banner.
   if (!dueling) {
-    const summary = autoRebalance
-      ? `auto-rebalances HA guests at ${pveCrs['ha-auto-rebalance-threshold']}% imbalance; ProxBalance covers the rest`
-      : 'start-node placement only; ProxBalance handles rebalancing';
+    // With no HA-managed guest, CRS has nothing to place: say so plainly.
+    const noHa = pveCrs.ha_managed_guests === 0;
+    const summary = noHa
+      ? 'no guest is HA-managed, so it moves nothing; ProxBalance does all balancing'
+      : autoRebalance
+        ? `auto-rebalances HA guests at ${pveCrs['ha-auto-rebalance-threshold']}% imbalance; ProxBalance covers the rest`
+        : 'start-node placement only; ProxBalance handles rebalancing';
     return (
       <div className="mb-3 px-3 py-1.5 text-xs text-pb-text2 dark:text-gray-400">
         <div className="flex items-center gap-2 flex-wrap">

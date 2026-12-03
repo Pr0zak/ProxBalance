@@ -9,10 +9,16 @@ export const ROUTE_PREFIX = 'failure-';
  * the other nodes hold its guests?) or 'strict' (unplanned failure: guests on
  * node-local disks don't come back on their own).
  */
-export function readStorageMode() {
+/**
+ * The mode this browser picked, else `fallback`. Insights passes 'strict'
+ * when no guest is HA-managed: then a failed node's guests on local disks
+ * really don't restart anywhere, and the capacity view would overstate it.
+ */
+export function readStorageMode(fallback = 'capacity') {
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'strict' ? 'strict' : 'capacity';
-  } catch { return 'capacity'; }
+    const v = localStorage.getItem(STORAGE_KEY);
+    return v === 'strict' || v === 'capacity' ? v : fallback;
+  } catch { return fallback; }
 }
 
 export function writeStorageMode(mode) {

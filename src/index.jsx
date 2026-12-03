@@ -435,6 +435,7 @@ const ProxmoxBalanceManager = () => {
       <InsightsPage
         cpuThreshold={recs.cpuThreshold} memThreshold={recs.memThreshold} iowaitThreshold={recs.iowaitThreshold}
         clusterNodes={cluster.data?.nodes}
+        clusterGuests={cluster.data?.guests}
         automationConfig={automation.automationConfig}
         routeTab={ui.subPage}
         chartJsLoaded={cluster.chartJsLoaded} loadChartJs={cluster.loadChartJs}

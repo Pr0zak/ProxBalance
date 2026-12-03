@@ -263,8 +263,12 @@ def get_attention():
     drive the 'attention' notifications; the MCP server reads this too."""
     from proxbalance.attention import attention_items
     from proxbalance.config_manager import read_cache_file
+    import copy
+    from proxbalance.scoring import annotate_anchored_load
     cache = read_cache_file() or {}
+    nodes = copy.deepcopy(cache.get("nodes") or {})
+    annotate_anchored_load(nodes, cache.get("guests") or {})  # host_cpu from the current figures
     config = load_config()
-    items = attention_items(cache, config if not config.get("error") else {})
+    items = attention_items({**cache, "nodes": nodes}, config if not config.get("error") else {})
     return jsonify({"success": True, "items": items, "count": len(items),
                     "collected_at": cache.get("collected_at")})

@@ -323,3 +323,81 @@ def refresh_data():
         "success": True,
         "message": "Data collection triggered. Results will be available in 30-60 seconds."
     })
+
+
+@analysis_bp.route("/api/briefing", methods=["GET"])
+@api_route
+def briefing():
+    """The cluster in a few kilobytes, for the MCP server and quick checks.
+
+    Per node: status, CPU split into guests / unmovable / host, memory, IO
+    wait; the balance verdict; what needs attention; automation state; the
+    last moves with their errors; open suggestions; forecasts with their
+    track record. /api/analyze carries everything (about 2 MB); this carries
+    what a person or an assistant needs first.
+    """
+    from proxbalance.attention import attention_items
+
+    data = read_cache()
+    if not data:
+        return jsonify({"success": False, "error": "No cluster data yet"}), 503
+    config = load_config()
+    config = config if not config.get("error") else {}
+    nodes = copy.deepcopy(data.get("nodes", {}))
+    guests = data.get("guests", {})
+    annotate_anchored_load(nodes, guests)
+
+    node_rows = []
+    for name, n in sorted(nodes.items()):
+        m = n.get("metrics") or {}
+        running = [g for g in guests.values() if g.get("node") == name and g.get("status") == "running"]
+        node_rows.append({
+            "name": name, "status": n.get("status"),
+            "cpu": round(n.get("cpu_percent") or 0, 1),
+            "cpu_unmovable": n.get("anchored_cpu"), "cpu_host": n.get("host_cpu"),
+            "mem": round(n.get("mem_percent") or 0, 1),
+            "iowait": round(m.get("current_iowait") or 0, 1),
+            "iowait_exempt": bool(n.get("iowait_exempt")),
+            "guests_running": len(running), "cores": n.get("cpu_cores"),
+        })
+
+    auto = (config.get("automated_migrations") or {})
+    try:
+        from proxbalance import migration_db
+        last_run = migration_db.get_automation_state("last_run")
+        moves = migration_db.get_recent_migrations(days=14, limit=8)
+    except Exception:
+        last_run, moves = None, []
+    recs = {}
+    try:
+        with open(os.path.join(os.path.dirname(CONFIG_FILE), "recommendations_cache.json")) as f:
+            recs = json.load(f)
+    except (OSError, ValueError):
+        pass
+    try:
+        from proxbalance.forecasting import forecast_track_record
+        track = forecast_track_record()
+    except Exception:
+        track = None
+
+    return jsonify({
+        "success": True,
+        "collected_at": data.get("collected_at"),
+        "nodes": node_rows,
+        "balance": _cluster_balance(data, config),
+        "attention": attention_items({**data, "nodes": nodes}, config),
+        "automation": {
+            "enabled": bool(auto.get("enabled")), "dry_run": bool(auto.get("dry_run")),
+            "mode": auto.get("mode") or "automatic",
+            "last_run": ({k: last_run.get(k) for k in ("timestamp", "status", "migrations_executed", "reason")}
+                         if isinstance(last_run, dict) else None),
+        },
+        "recent_moves": [{k: mv.get(k) for k in ("timestamp", "vmid", "guest_name", "source_node", "target_node",
+                                                 "status", "error_message", "initiated_by")} for mv in moves],
+        "suggestions": [{k: r.get(k) for k in ("vmid", "name", "source_node", "target_node", "confidence_score", "reason")}
+                        for r in (recs.get("recommendations") or [])[:5]],
+        "suggestion_count": len(recs.get("recommendations") or []),
+        "forecasts": [{k: f.get(k) for k in ("node", "metric", "current_value", "threshold", "estimated_hours_to_crossing", "r_squared")}
+                      for f in (recs.get("forecasts") or [])],
+        "forecast_track_record": track,
+    })

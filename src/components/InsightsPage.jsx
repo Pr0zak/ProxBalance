@@ -58,7 +58,7 @@ const JUMPS = [
 ];
 const jumpTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
 
-export default function InsightsPage({ cpuThreshold, memThreshold, iowaitThreshold, clusterNodes, automationConfig, routeTab, chartJsLoaded, loadChartJs }) {
+export default function InsightsPage({ cpuThreshold, memThreshold, iowaitThreshold, clusterNodes, clusterGuests, automationConfig, routeTab, chartJsLoaded, loadChartJs }) {
   const [trendDays, setTrendDays] = useState(readRange);
   const [rhythmMetric, setRhythmMetric] = useState('cpu');
   const changeRange = (d) => {
@@ -77,7 +77,9 @@ export default function InsightsPage({ cpuThreshold, memThreshold, iowaitThresho
   const noForecasts = forecastsEmpty(trendsState, engineState);
 
   // "What if a node fails?": #/insights/failure-<node> opens it on that node.
-  const [failStorage, setFailStorage] = useState(readStorageMode);
+  // With no HA-managed guest, an unplanned failure is the realistic view.
+  const noHa = clusterGuests ? !Object.values(clusterGuests).some(g => g.ha_managed) : false;
+  const [failStorage, setFailStorage] = useState(() => readStorageMode(noHa ? 'strict' : 'capacity'));
   const changeFailStorage = (m) => { setFailStorage(m); writeStorageMode(m); };
   // N-1 chips always use the capacity view; the toggle only changes the selected node's detail.
   const [failSummary] = useLoad(() => fetchNodeFailure(null, 'capacity'));
