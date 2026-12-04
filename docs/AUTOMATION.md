@@ -200,6 +200,17 @@ A migration copies every disk on node-local storage (local-lvm, a ZFS pool, a di
 - The recommendation engine already avoids targets whose storage can't hold the guest, so a skip here usually means storage filled up since the recommendations were generated, or an earlier move in the same run took the room.
 - No disk data (a cache from a collector before this feature) or no usage numbers for the storage means no check: missing data never blocks a move.
 
+### Live migration limits
+
+Two Proxmox limits apply only to a **running VM**, because it moves live. Containers restart on the target and stopped VMs move cold, so neither is affected.
+
+- **QEMU version.** A running VM uses the machine type it started with, for example `pc-q35-11.1`. A node whose QEMU is older than that version (here, 11.0) can't receive it, and Proxmox aborts the migration. The check uses the VM's running machine type, not the source node's QEMU package: a VM started before its node was updated still runs the older machine type and can move to a node that hasn't been updated yet.
+- **CPU type host.** A VM with `cpu: host` sees the exact CPU of its node. Proxmox supports live migration of such a VM only between nodes with the same CPU model, so a node with a different CPU is not a target. Switching the VM to a generic CPU type such as `x86-64-v2-AES` removes the limit.
+
+The collector reads each node's Proxmox VE and QEMU versions and CPU model, and each running VM's machine type and CPU type (`/nodes/{node}/status`, `/nodes/{node}/apt/versions` and `/nodes/{node}/qemu/{vmid}/status/current`, all readable by a read-only token). Suggestions, automation, affinity companions, placement rules, the evacuation plan, the rolling-update plan, the Migrate dialog, the map's drag preview and `POST /api/migrate` all leave out a target that would fail, with the reason. Missing data never blocks a move.
+
+Nodes on different Proxmox versions are listed under **Needs attention**; that is normal during a rolling upgrade, so it is not sent as a notification. A running VM that no other node can take live is listed and sent (see [Notifications](NOTIFICATIONS.md#problems-that-need-you)): update the older nodes, or stop the VM to move it.
+
 ### Duplicate migration prevention
 
 Before starting a migration, the engine queries the Proxmox task API for running migrations. If a guest already has an active migration, it is skipped. This prevents lock conflicts from overlapping automation cycles.

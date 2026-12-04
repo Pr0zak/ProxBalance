@@ -9,6 +9,7 @@ from flask import Blueprint, jsonify, request, current_app
 import json, os, sys, time
 from datetime import datetime
 from proxbalance.config_manager import load_config, load_penalty_config, BASE_PATH
+from proxbalance.live_move import live_move_problem
 from proxbalance.scoring import (
     calculate_target_node_score, DEFAULT_PENALTY_CONFIG, analyze_workload_patterns,
     annotate_anchored_load, recent_cpu, weighted_cpu, cluster_spread,
@@ -836,6 +837,14 @@ def guest_migration_options(vmid):
         if proxmox and not node_name == src_node_name:
             if not check_storage_compatibility(guest, src_node_name, node_name, proxmox, storage_cache):
                 entry.update({"score": 999999, "suitability_rating": 0, "suitable": False, "reason": "Storage incompatible", "disqualified": True})
+                target_options.append(entry)
+                continue
+
+        if node_name != src_node_name:
+            live_problem = live_move_problem(guest, nodes.get(src_node_name), node)
+            if live_problem:
+                entry.update({"score": 999999, "suitability_rating": 0, "suitable": False,
+                              "reason": live_problem, "disqualified": True, "live_move_blocked": True})
                 target_options.append(entry)
                 continue
 

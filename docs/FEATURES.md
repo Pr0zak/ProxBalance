@@ -234,7 +234,8 @@ See the [Automated Migrations Guide](AUTOMATION.md) for configuration.
 Providers: Pushover, Email (SMTP), Telegram, Discord, Slack and webhooks (HTTP POST with JSON).
 
 - Event switches for migration events (start, completion, failure, per-migration results, waiting for approval), cluster events (node status, resource thresholds, evacuations) and system events (new suggestions, failed collections, each successful collection, available updates), folded under "Which events are sent"
-- **Problems that need you** (on by default): a disk that failed SMART, host load and a failed backup, each sent once until it clears
+- **Problems that need you** (on by default): a disk that failed SMART, host load, a running VM that can't live-migrate to any node, and a failed backup, each sent once until it clears
+- **Live migration limits**: each node's Proxmox VE and QEMU versions and CPU model are collected. A running VM is never sent to a node whose QEMU is older than its machine type, and a VM with CPU type host never to a node with a different CPU. Mixed versions are listed under Needs attention, and the node panel shows each node's versions
 - **Collection fails** (on by default) is its own switch, separate from the per-collection success notice
 - A collector, suggestion or automation run that crashes or hangs past its time limit sends a notification (systemd `OnFailure=`)
 - **Alerts fire once**: a threshold alert is sent when the limit is crossed and resolves only after 3 checks in a row at least 5 points on the good side. "New migration recommendations" is sent once while suggestions exist. An exact repeat of any other notification within 2 minutes is dropped

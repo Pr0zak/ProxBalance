@@ -15,6 +15,7 @@ from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Optional, Tuple, Dict, List, Any
 
+from proxbalance.live_move import live_move_problem
 from proxbalance.pve_client import pick_proxmox_host
 import uuid
 import re
@@ -2029,6 +2030,17 @@ def main():
                     last_run_summary['decisions'].append(decision)
                     continue
 
+                # Live migration limits: a running VM can't go to an older QEMU
+                # or, with CPU type host, to a different CPU (see live_move).
+                live_problem = live_move_problem(guest, cache_data.get('nodes', {}).get(source_node),
+                                                 cache_data.get('nodes', {}).get(target_node))
+                if live_problem:
+                    reason = f"Can't move it live: {live_problem}"
+                    logger.info(f"Skipping VM {vmid}: {reason}")
+                    filtered_reasons.append(f"{vm_name} ({vmid}): {reason}")
+                    last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'skipped', reason, r))
+                    continue
+
                 # Check cooldown
                 if not is_maintenance_evac and is_vm_in_cooldown(vmid, cooldown_minutes, cooldown_reset_at):
                     reason = "In cooldown period"
@@ -2599,6 +2611,13 @@ def main():
                                 logger.info(f"Skipping affinity companion {comp_vmid}: {comp_storage_msg}")
                                 comp_decision.update({'action': 'skipped', 'reason': comp_storage_msg,
                                                       'skip_code': TARGET_STORAGE_SKIP_CODE})
+                                last_run_summary['decisions'].append(comp_decision)
+                                continue
+                            comp_live = live_move_problem(comp_guest, cache_data.get('nodes', {}).get(comp_source),
+                                                          cache_data.get('nodes', {}).get(target))
+                            if comp_live:
+                                logger.info(f"Skipping affinity companion {comp_vmid}: {comp_live}")
+                                comp_decision.update({'action': 'skipped', 'reason': f"Can't move it live: {comp_live}"})
                                 last_run_summary['decisions'].append(comp_decision)
                                 continue
                             if comp_storage_warning:

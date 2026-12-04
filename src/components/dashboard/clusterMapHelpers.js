@@ -2,6 +2,7 @@
 // the drag/tap "move preview" projections. No React in here.
 
 import { failedDisks } from '../../utils/diskHealth.js';
+import { liveMoveProblem } from '../../utils/liveMove.js';
 
 // Quick filters for the find bar — each one is a guest predicate.
 export const QUICK_FILTERS = [
@@ -81,13 +82,15 @@ export const haPlacementChecks = (guest, targetName) => {
 
 // Things the operator should know before moving `guest` onto `target`.
 // level: 'block' (drop refused) | 'warn' | 'info'
-export const moveChecks = (guest, target, proj, allGuests, maintenanceNodes) => {
+export const moveChecks = (guest, target, proj, allGuests, maintenanceNodes, sourceNode = null) => {
   const out = [];
   if (!guest || !target) return out;
   if (target.status !== 'online') out.push({ level: 'block', text: `${target.name} is offline` });
   if (maintenanceNodes && maintenanceNodes.has(target.name)) out.push({ level: 'block', text: `${target.name} is in maintenance mode` });
   if (guest.local_disks?.is_pinned) out.push({ level: 'block', text: `Pinned to its host: ${guest.local_disks.pinned_reason || 'local/passthrough disk'}` });
   haPlacementChecks(guest, target.name).forEach(c => out.push(c));
+  const live = liveMoveProblem(guest, sourceNode, target);
+  if (live) out.push({ level: 'block', text: `Can't move it live: ${live}` });
   const badDisks = failedDisks(target.disks);
   if (badDisks.length) out.push({ level: 'warn', text: `${target.name} has a disk that failed SMART (${badDisks.join(', ')}); check it before moving guests there` });
 
@@ -123,14 +126,14 @@ export const moveChecks = (guest, target, proj, allGuests, maintenanceNodes) => 
 };
 
 // Everything the UI needs to render one node during a preview.
-export const nodePreview = (node, guest, maintenanceNodes, allGuests) => {
+export const nodePreview = (node, guest, maintenanceNodes, allGuests, sourceNode = null) => {
   if (!guest) return null;
   const load = guestLoad(guest);
   if (node.name === guest.node) {
     return { role: 'source', ...projectNode(node, load, -1), checks: [], blocked: false, warn: false };
   }
   const proj = projectNode(node, load, +1);
-  const checks = moveChecks(guest, node, proj, allGuests, maintenanceNodes);
+  const checks = moveChecks(guest, node, proj, allGuests, maintenanceNodes, sourceNode);
   return {
     role: 'target',
     ...proj,

@@ -49,7 +49,7 @@ export function MovePreviewPanel({
   const source = nodes[guest.node];
   const target = nodes[targetName];
   if (!source || !target) return null;
-  const tp = nodePreview(target, guest, maintenanceNodes, allGuests);
+  const tp = nodePreview(target, guest, maintenanceNodes, allGuests, source);
   const sp = nodePreview(source, guest, maintenanceNodes, allGuests);
   const committedPct = (n) => (n.committed_mem_gb != null && n.total_mem_gb > 0 ? n.committed_mem_gb / n.total_mem_gb * 100 : null);
 
@@ -189,7 +189,7 @@ export function MoveToSheet({
             {pinned ? null : (
               <div className="space-y-1.5">
                 {others.map(n => {
-                  const p = nodePreview(n, guest, maintenanceNodes, allGuests);
+                  const p = nodePreview(n, guest, maintenanceNodes, allGuests, nodes[guest.node]);
                   const reason = p.blocked ? p.checks.find(c => c.level === 'block')?.text : null;
                   return (
                     <button

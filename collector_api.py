@@ -10,7 +10,7 @@ import sys
 import os
 import threading
 from datetime import datetime, timedelta, timezone
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 import urllib3
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import time
@@ -24,6 +24,7 @@ from proxbalance.pve_client import (
 from proxbalance.pve_errors import AUTH, classify_pve_error, describe_pve_error
 from proxbalance.disk_health import summarize_disks
 from proxbalance.storage_projection import parse_guest_disks
+from proxbalance.live_move import cpu_type
 from proxbalance.backups import (
     BACKUP_LOG_MAX_LINES,
     BACKUP_LOOKBACK_DAYS,
@@ -381,6 +382,44 @@ class ProxmoxAPICollector:
         except Exception as e:
             self._note_error("backup info", e)
             return []
+
+    def get_node_versions(self, node: str) -> Optional[Dict[str, Any]]:
+        """Proxmox, kernel and QEMU versions and the CPU model of a node.
+
+        Used by ``proxbalance.live_move`` to spot live migrations that would
+        fail (a VM's machine type newer than the target's QEMU, CPU type
+        host across different CPUs). None when the node can't be read.
+        """
+        from proxbalance.live_move import pve_version_from_status
+        try:
+            status = self.proxmox.nodes(node).status.get()
+        except Exception as e:
+            self._note_error("node status (versions)", e, node=node)
+            return None
+        cpu = status.get("cpuinfo") or {}
+        versions: Dict[str, Any] = {
+            "pve": pve_version_from_status(status.get("pveversion")),
+            # 'Linux 7.0.14-30-pve #1 SMP ...' -> '7.0.14-30-pve'
+            "kernel": (str(status.get("kversion") or "").split() + [None, None])[1],
+            "cpu_model": cpu.get("model"),
+        }
+        try:
+            for pkg in self.proxmox.nodes(node).apt.versions.get():
+                if pkg.get("Package") == "pve-qemu-kvm":
+                    versions["qemu"] = pkg.get("Version")
+                    break
+        except Exception as e:
+            self._note_error("package versions", e, node=node)
+        return versions
+
+    def get_vm_runtime(self, node: str, vmid: int) -> Dict[str, Any]:
+        """Machine type and QEMU version a running VM was started with."""
+        try:
+            cur = self.proxmox.nodes(node).qemu(vmid).status.current.get()
+        except Exception as e:
+            self._note_error(f"status of VM {vmid}", e, node=node)
+            return {}
+        return {"running_machine": cur.get("running-machine"), "running_qemu": cur.get("running-qemu")}
 
     def get_backup_runs(self, node_names: List[str]) -> Optional[Dict[str, Dict]]:
         """Summarize each guest's recent vzdump results from the task logs.
@@ -980,6 +1019,7 @@ class ProxmoxAPICollector:
 
         # SMART verdict per disk; skipped for an offline node (it cannot answer).
         disks = self.get_disk_health(node_name) if node.get("status") == "online" else None
+        versions = self.get_node_versions(node_name) if node.get("status") == "online" else None
 
         return {
             "name": node_name,
@@ -993,6 +1033,7 @@ class ProxmoxAPICollector:
             "trend_data": trend_data,
             "storage": storage_info,
             "disks": disks,
+            "versions": versions,
             "guests": []
         }
     
@@ -1122,6 +1163,8 @@ class ProxmoxAPICollector:
             print(f"Sequential node processing completed in {node_duration:.2f}s")
         
         self._attach_gpu_data()
+        from proxbalance.live_move import annotate_nodes
+        annotate_nodes(self.nodes)
 
         # Process guests (VMs and containers)
         guest_start = time.time()
@@ -1254,6 +1297,11 @@ class ProxmoxAPICollector:
                 # Host hardware passed through (hostpci/usb/dev); ties the guest
                 # to its node for the failure simulation.
                 "passthrough_devices": passthrough_devices,
+                # CPU type and, while running, the machine type the VM started
+                # with: what a live migration needs from the target (live_move).
+                **({"cpu_type": cpu_type(config) or None} if guest_type == "VM" else {}),
+                **(self.get_vm_runtime(node_name, vmid)
+                   if guest_type == "VM" and guest_status == "running" else {}),
             }
             
             self.guests[str(vmid)] = guest_info

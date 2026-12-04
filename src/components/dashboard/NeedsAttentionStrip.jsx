@@ -10,6 +10,7 @@ const { useState, useEffect } = React;
 import { tightestNode, toNodeSet, overThresholds } from '../../utils/nodeCondition.js';
 import { describeDataAge } from '../../utils/dataAge.js';
 import { failedDisks } from '../../utils/diskHealth.js';
+import { versionGroups, describeGroups, strandedVms } from '../../utils/liveMove.js';
 import { scrollBehavior } from '../../utils/motion.js';
 
 // Host CPU (not any guest) worth flagging: a host process using this much is unusual.
@@ -131,6 +132,31 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
       node: n.name,
     });
   });
+
+  // A running VM no node can take live (QEMU too old, CPU type host on a different CPU).
+  strandedVms(data?.guests, nodes).forEach(v => {
+    items.push({
+      id: `stranded-${v.vmid}`,
+      label: `${v.name} can't live-migrate to any node`,
+      detail: `${v.name} (${v.vmid}) on ${v.node}: ${v.reason}.`,
+      href: `#/dashboard/guests/guest/${encodeURIComponent(v.vmid)}`,
+      tone: 'warn',
+      node: v.node,
+    });
+  });
+
+  // Nodes on different Proxmox versions: normal mid-upgrade, worth finishing.
+  const versions = versionGroups(nodes);
+  if (versions.length > 1) {
+    items.push({
+      id: 'pve-versions',
+      label: `Nodes run ${versions.length} different Proxmox versions`,
+      detail: `${describeGroups(versions)}. Running VMs can't live-migrate to a node with an older QEMU than they started on; update the older nodes.`,
+      href: '#/dashboard/nodes',
+      tone: 'warn',
+      nodes: versions.slice(1).flatMap(([, names]) => names),
+    });
+  }
 
   // Headroom couldn't be worked out: every Headroom reads "—" and Capacity has no value.
   if (nodeScoresError) {

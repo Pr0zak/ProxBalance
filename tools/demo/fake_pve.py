@@ -193,6 +193,8 @@ def _guest_config(vmid: int) -> Dict[str, Any]:
                "agent": "1", "boot": "order=scsi0", "digest": "demo"}
         if g["name"].startswith("win"):
             cfg["ostype"] = "win11"
+        if vmid in sc.CPU_HOST_VMS:
+            cfg["cpu"] = "host"
     else:
         cfg = {"hostname": g["name"], "cores": g["cores"], "memory": g["mem"] * 1024, "swap": 512,
                "rootfs": f"local-lvm:vm-{vmid}-disk-0,size={g.get('disk', 8)}G",
@@ -402,8 +404,18 @@ def node_status(node):
     n = sc.NODES[node]
     return ok({"cpu": r["cpu"], "uptime": r["uptime"], "loadavg": ["0.5", "0.6", "0.7"],
                "memory": {"total": r["maxmem"], "used": r["mem"], "free": r["maxmem"] - r["mem"]},
-               "cpuinfo": {"cpus": n["cores"], "cores": n["cores"] // 2, "sockets": 1, "model": "Demo CPU"},
-               "pveversion": f"pve-manager/{sc.PVE_VERSION}/demo", "kversion": "Linux 7.0.2-6-pve"})
+               "cpuinfo": {"cpus": n["cores"], "cores": n["cores"] // 2, "sockets": 1,
+                           "model": sc.NODE_VERSIONS[node][2]},
+               "pveversion": f"pve-manager/{sc.NODE_VERSIONS[node][0]}/demo", "kversion": "Linux 7.0.2-6-pve"})
+
+
+@app.route(f"{P}/nodes/<node>/apt/versions")
+def apt_versions(node):
+    if node not in sc.NODES:
+        return err(500, f"hostname lookup '{node}' failed")
+    pve, qemu, _ = sc.NODE_VERSIONS[node]
+    return ok([{"Package": "pve-manager", "Version": pve}, {"Package": "pve-qemu-kvm", "Version": qemu},
+               {"Package": "qemu-server", "Version": "9.2.10"}, {"Package": "lxc-pve", "Version": "7.0.0-2"}])
 
 
 @app.route(f"{P}/nodes/<node>/rrddata")
@@ -469,7 +481,11 @@ def guest_current(node, kind, vmid):
     if v is None or guest_node(v) != node:
         return err(500, "no such guest")
     r = _resource_guest(v)
-    return ok({**r, "qmpstatus": r["status"], "ha": {"managed": 1 if sc.GUESTS[v].get("ha") else 0}})
+    extra = {}
+    if kind == "qemu" and r["status"] == "running":
+        machine = sc.GUEST_MACHINES.get(v, "pc-q35-11.0+pve0")
+        extra = {"running-machine": machine, "running-qemu": machine.split("-")[-1].split("+")[0] + ".3"}
+    return ok({**r, **extra, "qmpstatus": r["status"], "ha": {"managed": 1 if sc.GUESTS[v].get("ha") else 0}})
 
 
 @app.route(f"{P}/nodes/<node>/<kind>/<vmid>/status/<action>", methods=["POST"])

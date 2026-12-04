@@ -16,6 +16,7 @@ import traceback
 import uuid
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+from proxbalance.live_move import live_move_problem
 from proxbalance.config_manager import (
     SESSIONS_DIR,
     CACHE_FILE,
@@ -58,6 +59,21 @@ def _ha_verdicts(
                                       pending_moves=pending_moves, online_nodes=online)
         for n in candidates
     }
+
+
+def _live_blocked(vmid: Any, guest_type: str, status: str, cluster_guests: Dict[str, Any],
+                  nodes: Dict[str, Any], source_node: str, candidates: List[str]) -> Dict[str, str]:
+    """Candidate nodes a running VM can't live-migrate to, with the reason (see live_move)."""
+    if guest_type != "qemu" or status != "running":
+        return {}
+    guest = dict(cluster_guests.get(str(vmid)) or {})
+    guest.update({"type": "VM", "status": "running"})
+    out = {}
+    for name in candidates:
+        problem = live_move_problem(guest, nodes.get(source_node), nodes.get(name))
+        if problem:
+            out[name] = problem
+    return out
 
 
 def _ha_none_allowed(verdicts: Dict[str, Dict[str, Any]]) -> str:
@@ -355,6 +371,28 @@ def evacuate_node(proxmox: Any, source_node: str, maintenance_nodes: Optional[Li
                     })
                     continue
 
+                live_blocked = _live_blocked(vmid, guest_type, current_status, cluster_guests, nodes,
+                                             source_node, [n['node'] for n in compatible_nodes])
+                requested_live = guest_targets.get(str(vmid)) or target_node
+                if live_blocked and (requested_live in live_blocked
+                                     or all(n['node'] in live_blocked for n in compatible_nodes)):
+                    reason = live_blocked.get(requested_live) or next(iter(live_blocked.values()))
+                    migration_plan.append({
+                        "vmid": vmid,
+                        "name": guest_name,
+                        "type": guest_type,
+                        "status": current_status,
+                        "target": None,
+                        "will_restart": False,
+                        "skipped": True,
+                        "skip_reason": f"Can't move it live: {reason}",
+                        "live_move_blocked": True,
+                        "storage_volumes": list(storage_volumes),
+                        "storage_compatible": True
+                    })
+                    continue
+                compatible_nodes = [n for n in compatible_nodes if n['node'] not in live_blocked]
+
                 ha_by_node = _ha_verdicts(vmid, compatible_nodes, ha_data, cluster_guests, ha_pending)
                 ha_skip = None
 
@@ -537,6 +575,7 @@ def _pick_evacuation_target(
     ha_data: Optional[Dict[str, Any]] = None,
     guests: Optional[Dict[str, Any]] = None,
     ha_pending: Optional[Dict[str, str]] = None,
+    live_blocked: Optional[Dict[str, str]] = None,
 ) -> Tuple[Optional[str], Optional[str]]:
     """Choose the node a guest migrates to during an evacuation.
 
@@ -560,10 +599,12 @@ def _pick_evacuation_target(
             non-strict rule ranks lower are less preferred.
         guests: Cluster cache guests, for HA peer lookups.
         ha_pending: vmid (str) -> node for guests already moved this run.
+        live_blocked: node -> reason a running VM can't live-migrate there.
 
     Returns:
         Tuple of (target node or None, error message or None).
     """
+    live_blocked = live_blocked or {}
     picked = (guest_targets or {}).get(str(vmid))
     requested = picked or target_node
     if requested:
@@ -573,6 +614,8 @@ def _pick_evacuation_target(
         missing = storage_volumes - target_storage_map.get(requested, set())
         if missing:
             return None, f"{label} '{requested}' missing required storage: {', '.join(sorted(missing))}"
+        if requested in live_blocked:
+            return None, f"{label} '{requested}': {live_blocked[requested]}"
         verdict = _ha_verdicts(vmid, [{'node': requested}], ha_data, guests, ha_pending).get(requested)
         if verdict and verdict['blocks']:
             return None, f"{label} '{requested}' is blocked by Proxmox HA rules: {verdict['blocks'][0]}"
@@ -587,6 +630,9 @@ def _pick_evacuation_target(
         else:
             missing_on_all = storage_volumes
         return None, f"Storage not available on any target node: {', '.join(sorted(missing_on_all))}"
+    if live_blocked and all(n['node'] in live_blocked for n in compatible):
+        return None, f"Can't move it live: {next(iter(live_blocked.values()))}"
+    compatible = [n for n in compatible if n['node'] not in live_blocked]
     verdicts = _ha_verdicts(vmid, compatible, ha_data, guests, ha_pending)
     allowed = [n for n in compatible if not verdicts.get(n['node'], {}).get('blocks')]
     if not allowed:
@@ -786,6 +832,11 @@ def _execute_evacuation(session_id: str, source_node: str, guest_vmids: List[int
                     vmid, storage_volumes, available_nodes, target_storage_map,
                     execution_pending_counts, guest_targets, target_node,
                     ha_data=ha_data, guests=cluster_guests, ha_pending=ha_pending,
+                    live_blocked=_live_blocked(vmid, guest_type,
+                                               (cluster_guests.get(str(vmid)) or {}).get('status', ''),
+                                               cluster_guests,
+                                               cached.get('nodes', {}), source_node,
+                                               [n['node'] for n in available_nodes]),
                 )
                 if pick_error:
                     print(f"  \u2717 {pick_error}", file=sys.stderr)

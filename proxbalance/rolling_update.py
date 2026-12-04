@@ -32,6 +32,7 @@ from proxbalance.failure_sim import (
     guest_storages, node_local_storages, restart_blocker,
 )
 from proxbalance.ha_rules import check_ha_placement
+from proxbalance.live_move import live_move_problem
 from proxbalance.placement_rules import (
     KIND_AFFINITY, anti_affinity_conflict, build_rules, rules_for_guest,
 )
@@ -350,6 +351,10 @@ def plan_rolling_update(
                 missing = sorted(need - _node_storages(nodes[t]))
                 if missing:
                     blocks.append(f"{t}: no storage {', '.join(missing)}")
+                    continue
+                live = live_move_problem(g, nodes[name], nodes[t])
+                if live:
+                    blocks.append(f"{t}: {live}")
                     continue
                 residents = [v for v, n in loc.items() if n == t and v != vmid]
                 conflict = anti_affinity_conflict(vmid, t, rules, guests, node_guests=residents)

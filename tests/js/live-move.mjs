@@ -1,0 +1,52 @@
+// Unit tests for the live migration checks (liveMove.js); same cases as
+// tests/test_live_move.py so the page and the server agree.
+// Run: node tests/js/live-move.mjs
+import { build } from 'esbuild';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const out = await build({ entryPoints: ['src/utils/liveMove.js'], bundle: true, format: 'esm', write: false });
+const { liveMoveProblem, versionGroups, describeGroups, strandedVms, parseVersion, compareVersions, machineVersion } =
+  await import('data:text/javascript,' + encodeURIComponent(out.outputFiles[0].text));
+
+const node = (name, qemu = '11.0.0-3', pve = '9.2.2', cpu = 'CPU A', status = 'online') =>
+  ({ name, status, versions: { pve, qemu, cpu_model: cpu } });
+const vm = (o = {}) => ({ type: 'VM', status: 'running', node: 'n1', name: 'web-01',
+  running_machine: 'pc-q35-11.1+pve0', cpu_type: 'x86-64-v2-AES', ...o });
+
+test('versions compare as numbers', () => {
+  assert.ok(compareVersions(parseVersion('9.2.21'), parseVersion('9.2.2')) > 0);
+  assert.deepEqual(machineVersion('pc-q35-11.1+pve0'), [11, 1]);
+  assert.equal(machineVersion('q35'), null);
+});
+
+test('newer machine than target QEMU is blocked', () => {
+  const p = liveMoveProblem(vm(), node('n1', '11.1.3-4'), node('n2'));
+  assert.match(p, /QEMU 11\.0\.0-3/);
+});
+
+test('VM started on the old QEMU can still move', () => {
+  assert.equal(liveMoveProblem(vm({ running_machine: 'pc-q35-11.0+pve0' }), node('n1', '11.1.3-4'), node('n2')), null);
+});
+
+test('stopped VMs, containers and missing data are never blocked', () => {
+  assert.equal(liveMoveProblem(vm({ status: 'stopped' }), node('n1', '11.1.3-4'), node('n2')), null);
+  assert.equal(liveMoveProblem(vm({ type: 'CT' }), node('n1', '11.1.3-4'), node('n2')), null);
+  assert.equal(liveMoveProblem(vm({ running_machine: null }), node('n1'), node('n2')), null);
+});
+
+test('CPU type host needs the same CPU', () => {
+  const v = vm({ cpu_type: 'host', running_machine: 'pc-q35-11.0' });
+  assert.match(liveMoveProblem(v, node('n1'), node('n2', undefined, undefined, 'CPU B')), /different CPU/);
+  assert.equal(liveMoveProblem(v, node('n1'), node('n3')), null);
+});
+
+test('version groups and stranded VMs', () => {
+  const nodes = { n1: node('n1', '11.1.3-4', '9.3.1'), n2: node('n2'), n3: node('n3', '11.0.0-3', '9.2.21') };
+  const g = versionGroups(nodes);
+  assert.equal(describeGroups(g), '9.3.1: n1 · 9.2.21: n3 · 9.2.2: n2');
+  const s = strandedVms({ 101: vm() }, nodes);
+  assert.equal(s.length, 1);
+  assert.equal(s[0].vmid, '101');
+  assert.equal(strandedVms({ 101: vm({ running_machine: 'pc-q35-11.0' }) }, nodes).length, 0);
+});

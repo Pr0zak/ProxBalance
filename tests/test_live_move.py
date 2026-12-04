@@ -1,0 +1,102 @@
+"""Live migration limits: QEMU version against the VM's machine type, CPU type host."""
+from proxbalance import attention, live_move
+from proxbalance.evacuation import _pick_evacuation_target
+
+
+def _node(name, qemu="11.0.0-3", pve="9.2.2", cpu="CPU A", status="online"):
+    return {"name": name, "status": status,
+            "versions": {"pve": pve, "qemu": qemu, "kernel": "7.0.2-6-pve", "cpu_model": cpu}}
+
+
+def _vm(node="n1", machine="pc-q35-11.1+pve0", status="running", cpu_type="x86-64-v2-AES"):
+    return {"type": "VM", "status": status, "node": node, "name": "web-01",
+            "running_machine": machine, "cpu_type": cpu_type}
+
+
+def test_versions_compare_as_numbers():
+    assert live_move.parse_version("9.2.21") > live_move.parse_version("9.2.2")
+    assert live_move.pve_version_from_status("pve-manager/9.3.1/abc") == "9.3.1"
+    assert live_move.machine_version("pc-q35-11.1+pve0") == (11, 1)
+    assert live_move.machine_version("pc-i440fx-9.0") == (9, 0)
+    assert live_move.machine_version("q35") is None
+
+
+def test_newer_machine_than_target_qemu_is_blocked():
+    src, tgt = _node("n1", qemu="11.1.3-4"), _node("n2", qemu="11.0.0-3")
+    problem = live_move.live_move_problem(_vm(), src, tgt)
+    assert problem and "QEMU 11.0.0-3" in problem and "11.1" in problem
+
+
+def test_vm_started_before_its_node_was_upgraded_can_still_move():
+    # Node already on 11.1, but the VM still runs the 11.0 machine it started with.
+    src, tgt = _node("n1", qemu="11.1.3-4"), _node("n2", qemu="11.0.0-3")
+    assert live_move.live_move_problem(_vm(machine="pc-q35-11.0+pve0"), src, tgt) is None
+
+
+def test_newer_target_is_fine():
+    src, tgt = _node("n1", qemu="11.0.0-3"), _node("n2", qemu="11.1.3-4")
+    assert live_move.live_move_problem(_vm(machine="pc-q35-11.0+pve0"), src, tgt) is None
+
+
+def test_stopped_vms_and_containers_never_blocked():
+    src, tgt = _node("n1", qemu="11.1.3-4"), _node("n2", qemu="11.0.0-3")
+    assert live_move.live_move_problem(_vm(status="stopped"), src, tgt) is None
+    ct = {**_vm(), "type": "CT"}
+    assert live_move.live_move_problem(ct, src, tgt) is None
+
+
+def test_missing_data_never_blocks():
+    assert live_move.live_move_problem(_vm(machine=None), _node("n1"), _node("n2")) is None
+    assert live_move.live_move_problem(_vm(), {"name": "n1"}, {"name": "n2"}) is None
+
+
+def test_cpu_type_host_needs_the_same_cpu():
+    src, other = _node("n1", qemu="11.1.3-4", cpu="CPU A"), _node("n2", qemu="11.1.3-4", cpu="CPU B")
+    same = _node("n3", qemu="11.1.3-4", cpu="CPU A")
+    vm = _vm(cpu_type="host")
+    assert "different CPU" in live_move.live_move_problem(vm, src, other)
+    assert live_move.live_move_problem(vm, src, same) is None
+    assert live_move.live_move_problem(_vm(), src, other) is None  # generic CPU type
+
+
+def test_cpu_type_parsing():
+    assert live_move.cpu_type({"cpu": "host"}) == "host"
+    assert live_move.cpu_type({"cpu": "cputype=host,flags=+aes"}) == "host"
+    assert live_move.cpu_type({}) == ""
+
+
+def test_attention_lists_mixed_versions_and_stranded_vms():
+    nodes = {"n1": _node("n1", qemu="11.1.3-4", pve="9.3.1"), "n2": _node("n2"), "n3": _node("n3")}
+    guests = {"101": _vm(node="n1")}
+    items = attention.attention_items({"nodes": nodes, "guests": guests}, {}, failed_moves=[])
+    kinds = {i["kind"]: i for i in items}
+    assert "9.3.1: n1" in kinds["version_mismatch"]["detail"]
+    assert kinds["vm_stranded"]["subject"] == "101"
+    assert "vm_stranded" in attention.NOTIFY_KINDS and "version_mismatch" not in attention.NOTIFY_KINDS
+
+
+def test_same_versions_raise_nothing():
+    nodes = {"n1": _node("n1"), "n2": _node("n2")}
+    items = attention.attention_items({"nodes": nodes, "guests": {"101": _vm(machine="pc-q35-11.0")}}, {},
+                                      failed_moves=[])
+    assert not [i for i in items if i["kind"] in ("version_mismatch", "vm_stranded")]
+
+
+def test_annotate_marks_older_nodes():
+    nodes = {"n1": _node("n1", qemu="11.1.3-4", pve="9.3.1"), "n2": _node("n2")}
+    live_move.annotate_nodes(nodes)
+    assert nodes["n1"]["versions"]["behind"] == []
+    assert nodes["n2"]["versions"]["behind"] == ["pve", "qemu"]
+
+
+def test_evacuation_skips_blocked_targets():
+    avail = [{"node": "n2", "cpu": 10, "mem": 10}, {"node": "n3", "cpu": 50, "mem": 50}]
+    storage = {"n2": {"local"}, "n3": {"local"}}
+    target, err = _pick_evacuation_target(101, set(), avail, storage, {}, live_blocked={"n2": "old QEMU"})
+    assert (target, err) == ("n3", None)
+    target, err = _pick_evacuation_target(101, set(), avail, storage, {},
+                                          live_blocked={"n2": "old QEMU", "n3": "old QEMU"})
+    assert target is None and "old QEMU" in err
+    target, err = _pick_evacuation_target(101, set(), avail, storage, {}, target_node="n2",
+                                          live_blocked={"n2": "old QEMU"})
+    assert target is None and "old QEMU" in err

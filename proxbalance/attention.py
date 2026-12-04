@@ -13,6 +13,8 @@ import time
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
+from proxbalance.live_move import describe_groups, stranded_vms, version_groups
+
 # CPU a node uses outside any guest (see scoring.annotate_anchored_load)
 # worth telling the owner about.
 HOST_CPU_ALERT = 15.0
@@ -67,6 +69,20 @@ def attention_items(cache: Dict[str, Any], config: Optional[Dict[str, Any]] = No
                           "title": f"{name}: {round(host)}% CPU is the host itself, not guests",
                           "detail": "Moving guests won't fix this; check the node's own processes (top)."})
 
+    # Mixed versions: normal during a rolling upgrade, so a warning only.
+    groups = version_groups(nodes, "pve")
+    if len(groups) > 1:
+        items.append({"kind": "version_mismatch", "subject": "pve", "severity": "warn",
+                      "title": "Nodes run different Proxmox versions",
+                      "detail": f"{describe_groups(groups)}. Running VMs can't live-migrate to a node "
+                                "with an older QEMU than they started on; update the older nodes."})
+
+    for vm in stranded_vms(guests, nodes):
+        first = next(iter(vm["blocked"].values()))
+        items.append({"kind": "vm_stranded", "subject": vm["vmid"], "node": vm["node"], "severity": "warn",
+                      "title": f"{vm['name']} can't live-migrate to any node",
+                      "detail": f"{vm['name']} ({vm['vmid']}) on {vm['node']}: {first}"})
+
     for vmid, g in sorted(guests.items(), key=lambda kv: str(kv[0])):
         b = g.get("backup")
         if isinstance(b, dict) and b.get("last_attempt_ok") is False and not g.get("template"):
@@ -106,8 +122,10 @@ def attention_items(cache: Dict[str, Any], config: Optional[Dict[str, Any]] = No
 
 # Kinds sent as notifications. Others already have their own event: node
 # offline (node_status), stale data (collector_failure), a failed move (the
-# migration's own "action" notification), so they aren't sent twice.
-NOTIFY_KINDS = ("disk_failed", "host_load", "backup_failed")
+# migration's own "action" notification), so they aren't sent twice. Mixed
+# Proxmox versions aren't sent either: they are normal during every upgrade;
+# a running VM that can't move anywhere (vm_stranded) is.
+NOTIFY_KINDS = ("disk_failed", "host_load", "backup_failed", "vm_stranded")
 
 
 def notify_attention(config: Dict[str, Any], items: List[Dict[str, Any]]) -> int:

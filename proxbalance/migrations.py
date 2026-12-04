@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 
 import requests
 
+from proxbalance.live_move import live_move_problem
 from proxbalance.config_manager import (
     trigger_collection, BASE_PATH, CACHE_FILE, DISK_PREFIXES,
     load_config, read_cache_file,
@@ -34,6 +35,30 @@ from proxbalance.outcomes import (  # noqa: E402, F401
     MAX_OUTCOME_ENTRIES,
     POST_CAPTURE_DELAY_SECONDS,
 )
+
+
+def live_move_block(proxmox: Any, vmid: Union[int, str], source: str, target: str, guest_type: str,
+                    cache_data: Optional[Dict[str, Any]] = None) -> Optional[str]:
+    """Why a live migration of this VM to ``target`` would fail, or None (see live_move).
+
+    Reads the VM's state and machine type live when it can, so a VM started
+    or stopped since the last collection is judged as it is now.
+    """
+    if guest_type not in ("VM", "qemu"):
+        return None
+    if cache_data is None:
+        cache_data = read_cache_file() or {}
+    nodes = cache_data.get("nodes", {})
+    guest = dict((cache_data.get("guests") or {}).get(str(vmid)) or {})
+    guest["type"] = "VM"
+    if proxmox:
+        try:
+            cur = proxmox.nodes(source).qemu(vmid).status.current.get()
+            guest["status"] = cur.get("status", guest.get("status"))
+            guest["running_machine"] = cur.get("running-machine") or guest.get("running_machine")
+        except Exception:
+            pass
+    return live_move_problem(guest, nodes.get(source), nodes.get(target))
 
 
 def execute_migration(proxmox: Any, vmid: Union[int, str], target: str, source: str, guest_type: str) -> Tuple[Dict[str, Any], int]:
@@ -55,6 +80,10 @@ def execute_migration(proxmox: Any, vmid: Union[int, str], target: str, source: 
 
         if not source:
             return {"success": False, "error": "Missing source_node"}, 400
+
+        blocked = live_move_block(proxmox, vmid, source, target, guest_type)
+        if blocked:
+            return {"success": False, "error": f"Can't move it live: {blocked}"}, 409
 
         # Execute migration via API. submit_migration sends the POST exactly
         # once and never retries it: Proxmox keeps applying a request we
@@ -141,6 +170,10 @@ def execute_batch_migration(proxmox: Any, migrations: List[Dict[str, Any]]) -> T
                         "success": False,
                         "error": f"Blocked by Proxmox HA rules: {'; '.join(ha['blocks'])}",
                     })
+                    continue
+                blocked = live_move_block(proxmox, vmid, source, target, guest_type, cache_data or {})
+                if blocked:
+                    results.append({"vmid": vmid, "success": False, "error": f"Can't move it live: {blocked}"})
                     continue
 
                 print(f"[{idx+1}/{len(migrations)}] Starting migration of {guest_type} {vmid} from {source} to {target}", file=sys.stderr)
@@ -481,6 +514,17 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
             warnings.append({"check": "ha_rules", "detail": w})
     except Exception as e:
         checks.append({"check": "ha_rules", "passed": True, "detail": f"Could not check HA rules: {e}"})
+
+    # 8. Live migration limits: QEMU version and CPU type host (see live_move)
+    try:
+        blocked = live_move_block(proxmox, vmid, source_node, target_node, guest_type, cache_data)
+        if blocked:
+            checks.append({"check": "live_move", "passed": False, "detail": blocked})
+        elif guest_type in ("VM", "qemu"):
+            checks.append({"check": "live_move", "passed": True,
+                           "detail": "Target can run this VM (QEMU version and CPU type)"})
+    except Exception as e:
+        checks.append({"check": "live_move", "passed": True, "detail": f"Could not check live migration limits: {e}"})
 
     all_passed = all(c["passed"] for c in checks)
 

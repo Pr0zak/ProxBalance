@@ -646,7 +646,7 @@ export default function ClusterMap({
               // Move preview: the source frees load; while dragging every other
               // node shows its estimate, after a drop only the chosen target does.
               const pv = previewGuest && (drag || previewGuest.node === node.name || pendingMove?.to === node.name)
-                ? nodePreview(node, previewGuest, maintenanceNodes, allGuests)
+                ? nodePreview(node, previewGuest, maintenanceNodes, allGuests, data.nodes[previewGuest.node])
                 : null;
               const isDropHover = !!drag && dragOver === node.name;
               const isDropTarget = isDropHover || pendingMove?.to === node.name;

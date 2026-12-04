@@ -359,6 +359,7 @@ def briefing():
             "iowait": round(m.get("current_iowait") or 0, 1),
             "iowait_exempt": bool(n.get("iowait_exempt")),
             "guests_running": len(running), "cores": n.get("cpu_cores"),
+            "pve": (n.get("versions") or {}).get("pve"), "qemu": (n.get("versions") or {}).get("qemu"),
         })
 
     auto = (config.get("automated_migrations") or {})

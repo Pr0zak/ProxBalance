@@ -3,12 +3,21 @@ import {
   AlertTriangle, Info, List, ArrowRight, Terminal, CheckCircle
 } from '../Icons.jsx';
 import { failedDisks, failedDiskTargetNote } from '../../utils/diskHealth.js';
+import { liveMoveProblem } from '../../utils/liveMove.js';
 import { API_BASE } from '../../utils/constants.js';
 import { MODAL_OVERLAY, MODAL_CONTAINER, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, ICON, INPUT_FIELD, SELECT_FIELD, guestTypeBadge, CLOSE_BTN } from '../../utils/designTokens.js';
 import { haPlacementChecks } from './clusterMapHelpers.js';
 import { storageEntries, storageLine, reasonSentence } from './recommendations/cardModel.js';
 import { fetchGuestMigrationOptions } from '../../api/client.js';
 import MoreInfo from '../MoreInfo.jsx';
+
+// Why the selected VM can't live-migrate to `target`, from the collected data.
+function dialogLiveProblem(data, guest, target) {
+  if (!guest || !target) return null;
+  const g = { ...(data?.guests?.[String(guest.vmid)] || {}), ...guest };
+  const src = guest.currentNode || guest.node;
+  return liveMoveProblem(g, data?.nodes?.[src], data?.nodes?.[target]);
+}
 
 // Proxmox HA rule blocks/warnings for moving guest `vmid` to `target`, from the
 // collector's per-guest verdicts. Renders nothing when no HA rule applies.
@@ -173,10 +182,11 @@ export default function MigrationModals({
                 .sort((a, b) => (nodeScores?.[b.name]?.suitability_rating ?? -1) - (nodeScores?.[a.name]?.suitability_rating ?? -1))
                 .map(node => {
                   const blocked = haBlocked(data, selectedGuest.vmid, node.name);
+                  const live = dialogLiveProblem(data, selectedGuest, node.name);
                   const room = nodeScores?.[node.name]?.suitability_rating;
                   return (
                     <option key={node.name} value={node.name}>
-                      {node.name}{typeof room === 'number' ? ` · headroom ${Math.round(room)} now` : ''}{blocked ? ' (blocked by HA rule)' : ''}{failedDisks(node.disks).length ? ' · disk failed SMART' : ''}
+                      {node.name}{typeof room === 'number' ? ` · headroom ${Math.round(room)} now` : ''}{blocked ? ' (blocked by HA rule)' : ''}{live ? ' (can\'t move live)' : ''}{failedDisks(node.disks).length ? ' · disk failed SMART' : ''}
                     </option>
                   );
                 })}
@@ -185,6 +195,9 @@ export default function MigrationModals({
             <HaRuleNotes data={data} vmid={selectedGuest.vmid} target={migrationTarget} />
             {migrationTarget && failedDiskTargetNote(data?.nodes, migrationTarget) && (
               <p role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1">{failedDiskTargetNote(data.nodes, migrationTarget)}</p>
+            )}
+            {migrationTarget && dialogLiveProblem(data, selectedGuest, migrationTarget) && (
+              <p role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1">Can't move it live: {dialogLiveProblem(data, selectedGuest, migrationTarget)}.</p>
             )}
             <TargetStorageNotes vmid={selectedGuest.vmid} target={migrationTarget} onFull={setDialogStorageFull} />
           </div>
@@ -209,7 +222,8 @@ export default function MigrationModals({
                   setShowMigrationDialog(false);
                 }
               }}
-              disabled={!migrationTarget || haBlocked(data, selectedGuest.vmid, migrationTarget) || dialogStorageFull}
+              disabled={!migrationTarget || haBlocked(data, selectedGuest.vmid, migrationTarget) || dialogStorageFull
+                || !!dialogLiveProblem(data, selectedGuest, migrationTarget)}
               title={dialogStorageFull ? "The guest's disks won't fit on the target storage" : undefined}
               className={BTN_PRIMARY}
             >

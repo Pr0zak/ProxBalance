@@ -33,6 +33,7 @@ Everything here is pure (no Proxmox calls), so it is easy to test.
 
 import sys
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
+from proxbalance.live_move import live_move_problem
 
 TAG_ANTI_AFFINITY = "exclude_"
 TAG_AFFINITY = "affinity_"
@@ -409,6 +410,9 @@ def plan_enforcement(
             return "not enough memory"
         if storage_check and not storage_check(g, source, target):
             return "storage not available"
+        live = live_move_problem(g, nodes.get(source), nodes.get(target))
+        if live:
+            return live
         if ha_check:
             block = ha_check(vid, target, pending_moves)
             if block:

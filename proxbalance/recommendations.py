@@ -55,6 +55,7 @@ from proxbalance.storage_projection import (
     format_storage_line,
     project_target_storage,
 )
+from proxbalance.live_move import live_move_problem
 from proxbalance.storage import (
     build_storage_cache,
     check_storage_compatibility,
@@ -711,6 +712,13 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                         skip_reasons_per_target.append(f"{tgt_name}: storage incompatible")
                         continue
 
+                    # A running VM can't live-migrate to an older QEMU or, with
+                    # CPU type host, to a different CPU (see live_move).
+                    live_problem = live_move_problem(guest, nodes.get(src_node_name), tgt_node)
+                    if live_problem:
+                        skip_reasons_per_target.append(f"{tgt_name}: {live_problem}")
+                        continue
+
                     # Skip targets whose local storage can't hold the guest's disks
                     # (after the moves already planned into that node).
                     full = entries_at_least(
@@ -1017,6 +1025,9 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                     if not check_storage_compatibility(guest, candidate['source_node'], candidate['target_node'], proxmox, storage_cache):
                         print(f"Skipping {guest_id}: storage incompatible with {candidate['target_node']}", file=sys.stderr)
                         continue
+                if live_move_problem(guest, nodes.get(candidate['source_node']), nodes.get(candidate['target_node'])):
+                    print(f"Skipping {guest_id}: can't live-migrate to {candidate['target_node']}", file=sys.stderr)
+                    continue
 
                 # Create recommendation
                 vmid_int = int(guest_id) if isinstance(guest_id, str) and guest_id.isdigit() else guest_id
@@ -1108,6 +1119,9 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                         if not check_storage_compatibility(guest, src_node, group_target, proxmox, storage_cache):
                             print(f"Affinity companion {vmid_key}: storage incompatible with {group_target}", file=sys.stderr)
                             continue
+                    if live_move_problem(guest, nodes.get(src_node), nodes.get(group_target)):
+                        print(f"Affinity companion {vmid_key}: can't live-migrate to {group_target}", file=sys.stderr)
+                        continue
 
                     # Check anti-affinity conflicts on target
                     conflict = anti_affinity_conflict(

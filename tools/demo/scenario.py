@@ -26,7 +26,7 @@ import math
 import os
 import time
 import zlib
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 DAY = 86400
 HOUR = 3600
@@ -89,6 +89,23 @@ NODES: Dict[str, Dict[str, Any]] = {
         "local": [("local-lvm", "lvmthin", 850, 0.31)],
     },
 }
+
+# Proxmox VE and QEMU versions and CPU model per node. draco was updated
+# first, so it is ahead of the rest (a rolling upgrade in progress); cygnus
+# is an older machine with a different CPU.
+NODE_VERSIONS: Dict[str, Tuple[str, str, str]] = {
+    "orion": ("9.2.1", "11.0.3-4", "Demo CPU 7600"),
+    "lyra": ("9.2.1", "11.0.3-4", "Demo CPU 7600"),
+    "vega": ("9.2.1", "11.0.3-4", "Demo CPU 7600"),
+    "draco": ("9.3.1", "11.1.3-4", "Demo CPU 7600"),
+    "cygnus": ("9.2.1", "11.0.3-4", "Demo CPU 4400"),
+}
+# Machine type a running VM started with (default pc-q35-11.0+pve0).
+# build-agent-1 was restarted after draco's update, so it now runs the 11.1
+# machine, which no other node's QEMU can take live.
+GUEST_MACHINES: Dict[int, str] = {122: "pc-q35-11.1+pve0"}
+# VMs with CPU type host (they can't live-migrate to cygnus's different CPU).
+CPU_HOST_VMS = {181}
 
 # Shared storages (same on every node): name, type, content, total GB, used share.
 SHARED_STORAGE = [

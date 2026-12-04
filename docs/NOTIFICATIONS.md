@@ -88,7 +88,7 @@ An enabled provider whose required fields are missing (for example Email without
 | `on_queued` | boolean | `true` | Semi-automatic mode: a move starts waiting for approval (once per guest and target) |
 | `on_collector_status` | boolean | `false` | Each successful data collection (every few minutes on a small cluster, so noisy). Labelled "Each successful collection" in Settings |
 | `on_collector_failure` | boolean | `true` | Data collection fails ("Collection fails"). Before v2.25.0 this shared `on_collector_status` and so was off by default |
-| `on_attention` | boolean | `true` | Problems that need you ("Problems that need you"): a disk that failed SMART, host load, a failed backup, and a ProxBalance service that failed. See [Problems that need you](#problems-that-need-you) |
+| `on_attention` | boolean | `true` | Problems that need you ("Problems that need you"): a disk that failed SMART, host load, a running VM that can't live-migrate to any node, a failed backup, and a ProxBalance service that failed. See [Problems that need you](#problems-that-need-you) |
 | `on_update_available` | boolean | `true` | A ProxBalance update is available |
 | `alert_resolve_collections` | integer | `3` | An active alert resolves after this many checks in a row on the good side (see [Alerts, repeats and silences](#alerts-repeats-and-silences)) |
 | `alert_resolve_margin` | number | `5` | For threshold alerts, a check counts towards resolving only when the value is at least this many points past the warning level |
@@ -359,15 +359,16 @@ The other events (`start`, `complete`, `action`, `evacuation`, `update_available
 
 ### Problems that need you
 
-After each collection the server works out what needs the owner, with the same rules as `GET /api/attention` (see [API](API.md#get-apiattention)): an offline node, a disk that failed SMART, host load, a failed backup, a move that failed in the last day, and stale data. With `on_attention` on, three of these are sent as `attention` alerts, once each until they clear:
+After each collection the server works out what needs the owner, with the same rules as `GET /api/attention` (see [API](API.md#get-apiattention)): an offline node, a disk that failed SMART, host load, nodes on different Proxmox versions, a running VM that can't live-migrate to any node, a failed backup, a move that failed in the last day, and stale data. With `on_attention` on, four of these are sent as `attention` alerts, once each until they clear:
 
 | Problem | Title, for example | Priority |
 |---------|--------------------|----------|
 | Disk failed SMART | `orion: sdb failed SMART` | high |
 | Host load: 15% or more of a node's CPU is used outside any guest | `orion: 22% CPU is the host itself, not guests` | normal |
+| A running VM can't live-migrate to any node (its machine type is newer than every other node's QEMU, or it uses CPU type host and no other node has its CPU) | `web-01 can't live-migrate to any node` | normal |
 | The last backup of a guest failed | `Backup of web-01 failed` | high |
 
-The others already have their own event and are not sent twice: an offline node is `node_status`, stale data follows from `collector_failure`, and a failed move is the migration's own `action` notification.
+Nodes on different Proxmox versions are not sent: that is normal during every rolling upgrade. The others already have their own event and are not sent twice: an offline node is `node_status`, stale data follows from `collector_failure`, and a failed move is the migration's own `action` notification.
 
 ### Service failures
 

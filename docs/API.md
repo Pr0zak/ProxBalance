@@ -129,10 +129,12 @@ the MCP server and quick checks.
 ### GET /api/attention
 
 What needs the owner, worst first: `items` of `{kind, subject, severity, title, detail, node}`,
-where kind is `node_offline`, `disk_failed`, `host_load`, `backup_failed`, `move_failed` (a move
+where kind is `node_offline`, `disk_failed`, `host_load`, `version_mismatch` (nodes on different
+Proxmox versions), `vm_stranded` (a running VM no other node can take live; see
+[Live migration limits](AUTOMATION.md#live-migration-limits)), `backup_failed`, `move_failed` (a move
 in the last 24 hours, with Proxmox's error as `detail`) or `stale_data`. Also `count` and
 `collected_at`. Host load is worked out from the current figures. After each collection the
-collector sends `disk_failed`, `host_load` and `backup_failed` as "attention" notifications
+collector sends `disk_failed`, `host_load`, `vm_stranded` and `backup_failed` as "attention" notifications
 (switch `on_attention`), once each until they clear; the other kinds have their own events. See
 [Notifications](NOTIFICATIONS.md#problems-that-need-you).
 
