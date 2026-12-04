@@ -114,6 +114,8 @@ With no collected data it returns the same `503` no-data body as `GET /api/analy
 
 Includes `cluster_spread` (also added to `GET /api/analyze` data and the `POST /api/node-scores` response): for `memory` and `cpu`, the `min`/`max` (with `min_node`/`max_node`), `spread` (max − min, percentage points), `mean`, `cv` (population std-dev ÷ mean) and `nodes` counted, over online nodes only. CPU is the ~15-minute `recent_cpu` that scoring uses. A metric with fewer than two readings is `null`.
 
+Each node in `GET /api/analyze` carries `host_cpu`: points of the node's CPU used outside any guest (node hour average minus the running guests' hour averages). From 15 points it is part of `anchored_cpu`; see [Scoring - Host load](SCORING_ALGORITHM.md#host-load). Each node's `metrics` also has `hour_cpu`, the node's hour-average CPU. With `prometheus.url` set, nodes with a GPU carry a `gpu` summary and GPU values on their trend points ([GPU](GPU.md)).
+
 `GET /api/analyze` and `GET /api/cluster-summary` also include `cluster_balance`, the dashboard's Balance figure. It judges the cluster the way the recommendation engine's balance check does: CPU is the time-weighted CPU with anchored guests left out, memory is the current reading, online nodes only. Fields: `score` (100 − the larger of the CPU and memory gaps), `balanced` (both gaps under `threshold` and no node over its limit), `threshold` (`cluster_convergence_threshold`), `limits` (`cpu`, `memory`: the recommendation thresholds), `cpu` and `memory` (`spread`, `max`/`max_node`, `min`/`min_node`, `values` per node) and `over` (`node`, `metric`, `value`, `limit` for each reading over its limit). `score`, `cpu` and `memory` are `null` with fewer than two online nodes; the whole field is `null` if it couldn't be worked out.
 
 ### GET /api/briefing
@@ -127,9 +129,12 @@ the MCP server and quick checks.
 ### GET /api/attention
 
 What needs the owner, worst first: `items` of `{kind, subject, severity, title, detail, node}`,
-where kind is `node_offline`, `disk_failed`, `host_load`, `backup_failed`, `move_failed` or
-`stale_data`. The collector sends `disk_failed`, `host_load`, `backup_failed` and `move_failed` as
-"attention" notifications (switch `on_attention`), once each until they clear.
+where kind is `node_offline`, `disk_failed`, `host_load`, `backup_failed`, `move_failed` (a move
+in the last 24 hours, with Proxmox's error as `detail`) or `stale_data`. Also `count` and
+`collected_at`. Host load is worked out from the current figures. After each collection the
+collector sends `disk_failed`, `host_load` and `backup_failed` as "attention" notifications
+(switch `on_attention`), once each until they clear; the other kinds have their own events. See
+[Notifications](NOTIFICATIONS.md#problems-that-need-you).
 
 ### GET /api/nodes-only
 
@@ -761,7 +766,9 @@ Stops a running Proxmox task.
 
 ### GET /api/automigrate/status
 
-Returns the current automation status: `enabled`, `dry_run`, `timer_active`, `check_interval_minutes`, `next_check`, `recent_migrations`, `in_progress_migrations`, `state` (including `last_run`), `filter_reasons` and `intelligent_tracking`.
+Returns the current automation status: `enabled`, `dry_run`, `timer_active`, `check_interval_minutes`, `next_check`, `next_check_source`, `recent_migrations`, `in_progress_migrations`, `state` (including `last_run`), `filter_reasons` and `intelligent_tracking`.
+
+`next_check` comes from the systemd timer's own schedule (`next_check_source: "timer"`). When that can't be read it is estimated from the last run plus the check interval (`"estimate"`), or `null`. The UI shows "overdue" only for a timer-sourced time more than 5 minutes past.
 
 ### GET /api/automigrate/history
 
@@ -772,6 +779,8 @@ Returns automation run history or individual migration history.
 | `type` | string | `runs` | `runs` (automation runs with their decisions) or `migrations` |
 | `limit` | int | 50 | Maximum entries |
 | `status` | string | (all) | Filter by status |
+
+Migration rows carry `error_message` (Proxmox's error for a failed move), `guest_name` and `confidence` in their own fields; rows written by older versions were backfilled once on upgrade, and timestamps without a zone were marked UTC. A guest seen on a new node without a ProxBalance migration (moved by hand, by HA or by another tool) is recorded with `initiated_by` and `trigger` set to `external`; cooldowns and the move-back rule count these rows.
 
 ### POST /api/automigrate/test
 
@@ -815,7 +824,7 @@ Dismisses a queued move: it is not asked again until the entry expires or its ta
 
 ### GET /api/automigrate/config
 
-Returns `config.automated_migrations`. Notification credentials are replaced by `***` (see [Secret fields](#secret-fields)).
+Returns `config.automated_migrations`. Notification credentials are replaced by `***` (see [Secret fields](#secret-fields)). `distribution_balancing` in the response is the copy at the root of `config.json`, the one the engine reads and POST writes; an older nested copy under `automated_migrations` is dropped on the next save.
 
 ### POST /api/automigrate/config
 
@@ -924,7 +933,7 @@ Returns the current configuration with secret fields redacted.
 
 ### POST /api/config
 
-Updates configuration values. Unchanged Proxmox credentials (`proxmox_auth_method`, `proxmox_api_token_id`, `proxmox_api_token_secret`) are ignored, so they do not trigger a collector restart, and an empty `proxmox_api_token_secret` never overwrites a stored one.
+Updates configuration values. `proxmox_fallback_hosts` takes a list or a comma-separated string; blanks are dropped and at most 8 are kept (see [Configuration](CONFIGURATION.md#proxmox-connection)). Unchanged Proxmox credentials (`proxmox_auth_method`, `proxmox_api_token_id`, `proxmox_api_token_secret`) are ignored, so they do not trigger a collector restart, and an empty `proxmox_api_token_secret` never overwrites a stored one.
 
 ```bash
 curl -X POST http://<host>/api/config \
@@ -992,11 +1001,15 @@ Resets migration settings (and the mapped penalty config) to defaults.
 
 ### GET /api/permissions
 
-Returns current API token permissions.
+Returns current API token permissions. `can_migrate` says whether the token can migrate guests. `can_edit_tags` says whether it holds `VM.Config.Options`, which editing guest tags and the IOWait exemption needs (a different right from migrating); it is `null` when the permissions can't be read and `false` without a token. The UI doesn't offer a live Run Now, Approve or Enforce to tokens that can't migrate, and hides tag editing (and the IOWait exemption) from tokens that can't edit tags.
 
 ### POST /api/settings/collection
 
-Updates collection settings: `collection_interval_minutes` and `collection_optimization`.
+Updates collection settings: `collection_interval_minutes` and `collection_optimization`, and `prometheus` (`{"url": "..."}`; the URL must start with `http://` or `https://`, or be empty to turn GPU charts off, else `400`).
+
+### POST /api/settings/prometheus/test
+
+Queries a Prometheus server for GPU series and reports which nodes have a GPU. Body: `{"url": "http://192.168.1.50:9090"}`; without `url` the saved one is used. Nothing is saved. Returns `gpus` (one entry per node with its GPU's figures), `400` for a missing or malformed URL and `502` when the query fails. See [GPU](GPU.md).
 
 ### GET /api/settings/recommendation-thresholds
 ### POST /api/settings/recommendation-thresholds
@@ -1242,7 +1255,7 @@ Returns skipped guests with optional filtering.
 
 ### GET /api/recommendations/forecasts
 
-Returns proactive trend-based forecast alerts (projected from recent score history).
+Returns proactive trend-based forecast alerts (projected from recent score history), plus `track_record`: how the forecasts of the last 90 days turned out (`made`, `came_true`, `missed`, `open`). Each forecast is stored when made and scored against what the node did once it is due. Fits with r² under 0.4 are dropped.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -1307,6 +1320,8 @@ Returns migration outcome records, most recent first. Outcomes are recorded for 
 | `limit` | int | Max results (default: 20) |
 
 Each outcome has `vmid`, `source_node`, `target_node`, `guest_type`, `status` (`pending_5min`, `pending_1h`, `pending_24h`, then `completed`), `pre_migration`, `post_5min`, `post_1h`, `post_24h`, `predicted_improvement`, `actual_improvement`, `sustained_improvement`, `accuracy_pct` and `verdict`.
+
+`verdict` is `beneficial`, `neutral`, `harmful` or `inconclusive`, judged on day averages (see [Automation - Migration outcomes](AUTOMATION.md#migration-outcomes)). The measurement is in `sustained_improvement.window`: `method` (`window_v2`), `source_before`, `source_after`, `target_before`, `target_after` (mean CPU over the day before and from 1 h to 24 h after), `drift` (what the other nodes did), `relief` (points of source CPU freed beyond drift), `burden` (points added to the target beyond drift), `expected_relief`, `group_size` (moves off the same node within 30 minutes, judged together) and, for a guest too small to measure, `note: "too_small_to_measure"`. `pre_migration.expected_cpu_relief` and `predicted_improvement` are the guest's share of the source node's CPU in points; `accuracy_pct` compares that with the measured relief and is set only for a single move that was judged.
 
 Each post snapshot carries `timestamp`, `elapsed_seconds` (since the migration) and `late`. A snapshot is `late: true` when it was taken more than twice its window plus 30 minutes after the migration (for example, the service was down). A late snapshot measures "now" rather than the window, so clients should not treat it as a measurement of the migration.
 

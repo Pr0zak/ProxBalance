@@ -54,11 +54,14 @@ The "address the browser used" is rebuilt from the `Host` header plus the reques
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `proxmox_host` | string | - | IP or hostname of a Proxmox node |
+| `proxmox_fallback_hosts` | array | `[]` | Other nodes to use, in order, when `proxmox_host` doesn't answer on the API port (for example `["192.168.1.11", "192.168.1.12"]`; at most 8). Set under Settings → Connection → Fallback hosts |
 | `proxmox_port` | int | `8006` | Proxmox API port |
 | `proxmox_auth_method` | string | `"api_token"` | Authentication method |
 | `proxmox_api_token_id` | string | - | API token ID (`user@realm!tokenname`) |
 | `proxmox_api_token_secret` | string | - | API token secret (UUID) |
 | `proxmox_verify_ssl` | bool | `false` | Verify SSL certificates |
+
+Any node in a Proxmox cluster serves the whole cluster's API, so with fallback hosts one node being down or rebooting no longer blinds ProxBalance. Every connection (collector, API, automation) tries `proxmox_host` first, then each fallback host, and uses the first whose port accepts a connection. The choice is cached for a minute. If none answers, errors name `proxmox_host`.
 
 `proxmox_username` and `proxmox_password` are used by the collector only when `proxmox_auth_method` is not `api_token`.
 
@@ -288,7 +291,7 @@ Set in **Automation → Behavior → Smart Migrations**.
 | `minimum_data_collection_hours` | number | `24` | Hours of collected data needed before automation acts |
 | `risk_confidence_multiplier` | number | `1.2` | Risk gating: for a high-risk move (risk score over 50) the minimum confidence is multiplied by this |
 | `min_cost_benefit_ratio` | number | `1.0` | Cost-benefit: the least benefit-to-cost ratio a move needs |
-| `cycle_window_hours` | number | `48` | Cycle detection: a move that sends a guest back to a node it left within this window is skipped |
+| `cycle_window_hours` | number | `48` (72 when the key is missing) | Cycle detection: a move that sends a guest back to a node it left within this window is skipped. After it, a move back within 14 days still needs 10 more points of confidence (see [Moving a guest back](AUTOMATION.md#moving-a-guest-back)) |
 | `stale_retention_hours` | number | `48` | How long a suggestion that dropped out is kept in tracking before it is forgotten |
 
 Older configs may carry individual switches (`cycle_detection_enabled`, `cost_benefit_enabled`, `outcome_learning_enabled`, `guest_success_tracking_enabled`, `trend_awareness_enabled`, `pattern_suppression_enabled`, `risk_gating_enabled`). They are read only when `intelligence_level` is not set.
@@ -343,6 +346,8 @@ Notification providers for automated migration events. See [Notifications](NOTIF
         "on_complete": true,
         "on_failure": true,
         "on_queued": true,
+        "on_collector_failure": true,
+        "on_attention": true,
         "alert_resolve_collections": 3,
         "alert_resolve_margin": 5,
         "event_dedupe_seconds": 120,
@@ -358,6 +363,9 @@ Notification providers for automated migration events. See [Notifications](NOTIF
 | `on_complete` | bool | `true` | Notify when an automation run completes |
 | `on_failure` | bool | `true` | Notify when pre-flight safety checks abort a run |
 | `on_queued` | bool | `true` | Semi-automatic mode: notify once per guest and target when a move starts waiting for approval |
+| `on_collector_failure` | bool | `true` | Notify when data collection fails, once until it recovers |
+| `on_attention` | bool | `true` | Notify about problems that need you: a disk that failed SMART, host load, a failed backup, a ProxBalance service that failed. See [Problems that need you](NOTIFICATIONS.md#problems-that-need-you) |
+| `on_collector_status` | bool | `false` | Notify after each successful collection |
 | `alert_resolve_collections` | int | `3` | An active alert resolves after this many checks in a row on the good side |
 | `alert_resolve_margin` | number | `5` | For threshold alerts, a check counts towards resolving only when the value is at least this many points past the limit |
 | `event_dedupe_seconds` | int | `120` | Drop an event notification with the same type and text as one sent within this many seconds (`0` = off) |

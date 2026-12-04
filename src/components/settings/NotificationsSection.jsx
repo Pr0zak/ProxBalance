@@ -323,13 +323,13 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
                               New suggestions
                             </label>
-                            <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert when data collection fails, and when it recovers">
+                            <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert when data collection fails; the alert clears after a few good collections">
                               <input type="checkbox" checked={automationConfig.notifications?.on_collector_failure !== false}
                                 onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_collector_failure: e.target.checked } })}
                                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
                               Collection fails
                             </label>
-                            <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="A disk failed SMART, a node's own processes use its CPU, a backup or a move failed">
+                            <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="A disk failed SMART, a node's own processes use its CPU, or a backup failed (a failed move has its own migration notice)">
                               <input type="checkbox" checked={automationConfig.notifications?.on_attention !== false}
                                 onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_attention: e.target.checked } })}
                                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />

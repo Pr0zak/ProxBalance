@@ -276,9 +276,22 @@ pct exec <ctid> -- curl -k -I https://<proxmox-host>:8006
 
 If connection refused, check firewall on the Proxmox host allows port 8006 from the container IP.
 
+If the configured node is down or rebooting, ProxBalance can use another one: add other nodes under **Settings → Connection → Fallback hosts** (`proxmox_fallback_hosts`). Any node serves the whole cluster's API. When a fallback is in use, the services log "Proxmox host <host> not answering; using <other>".
+
+### "Data Collection Failed" or "... failed" notifications
+
+A failing collection sends one "Data Collection Failed" notification (switch **Collection fails**) with the error, and resolves after 3 good collections. A collector, suggestion or automation run that crashes, is killed or hits its time limit (15 minutes for the collector and suggestions, 12 hours for automation) sends "Data collection failed", "Suggestion refresh failed" or "Automation run failed" with the unit's last log lines. Read the full log:
+
+```bash
+pct exec <ctid> -- journalctl -u proxmox-collector.service -n 100 --no-pager
+pct exec <ctid> -- systemctl list-timers 'proxmox*'
+```
+
+**Settings → Diagnostics** also warns when a timer-driven service's last run failed, with its exit code.
+
 ### Cluster Health chart stops updating / score history is stale
 
-The "Cluster Health Over Time" chart is fed by the `proxmox-balance-recommendations.service` (runs every 10–15 min), which writes a `score_history` row each cycle. If the chart line stops at a wall-clock time hours in the past, that service is failing.
+The "Average headroom over time" chart (Charts tab) is fed by the `proxmox-balance-recommendations.service` (runs every 10–15 min), which writes a `score_history` row each cycle. If the chart line stops at a wall-clock time hours in the past, that service is failing.
 
 ```bash
 pct exec <ctid> -- systemctl status proxmox-balance-recommendations.timer
@@ -339,6 +352,30 @@ pvesh get /cluster/tasks | jq '.[] | select(.type == "qmigrate" or .type == "vzm
 ```
 
 Common causes: insufficient disk space on target, network problems between nodes, target node offline, storage not available on target.
+
+### Why did a move fail?
+
+Open **Automation → History & Logs → Migration History**, filter by **Failed**, and expand the row: it shows the error Proxmox returned ("Error: ..."). The same text is in `error_message` from the API:
+
+```bash
+curl -s "http://<container-ip>/api/automigrate/history?type=migrations&status=failed&limit=10" | jq '.migrations[] | {timestamp, vmid, guest_name, target_node, error_message}'
+```
+
+Moves that failed in the last 24 hours are also listed by `GET /api/attention`. Failures recorded before v2.25.0 kept their error in a field the UI didn't read; the update copies it into place once, so older failures show their error too.
+
+A container whose move fails on start often uses a device the target node doesn't have. Such containers are now pinned automatically (see [Automation - Pinned guests](AUTOMATION.md#pinned-guests)).
+
+### Automation keeps skipping a guest after a failed move
+
+After a failed move the guest waits 24 hours before automation tries again, doubling with each failure in the last week (up to 7 days). Two failures to the same target within 30 days park that move. The run's decision says which ("Its last move failed; waiting 48 h before trying again", or "Moving it to <node> failed 2 times in 30 days; not tried again automatically"). Fix the cause and move the guest by hand, or wait out the period. See [Automation - Failed moves](AUTOMATION.md#failed-moves).
+
+### Automation won't move a guest back where it was
+
+A move back to a node the guest left in the last 14 days needs 10 more points of confidence than usual. Moves made outside ProxBalance count too. See [Automation - Moving a guest back](AUTOMATION.md#moving-a-guest-back).
+
+### Suggestions skip a node that is clearly busy
+
+If most of a node's CPU is used outside any guest (a busy daemon, ZFS scrub, backup job), the node panel shows **Host load** and the Needs attention strip says "<node>: N% CPU is the host itself, not guests". From 15 points that CPU counts as staying put, so moving guests isn't suggested: they wouldn't help. Check the node's processes with `top`. See [Scoring - Host load](SCORING_ALGORITHM.md#host-load).
 
 ---
 
@@ -446,6 +483,19 @@ SQLite uses WAL mode with a 5-second busy timeout. If you see "database is locke
 ```bash
 pct exec <ctid> -- ls -lh /opt/proxmox-balance-manager/proxbalance.db*
 pct exec <ctid> -- systemctl restart proxmox-balance
+```
+
+### The database got much smaller after updating (or the first collection took longer)
+
+This is expected once, on v2.25.0. Earlier versions never really compressed stored metrics: each "hourly" and "6-hour" row held one or two samples, so the database kept growing. The first collection after the update merges those rows into one per hour (or per 6 hours) and, when more than a quarter of the file is then free, runs `VACUUM`. On a database with 90 days of history this one-time pass can take up to about a minute, and the file typically shrinks to a small fraction of its size. It commits in batches, so other services keep working, but one of them may briefly log "database is locked" and retry. Later collections compress in a fraction of a second.
+
+Nothing is lost: history keeps full detail for 2 days, hourly rows to 14 days and 6-hour rows to 90 days, and averages are weighted by sample count. After the update ProxBalance also re-judges past migration outcomes once on day averages (see [Automation - Migration outcomes](AUTOMATION.md#migration-outcomes)), so verdicts on Insights may change.
+
+To check the size:
+
+```bash
+pct exec <ctid> -- ls -lh /opt/proxmox-balance-manager/proxbalance.db*
+pct exec <ctid> -- journalctl -u proxmox-collector.service -n 200 --no-pager | grep -i "compressed"
 ```
 
 ### Database corrupted or missing

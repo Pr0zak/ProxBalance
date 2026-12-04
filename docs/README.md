@@ -14,16 +14,17 @@ Documentation for ProxBalance, cluster monitoring and load balancing for Proxmox
 - **[Configuration Reference](CONFIGURATION.md)** - Every `config.json` option
 - **[Releasing and Updating](RELEASING.md)** - Update channels, how updates run and roll back, and how to cut a release
 - **[API Reference](API.md)** - REST API endpoints for scripts and integrations
-- **[Scoring Algorithm](SCORING_ALGORITHM.md)** - Penalty-based scoring, including IO pressure and the soft affinity penalty
+- **[Scoring Algorithm](SCORING_ALGORITHM.md)** - Penalty-based scoring, including IO pressure, anchored load, host load and the soft affinity penalty
 - **[Prometheus Metrics](PROMETHEUS.md)** - `/api/metrics` endpoint, scrape config and Grafana dashboard
 - **[GPU Usage](GPU.md)** - GPU line on node charts from Prometheus GPU exporters
+- **[MCP server](../mcp/README.md)** - The ProxBalance API as tools for an AI assistant such as Claude (`mcp/mcp_server.py`)
 
 ## Features
 
 - **[Feature Overview](FEATURES.md)** - Every feature, with screenshots
 - **[Automated Migrations](AUTOMATION.md)** - Automatic and semi-automatic modes, scheduling, safety checks, placement rules and distribution balancing
 - **[AI Features](AI_FEATURES.md)** - Optional AI review with OpenAI, Anthropic or Ollama
-- **[Notifications](NOTIFICATIONS.md)** - Providers (Pushover, Email, Telegram, Discord, Slack, Webhooks), alerts, repeats and silences
+- **[Notifications](NOTIFICATIONS.md)** - Providers (Pushover, Email, Telegram, Discord, Slack, Webhooks), alerts, repeats and silences, problems that need you and service failures
 
 ## Maintenance
 

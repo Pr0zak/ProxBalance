@@ -17,6 +17,8 @@ ProxBalance can send notifications for automated migration events through multip
   - [Webhook](#webhook)
 - [Event Types](#event-types)
   - [Alerts, repeats and silences](#alerts-repeats-and-silences)
+  - [Problems that need you](#problems-that-need-you)
+  - [Service failures](#service-failures)
 - [Priority System](#priority-system)
 - [Credentials and the Web UI](#credentials-and-the-web-ui)
 - [Testing](#testing)
@@ -27,7 +29,7 @@ ProxBalance can send notifications for automated migration events through multip
 
 ## Overview
 
-Notifications are sent by the background services: the automation runner, the data collector, the recommendation generator, node evacuations and the update checker. Each event type has its own `on_<event>` switch; see [Event Types](#event-types). Manual migrations started from the dashboard do not send notifications.
+Notifications are sent by the background services: the automation runner, the data collector, the recommendation generator, node evacuations, the update checker, and a small unit that reports when one of the timer-driven services itself fails (see [Service failures](#service-failures)). Each event type has its own `on_<event>` switch; see [Event Types](#event-types). Manual migrations started from the dashboard do not send notifications.
 
 Multiple providers can be enabled simultaneously. If one provider fails to send, others will still deliver. Automation notifications include a `[DRY RUN]` tag in the title when dry-run mode is active. A forced dry run from `POST /api/automigrate/test` sends no notifications at all.
 
@@ -56,6 +58,8 @@ An enabled provider whose required fields are missing (for example Email without
         "on_evacuation": true,
         "on_queued": true,
         "on_collector_status": false,
+        "on_collector_failure": true,
+        "on_attention": true,
         "on_update_available": true,
         "alert_resolve_collections": 3,
         "alert_resolve_margin": 5,
@@ -82,7 +86,9 @@ An enabled provider whose required fields are missing (for example Email without
 | `on_capacity_warning` | boolean | `true` | Cluster health fell below 50 |
 | `on_evacuation` | boolean | `true` | A node evacuation starts, completes or fails |
 | `on_queued` | boolean | `true` | Semi-automatic mode: a move starts waiting for approval (once per guest and target) |
-| `on_collector_status` | boolean | `false` | Data collection completed or failed |
+| `on_collector_status` | boolean | `false` | Each successful data collection (every few minutes on a small cluster, so noisy). Labelled "Each successful collection" in Settings |
+| `on_collector_failure` | boolean | `true` | Data collection fails ("Collection fails"). Before v2.25.0 this shared `on_collector_status` and so was off by default |
+| `on_attention` | boolean | `true` | Problems that need you ("Problems that need you"): a disk that failed SMART, host load, a failed backup, and a ProxBalance service that failed. See [Problems that need you](#problems-that-need-you) |
 | `on_update_available` | boolean | `true` | A ProxBalance update is available |
 | `alert_resolve_collections` | integer | `3` | An active alert resolves after this many checks in a row on the good side (see [Alerts, repeats and silences](#alerts-repeats-and-silences)) |
 | `alert_resolve_margin` | number | `5` | For threshold alerts, a check counts towards resolving only when the value is at least this many points past the warning level |
@@ -325,7 +331,9 @@ All webhook requests send a JSON body with this structure:
 | `capacity_warning` | Recommendation generator | `Cluster Capacity Warning` | high |
 | `queued` | Automation run (semi-automatic mode) | `Waiting for approval: CT 101` | normal |
 | `evacuation` | Node evacuation | `Evacuation Started/Completed/Failed: orion` | high / high if any failed, else normal / emergency |
-| `collector_status` | Collector | `Data Collection Completed` / `Data Collection Failed` | low / high |
+| `collector_status` | Collector | `Data Collection Completed` | low |
+| `collector_failure` | Collector | `Data Collection Failed` | high |
+| `attention` | Collector (after each collection), failed service units | For example `orion: sdb failed SMART`, `Data collection failed` | high for a failed disk, backup or service, normal for host load |
 | `update_available` | Update check | `Update Available: <version>` | normal |
 
 `resource_threshold` uses `safety_checks.max_node_cpu_percent` and `max_node_memory_percent` as its limits. `capacity_warning` is sent when cluster health falls below 50/100. `recommendations_cleared` is sent when the `recommendations` alert resolves. Both follow the alert rules below.
@@ -341,12 +349,29 @@ Some events describe a condition that lasts. These are **alerts**: each has a fi
 | `recommendations` | `recommendations:cluster` | there are suggestions | 3 runs in a row with none; then `recommendations_cleared` is sent |
 | `recommendations_urgent` | `recommendations_urgent:cluster` | suggestions with high urgency | 3 runs in a row without |
 | `failure` | `failure:safety_checks` | automation safety checks fail | 3 runs in a row that pass |
-| `collector_status` (failure) | `collector_status:collector` | data collection fails | 3 successful collections in a row |
+| `collector_failure` | `collector_failure:collector` | data collection fails | 3 successful collections in a row |
+| `attention` | `attention:<kind>:<subject>` (for example `attention:disk_failed:orion`, `attention:unit_failed:<unit>`) | the problem is in the latest collection | 3 collections in a row without it |
 | `node_status` (offline) | `node_status:<node>` | node is not online | the node is back online (sends "Node Back Online") |
 
 An alert notifies once, when it becomes active. Repeats while it is active are not sent, so a value going back and forth across the limit gives one notification. A value under the limit but within `alert_resolve_margin` of it resets the resolve count. "3" and "5" are `alert_resolve_collections` and `alert_resolve_margin`. A "check" is one collector run for node alerts, one recommendation run for the cluster and suggestion alerts, and one automation run for `failure`. Alert state is tracked even when notifications are off, so turning an event type on does not re-send an alert that is already active.
 
 The other events (`start`, `complete`, `action`, `evacuation`, `update_available`, collector success) are sent each time, except an exact repeat (same type and text) within `event_dedupe_seconds`.
+
+### Problems that need you
+
+After each collection the server works out what needs the owner, with the same rules as `GET /api/attention` (see [API](API.md#get-apiattention)): an offline node, a disk that failed SMART, host load, a failed backup, a move that failed in the last day, and stale data. With `on_attention` on, three of these are sent as `attention` alerts, once each until they clear:
+
+| Problem | Title, for example | Priority |
+|---------|--------------------|----------|
+| Disk failed SMART | `orion: sdb failed SMART` | high |
+| Host load: 15% or more of a node's CPU is used outside any guest | `orion: 22% CPU is the host itself, not guests` | normal |
+| The last backup of a guest failed | `Backup of web-01 failed` | high |
+
+The others already have their own event and are not sent twice: an offline node is `node_status`, stale data follows from `collector_failure`, and a failed move is the migration's own `action` notification.
+
+### Service failures
+
+The collector, suggestion and automation services run from systemd timers. Each names `proxbalance-failure-notify@.service` in `OnFailure=`, so when a run crashes, is killed or hits its time limit (15 minutes for the collector and suggestions, 12 hours for automation), one `attention` notification is sent, for example `Suggestion refresh failed`, with the unit's result and its last log lines. Before, a hung run could stop its timer without anyone noticing. A collector run that fails with an ordinary error is left to `collector_failure`, so it isn't reported twice. These alerts use the `on_attention` switch and resolve after 3 collections.
 
 **Silences.** Settings → Notifications → Active alerts lists the active alerts. Each row has a Silence menu: this alert or every alert of its type, for 1, 8 or 24 hours, or until it resolves. A silence stops the notification (and the resolve message), not the tracking. A type silence also stops event notifications of that type. Active silences are listed under the alerts with a Remove button. State is kept in the `alert_state`, `alert_silences` and `notification_dedupe` tables in `proxbalance.db`.
 
@@ -412,7 +437,7 @@ Events set priority automatically; see the table in [Event Types](#event-types).
 
 ## Credentials and the Web UI
 
-Provider credentials (`api_token`, `user_key`, `bot_token`, `webhook_url`, `smtp_password`, `password`, the generic webhook `url` and every `headers` value) are never returned by the API. `GET /api/config` and `GET /api/automigrate/config` show them as `***`. When the Settings page saves a form with a field still at `***`, the stored value is kept, so saving other settings never wipes a credential. To change a credential, type the new value; clearing the field saves it empty.
+Provider credentials (`api_token`, `user_key`, `bot_token`, `webhook_url`, `smtp_password`, `password`, the generic webhook `url` and every `headers` value) are never returned by the API. `GET /api/config` and `GET /api/automigrate/config` show them as `***`. The Settings page shows a saved credential as "Saved · hidden" with **Replace**; leaving the Replace box empty keeps the stored value, so saving other settings never wipes a credential. A form or API call that sends a field still at `***` also keeps the stored value. To change a credential, use Replace and type the new value.
 
 The same applies to configuration export and import: an exported file contains `***` in place of each credential, and importing it back restores the stored values.
 
@@ -555,6 +580,7 @@ journalctl -u proxmox-balance-automigrate -n 50        # automation events
 journalctl -u proxmox-collector -n 50                  # node status, resource, collector events
 journalctl -u proxmox-balance-recommendations -n 50    # recommendation events
 journalctl -u proxmox-balance -n 50                    # evacuation and update events
+journalctl -u 'proxbalance-failure-notify@*' -n 50     # service failure notices
 ```
 
 Look for `Failed to send ... notification via ...` messages.

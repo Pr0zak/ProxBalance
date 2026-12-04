@@ -74,7 +74,9 @@ Quick Setup has a mode choice under the two switches. It acts immediately, like 
 | Automatic (default) | Every move that passes the rules | Nothing |
 | Semi-automatic | Maintenance evacuations, and moves whose **source** node is over its critical limit | Every other move the run would have made |
 
-The critical limit is the pair of target safety limits under **Safety checks**: `max_node_cpu_percent` (default 85, on the ~15-minute CPU average) and `max_node_memory_percent` (default 90). A node over either one is too busy to receive guests, and in semi-automatic mode its guests can leave without approval.
+The critical limit is the pair of target safety limits under **Safety checks**: `max_node_cpu_percent` (default 85, on the ~15-minute CPU average) and `max_node_memory_percent` (default 90). A node over either one is too busy to receive guests, and in semi-automatic mode its guests can leave without approval. The **Max target CPU** and **Max target memory** fields on Automation → Behavior are these same settings, and their help says so.
+
+In the UI, a suggestion that would wait for approval says **Asks you first** on its card (evacuations still run on their own), the Reference tab has a "Runs without asking?" step, and Quick Setup's last-run line says when moves are waiting.
 
 The split happens after every other rule, so semi-automatic mode never runs a move that automatic mode would refuse: windows, blackouts, cooldown, confidence, Smart Migrations observation, HA rules, tag rules, target storage, the inflow cap and target safety all still apply. Affinity companions follow a move that runs, as in automatic mode.
 
@@ -175,7 +177,7 @@ Safety checks run before every migration. If any check fails, the migration is s
 | Require quorum | `true` | Ensures a majority of nodes are online |
 | Max node memory | `90%` | Rejects target nodes above this memory threshold |
 | Max node CPU | `85%` | Rejects target nodes above this CPU threshold |
-| Abort on failure | `true` | Disables automation after a migration failure |
+| Abort on failure | `true` | Stops the rest of the run's moves after one fails (`pause_on_failure` also turns automation off; see [Configuration](CONFIGURATION.md#safety-checks)) |
 
 ### Target inflow cap
 
@@ -206,6 +208,24 @@ Before starting a migration, the engine queries the Proxmox task API for running
 
 The engine tracks recent migration history to detect "ping-pong" scenarios where a guest is migrated back and forth. Rollbacks are logged and the guest is placed on cooldown.
 
+### Moving a guest back
+
+Moving a guest back to a node it left in the last 14 days needs 10 more points of confidence than `min_confidence_score` (at most 99). Such returns were about a fifth of all moves and mostly happened just after the cycle-detection window had passed. The decision then reads "Confidence N% below the M% needed to move it back to <node>, which it left recently". Maintenance evacuations are exempt.
+
+### Failed moves
+
+A failed migration starts a backoff for that guest: it waits 24 hours, doubling with each failure in the last 7 days, up to 7 days. Two failures to the same target within 30 days park that move: automation doesn't try it again until fewer than two of those failures fall in the last 30 days (30 days after the earlier one), and the decision says to check why or move the guest by hand. Before, a failure didn't count toward the cooldown, so the same move was retried at once (restarting a container each time). Maintenance evacuations are exempt from the backoff.
+
+To see why a move failed, open **Automation → History & Logs → Migration History**, filter by **Failed** and expand the row: it shows the error Proxmox returned. `GET /api/attention` (and the MCP server's attention list) also lists moves that failed in the last 24 hours, with the error.
+
+### Moves made outside ProxBalance
+
+The collector notices a guest that changed node without a ProxBalance migration (moved by hand in Proxmox, by HA or by another tool) and records it in the migration history as an `external` move. Cooldowns, cycle detection and the move-back rule count these moves too.
+
+### ProxBalance's own guest
+
+Automation never moves the guest ProxBalance runs in: a restart would kill the run mid-migration. The only exception is evacuating a node in maintenance. The guest is found the same way as for the rolling update plan (`rolling_update.self_vmid`, else a guest named like the container's hostname, else one named `proxbalance`). On a default install the container also carries the `ignore` tag, so it stays on a node in maintenance as well; move it by hand.
+
 ---
 
 ## Tag Behavior
@@ -221,9 +241,9 @@ The engine tracks recent migration history to detect "ping-pong" scenarios where
 
 ### Ignore and no-auto-migrate
 
-Both `ignore` and `no-auto-migrate` prevent a guest from being automatically migrated. They are checked independently — a guest with either tag is skipped. The `ignore` tag is controlled by the `respect_ignore_tags` setting, while `no-auto-migrate` is always enforced.
+Both `ignore` and `no-auto-migrate` prevent a guest from being automatically migrated. They are checked independently — a guest with either tag is skipped. The `ignore` tag is controlled by the `respect_ignore_tags` setting, while `no-auto-migrate` is always enforced. The recommendation engine never suggests a guest with the `ignore` tag, so it is not suggested for maintenance evacuation either (see [Maintenance mode override](#maintenance-mode-override)).
 
-The installer automatically applies the `ignore` tag to the ProxBalance container itself to prevent the automation from migrating its own service.
+The installer automatically applies the `ignore` tag to the ProxBalance container itself, and automation also refuses to move the guest it runs in (see [ProxBalance's own guest](#proxbalances-own-guest)).
 
 ### Anti-affinity (exclude_* tags)
 
@@ -288,7 +308,9 @@ When `require_auto_migrate_ok_tag` is enabled, only guests with the `auto_migrat
 
 ### Maintenance mode override
 
-During maintenance evacuations, tag restrictions are bypassed. All guests on a maintenance node are migrated regardless of `ignore`, `no-auto-migrate`, or `exclude_*` tags. See [Maintenance Mode](#maintenance-mode).
+The `ignore` tag holds in maintenance too: those guests stay on the node, as the manual evacuation plan already did, and the maintenance confirmation names them so you can shut them down or move them yourself. Other tag restrictions are bypassed for maintenance evacuations: guests with `no-auto-migrate` are moved, and automation's `exclude_*` check is skipped. HA-managed guests are evacuated. See [Maintenance Mode](#maintenance-mode).
+
+> **Upgrading:** before v2.25.0, live automation evacuated guests with the `ignore` tag as well.
 
 ---
 
@@ -298,10 +320,21 @@ Maintenance mode is stored on the server in `automated_migrations.maintenance_no
 
 What happens next depends on the automation state:
 
-- **Live automation:** the next run starts moving every guest off the node, running and stopped, up to `max_migrations_per_run` per run. Maintenance moves bypass the observation period, cooldown, confidence threshold, conflict gate and ignore/exclude tags. Migration and blackout windows still apply.
+- **Live automation:** the next run starts moving guests off the node, running and stopped, up to `max_migrations_per_run` per run. Maintenance moves bypass the observation period, cooldown, failed-move backoff, move-back rule, confidence threshold, conflict gate and the `no-auto-migrate` and `exclude_*` tags. Migration and blackout windows still apply. Guests with the `ignore` tag stay; the confirmation names them.
 - **Dry run or automation off:** nothing moves on its own. Use the node's evacuation plan to move guests manually.
 
-The recommendation engine also treats maintenance nodes as sources to empty (including HA-managed and ignored guests) and never as targets. Guests with passthrough disks, and VMs with PCI or USB passthrough, still cannot be moved.
+The recommendation engine also treats maintenance nodes as sources to empty (including HA-managed guests, but not guests with the `ignore` tag) and never as targets. Pinned guests still cannot be moved: guests with passthrough disks, VMs with PCI or USB passthrough, and containers using host hardware devices (see [Pinned guests](#pinned-guests)).
+
+### Pinned guests
+
+Some guests can't be moved by a migration and are left out of suggestions, automation and evacuations:
+
+- VMs with passthrough disks, PCI passthrough (`hostpciN`) or host USB passthrough (`usbN`): Proxmox refuses to migrate them.
+- Containers with device entries (`devN`) for hardware tied to the host: GPU and render nodes (`/dev/dri`, `/dev/nvidia*`, `/dev/kfd`), accelerators (`/dev/accel`, `/dev/apex`), video and media devices, USB devices (`/dev/bus/usb`), and serial ports (`/dev/ttyUSB*`, `/dev/ttyACM*`, `/dev/serial`, `/dev/hidraw*`). A migration restarts the container on a node that lacks the device, where it fails to start. Generic devices every node has (`/dev/net/tun`, `/dev/fuse`, `/dev/kvm`) don't pin.
+
+The guest panel names the device keys that pin a guest, for example "Host hardware devices (dev0)".
+
+> **Upgrading:** before v2.25.0, containers with device entries were not pinned.
 
 ---
 
@@ -333,9 +366,22 @@ Addresses uneven guest counts across nodes, independent of resource usage.
 - **Automation page, Quick Setup**: state, reason, last run result and the next check (with "will skip" when the schedule blocks it)
 - **History & Logs tab**: paginated recent migrations with status and decisions, a log viewer (last 500 lines of the automation journal) with Download, and the change log
 - **Waiting for approval** (semi-automatic mode): in Quick Setup, and as "N moves waiting for approval" on the dashboard
-- **Insights page**: measured migration outcomes (source-node CPU and memory before, and 5 minutes and 24 hours after, each move)
+- **Insights page**: measured migration outcomes (see below)
 
-Migration outcomes are recorded for automated migrations (after the Proxmox task completes), affinity companion migrations and manual migrations. Post-migration snapshots taken long after their window (for example after downtime) are flagged `late` and left out of the comparisons.
+### Migration outcomes
+
+Outcomes are recorded for automated migrations (after the Proxmox task completes), affinity companion migrations and manual migrations. Snapshots of the source node are still taken 5 minutes, 1 hour and 24 hours after each move, but the verdict on a move comes from day averages:
+
+- The source node's average CPU over the 24 hours before the move is compared with its average from 1 hour to 24 hours after (the first hour holds the migration's own traffic).
+- What the untouched nodes did over the same day is subtracted, so a quieter day across the cluster isn't credited to the move.
+- The relief is compared with the guest's own share of the node's CPU, the most the move could free. Moves made together off one node within 30 minutes share one measurement.
+- A change smaller than the normal day-to-day swing of a node (8 points) is not credited. A guest using less than about 4 points of its node's CPU can't show up either way and reads **too small to tell** (`inconclusive`).
+
+Verdicts are `beneficial`, `neutral`, `harmful` (the source got at least 8 points busier, or the move added at least 8 points to the target and left it busier than the source had been) and `inconclusive`. Each window needs at least three readings spanning half of it, so verdicts work at any collection interval. Snapshots taken long after their window (for example after downtime) are flagged `late` and the move is `inconclusive`.
+
+On Insights, each move is judged on what it was for, read from its reason: a CPU move on source CPU, a memory move on source memory, an IO-wait move on IO wait. Placement-rule and guest-count moves are shown but not judged ("rule move"), and neither are moves made by hand.
+
+**Outcome learning** (Smart Migrations, `standard` level and above) uses only these windowed verdicts from the last 90 days. When at least five judged moves between the same source and target exist and more than half were `harmful`, moves on that path need 1.3 times the minimum confidence. The prediction behind "prediction accuracy" is the guest's expected CPU relief, compared with the measured relief; the confidence penalty for poor accuracy waits for five measured moves. Existing outcomes were re-judged this way once on upgrade; those older than the 90 days of stored metrics became `inconclusive`, so the gate may not apply to a path until new moves are judged.
 
 ### Recent checks
 
@@ -425,8 +471,12 @@ EOF
 
 Check the run decisions (History & Logs) or the journal for skip reasons:
 
-- "In cooldown period" -- guest was recently migrated
+- "In cooldown period" -- guest was recently migrated (moves made outside ProxBalance count too)
 - "Confidence N% below minimum M%" -- suitability too low
+- "Confidence N% below the M% needed to move it back to <node>, which it left recently" -- see [Moving a guest back](#moving-a-guest-back)
+- "Its last move failed; waiting N h before trying again" -- failed-move backoff
+- "Moving it to <node> failed N times in 30 days; not tried again automatically" -- the move is parked; see [Failed moves](#failed-moves)
+- "ProxBalance runs in this guest; it doesn't move itself" -- see [ProxBalance's own guest](#proxbalances-own-guest)
 - "Outside all migration windows" -- scheduling restriction (also shown when every migration window is disabled)
 - "In blackout: <name>" -- blocked by a blackout window
 - "Migration conflict on target <node>" -- several moves into one node would exceed the safety limits
@@ -452,7 +502,9 @@ pct exec <ctid> -- journalctl -u proxmox-balance-automigrate.service | grep -i "
 pvesh get /cluster/tasks | jq '.[] | select(.status != "OK")'
 ```
 
-Common causes: storage incompatibility, insufficient resources on target, guest locked by another operation, API token lacks migration permissions.
+The error Proxmox returned is shown when you expand the move in **History & Logs → Migration History** (filter by **Failed**), and in `error_message` from `GET /api/automigrate/history?type=migrations`. A failed move also starts the [failed-move backoff](#failed-moves).
+
+Common causes: storage incompatibility, insufficient resources on target, guest locked by another operation, API token lacks migration permissions, or a container using a device the target doesn't have.
 
 ---
 

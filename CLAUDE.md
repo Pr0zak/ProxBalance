@@ -193,6 +193,8 @@ ProxBalance/
 - **Data collector** — Configurable interval (default 120 min)
 - **Recommendation generator** — Every 10 min, dynamic based on cluster size
 - **Automated migration runner** — Every 5 min (configurable via config)
+- Each of the three units has a start timeout (15 min for the collector and recommendations, 12 h for automation) and `OnFailure=proxbalance-failure-notify@%n.service`, which runs `notify_unit_failure.py` to send one "attention" notification when a run crashes, is killed or times out. Ship new units in `systemd/` (`post_update.sh` copies `*.service` and `*.timer`).
+- After each collection, `proxbalance/attention.py` works out what needs the owner (failed SMART disk, host load, failed backup, failed move, stale data, offline node; served at `GET /api/attention`) and notifies disk, host-load and backup problems once each (`on_attention`).
 
 ### Data Persistence
 
@@ -398,7 +400,7 @@ The Flask API exposes 48+ REST endpoints under `/api/`, organized into 11 Bluepr
 
 | Blueprint | File | Key Endpoints |
 |-----------|------|---------------|
-| analysis | `routes/analysis.py` | `/api/cluster-analysis`, `/api/cluster-summary`, `/api/nodes-only`, `/api/guests-only` |
+| analysis | `routes/analysis.py` | `/api/cluster-analysis`, `/api/cluster-summary`, `/api/nodes-only`, `/api/guests-only`, `/api/briefing` (the cluster in a few KB, for the MCP server in `mcp/`) |
 | recommendations | `routes/recommendations.py` | `/api/recommendations`, `/api/recommendation-thresholds`, `/api/guest-options`, `/api/feedback` |
 | migrations | `routes/migrations.py` | `/api/migrate` |
 | evacuation | `routes/evacuation.py` | `/api/nodes/evacuate`, `/api/evacuation-plan` |
@@ -407,7 +409,7 @@ The Flask API exposes 48+ REST endpoints under `/api/`, organized into 11 Bluepr
 | system | `routes/system.py` | `/api/update/*`, `/api/health`, `/api/version`, `/api/status` |
 | guests | `routes/guests.py` | `/api/guests/*` |
 | automation | `routes/automation.py` | `/api/automigrate/*` |
-| notifications | `routes/notifications.py` | `/api/notifications/test` |
+| notifications | `routes/notifications.py` | `/api/notifications/test`, `/api/attention` |
 | metrics | `routes/metrics.py` | `/api/metrics` (Prometheus text exposition, see `docs/PROMETHEUS.md`) |
 
 ## Testing

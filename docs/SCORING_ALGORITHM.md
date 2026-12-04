@@ -144,7 +144,7 @@ if target == source: penalty += 999999
 
 ## Anchored Load
 
-Some guests never move under normal operation: they carry the `ignore` tag or are pinned by passthrough disks or VM PCI/USB passthrough (a NAS VM, a VM with a GPU). Their CPU is a fixed baseline on their host, so counting it as load ProxBalance could relieve makes the host look permanently overloaded and pushes every other guest off it without ever bringing CPU down.
+Some guests never move under normal operation: they carry the `ignore` tag or are pinned by passthrough disks, VM PCI/USB passthrough or container host hardware devices (a NAS VM, a VM with a GPU, a container using a GPU render node). The UI calls this CPU "stays put". Their CPU is a fixed baseline on their host, so counting it as load ProxBalance could relieve makes the host look permanently overloaded and pushes every other guest off it without ever bringing CPU down.
 
 For each node, the engine sums the CPU of its running anchored guests (each guest's last-hour average, as a share of the node's CPU) into `anchored_cpu`, capped at 90%. When deciding whether a node needs relief, and how much a move gives, node CPU is re-expressed as a share of the capacity the anchored guests leave free:
 
@@ -155,6 +155,18 @@ movable_cpu = (node_cpu - anchored_cpu) / (100 - anchored_cpu) * 100
 Example: nas-01 holds 50% of cygnus. cygnus at 60% has 10 of its 50 free points in use, so movable CPU is 20% and cygnus is not a source. At 92%, movable CPU is 84%, above a 70% threshold, so ProxBalance moves guests off it.
 
 Anchored load still counts in full when a node is scored as a migration **target**, because an incoming guest will compete with it. The node-scores API returns `anchored_cpu` and `anchored_guests` for each node.
+
+### Host load
+
+A node can also use CPU outside any guest: a busy host daemon, ZFS, a backup job. No migration can move that either, so it is worked out per node and added to the anchored load:
+
+```
+host_cpu = node CPU (hour average) - sum of running guests' hour-average CPU, as shares of the node
+```
+
+Both sides are hour averages, so the comparison is like with like. Below 15 points, `host_cpu` is treated as normal overhead (the hypervisor, monitoring, and the small gap between node and guest averages) and left out. From 15 points it counts in `anchored_cpu`, so a node whose CPU is mostly its own processes is no longer a source, and balancing stops suggesting moves of small guests that can't help.
+
+`host_cpu` is stored on every node by the collector (so `/api/analyze` and the node-scores API carry it; `/api/briefing` calls it `cpu_host`). The node panel shows it as **Host load** from 5 points (amber from 15), and from 15 points the Dashboard's Needs attention strip and `GET /api/attention` flag it ("orion: 22% CPU is the host itself, not guests"), which is also sent as a notification (see [Notifications](NOTIFICATIONS.md#problems-that-need-you)). The fix is on the node itself: look at its processes with `top`.
 
 ### Per-guest relief
 

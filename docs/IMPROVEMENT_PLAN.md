@@ -20,9 +20,9 @@ being verified), `merged` (on `main`), `dropped`.
    - `/light-sweep` is clean if UI classes changed.
    - `/pre-merge-audit` run once.
    - The UI checklist for that item ticked (see "UI changes to test").
-   - Verified on the staging target (decision D1) — never by deploying the branch to CT 100
+   - Verified on the staging target (decision D1) — never by deploying the branch to production
      with automation live.
-3. Merge to `main` with a Conventional Commit message, then `/deploy` to CT 100.
+3. Merge to `main` with a Conventional Commit message, then deploy to production.
 4. Anything that changes what `automigrate.py` decides runs in **dry-run on staging for at
    least 24 hours**, comparing its decisions with `main`'s, before merge.
 
@@ -73,21 +73,21 @@ optional.
 
 | ID | Question | Decision |
 |---|---|---|
-| D1 | Where are branches tested before `main`? | **Staging CT 102 — done.** Full clone of CT 100 on pve4, hostname `proxbalance-staging` (`10.0.0.124`, `proxbalance-staging.lan`), tags `ignore;staging`, `onboot 0`. Uses its own Proxmox token `proxbalance@pam!staging` with the **PVEAuditor** role only (no `VM.Migrate`), so it cannot migrate even if dry-run were off. `automated_migrations.dry_run = true`, automation notifications off. It tracks `main`; to test a branch: `pct exec 102 -- bash -c 'cd /opt/proxmox-balance-manager && git fetch && git checkout <branch> && bash post_update.sh && systemctl restart proxmox-balance'`. |
+| D1 | Where are branches tested before `main`? | **Staging container — done.** A full clone of the production container on another node, tagged `ignore;staging`, not started at boot. Uses its own Proxmox token `proxbalance@pam!staging` with the **PVEAuditor** role only (no `VM.Migrate`), so it cannot migrate even if dry-run were off. `automated_migrations.dry_run = true`, automation notifications off. It tracks `main`; to test a branch: `pct exec <staging-ctid> -- bash -c 'cd /opt/proxmox-balance-manager && git fetch && git checkout <branch> && bash post_update.sh && systemctl restart proxmox-balance'`. |
 | D2 | Spread-based score: replace or add alongside? | Add the breakdown and spread figure alongside the current score; revisit replacing later. |
 | D3 | Token on `/metrics`? | Open, like the rest of the app (NPM already limits it to LAN + Tailscale). |
 | D4 | Notification routing vs hysteresis | Hysteresis (#8) first; per-channel routing (#9) only if notifications are still noisy afterwards. |
 | D5 | Semi-automatic mode: what auto-runs? | Evacuations plus moves off a node over its critical threshold; everything else queues for approval. |
 | D6 | Hard or soft tag rules? | Anti-affinity stays hard (current behaviour: the target is skipped). Affinity becomes soft unless marked required. Today an `affinity_*` group generates companion migrations so the group moves together (`recommendations.py` ~line 983); keep that for groups marked required. |
 | D7 | Replace per-node charts? | Add the overlaid chart as the default view with a toggle back to per-node. |
-| D8 | Is PSI available? | **Yes, no SSH needed.** The Proxmox RRD API returns `pressureiosome`, `pressureiofull`, `pressurecpusome`, `pressurememorysome`/`full` for nodes (`/nodes/{n}/rrddata`) and guests (`/nodes/{n}/lxc/{id}/rrddata`). Live node IO pressure 2026-10-11 (avg10, "some"): pve3 12%, pve4 75%, pve5 48%, pve6 31%. |
+| D8 | Is PSI available? | **Yes, no SSH needed.** The Proxmox RRD API returns `pressureiosome`, `pressureiofull`, `pressurecpusome`, `pressurememorysome`/`full` for nodes (`/nodes/{n}/rrddata`) and guests (`/nodes/{n}/lxc/{id}/rrddata`). Live node IO pressure on a test cluster ranged from 12% to 75% (avg10, "some"). |
 | D9 | Temperatures need SSH | SMART through the API only; no temperatures. |
 | D10 | Backup coverage in scope? | No; Atlas already audits backups. Item 26 dropped. |
 | D11 | GitHub Actions CI? | Yes; tests must not need a cluster. |
 | D12 | Rolling updates in scope? | Plan only: show quorum math and the evacuation plan; no apt or reboots from ProxBalance. |
 
 ---|---|---|---|
-| D1 | Where do feature branches get tested before `main`? CT 100 is production and `/deploy` pulls whatever branch is checked out there. | (a) Clone CT 100 to a staging CT with automation forced to dry-run; (b) run the branch locally against the cluster (read-only token); (c) check out the branch on CT 100 with dry-run on | **(a)**: a staging CT (e.g. CT 101 on pve4, tag `ignore`) with its own config where `dry_run: true` is enforced. Needed before any automigrate change. |
+| D1 | Where do feature branches get tested before `main`? the production container is production and `/deploy` pulls whatever branch is checked out there. | (a) Clone the production container to a staging CT with automation forced to dry-run; (b) run the branch locally against the cluster (read-only token); (c) check out the branch on production with dry-run on | **(a)**: a staging CT (tag `ignore`) with its own config where `dry_run: true` is enforced. Needed before any automigrate change. |
 | D2 | Should the cluster health score move to ProxCenter's spread-first model, or keep the per-node score and only add the breakdown + spread figure? | Replace / add alongside | **Add alongside.** Show the breakdown and spread first; decide on replacing only after living with both. |
 | D3 | Should `/metrics` require a token? The site has no auth today. | Open on LAN / bearer token | Open, matching the rest of the site; revisit with auth. |
 | D4 | Notifications today are per-provider on/off. Is per-channel severity/type routing wanted, or is hysteresis alone enough? | Hysteresis only / both | Do #8 first; do #9 only if notification noise is still a problem. |
@@ -95,7 +95,7 @@ optional.
 | D6 | Hard rules can block every move for a guest. Default for existing tag rules? | Hard / soft | Existing anti-affinity tags stay **hard** (current behaviour); affinity tags become soft unless marked. Confirm current behaviour first. |
 | D7 | Replace the per-node chart grid, or add the overlaid chart next to it? | Replace / add | Add as the default view with a toggle back to per-node; remove later if unused. |
 | D8 | Is PSI available? PVE 9 exposes cgroup pressure; check `/proc/pressure/io` on the nodes and the RRD fields before building. | Build / skip | Check first (10 minutes), then decide. |
-| D9 | Temperatures and SMART need SSH from CT 100 to the nodes. Does ProxBalance already have SSH keys there, and is that acceptable? | Use SSH / API only (SMART via API, no temps) | SMART via API only; skip temperatures unless SSH is already set up. |
+| D9 | Temperatures and SMART need SSH from the ProxBalance container to the nodes. Does ProxBalance already have SSH keys there, and is that acceptable? | Use SSH / API only (SMART via API, no temps) | SMART via API only; skip temperatures unless SSH is already set up. |
 | D10 | Backup coverage is outside balancing. In scope? | Yes / no | No for now; Atlas already audits backups. |
 | D11 | The repo is public; CI runs in GitHub's cloud. Any objection? Tests must not need a cluster. | Add CI / keep local | Add it; the existing tests are pure. |
 | D12 | Rolling updates execute apt and reboots on nodes — a large, risky feature. In scope at all? | Yes / plan-only (show the preflight, no execution) / no | Plan-only: show the quorum math and evacuation plan; leave execution to the operator. |
@@ -132,7 +132,7 @@ Run: `python3 -m pytest tests/ -v` and `node --test tests/js`.
   throwaway CTs; confirm the block; delete the rule after.
 - Item 5: simulate an unreachable node with a wrong host in the staging config. Do not
   stop pveproxy on a real node.
-- Item 6: point a Prometheus scrape at staging; import the dashboard in Grafana on pve5.
+- Item 6: point a Prometheus scrape at staging; import the dashboard in Grafana.
 
 ---
 
@@ -173,6 +173,6 @@ All UI must use `src/utils/designTokens.js` and `SectionHeader.jsx`; no decorati
 | 2026-10-12 | 0–6 | **Released v2.16.0** through the new pipeline (CI + publish both green; web bundle and SHA256SUMS attached). Production sees it as an available update. UI redesigns (compact suggestion cards, automation story) on `integration/ui`, live on staging, for v2.16.1. |
 | 2026-10-12 | 0 | Branch manager removed (5 endpoints, top-bar button, dialog; update_manager.py 1,047 → ~400 lines). Replaced by pre-releases + beta channel and the dev channel. CI green; staging updated through its own updater (backup now 101 MB compressed); removed endpoints return 404. |
 | 2026-10-11 | 1, 29 | #1 gating change accepted (runs with no suggestions restart "seen" counts). 24 h staging dry-run started ~23:40 UTC; merge all seven branches to main and tag v2.16.0 after it and a UI review. PR #108 closed with review; CSRF tracked as issue #109 (item 29). |
-| 2026-10-11 | 0–6 | All seven branches committed and pushed; CI green on GitHub for `feat/release-pipeline`. Combined on `integration/p1` (two merge conflicts resolved, one cross-branch test fix on #4): 240 tests pass. Deployed to staging CT 102: metrics, score breakdown, spread, HA rules collection, inflow cap and dry-run automation verified. Updater tested on staging: stable switch to v2.15.0 succeeded (6 steps), a deliberately broken build rolled back automatically, dev-channel update succeeded. DB backups now gzip-compressed (618 MB → 101 MB). Waiting on: UI review on staging, 24 h dry-run for #1/#3/#4, decision on #1 gating change. |
-| 2026-10-11 | D1–D12 | All recommendations accepted. Staging CT 102 created (read-only token, dry-run, notifications off) and verified: page/API 200, collection OK, automation runs with `dry_run=True`. PSI confirmed available via the RRD API. |
+| 2026-10-11 | 0–6 | All seven branches committed and pushed; CI green on GitHub for `feat/release-pipeline`. Combined on `integration/p1` (two merge conflicts resolved, one cross-branch test fix on #4): 240 tests pass. Deployed to staging: metrics, score breakdown, spread, HA rules collection, inflow cap and dry-run automation verified. Updater tested on staging: stable switch to v2.15.0 succeeded (6 steps), a deliberately broken build rolled back automatically, dev-channel update succeeded. DB backups now gzip-compressed (618 MB → 101 MB). Waiting on: UI review on staging, 24 h dry-run for #1/#3/#4, decision on #1 gating change. |
+| 2026-10-11 | D1–D12 | All recommendations accepted. Staging container created (read-only token, dry-run, notifications off) and verified: page/API 200, collection OK, automation runs with `dry_run=True`. PSI confirmed available via the RRD API. |
 | 2026-10-11 | — | Review written; plan created. Node memory source checked on the cluster and dropped (endpoints agree, no ZFS ARC). |

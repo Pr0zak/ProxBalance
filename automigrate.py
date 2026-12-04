@@ -1364,7 +1364,7 @@ def failed_move_block(vmid: int, target_node: str, now: Optional[datetime] = Non
     retried at once (and a container restarted each time). Now: after a
     failure the guest waits 24 h, doubling with each failure in the last week
     (at most 7 days); two failures to the same target in 30 days park that
-    move until 30 days have passed since the last one.
+    move until fewer than two remain inside the 30 days.
     """
     now = now or datetime.now(timezone.utc)
     failed = _history_rows(vmid, now - timedelta(days=FAILURE_LOOKBACK_DAYS), ("failed",))

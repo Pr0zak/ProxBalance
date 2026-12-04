@@ -101,7 +101,7 @@ and an itemised breakdown would make "why is it 70?" answerable.
 ## 5. Metrics ProxBalance does not collect
 
 - **IO pressure (PSI)** per guest (`avg10` some/full, PVE 9). A better signal than IOWait for
-  the recurring pve5 problem.
+  a NAS node's recurring IOWait problem.
 - **Guest disk latency** and read/write bytes from QEMU blockstats.
 - **Node temperatures** via `grep -H . /sys/class/hwmon/hwmon*/{name,temp*_label,temp*_input}`
   over SSH (millidegrees), no lm-sensors needed.

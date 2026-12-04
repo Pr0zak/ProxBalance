@@ -41,13 +41,13 @@ Each node gets a **Headroom** score out of 100. Higher means more room to take g
 | 30 to 49 | Amber | Getting tight |
 | Under 30 | Red | Under pressure |
 
-The Cluster health tile on the dashboard reads the busiest node's headroom and says it in plain words: "All nodes have room" (with the node that has least room) when it is 50 or above, otherwise the busiest node and its biggest problem, for example "draco: disk wait high this week". Tap it for the per-node breakdown.
+The Cluster health tile on the dashboard shows two numbers: **Capacity**, the busiest node's headroom, and **Balance**, how close the nodes' CPU and memory are. Tap it for a bar per node.
 
 Headroom is 100 minus the node's penalty points (current and sustained load, IOWait, trends, spikes and so on). See [Scoring Algorithm](SCORING_ALGORITHM.md) for how penalties are calculated.
 
 ### Data age and errors
 
-The header (and the phone tab bar) shows how old the collected data is, for example "collected 4m ago". It turns amber once the data is more than twice the collection interval old and red past three times.
+The header (and the phone tab bar) shows how old the collected data is, for example "collected 4m ago". It turns amber once the data is more than twice the collection interval old and red past three times. The same rule applies everywhere: when the data is that old, the Overview headline reads "As of 14h ago: ...", the automation card and banner say the checks use data from that time, and Settings → Collection colours "Last collected" the same way.
 
 If a request fails, the affected area says so ("status unavailable", "Couldn't load suggestions") with a Retry button, rather than showing a misleading default. Errors from actions such as saves, restarts, migrations and tag changes appear as short toast messages.
 
@@ -62,7 +62,7 @@ The **Overview / Detailed** switch in the top bar picks which dashboard this bro
 | Widget | Shows |
 |---|---|
 | Cluster status | One line, e.g. "All 5 nodes up · 3 things need a look", then gauges for nodes up, guests running, average CPU and memory (with a tick at your limit), moves in the last 24 hours, guests backed up in the last 3 days, and how many things need you |
-| Needs you | Only items with something to do, red edge for urgent and amber for to check: failed backups, low headroom, maintenance, moves waiting for approval, a node reaching a limit within 14 days, stale data, a failed automation run |
+| Needs you | Only items with something to do, red edge for urgent and amber for to check, grouped by node: a node over a trigger threshold, a disk that failed SMART, host load, failed backups, low headroom, maintenance, moves waiting for approval, a node reaching a limit within 14 days, stale data, a failed automation run. The headline's "Show what needs you" scrolls to it |
 | Node load | A tile per node with CPU and memory gauges (amber at your limits, red at 90%, a tick where the limit is) and a 24-hour line of both. Tap a tile for the node's panel |
 | Moves | Moves per day for 7 days (automation, by hand, failed) and the latest ones. Tap a bar for that day's counts |
 | Backups | A donut of guests backed up in the last 3 days, failed, older or never, with names, and bars of good and failed backups per day for 14 days (dashed before ProxBalance started recording) |
@@ -97,7 +97,7 @@ Widgets never get narrower than about 300 px: on a smaller screen a widget takes
 
 From top to bottom the Dashboard shows:
 
-1. **Needs attention** strip: appears only when something needs you. It lists stale collector data, a failed last automation run, nodes in maintenance, and nodes with headroom under 30. Each item links to the relevant screen.
+1. **Needs attention** strip: appears only when something needs you. It lists stale collector data, a failed last automation run, nodes in maintenance, a node over a trigger threshold (with how much of its CPU is guests that can't move), host load (for example "orion: 22% CPU is the host itself, not guests": moving guests won't fix it, check the node's processes), a disk that failed SMART, and nodes with headroom under 30. Each item links to the relevant screen.
 2. **KPI row**: Cluster Health (the tightest node's headroom and its largest penalty, with the mean in small text; click for a breakdown), Nodes Online, Total Guests, Active Migrations, Suggestions and Tagged. The cards are buttons: Nodes Online, Total Guests, Suggestions and Tagged open the matching Cluster tab, and Active Migrations opens an "In flight" list with source, target, progress and a Cancel button.
 3. **Auto-migration banner**: whether automation is on, dry run or live, and when it can act. If the schedule is blocking it, the banner says when it can next act (for example "outside migration windows, can act next Sun 03:00") or which blackout is active. It also shows the last real move, a "watching N guests" toggle listing guests under observation, Pause/Resume for the timer, Run Now, and an expandable run history and migration outcomes panel. **Recent checks** is a strip of squares, one per check over the last 24 hours, labelled by day (Yesterday, Today): grey for nothing to do, violet for waiting, amber for would move, filled for moved, red for failed, hatched for skipped, and a hollow square for a move that needs approval. Tap a square to see that check. In semi-automatic mode a "N moves waiting for approval" link opens the approval list.
 4. **PVE CRS banner**: if Proxmox's own Cluster Resource Scheduler is configured, a quiet one-line summary with Details and Edit. It only becomes a full warning when CRS and ProxBalance could fight over the same guests.
@@ -112,7 +112,8 @@ Use the layout menu (gear icon on the Cluster card) to promote Suggestions, Map 
 One row per node with CPU, memory, IOWait, local disk, uptime, VM/CT counts and Headroom.
 
 - **Role** marker next to the node name, only for nodes that current suggestions involve: **Giving** (up arrow, guests move off it) or **Receiving** (down arrow, guests move onto it), with the number of guests. A node that is both shows the net direction; hover for both counts and the guest names. **Maintenance** (wrench) marks a node in maintenance. A legend under the table lists the roles present.
-- A red **⚠ SMART** marker next to the name means a disk on that node failed SMART. Open the node for details.
+- A red **⚠ SMART** marker next to the name means a disk on that node failed SMART; Condition then reads **Disk failed**. Suggestions, the Migrate dialog, the guest panel, the map preview, the evacuation plan and approvals warn when a move would land on that node. Open the node for details.
+- CPU and memory bars turn amber at your trigger limit and red at 90%. On phones, what is over its limit shows next to the node name.
 - **Condition** shows Offline or Maintenance when that applies, otherwise the node's largest penalty as a chip (for example "RAM alloc +18"), or OK.
 - **Local disk** shows the fullest local storage pool and its name. Shared storage (NFS, CIFS, PBS, Ceph and similar) is left out so a shared NAS does not colour every node the same.
 - **Expanding a node** lists its guests sorted by share of the node's CPU, with sortable CPU, Memory, Disk I/O and Network columns and a total for the running guests. Stopped guests are folded into one expandable row.
@@ -136,7 +137,7 @@ A compact, sortable list of every guest with state, CPU and memory bars, allocat
 | Suggested | There is a current suggestion for it; a Move button opens the migrate dialog |
 | Movable | Eligible, but no move is needed right now. The tooltip names the exact gate (for example "vega mem 45% < 65% floor") |
 | Manual only | Needs manual steps (for example unshared bind mounts) |
-| Pinned | Cannot migrate: a passthrough disk, or a VM with PCI/GPU (`hostpciN`) or USB (`usbN`, other than SPICE) passthrough |
+| Pinned | Cannot migrate: a passthrough disk, a VM with PCI/GPU (`hostpciN`) or USB (`usbN`, other than SPICE) passthrough, or a container using a host hardware device (GPU, accelerator, video, USB or serial) |
 | HA / CRS | Managed by Proxmox HA, which the native CRS balances |
 | Ignored | Carries the `ignore` tag |
 | Stopped | Not running |
@@ -158,7 +159,8 @@ A visual view of each node and its guests as bubbles.
 - **Affinity on hover**: point at a guest that is in an affinity or anti-affinity rule (tag or pool rule) and its partners get a ring, green for keep-with and red for keep-apart, while the other guests dim. Its tooltip names each rule, whether it is required or preferred, and for each partner whether the rule holds now (✓ same node / ✗ on another node for affinity; ✓ on another node / ✗ same node for anti-affinity). This also works in the Overview's Cluster Map widget.
 
 ![Hovering prometheus rings its affinity partners](images/map-affinity.png)
-- **Guest indicators**: a small square on a container means it has mount points (cyan when shared and safe to migrate, orange for unshared bind mounts that need manual work); a red square on a VM means it is pinned (passthrough disks, or PCI/USB passthrough) and cannot migrate.
+- **Guest indicators**: a small square on a container means it has mount points (cyan when shared and safe to migrate, orange for unshared bind mounts that need manual work); a red square means the guest is pinned (passthrough disks, PCI/USB passthrough, or a container's host hardware device) and cannot migrate.
+- On phones the planned-move arrows start off; the **Plan** chip turns them on and is remembered.
 
 **Previewing a move.** Drag a guest bubble over another node to see ghost bars and an "If here (est.)" readout; the source shows what it would free. Offline, maintenance and pinned cases refuse the drop. Dropping opens a before/after panel that flags anti-affinity or split-affinity conflicts, overcommit, CPU over 80% or memory over 85%, unshared bind mounts, the ignore tag and HA management. "Review migration..." hands off to the normal Confirm Migration dialog, so nothing starts from the map itself. On touch screens, tap a bubble to get a "Move to..." sheet with each node's estimate instead of dragging. All projections are estimates from current usage.
 
@@ -166,13 +168,15 @@ A visual view of each node and its guests as bubbles.
 
 ![Dashboard charts tab](images/dashboard-charts.png)
 
-**Cluster Health Over Time** plots headroom from 1 day to 1 year, in three views: **Cluster** (one line), **Stacked** and **Per-node**. Background bands use the headroom colour scale.
+One **Period, both charts** bar above the charts sets the period for the health chart and the node charts together.
+
+**Average headroom over time** (the mean of all nodes; the Capacity tile is the worst node) plots headroom from 1 day to 1 year, in three views: **Cluster** (one line), **Stacked** and **Per-node**. Background bands use the headroom colour scale.
 
 - Migration markers sit along the time axis. Hovering near a marker snaps the cursor to it and the tooltip lists the migrations in that group.
 - Click (or tap) to **pin a moment**. A panel shows each node's headroom, CPU and memory at that time, the change from about 24 hours earlier, the lowest node, and the migrations around that time with their reasons. Clicking on a marker pins that migration's own time.
 - While a moment is pinned, the arrow buttons or the **Left/Right arrow keys** step to the previous or next migration. X, Esc or clicking the same point again unpins; changing the period clears the pin.
 
-**Node charts** show CPU, memory and IOWait per node for 1 hour up to 1 year, with Markers, Thresholds and Min/Max toggles.
+**Node charts** show CPU, memory and IOWait per node for 1 hour up to 1 year, with Markers, Thresholds and Min/Max toggles. With GPU charts set up (Settings → Collection → GPU charts, see [GPU](GPU.md)), GPU is a dashed purple line on nodes that have one.
 
 - **One chart** (the default) puts every node on one time axis, one metric at a time (CPU, Memory or IO wait). The recommendation threshold is a thin dashed line. Click a node name under the chart to hide or show it; hover a name to highlight its line. Click a line to highlight that node and show only its migration markers (click again or "Clear highlight" to undo). With **Min/Max** on, the highlighted node also gets its min/max band, visible where samples are averaged. Lines use the raw samples at 1h and 7d, 2-minute averages at 6h, 5-minute averages at 1d, and 2-hour, 6-hour, 12-hour and 1-day averages at 30d, 90d, 180d and 1yr. The line under the chart gives the spread right now, for example "Spread now: 24 pts (orion 26% → vega 50%)", and names the average in use. A node that was offline shows a gap. On phones only the metric control stays above the chart; layout, period and overlays sit behind an **Options** button.
 - **Per node** gives one chart per node (the choice between One chart and Per node is remembered). Each card header shows status, cores, guest count and a Headroom badge. The CPU/Mem/IOWait chips act as the legend: click one to hide or show that series on every card.
@@ -187,7 +191,8 @@ Migration suggestions from the penalty-based engine, as **one list in run order*
 - **Cards**: source and target, reason, confidence, headroom gain, "Why this migration?" and "Show command". After a migration completes, a Rollback button can move the guest back.
 - **Filters**: minimum confidence, source node, target node and sort order. If a filter hides everything, the list says so.
 - **Selecting a subset**: tick cards, or use the quick-select chips (all, From a node, Only non-conflicting). A floating bar summarises the selection (flows, RAM, estimated time, moves into an over-limit node) with **Run selected** and **Copy commands** (the `qm`/`pct` lines grouped by wave).
-- **Run all N in order** opens the Run Plan dialog for the whole list. Run Plan executes wave by wave and halts if a migration fails.
+- **Run all N in order** opens the Run Plan dialog for the whole list. Run Plan executes wave by wave and halts if a migration fails. Its confirmation lists running containers that will restart, steps going to a node whose disk failed SMART, and steps that can't run (an HA rule, or target storage the disks won't fit); Run stays disabled until those are deferred or deselected. When the whole plan would leave nodes over the **safety cap** (85% CPU / 90% memory), the impact line says which, and "Run all" is no longer the main button.
+- In semi-automatic mode, a card that would wait for approval says **Asks you first**.
 - **Conflicts**: when several moves would overload the same target, a what-if panel shows a stacked memory or CPU bar against the limit. You can leave individual moves out of this run (chips restore them), use the computed "Defer X, lands at Y%" button, or "Send X to Y instead", which opens the migrate dialog with the engine's alternative target. The strip, numbering and badges recompute as you go.
 - **Not recommended** groups the guests the engine skipped by reason in plain words (for example "Node healthy, no need to move"). Click a reason to see its guests.
 
@@ -206,6 +211,7 @@ Click a node in the table, map or charts, or find it with quick search. The pane
 - **Load**: CPU, memory and IOWait now, with 24h and 7d averages and the peak. On Proxmox VE 9, **IO pressure** (the share of time tasks waited on disk) is shown under IOWait.
 - **What is using headroom**: a bar on a fixed 100-point track showing base load plus each penalty category in points ("N of 100 pts used, M left"). **Why N?** lists each penalty with the reading behind it, for example "CPU peak this week 82% (over 80%) +10".
 - **Disks**: one line for the node's disks, such as "Disks: 6, all passed SMART". A disk that fails SMART, reports unknown health or has 20% of its life left or less gets its own line. Hover for the per-disk verdict and life left.
+- **Host load**: shown from 5 points, the share of the node's CPU used outside any guest (a busy daemon, ZFS, a backup job). From 15 points it is amber and counts as CPU that stays put, so ProxBalance stops trying to relieve it by moving guests. See [Scoring](SCORING_ALGORITHM.md#host-load).
 - **If this node fails**: one line from the node-failure simulation, with a link to the card on Insights.
 - **Recommendations** involving this node.
 - **Maintenance** and **Plan evacuation** buttons (see [Node Maintenance](#node-maintenance)).
@@ -218,7 +224,7 @@ Click a guest anywhere in the UI to see CPU and memory with history, disk and ne
 
 The **Backup** row shows the guest's newest good backup and where it went ("7h ago · pbs"), read from the vzdump task logs of the last 14 days. It turns amber when the newest good backup is more than 3 days old, and red when the last attempt failed ("Failed 5h ago · last good 2d ago"); tap ⓘ for the error, the node it ran on and the good/failed counts. "Not backed up" means no backup job covers the guest and none ran in 14 days. Reading the task logs needs only `Sys.Audit`, which the read-only PVEAuditor token has. Under it, **Backups, 30 days** has one cell per day: green good, red failed, grey no backup, and a dashed outline for days before ProxBalance started recording. Tap a cell for that day's result. ProxBalance stores each result it reads for 90 days, because Proxmox trims each node's task list on its own schedule (sometimes to a week). The backup files on a storage can't be listed with that token, so ProxBalance doesn't show how many copies are kept.
 
-The **Move to** cards list each possible target with the guest's headroom there, the gain versus staying, the load after the move, an overcommit warning and a **Best** badge. "Move here" (or the footer's "Move to <best>") opens the Confirm Migration dialog. The panel also has an **Exempt from IOWait** toggle, which sets the `io_exempt` tag.
+The **Move to** cards list each possible target with the guest's headroom there, the gain versus staying, the load after the move, an overcommit warning and a **Best** badge. "Move here" (or the footer's "Move to <best>") opens the Confirm Migration dialog, which says whether the move restarts the guest. **Exempt…** asks before it sets the `io_exempt` tag; **Count it** removes it. On phones the panel lists the guest's tags with a remove button on each and **+ Add tag**.
 
 ---
 
@@ -228,15 +234,16 @@ Maintenance mode is stored on the server, so it applies in every browser until s
 
 1. Open the node panel and click **Enter maintenance...**
 2. Read the confirmation. It says what will actually happen:
-   - With live automation, the next run starts moving the node's guests off (up to the per-run limit, bypassing observation, cooldown and ignore tags).
+   - With live automation, the next run starts moving the node's guests off (up to the per-run limit, bypassing observation and cooldown).
+   - Guests with the `ignore` tag stay on the node; the confirmation names them so you can shut them down or move them yourself.
    - With dry run or automation off, nothing moves on its own.
 3. Click **Plan evacuation** to review the plan (nothing moves until you confirm):
    - A **Where it lands** strip shows each target node's RAM and CPU now and after the moves, turning red past 85%.
    - A summary counts guests to migrate, left in place, unable to move and restarting.
-   - Each guest has an action (Migrate, Ignore, Power Off) and a target. **Send all to** sets every target at once, or returns to the automatic spread.
+   - Each guest has an action (Migrate, Ignore, **Stop (hard power-off)**) and a target. A stop is immediate, with no clean shutdown (unsaved work in the guest is lost), and the guest stays on the node, off; the plan counts these guests. **Send all to** sets every target at once, or returns to the automatic spread.
    - Targets that lack one of a guest's storages are flagged.
    - Stopped guests are ignored by default; tick "Include stopped guests" to move their disks too.
-4. Confirm. The confirm screen groups guests by target with each target's projected load. The exact action and target shown for each guest is what gets executed; a guest the chosen node cannot take fails and stays put instead of being sent elsewhere.
+4. Confirm. The confirm screen groups guests by target with each target's projected load. Moves that would fail (the target lacks the storage, or an HA rule forbids it) are marked, and Start stays disabled until they change. The exact action and target shown for each guest is what gets executed; a guest the chosen node cannot take fails and stays put instead of being sent elsewhere.
 5. Do the maintenance work.
 6. Open the node panel again and click **Exit** to return it to the pool.
 
@@ -266,11 +273,11 @@ On the Suggestions tab, use **Run all N in order** or select a subset and use **
 - **Shared storage mounts** (cyan indicator): safe to migrate. The target node reconnects to the same shared storage.
 - **Unshared bind mounts** (orange indicator): Proxmox refuses to migrate the container ("cannot migrate local bind mount point"), so ProxBalance offers no move for it. When the folder exists on every node, mark the mount `shared=1` (`pct set <vmid> -mp0 <source>,mp=<path>,shared=1`); otherwise remove the mount, move the container and add the mount back.
 
-### VMs with passthrough disks or devices
+### Guests with passthrough disks or devices
 
 VMs with passthrough disks, PCI/GPU passthrough (`hostpciN`) or USB passthrough (`usbN`, except SPICE redirection) are pinned (red indicator): Proxmox will not live-migrate them, so they are excluded from migration suggestions, automation and maintenance evacuation. They need manual work: shut down the VM, move or reconfigure the disk or device on the target node, and start the VM there. The guest panel names the device keys that pin it, for example "PCI passthrough (hostpci0)".
 
-Containers with device nodes (`devN`, such as a GPU render node) are not pinned. Proxmox can restart-migrate them when the same device exists on the target; the node-failure simulation still lists them as tied to their host.
+Containers with device entries (`devN`) for hardware tied to the host are pinned the same way: GPU and render nodes, accelerators, video and media devices, USB devices and serial ports. A migration restarts the container, and on a node without that device it fails to start. Generic devices every node has (`/dev/net/tun`, `/dev/fuse`, `/dev/kvm`) don't pin. The guest panel names them, for example "Host hardware devices (dev0)".
 
 ---
 
@@ -299,7 +306,7 @@ pvesh set /nodes/<node>/qemu/<vmid>/config --tags "ignore;exclude_prod"
 ```
 
 **Via ProxBalance web UI:**
-On the Guests tab (or a guest in the expanded Nodes table), click the tag icon to open the tag dialog. It has a Quick Add for `ignore` and a field for any other tag, such as `exclude_database` or `affinity_web`. Remove a tag with the x on its chip. The guest's tags refresh immediately without a full collection. Editing tags needs an API token with write permissions.
+On the Guests tab (or a guest in the expanded Nodes table), click the tag icon to open the tag dialog. It has a Quick Add for `ignore` and a field for any other tag, such as `exclude_database` or `affinity_web`. Remove a tag with the x on its chip. On a phone, use the tag list in the guest panel. The guest's tags refresh immediately without a full collection. Editing tags needs an API token with the `VM.Config.Options` privilege (not the migrate right); without it, tag controls are hidden.
 
 **Via Proxmox web UI:**
 Navigate to the VM/CT > Options > Tags.
@@ -339,10 +346,11 @@ The Insights page shows analysis the backend computes over time.
 
   Each chart shows the history, a dashed line continuing the trend, a marker at now and a dashed line at the limit; **Details** shows the fit. At most three charts show, soonest first; **Show all** shows the rest. When nothing below its limit reaches it, the card says so for the horizon it checked, and how much history there was when that was less than the window. The recommendation engine's own 48-hour look-ahead (fitted on the last 7 days of score history, and on at most twice the history when there is less) is listed separately; it feeds automated migrations.
 - **Workload rhythm**: an hour-of-day heatmap over 30 days per node, in the automation schedule's time zone. Hours over the threshold are outlined, and an **Allowed** strip shows when your migration and blackout windows permit moves. Summary lines give the quietest stretch, the busiest allowed hour and the over-threshold hours, with a link to edit the migration windows.
-- **What if a node fails?**: pick a node to see where its running guests would restart, which can't restart elsewhere and which don't fit, with each remaining node's memory before and after. Each node has a chip (can fail, tight, can't restart, left out). By default guests on node-local disks are assumed restored elsewhere; the **Unplanned failure** toggle shows them as unable to restart.
+- **What if a node fails?**: pick a node to see where its running guests would restart, which can't restart elsewhere and which don't fit, with each remaining node's memory before and after. Each node has a chip (can fail, tight, can't restart, left out). Two views: **Capacity** assumes guests on node-local disks are restored elsewhere from backup; **Unplanned failure** shows them as unable to restart. The card opens in Unplanned failure when no guest is HA-managed (they then really don't restart elsewhere), otherwise in Capacity; a view you pick is remembered.
 - **Rolling update plan**: see below.
 - **Right-sizing**: guests whose vCPUs or memory don't match their last 7 days of use. Totals count VMs only; container hints are in a collapsed group, because container limits are not reserved on the host.
-- **Migration outcomes**: did recent migrations actually relieve the source node? Source-node CPU and memory before each move versus 5 minutes and 24 hours after. Outcomes are recorded for manual, automated and affinity-companion migrations. Records whose after-snapshots were taken long after the move are counted but not shown, because they don't measure the migration.
+- **Migration outcomes**: did recent migrations help? Each move is judged on what it was for, read from its reason: a CPU move on the source node's CPU, a memory move on its memory, an IO-wait move on its IO wait. CPU moves use the server's verdict: the source's day average before and after the move, corrected for how the other nodes changed. A guest using less than about 4 points of its node's CPU reads **too small to tell**, since a node's day-to-day swing is bigger than that. Placement-rule, guest-count and by-hand moves are shown but not judged ("rule move"). Each day reads effective, not effective, mixed, neutral or placement. Outcomes are recorded for manual, automated and affinity-companion migrations. See [Automation](AUTOMATION.md#migration-outcomes).
+- **Forecasts track record**: each forecast is stored and checked once it is due; the Forecasts card says how many of the last 90 days' forecasts came true.
 
 On phones, the trends table becomes one block per node.
 
@@ -414,7 +422,7 @@ The dashboard shows "N moves waiting for approval", and queued moves appear as h
 - **Schedule**: check interval, per-VM cooldown, settle time between migrations, and migration and blackout time windows (each with days of week and its own time zone). A status line says plainly whether migrations are allowed right now and why, for example "Migrations blocked now: blackout ... Opens today 10:40, in 3h 30m. Next check 07:30, will skip". A weekly grid shows all windows on one hour axis with a "now" line. Window cards show Every day / Weekdays, flag overnight and disabled windows, and mark the one that is active now. Note that a window list where every window is disabled blocks all runs, while an empty list allows any time.
 - **Filters**: guest rules (skip ignored guests, require the whitelist tag, respect affinity rules, keep anti-affinity groups apart, allow container restarts) with the [placement rules list](#placement-rules), limits (minimum confidence, max migrations per run, max concurrent migrations, max into one node per run), the recommendation threshold sliders for CPU, memory and IOWait, and distribution balancing. Each threshold slider shows every online node as a tick at its current value, shades the trigger zone, and says which nodes are over now and which crossed in the last 24 hours.
 - **Behavior**: safety checks (cluster health with max node CPU/memory, verify guest location, stop remaining migrations on failure, auto-disable on failure), smart migrations, and scoring and sensitivity, including penalty weights and a what-if simulator.
-- **History & Logs**: three tabs. **Migration History** (target headroom, duration, reason and status, paged 5 to 100 per page), **Script Logs** (the automation service log) and **Change log** (see below).
+- **History & Logs**: three tabs. **Migration History** (target headroom, duration, reason and status, paged 5 to 100 per page, filterable by Completed or Failed; expand a failed move for the error Proxmox returned), **Script Logs** (the automation service log) and **Change log** (see below). Moves made outside ProxBalance appear as external moves.
 - **Reference**: how the decision process and scoring work.
 
 ### Placement rules
@@ -472,11 +480,11 @@ Settings has a side nav on desktop and a row of pills on phones. Each section sh
 
 ### Sections
 
-- **Connection**: Proxmox host and API token (ID and secret), with token validation. Status shows the host and how many nodes are online.
-- **Collection**: cluster size preset (choosing one fills in the fields; editing a field switches to Custom), collection interval, parallel collection and worker count, skipping RRD for stopped guests, and the dashboard auto-refresh interval. Status shows the interval and the age of the last run, amber once two runs in a row were missed.
-- **Notifications**: channels (Pushover, Email/SMTP, Telegram, Discord, Slack, generic webhook) and which migration, cluster and system events send alerts. **Active alerts** lists the alerts that are active now; each can be silenced for 1 h, 8 h, 24 h or until it resolves, on its own or for its whole type, and active silences have a Remove button. See [Notifications](NOTIFICATIONS.md#alerts-repeats-and-silences). Each channel shows its state (ready, skipped with the reason, last test result) and has its own **Test** button; **Test all enabled channels** reports a summary such as "1 sent, 1 failed, 1 skipped". Tests use the saved settings, so they are disabled while notification edits are unsaved.
+- **Connection**: Proxmox host, **Fallback hosts** (other nodes to use, in turn, when the host doesn't answer; separate with commas, saved with **Save fallbacks**) and API token (ID and secret), with token validation. Status shows the host and how many nodes are online.
+- **Collection**: cluster size preset (choosing one fills in the fields; editing a field switches to Custom), collection interval, parallel collection and worker count, skipping RRD for stopped guests, and the dashboard auto-refresh interval, plus **GPU charts** (a Prometheus URL with a Test button that lists the GPUs found). Status shows the interval and the age of the last run, amber once two runs in a row were missed.
+- **Notifications**: channels (Pushover, Email/SMTP, Telegram, Discord, Slack, generic webhook) and, folded under **Which events are sent**, which migration, cluster and system events send alerts. **Collection fails** and **Problems that need you** (a disk that failed SMART, host load, a failed backup, a failed ProxBalance service) are on by default; **Each successful collection** is off. **Active alerts** lists the alerts that are active now; each can be silenced for 1 h, 8 h, 24 h or until it resolves, on its own or for its whole type, and active silences have a Remove button. See [Notifications](NOTIFICATIONS.md#alerts-repeats-and-silences). Each channel shows its state (ready, skipped with the reason, last test result) and has its own **Test** button; **Test all enabled channels** reports a summary such as "1 sent, 1 failed, 1 skipped". Tests use the saved settings, so they are disabled while notification edits are unsaved.
 - **AI**: provider, model and API key or Ollama URL. Status shows the provider and model, or Off.
-- **System**: compact lists for **Services** (API service and data collector, each with **View log**, an inline viewer over the last 1000 journal lines with a warnings-and-errors filter, Refresh and Download, and **Restart** with inline confirmation), **Export data** (cluster snapshot as JSON, guest list as CSV) and **Configuration backup** (export settings, import settings, and backup on the server). Status shows the running version or that an update is available.
+- **System**: **Version and updates** (opens the update dialog, also on phones), compact lists for **Services** (API service and data collector, each with **View log**, an inline viewer over the last 1000 journal lines with a warnings-and-errors filter, Refresh and Download, and **Restart** with inline confirmation), **Export data** (cluster snapshot as JSON, guest list as CSV) and **Configuration backup** (export settings, import settings, and backup on the server). Status shows the running version or that an update is available.
 - **Diagnostics**: read-only checks, run when the section opens (see [Diagnostics](#diagnostics)).
 
 Recommendation thresholds and penalty scoring live on the Automation page (Filters and Behavior tabs).
@@ -485,7 +493,7 @@ Settings uses the same save model as Automation: edits are staged and saved from
 
 ### Secrets
 
-API tokens, notification credentials and AI keys are never returned by the API. They appear as masked placeholders in the forms. Saving a form with the placeholder unchanged keeps the stored secret; type a new value to replace it. Exported configuration also carries placeholders, and importing it back keeps the stored values.
+API tokens, notification credentials and AI keys are never returned by the API. A saved secret shows as "Saved · hidden" with **Replace**; leaving the Replace box empty keeps the stored secret. Exported configuration also carries placeholders, and importing it back keeps the stored values.
 
 ### Updates
 
@@ -507,11 +515,13 @@ For a screen on the wall, open the Overview, pick the **Wall** preset (the Detai
 
 The layout works on phones:
 
-- A bottom tab bar replaces the top-nav page links and shows the data age.
-- The Cluster tabs scroll sideways, and tables show a reduced set of columns (for example Node, CPU, Memory and Headroom on the Nodes tab).
+- A bottom tab bar replaces the top-nav page links and shows the data age, or "Disconnected" when the last load failed.
+- Tab rows (Cluster, Automation) wrap instead of scrolling, and tables show a reduced set of columns (for example Node, CPU, Memory and Headroom on the Nodes tab).
 - The Map uses a tap-to-move sheet instead of drag and drop.
-- Dialogs fit the screen with internal scrolling.
-- Save bars and the Run Plan pill sit above the tab bar.
+- Dialogs fit the screen with internal scrolling; the detail panel is modal.
+- Buttons, chips, switches and close buttons are at least 44 px tall.
+- Save bars and the Run Plan pill sit above the tab bar; the unsaved-changes bar uses short labels ("Save", "2 unsaved").
+- Updates are under **Settings → System → Version and updates**, and the no-data screen has an **Open connection settings** button.
 
 ---
 
@@ -521,7 +531,7 @@ The layout works on phones:
 
 ### Settings → Diagnostics
 
-Open **Settings → Diagnostics**. The checks run when the section opens; **Run again** repeats them. Each check is one line with a pass, warn or fail mark: Proxmox API reachability and latency, each node, cluster quorum, token permissions (naming what stops working without each one), storage state per node, the collector, timers, the database, cache age and updates. Click a line for details. **Copy as text** copies a report with secrets removed, for a bug report. The checks are read-only. The same data is at `GET /api/diagnostics`.
+Open **Settings → Diagnostics**. The checks run when the section opens; **Run again** repeats them. Each check is one line with a pass, warn or fail mark, failures and warnings first: Proxmox API reachability and latency, each node, cluster quorum, token permissions (naming what stops working without each one), storage state per node, disk health per node, the collector, timers (a warning when a timer-driven service's last run failed, with its exit code), the database, cache age and updates. Click a line for details. **Copy as text** copies a report with secrets removed, for a bug report. The checks are read-only. The same data is at `GET /api/diagnostics`.
 
 ### Status checker
 

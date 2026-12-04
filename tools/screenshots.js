@@ -115,10 +115,10 @@ const SHOTS = [
   {
     name: 'map-affinity', hash: '#/dashboard/map', collapse: true,
     act: async p => {
-      await scrollIntoView(p, '[aria-label="prometheus"]', null, 'center');
+      await scrollIntoView(p, '[aria-label^="prometheus ("]', null, 'center');
       await p.evaluate(() => window.scrollBy(0, 160));
       await sleep(400);
-      const el = await p.$('[aria-label="prometheus"]');
+      const el = await p.$('[aria-label^="prometheus ("]');
       if (el) await el.hover(); else console.warn('  ! prometheus not on the map');
       await sleep(900);
     },
