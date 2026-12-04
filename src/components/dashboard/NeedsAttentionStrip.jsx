@@ -158,6 +158,20 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
     });
   }
 
+  // A newer build of the running kernel is installed and loads on the next reboot.
+  Object.values(nodes).forEach(n => {
+    const v = n.versions || {};
+    if (n.status !== 'online' || !v.kernel_pending) return;
+    items.push({
+      id: `reboot-${n.name}`,
+      label: `${n.name} needs a reboot`,
+      detail: `${n.name} runs kernel ${v.kernel}; ${v.kernel_pending} is installed and loads on the next reboot. Put the node in maintenance to move its guests off first.`,
+      href: `#/dashboard/nodes/node/${encodeURIComponent(n.name)}`,
+      tone: 'warn',
+      node: n.name,
+    });
+  });
+
   // Headroom couldn't be worked out: every Headroom reads "—" and Capacity has no value.
   if (nodeScoresError) {
     items.push({

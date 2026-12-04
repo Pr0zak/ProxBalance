@@ -211,6 +211,8 @@ The collector reads each node's Proxmox VE and QEMU versions and CPU model, and 
 
 Nodes on different Proxmox versions are listed under **Needs attention**; that is normal during a rolling upgrade, so it is not sent as a notification. A running VM that no other node can take live is listed and sent (see [Notifications](NOTIFICATIONS.md#problems-that-need-you)): update the older nodes, or stop the VM to move it.
 
+A node that has a newer build of its running kernel installed (for example running 7.0.2-6 with 7.0.14-32 installed) is listed as **needs a reboot**, and its node panel shows "reboot pending". Only the series the node runs counts, so a node pinned to an older kernel series on purpose is not flagged. This is not sent as a notification.
+
 ### Duplicate migration prevention
 
 Before starting a migration, the engine queries the Proxmox task API for running migrations. If a guest already has an active migration, it is skipped. This prevents lock conflicts from overlapping automation cycles.

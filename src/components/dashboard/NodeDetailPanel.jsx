@@ -505,9 +505,9 @@ export default function NodeDetailPanel({
           )}
           {node.versions?.pve && (
             <NodeFact label="Version">
-              <MoreInfo as="span" detail={`Proxmox VE ${node.versions.pve}, QEMU ${node.versions.qemu || 'unknown'}, kernel ${node.versions.kernel || 'unknown'}, CPU ${node.versions.cpu_model || 'unknown'}.${(node.versions.behind || []).length ? ` Older than the newest node in the cluster: running VMs that started on a newer QEMU can't live-migrate here until ${node.name} is updated.` : ''}`}>
-                <span className={(node.versions.behind || []).length ? 'text-amber-700 dark:text-amber-300 font-medium' : ''}>
-                  PVE {node.versions.pve}{node.versions.qemu ? ` · QEMU ${node.versions.qemu.split('-')[0]}` : ''}{(node.versions.behind || []).length ? ' · behind' : ''}
+              <MoreInfo as="span" detail={`Proxmox VE ${node.versions.pve}, QEMU ${node.versions.qemu || 'unknown'}, kernel ${node.versions.kernel || 'unknown'}, CPU ${node.versions.cpu_model || 'unknown'}.${(node.versions.behind || []).length ? ` Older than the newest node in the cluster: running VMs that started on a newer QEMU can't live-migrate here until ${node.name} is updated.` : ''}${node.versions.kernel_pending ? ` Kernel ${node.versions.kernel_pending} is installed and loads on the next reboot.` : ''}`}>
+                <span className={(node.versions.behind || []).length || node.versions.kernel_pending ? 'text-amber-700 dark:text-amber-300 font-medium' : ''}>
+                  PVE {node.versions.pve}{node.versions.qemu ? ` · QEMU ${node.versions.qemu.split('-')[0]}` : ''}{(node.versions.behind || []).length ? ' · behind' : ''}{node.versions.kernel_pending ? ' · reboot pending' : ''}
                 </span>
               </MoreInfo>
             </NodeFact>

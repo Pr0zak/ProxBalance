@@ -77,6 +77,16 @@ def attention_items(cache: Dict[str, Any], config: Optional[Dict[str, Any]] = No
                       "detail": f"{describe_groups(groups)}. Running VMs can't live-migrate to a node "
                                 "with an older QEMU than they started on; update the older nodes."})
 
+    # An installed kernel update waits for a reboot: a reminder, not notified.
+    for name, node in sorted(nodes.items()):
+        v = node.get("versions") or {}
+        if node.get("status") == "online" and v.get("kernel_pending"):
+            items.append({"kind": "reboot_pending", "subject": name, "node": name, "severity": "warn",
+                          "title": f"{name} needs a reboot",
+                          "detail": f"{name} runs kernel {v.get('kernel')}; {v['kernel_pending']} is installed "
+                                    "and loads on the next reboot. Put the node in maintenance to move its "
+                                    "guests off first."})
+
     for vm in stranded_vms(guests, nodes):
         first = next(iter(vm["blocked"].values()))
         items.append({"kind": "vm_stranded", "subject": vm["vmid"], "node": vm["node"], "severity": "warn",

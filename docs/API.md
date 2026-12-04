@@ -130,7 +130,7 @@ the MCP server and quick checks.
 
 What needs the owner, worst first: `items` of `{kind, subject, severity, title, detail, node}`,
 where kind is `node_offline`, `disk_failed`, `host_load`, `version_mismatch` (nodes on different
-Proxmox versions), `vm_stranded` (a running VM no other node can take live; see
+Proxmox versions), `reboot_pending` (a newer build of the running kernel is installed), `vm_stranded` (a running VM no other node can take live; see
 [Live migration limits](AUTOMATION.md#live-migration-limits)), `backup_failed`, `move_failed` (a move
 in the last 24 hours, with Proxmox's error as `detail`) or `stale_data`. Also `count` and
 `collected_at`. Host load is worked out from the current figures. After each collection the

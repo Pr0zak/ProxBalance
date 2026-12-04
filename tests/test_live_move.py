@@ -100,3 +100,27 @@ def test_evacuation_skips_blocked_targets():
     target, err = _pick_evacuation_target(101, set(), avail, storage, {}, target_node="n2",
                                           live_blocked={"n2": "old QEMU"})
     assert target is None and "old QEMU" in err
+
+
+def test_pending_kernel_same_series_only():
+    pkgs = [{"Package": "proxmox-kernel-7.0.14-32-pve-signed", "CurrentState": "Installed"},
+            {"Package": "proxmox-kernel-7.0.2-6-pve-signed", "CurrentState": "Installed"},
+            {"Package": "proxmox-kernel-7.0", "CurrentState": "Installed"},
+            {"Package": "proxmox-kernel-6.17.13-21-pve-signed", "CurrentState": "Installed"},
+            {"Package": "proxmox-kernel-helper", "CurrentState": "Installed"}]
+    assert live_move.pending_kernel(pkgs, "7.0.2-6-pve") == "7.0.14-32"
+    assert live_move.pending_kernel(pkgs, "7.0.14-32-pve") is None
+    # Pinned to 6.17 on purpose: the installed 7.0 series doesn't count.
+    assert live_move.pending_kernel(pkgs, "6.17.13-21-pve") is None
+    assert live_move.pending_kernel(pkgs, None) is None
+    # Build numbers compare as numbers.
+    assert live_move.pending_kernel([{"Package": "proxmox-kernel-7.0.2-10-pve-signed"}], "7.0.2-9-pve") == "7.0.2-10"
+
+
+def test_attention_lists_pending_reboot():
+    n1 = _node("n1")
+    n1["versions"]["kernel_pending"] = "7.0.14-32"
+    items = attention.attention_items({"nodes": {"n1": n1, "n2": _node("n2")}, "guests": {}}, {}, failed_moves=[])
+    reboot = [i for i in items if i["kind"] == "reboot_pending"]
+    assert [i["subject"] for i in reboot] == ["n1"] and "7.0.14-32" in reboot[0]["detail"]
+    assert "reboot_pending" not in attention.NOTIFY_KINDS

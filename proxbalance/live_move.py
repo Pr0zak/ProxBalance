@@ -70,6 +70,43 @@ def cpu_type(config: Dict[str, Any]) -> str:
     return ""
 
 
+_KERNEL_RE = re.compile(r"(\d+)\.(\d+)\.(\d+)-(\d+)")
+_KERNEL_PKG_RE = re.compile(r"^(?:proxmox|pve)-kernel-(\d+\.\d+\.\d+-\d+)-pve(?:-signed)?$")
+
+
+def kernel_version(text: Any) -> Optional[Tuple[int, int, int, int]]:
+    """'7.0.2-6-pve' or '7.0.14-32' -> (7, 0, 2, 6); the build number counts."""
+    m = _KERNEL_RE.search(str(text or ""))
+    return tuple(int(p) for p in m.groups()) if m else None  # type: ignore[return-value]
+
+
+def pending_kernel(packages: List[Dict[str, Any]], running: Any) -> Optional[str]:
+    """A newer build of the running kernel series that is installed, or None.
+
+    That kernel loads on the next reboot, so the node is waiting for one.
+    Only the series the node runs (7.0 for 7.0.2-6) counts: a node pinned to
+    an older series on purpose (a driver that doesn't build on the new one)
+    is not flagged for the newer series it also has installed.
+
+    Args:
+        packages: ``/nodes/{node}/apt/versions`` entries.
+        running: the running kernel release, e.g. '7.0.2-6-pve'.
+    """
+    run = kernel_version(running)
+    if not run:
+        return None
+    best: Optional[Tuple[int, int, int, int]] = None
+    best_text = None
+    for pkg in packages or []:
+        m = _KERNEL_PKG_RE.match(str(pkg.get("Package") or ""))
+        if not m or (pkg.get("CurrentState") not in (None, "Installed")):
+            continue
+        v = kernel_version(m.group(1))
+        if v and v[:2] == run[:2] and v > run and (best is None or v > best):
+            best, best_text = v, m.group(1)
+    return best_text
+
+
 def _versions(node: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     return (node or {}).get("versions") or {}
 

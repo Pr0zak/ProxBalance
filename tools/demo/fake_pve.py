@@ -414,8 +414,13 @@ def apt_versions(node):
     if node not in sc.NODES:
         return err(500, f"hostname lookup '{node}' failed")
     pve, qemu, _ = sc.NODE_VERSIONS[node]
+    kernels = [{"Package": "proxmox-kernel-7.0.2-6-pve-signed", "Version": "7.0.2-6", "CurrentState": "Installed"}]
+    newer = sc.NODE_KERNEL_INSTALLED.get(node)
+    if newer:
+        kernels.append({"Package": f"proxmox-kernel-{newer}-pve-signed", "Version": newer, "CurrentState": "Installed"})
     return ok([{"Package": "pve-manager", "Version": pve}, {"Package": "pve-qemu-kvm", "Version": qemu},
-               {"Package": "qemu-server", "Version": "9.2.10"}, {"Package": "lxc-pve", "Version": "7.0.0-2"}])
+               {"Package": "qemu-server", "Version": "9.2.10"}, {"Package": "lxc-pve", "Version": "7.0.0-2"}]
+              + kernels)
 
 
 @app.route(f"{P}/nodes/<node>/rrddata")

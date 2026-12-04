@@ -359,7 +359,7 @@ The other events (`start`, `complete`, `action`, `evacuation`, `update_available
 
 ### Problems that need you
 
-After each collection the server works out what needs the owner, with the same rules as `GET /api/attention` (see [API](API.md#get-apiattention)): an offline node, a disk that failed SMART, host load, nodes on different Proxmox versions, a running VM that can't live-migrate to any node, a failed backup, a move that failed in the last day, and stale data. With `on_attention` on, four of these are sent as `attention` alerts, once each until they clear:
+After each collection the server works out what needs the owner, with the same rules as `GET /api/attention` (see [API](API.md#get-apiattention)): an offline node, a disk that failed SMART, host load, nodes on different Proxmox versions, a node waiting for a reboot to load an installed kernel update, a running VM that can't live-migrate to any node, a failed backup, a move that failed in the last day, and stale data. With `on_attention` on, four of these are sent as `attention` alerts, once each until they clear:
 
 | Problem | Title, for example | Priority |
 |---------|--------------------|----------|

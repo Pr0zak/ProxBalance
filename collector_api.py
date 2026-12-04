@@ -386,11 +386,14 @@ class ProxmoxAPICollector:
     def get_node_versions(self, node: str) -> Optional[Dict[str, Any]]:
         """Proxmox, kernel and QEMU versions and the CPU model of a node.
 
+        ``kernel_pending`` is a newer installed build of the running kernel
+        series (the node needs a reboot to use it), or None.
+
         Used by ``proxbalance.live_move`` to spot live migrations that would
         fail (a VM's machine type newer than the target's QEMU, CPU type
         host across different CPUs). None when the node can't be read.
         """
-        from proxbalance.live_move import pve_version_from_status
+        from proxbalance.live_move import pending_kernel, pve_version_from_status
         try:
             status = self.proxmox.nodes(node).status.get()
         except Exception as e:
@@ -404,10 +407,13 @@ class ProxmoxAPICollector:
             "cpu_model": cpu.get("model"),
         }
         try:
-            for pkg in self.proxmox.nodes(node).apt.versions.get():
+            packages = self.proxmox.nodes(node).apt.versions.get() or []
+            for pkg in packages:
                 if pkg.get("Package") == "pve-qemu-kvm":
                     versions["qemu"] = pkg.get("Version")
                     break
+            # A newer build of the running kernel is installed: waiting for a reboot.
+            versions["kernel_pending"] = pending_kernel(packages, versions["kernel"])
         except Exception as e:
             self._note_error("package versions", e, node=node)
         return versions

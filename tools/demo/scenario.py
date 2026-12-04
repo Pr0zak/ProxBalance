@@ -106,6 +106,9 @@ NODE_VERSIONS: Dict[str, Tuple[str, str, str]] = {
 GUEST_MACHINES: Dict[int, str] = {122: "pc-q35-11.1+pve0"}
 # VMs with CPU type host (they can't live-migrate to cygnus's different CPU).
 CPU_HOST_VMS = {181}
+# Running kernel per node (default 7.0.2-6). vega got the 7.0.14-32 update
+# but hasn't been rebooted, so it shows "needs a reboot".
+NODE_KERNEL_INSTALLED: Dict[str, str] = {"vega": "7.0.14-32"}
 
 # Shared storages (same on every node): name, type, content, total GB, used share.
 SHARED_STORAGE = [
