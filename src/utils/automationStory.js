@@ -103,6 +103,20 @@ function heldPhrase(d) {
   return lowerFirst(heldReason(d));
 }
 
+/**
+ * Target headroom with the guest added (0-100, higher is better), the same
+ * scale the guest panel shows. Decisions carry the engine's penalty score
+ * (lower is better) and, newer ones, suitability_rating. Distribution moves
+ * carry a fixed placeholder score, so they show none.
+ */
+export function targetHeadroom(d) {
+  if (!d || d.distribution_balancing) return null;
+  if (typeof d.suitability_rating === 'number') return d.suitability_rating;
+  const s = Number(d.target_node_score);
+  if (d.target_node_score == null || !Number.isFinite(s)) return null;
+  return Math.max(0, 100 - Math.min(s, 100));
+}
+
 function isRanked(d) {
   return /ranked\s*#?\d+/i.test(d?.reason || '') || /lower priority/i.test(d?.reason || '');
 }

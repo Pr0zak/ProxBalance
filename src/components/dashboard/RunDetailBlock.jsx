@@ -1,6 +1,6 @@
 import { AlertTriangle, ChevronDown } from '../Icons.jsx';
 import { statusBadge } from '../../utils/designTokens.js';
-import { lastCheckRows, isDryRun, agoText, shortDateTime, observationProgress, heldKey, queuedChip } from '../../utils/automationStory.js';
+import { lastCheckRows, isDryRun, agoText, shortDateTime, observationProgress, heldKey, queuedChip, targetHeadroom } from '../../utils/automationStory.js';
 
 const { useState } = React;
 
@@ -54,7 +54,7 @@ function DecisionsList({ decisions, dry }) {
             <th className="font-normal pr-3 pb-0.5">From → to</th>
             <th className="font-normal pr-3 pb-0.5">Result</th>
             <th className="font-normal pr-3 pb-0.5 text-right">Confidence</th>
-            <th className="font-normal pb-0.5 text-right" title="Lower is better">Target score</th>
+            <th className="font-normal pb-0.5 text-right" title="Headroom on the target with this guest added (100 = idle); higher is better">Target headroom</th>
           </tr>
         </thead>
         <tbody className="text-pb-text2 dark:text-gray-400">
@@ -67,7 +67,7 @@ function DecisionsList({ decisions, dry }) {
                 {d.error && <div className="text-red-600 dark:text-red-400">Error: {d.error}</div>}
               </td>
               <td className="pr-3 py-0.5 text-right">{d.confidence_score != null ? `${Math.round(d.confidence_score)}%` : '—'}</td>
-              <td className="py-0.5 text-right">{d.target_node_score != null ? Number(d.target_node_score).toFixed(1) : '—'}</td>
+              <td className="py-0.5 text-right">{targetHeadroom(d) != null ? Math.round(targetHeadroom(d)) : '—'}</td>
             </tr>
           ))}
         </tbody>

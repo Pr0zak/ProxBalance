@@ -188,3 +188,9 @@ eq('tally excludes measuring', tally.total, 4);
 eq('tally segments grouped', tally.segments.join(','), 'green,green,gray,red');
 
 console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);
+// --- run details: target headroom, not the penalty score -------------------------------
+eq('headroom from penalty score', S.targetHeadroom({ target_node_score: 28.4 }), 71.6);
+eq('headroom prefers suitability_rating', S.targetHeadroom({ target_node_score: 28.4, suitability_rating: 70 }), 70);
+eq('headroom clamps at 0', S.targetHeadroom({ target_node_score: 130 }), 0);
+eq('headroom missing', S.targetHeadroom({ target_node_score: 'N/A' }), null);
+eq('headroom none for distribution moves', S.targetHeadroom({ distribution_balancing: true, target_node_score: 50 }), null);
