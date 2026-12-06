@@ -1814,6 +1814,9 @@ def main():
         # recommended, so without this a failure was retried until
         # max_migrations_per_run when abort_on_failure is off.
         tried_this_run = set()
+        # Why guests were held back; reset per iteration below, but set here
+        # so the observation-window summary on the first pass can be kept.
+        filtered_reasons = []
 
         # Migrate one at a time, regenerating recommendations after each
         for _ in range(max_new_migrations):
@@ -1917,10 +1920,7 @@ def main():
                                 detail += f" (need {obs_periods} consecutive runs and {min_hours}h of data)"
                             else:
                                 detail += f" (need {obs_periods} consecutive runs)"
-                            try:
-                                filtered_reasons.append(detail)
-                            except NameError:
-                                filtered_reasons = [detail]
+                            filtered_reasons.append(detail)
                         break
                 else:
                     # Only bypass (maintenance / distribution) recs this run:
@@ -2770,7 +2770,11 @@ def main():
         # Update state with activity log (keep only last 50 entries)
         try:
             history = load_history()
-            history.setdefault('state', {})['activity_log'] = activity_log[-50:]
+            run_state = history.setdefault('state', {})
+            run_state['activity_log'] = activity_log[-50:]
+            # Also covers a run that stopped while candidates were still
+            # observing, which leaves the loop before the filter state is saved.
+            run_state['last_filter_reasons'] = filtered_reasons
             save_history(history)
         except Exception as e:
             logger.error(f"Failed to save activity log: {e}")

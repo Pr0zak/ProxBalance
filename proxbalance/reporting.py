@@ -51,12 +51,16 @@ def build_summary(recommendations: List[Dict[str, Any]], skipped_guests: List[Di
         ) / len(online_nodes)
         cluster_health = round(max(0, 100 - avg_score), 1)
     else:
-        avg_cpu = 0
-        avg_mem = 0
-        cluster_health = 0
+        # No online node: nothing was measured, so these are unknown, not 0.
+        avg_cpu = None
+        avg_mem = None
+        cluster_health = None
 
     # Estimate post-migration health
-    predicted_health = round(min(100, cluster_health + (total_improvement * 0.3 / max(1, len(online_nodes)))), 1)
+    predicted_health = (
+        round(min(100, cluster_health + (total_improvement * 0.3 / max(1, len(online_nodes)))), 1)
+        if cluster_health is not None else None
+    )
 
     # Build breakdown of reasons
     reasons_breakdown = []
@@ -186,7 +190,8 @@ def build_summary(recommendations: List[Dict[str, Any]], skipped_guests: List[Di
             "score_variance": after_variance,
         },
         "improvement": {
-            "health_delta": round(predicted_health - cluster_health, 1),
+            "health_delta": (round(predicted_health - cluster_health, 1)
+                             if cluster_health is not None else None),
             "variance_reduction_pct": variance_reduction_pct,
             "all_nodes_improved": all_nodes_improved,
         },
@@ -203,8 +208,8 @@ def build_summary(recommendations: List[Dict[str, Any]], skipped_guests: List[Di
         "reasons_breakdown": reasons_breakdown,
         "cluster_health": cluster_health,
         "predicted_health": predicted_health,
-        "avg_cpu": round(avg_cpu, 1),
-        "avg_mem": round(avg_mem, 1),
+        "avg_cpu": round(avg_cpu, 1) if avg_cpu is not None else None,
+        "avg_mem": round(avg_mem, 1) if avg_mem is not None else None,
         "urgency": urgency,
         "urgency_label": urgency_label,
         "skip_reasons": skip_reasons,

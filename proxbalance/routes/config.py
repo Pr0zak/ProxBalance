@@ -114,11 +114,13 @@ def _check_migrate_permission():
                             "reason": "Token cannot migrate guests (permission denied)"
                         })
                     else:
-                        # Some other error, but assume we might have permissions
+                        # Timeout, 5xx and the like: the permission is unknown,
+                        # so it is not reported as granted.
                         return jsonify({
                             "success": True,
-                            "can_migrate": True,
-                            "reason": "Unable to verify migration permissions (assuming full access)"
+                            "can_migrate": False,
+                            "permission_verified": False,
+                            "reason": f"Migration permission could not be checked: {str(migrate_error)}"
                         })
             else:
                 # No VMs to test with, assume read-only is safe

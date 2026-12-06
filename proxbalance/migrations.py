@@ -711,8 +711,22 @@ def get_rollback_info(vmid: int, config: Optional[Dict[str, Any]] = None) -> Dic
 
     # --- basic capacity check on the original node ------------------------
     try:
-        cpu_pct = original_node_data.get("cpu_percent", 0)
-        mem_pct = original_node_data.get("memory_percent", 0)
+        # The cache key is mem_percent (memory_percent does not exist). A
+        # missing reading is unknown, not 0%.
+        cpu_pct = original_node_data.get("cpu_percent")
+        mem_pct = original_node_data.get("mem_percent")
+        if cpu_pct is None or mem_pct is None:
+            missing = " and ".join(
+                n for n, v in (("CPU", cpu_pct), ("memory", mem_pct)) if v is None
+            )
+            info["available"] = True
+            info["rollback_safe"] = False
+            info["detail"] = (
+                f"Capacity on '{original_node}' could not be checked: no {missing} reading"
+            )
+            return info
+        cpu_pct = float(cpu_pct)
+        mem_pct = float(mem_pct)
 
         if cpu_pct > 90 or mem_pct > 95:
             info["available"] = True
@@ -739,9 +753,9 @@ def get_rollback_info(vmid: int, config: Optional[Dict[str, Any]] = None) -> Dic
             f"CPU {cpu_pct:.0f}%, Memory {mem_pct:.0f}%"
         )
     except Exception as e:
-        # If we can't check capacity, still allow rollback but note it
+        # Capacity unknown: rollback is possible but not verified as safe.
         info["available"] = True
-        info["rollback_safe"] = True
-        info["detail"] = f"Could not verify capacity on '{original_node}': {e}"
+        info["rollback_safe"] = False
+        info["detail"] = f"Capacity on '{original_node}' could not be checked: {e}"
 
     return info

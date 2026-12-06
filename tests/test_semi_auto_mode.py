@@ -408,3 +408,18 @@ def test_api_config_validates_mode_and_ttl(api):
     assert r.status_code == 200
     saved = json.loads(cfg_file.read_text())["automated_migrations"]
     assert saved["mode"] == "automatic" and saved["approval_ttl_hours"] == 12
+
+
+# ------------------------------------------------------ observation summary
+
+def test_observation_window_summary_is_stored(harness):
+    """A first run where every candidate is still observing keeps its summary
+    line (it used to raise inside main() and leave the loop unsaved)."""
+    rules = copy.deepcopy(BASE_CONFIG["automated_migrations"]["rules"])
+    rules["intelligent_migrations"] = {"enabled": True, "observation_periods": 3}
+    c = harness([rec(101, "orion", "vega")], {"rules": rules})
+    assert c.executed == []
+    db.close_all()
+    reasons = migration_db.get_automation_state("last_filter_reasons")
+    db.close_all()
+    assert reasons == ["1 candidate in observation window (need 3 consecutive runs)"]

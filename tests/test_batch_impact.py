@@ -119,3 +119,13 @@ def test_conflict_and_batch_impact_agree_on_incoming_impact():
     for g in c["incoming_guests"]:
         assert g["predicted_mem_impact"] == pytest.approx(moves[g["vmid"]]["target_mem"], abs=0.06)
         assert g["predicted_cpu_impact"] == pytest.approx(moves[g["vmid"]]["target_cpu"], abs=0.06)
+
+
+def test_no_online_nodes_gives_unknown_not_zero():
+    offline = {"a": {"status": "offline", "metrics": {}}}
+    summary = build_summary([], [], offline, {})
+    assert summary["cluster_health"] is None
+    assert summary["predicted_health"] is None
+    assert summary["avg_cpu"] is None
+    assert summary["avg_mem"] is None
+    assert summary["batch_impact"]["improvement"]["health_delta"] is None
