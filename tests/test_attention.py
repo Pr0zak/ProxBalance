@@ -27,7 +27,7 @@ def test_rules_find_each_problem_worst_first():
     assert set(kinds) == {"node_offline", "disk_failed", "host_load", "backup_failed"}
     assert all(i["severity"] == "bad" for i in items[:3])
     host = next(i for i in items if i["kind"] == "host_load")
-    assert "41% CPU is the host itself" in host["title"]
+    assert "host processes using 41% CPU" in host["title"]
 
 
 def test_recent_failed_move_and_stale_data():

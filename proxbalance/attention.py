@@ -66,8 +66,8 @@ def attention_items(cache: Dict[str, Any], config: Optional[Dict[str, Any]] = No
         host = n.get("host_cpu")
         if isinstance(host, (int, float)) and host >= HOST_CPU_ALERT:
             items.append({"kind": "host_load", "subject": name, "node": name, "severity": "warn",
-                          "title": f"{name}: {round(host)}% CPU is the host itself, not guests",
-                          "detail": "Moving guests won't fix this; check the node's own processes (top)."})
+                          "title": f"{name}: host processes using {round(host)}% CPU",
+                          "detail": f"{round(host)}% of {name}'s CPU is used outside its VMs and containers."})
 
     # Mixed versions: normal during a rolling upgrade, so a warning only.
     groups = version_groups(nodes, "pve")

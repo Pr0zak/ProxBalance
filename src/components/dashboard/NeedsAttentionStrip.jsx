@@ -111,8 +111,8 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
     if (n.status !== 'online' || typeof n.host_cpu !== 'number' || n.host_cpu < HOST_CPU_ALERT) return;
     items.push({
       id: `host-${n.name}`,
-      label: `${n.name}: ${Math.round(n.host_cpu)}% CPU is the host itself, not guests`,
-      detail: `${n.name} uses ${Math.round(n.host_cpu)}% of its CPU outside any guest. Moving guests won't fix it: check its processes (top on the node).`,
+      label: `${n.name}: host processes using ${Math.round(n.host_cpu)}% CPU`,
+      detail: `${Math.round(n.host_cpu)}% of ${n.name}'s CPU is used outside its VMs and containers.`,
       href: `#/dashboard/nodes/node/${encodeURIComponent(n.name)}`,
       tone: 'warn',
       node: n.name,
