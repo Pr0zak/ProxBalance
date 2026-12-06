@@ -357,8 +357,8 @@ export default function SettingsPage(props) {
                     className={INPUT_FIELD}
                   />
                   <p className="text-xs text-pb-text2 dark:text-gray-400 mt-1">
-                    How often open pages reload the latest collected data. They reload at least as often as the collector runs
-                    {config?.collection_interval_minutes ? ` (every ${config.collection_interval_minutes} min)` : ''}, whatever this says.
+                    How often open pages reload data (at least every collector run
+                    {config?.collection_interval_minutes ? `, every ${config.collection_interval_minutes} min` : ''}).
                   </p>
                 </div>
               </div>

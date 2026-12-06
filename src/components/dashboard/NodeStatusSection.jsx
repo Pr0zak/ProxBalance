@@ -255,7 +255,7 @@ export default function NodeStatusSection({
 
           {gpuDown && !isCollapsed && (
             <p role="status" className="mb-3 text-xs text-amber-700 dark:text-amber-300">
-              GPU data is missing or incomplete: Prometheus did not answer at the last collection. Check the Prometheus URL under Settings, Data Collection.
+              GPU data missing or incomplete: Prometheus did not respond at last collection.
             </p>
           )}
 

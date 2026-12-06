@@ -41,7 +41,7 @@ export function useClusterData(API_BASE, deps = {}) {
             if (setTokenAuthError) setTokenAuthError(false);
           }
         } else {
-          setError(`Server error: ${response.status}. Please check your API token configuration in Settings.`);
+          setError(`Server error: ${response.status}.`);
           if (setTokenAuthError) setTokenAuthError(false);
         }
         setLoading(false);

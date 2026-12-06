@@ -581,7 +581,7 @@ export function useMigrations(API_BASE, deps = {}) {
 
       if (result.success) {
         if (fetchConfig) fetchConfig();
-        notify({ tone: 'success', message: `Host changed to ${newHost}; the collector restarts against it.` });
+        notify({ tone: 'success', message: `Host changed to ${newHost}; collector restarting.` });
       } else {
         if (setError) setError('Failed to update host: ' + (result.error || 'Unknown error'));
       }

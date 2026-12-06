@@ -97,7 +97,7 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
         id: `over-${n.name}`,
         label: `${n.name} ${first.label} over its limit (${Math.round(first.value)}%, limit ${first.threshold}%)`,
         detail: o.map(x => `${x.label} ${Math.round(x.value)}%, limit ${x.threshold}%`).join('; ')
-          + (first.label === 'CPU' && stuck >= 25 ? `. ${stuck}% of its CPU is guests that can't move, so moving others may not bring it under.` : '.'),
+          + (first.label === 'CPU' && stuck >= 25 ? `. ${stuck}% of its CPU is guests that can't move.` : '.'),
         href: `#/dashboard/nodes/node/${encodeURIComponent(n.name)}`,
         tone: 'warn',
         node: n.name,
@@ -126,7 +126,7 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
     items.push({
       id: `disk-${n.name}`,
       label: `${n.name}: ${f.length === 1 ? `${f[0]} failed SMART` : `${f.length} disks failed SMART`}`,
-      detail: `SMART reports ${f.join(', ')} on ${n.name} as failed. Replace the disk, or move its guests off; suggestions may still send guests to ${n.name}.`,
+      detail: `SMART failed on ${f.join(', ')} (${n.name}); suggestions may still send guests to ${n.name}.`,
       href: `#/dashboard/nodes/node/${encodeURIComponent(n.name)}`,
       tone: 'error',
       node: n.name,
@@ -151,7 +151,7 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
     items.push({
       id: 'pve-versions',
       label: `Nodes run ${versions.length} different Proxmox versions`,
-      detail: `${describeGroups(versions)}. Running VMs can't live-migrate to a node with an older QEMU than they started on; update the older nodes.`,
+      detail: `${describeGroups(versions)}. Running VMs can't live-migrate to a node with an older QEMU than they started on.`,
       href: '#/dashboard/nodes',
       tone: 'warn',
       nodes: versions.slice(1).flatMap(([, names]) => names),
@@ -165,7 +165,7 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
     items.push({
       id: `reboot-${n.name}`,
       label: `${n.name} needs a reboot`,
-      detail: `${n.name} runs kernel ${v.kernel}; ${v.kernel_pending} is installed and loads on the next reboot. Put the node in maintenance to move its guests off first.`,
+      detail: `${n.name} runs kernel ${v.kernel}; ${v.kernel_pending} is installed and loads on next reboot.`,
       href: `#/dashboard/nodes/node/${encodeURIComponent(n.name)}`,
       tone: 'warn',
       node: n.name,

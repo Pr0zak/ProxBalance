@@ -273,9 +273,9 @@ export default function AutoStatusPill({
                 disabled={runningAutomation || (!canMigrate && runNote.live)}
                 className={`${TAP_TARGET} ${outsideWindow ? BTN_SECONDARY : BTN_PRIMARY} !px-3 !py-1.5 sm:!px-2.5 sm:!py-1 !text-xs !gap-1`}
                 title={!canMigrate && runNote.live
-                  ? "The API token can't migrate guests, so a live run would fail. Dry run still works."
+                  ? 'Read-only API token; live migrations are disabled.'
                   : outsideWindow
-                  ? 'Outside migration window — the run will start but exit early. Click anyway to test.'
+                  ? 'Outside the migration window: a run now exits early.'
                   : 'Trigger an automation run now'}
               >
                 {runningAutomation ? <Loader size={12} className="animate-spin" /> : <Play size={12} />}
@@ -305,7 +305,7 @@ export default function AutoStatusPill({
         </div>
       )}
       {size === 'banner' && automationStatus.enabled && dataAgo && (
-        <p className="px-4 pb-1 text-xs sm:text-sm text-amber-700 dark:text-amber-400">Checks use the collected data, which is from {dataAgo}.</p>
+        <p className="px-4 pb-1 text-xs sm:text-sm text-amber-700 dark:text-amber-400">Using data from {dataAgo}.</p>
       )}
       {size === 'banner' && automationStatus.enabled && (last || realMove || watching.length > 0 || awaiting.length > 0) && (
         <div className="px-4 pb-2">

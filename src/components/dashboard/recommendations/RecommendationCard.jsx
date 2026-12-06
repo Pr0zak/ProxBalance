@@ -166,7 +166,7 @@ export default function RecommendationCard({
         const infoRes = await fetchRollbackInfo(rec.vmid);
         const info = infoRes?.rollback_info;
         if (infoRes?.error || !infoRes?.success || !info) {
-          setRbAsk({ error: `Could not check whether a rollback is possible${infoRes?.message ? `: ${infoRes.message}` : ''}. Try again.` });
+          setRbAsk({ error: `Rollback check failed${infoRes?.message ? `: ${infoRes.message}` : ''}.` });
         } else if (!info.available) {
           setRbAsk({ error: `Rollback is not available: ${info.detail}` });
         } else {

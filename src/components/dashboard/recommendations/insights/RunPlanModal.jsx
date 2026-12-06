@@ -118,7 +118,7 @@ export default function RunPlanModal({
           <div className="mb-3 space-y-1 text-xs" role="alert">
             {blockedSteps.length > 0 && (
               <p className="text-red-700 dark:text-red-300 font-medium">
-                {blockedSteps.length} step{blockedSteps.length === 1 ? " can't" : "s can't"} run ({blockedSteps.map(s => s.name || s.vmid).join(', ')}): see the reason on each. Defer or deselect {blockedSteps.length === 1 ? 'it' : 'them'} first.
+                {blockedSteps.length} step{blockedSteps.length === 1 ? '' : 's'} blocked ({blockedSteps.map(s => s.name || s.vmid).join(', ')}).
               </p>
             )}
             {restartCount > 0 && (

@@ -137,7 +137,7 @@ function baseAutoStatus(rec, { automation, config, guest, inflow } = {}) {
     return make('blocked', 'Blocked: HA rule', 'red', [`An HA rule refuses ${rec.target_node}: ${ha[0]}`]);
   }
   if (!automation.timer_active) {
-    return make('paused', 'Automation paused', 'orange', ['The automation timer is paused; resume it to let automation act.', ...seenLines]);
+    return make('paused', 'Automation paused', 'orange', ['Automation timer is paused.', ...seenLines]);
   }
 
   // Maintenance evacuations and distribution moves are not gated on the count.
@@ -157,7 +157,7 @@ function baseAutoStatus(rec, { automation, config, guest, inflow } = {}) {
   }
   if (inflow) {
     return make('blocked', 'Blocked: inflow cap', 'red', [
-      `${inflow.target} already gets ${inflow.cap} move${inflow.cap === 1 ? '' : 's'} earlier in the plan; automation sends at most ${inflow.cap} into one node per run, so this one waits for a later run.`,
+      `${inflow.target} already has ${inflow.cap} move${inflow.cap === 1 ? '' : 's'} in this run (max ${inflow.cap} per node per run).`,
       ...seenLines,
     ]);
   }
@@ -306,7 +306,7 @@ export function whyBullets(rec) {
         const rise = sourceCpuRise(rec);
         return rise != null ? `${src} CPU rising ${round1(rise)}%/day` : `${src} CPU trending upward`;
       }
-      case 'source_mem_trend': return `${src} memory trending upward (memory is largely static)`;
+      case 'source_mem_trend': return `${src} memory trending upward`;
       default: return f.label;
     }
   }).filter(Boolean);

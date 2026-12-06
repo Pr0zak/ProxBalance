@@ -112,7 +112,7 @@ export default function CrsStatusBanner({ pveCrs, automationEnabled, onEdit }) {
         {showDetails && (
           <p className="mt-1.5 pl-5 text-pb-text2 dark:text-gray-400">
             {autoRebalance ? (
-              <>PVE CRS will autonomously rebalance HA-managed guests at <strong>{pveCrs['ha-auto-rebalance-threshold']}%</strong> imbalance using <strong>{methodLabel}</strong>. ProxBalance complements this by covering non-HA guests, IOWait, forecasting, and outcome tracking.</>
+              <>PVE CRS rebalances HA-managed guests at <strong>{pveCrs['ha-auto-rebalance-threshold']}%</strong> imbalance (<strong>{methodLabel}</strong>); ProxBalance handles non-HA guests.</>
             ) : (
               <>Mode: <strong>{modeLabel}</strong>. {rebalanceOnStart && 'CRS picks the best start node when HA guests transition from stopped to running. '}This affects start-node selection only; ProxBalance still owns periodic rebalancing.</>
             )}
@@ -130,7 +130,7 @@ export default function CrsStatusBanner({ pveCrs, automationEnabled, onEdit }) {
           <div className="flex items-center gap-2 flex-wrap">
             <Server size={14} className={tone.icon} />
             <h3 className={`text-sm font-semibold ${tone.title}`}>
-              {dueling ? 'PVE CRS Dynamic Load Balancer is dueling with ProxBalance' : 'PVE Cluster Resource Scheduler detected'}
+              {dueling ? 'PVE CRS dynamic balancer and ProxBalance automation are both active' : 'PVE Cluster Resource Scheduler detected'}
             </h3>
             <span className={`text-xs px-2 py-0.5 rounded-full bg-white/60 dark:bg-slate-800/60 ${tone.title} font-mono`}>
               ha={mode}
@@ -152,12 +152,12 @@ export default function CrsStatusBanner({ pveCrs, automationEnabled, onEdit }) {
           <p className={`text-xs mt-1.5 ${tone.body}`}>
             {dueling ? (
               <>
-                PVE's HA Manager runs a ~10s reactive loop and will autonomously migrate HA-managed guests when imbalance exceeds <strong>{pveCrs['ha-auto-rebalance-threshold']}%</strong> for{' '}
-                <strong>{pveCrs['ha-auto-rebalance-hold-duration']}</strong> rounds. ProxBalance's 5-minute automigrate timer can't compete on the same workloads. ProxBalance now excludes HA-managed guests from its recommendations to avoid thrashing.
+                PVE HA Manager checks HA guests every ~10s (threshold <strong>{pveCrs['ha-auto-rebalance-threshold']}%</strong>,{' '}
+                <strong>{pveCrs['ha-auto-rebalance-hold-duration']}</strong> rounds). ProxBalance excludes HA-managed guests.
               </>
             ) : autoRebalance ? (
               <>
-                PVE CRS will autonomously rebalance HA-managed guests at <strong>{pveCrs['ha-auto-rebalance-threshold']}%</strong> imbalance using <strong>{methodLabel}</strong>. ProxBalance complements this by covering non-HA guests, IOWait, forecasting, and outcome tracking.
+                PVE CRS rebalances HA-managed guests at <strong>{pveCrs['ha-auto-rebalance-threshold']}%</strong> imbalance (<strong>{methodLabel}</strong>); ProxBalance handles non-HA guests.
               </>
             ) : (
               <>
