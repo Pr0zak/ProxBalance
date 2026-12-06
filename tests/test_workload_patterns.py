@@ -39,7 +39,7 @@ def test_timing_is_contiguous_not_scattered_lows():
     res = analyze_workload_patterns(_history(cpu), "lyra")
     assert res["quiet_window"]["start_hour"] == 4
     assert res["quiet_window"]["end_hour"] == 7
-    assert res["recommendation_timing"].startswith("Migrate during 04:00-07:00")
+    assert res["recommendation_timing"].startswith("Lowest load: 04:00-07:00")
 
 
 def test_hours_bucketed_in_schedule_timezone():

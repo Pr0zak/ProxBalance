@@ -45,8 +45,8 @@ export function describeDataAge(collectedAt, intervalMin, now = Date.now()) {
   const when = new Date(t).toLocaleString();
   let title = `Cluster data collected ${when}`;
   if (interval) title += ` — collector runs every ${interval} min`;
-  if (tone === 'stale') title += '. Older than 2 collection intervals: the collector may be falling behind.';
-  if (tone === 'old') title += '. Older than 3 collection intervals: check the collector service.';
+  if (tone === 'stale') title += '. Older than 2 collection intervals.';
+  if (tone === 'old') title += '. Older than 3 collection intervals.';
   return { label: `collected ${relative(seconds)}`, ago: relative(seconds), tone, title };
 }
 

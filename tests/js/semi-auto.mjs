@@ -25,21 +25,21 @@ const live = (decisions, extra = {}) => ({ timestamp: ago(2), status: 'no_action
 // --- outcome ---------------------------------------------------------------------
 const q = live([queuedD]);
 eq('queued kind', S.runOutcome(q).kind, 'queued');
-eq('queued chip', S.runOutcome(q).chip, 'needs approval');
+eq('queued chip', S.runOutcome(q).chip, 'waiting for approval');
 eq('queued tone differs from moved', [S.runOutcome(q).tone, S.runOutcome(live([{ ...queuedD, action: 'executed' }], { status: 'success' })).tone], ['blue', 'green']);
 eq('dry-run queued chip', S.runOutcome({ ...q, mode: 'dry_run' }).chip, 'would ask');
 eq('queued strip category', S.runCategory(q), 'queued');
-eq('legend has queued', S.CATEGORY_LABELS.some(([c, l]) => c === 'queued' && l === 'needs approval'), true);
+eq('legend has queued', S.CATEGORY_LABELS.some(([c, l]) => c === 'queued' && l === 'waiting for approval'), true);
 eq('queued summary', S.runSummary(q), 'asks approval to move web01 orion → vega');
-eq('dry-run queued summary', S.runSummary({ ...q, mode: 'dry_run' }), 'would ask approval to move web01 orion → vega — dry run, nothing queued');
+eq('dry-run queued summary', S.runSummary({ ...q, mode: 'dry_run' }), 'would queue for approval web01 orion → vega (dry run)');
 eq('queued last-check subject', S.lastCheckParts(q, { now }).subject, 'web01 orion → vega');
 
 // A run that moved one guest and queued another: moved wins, summary says both.
 const mixed = live([{ action: 'executed', name: 'db01', vmid: 102, source_node: 'rigel', target_node: 'vega', reason, auto_run: 'critical', auto_run_detail: 'rigel CPU 92% > 85%' }, queuedD], { status: 'success' });
 eq('mixed kind', S.runOutcome(mixed).kind, 'moved');
-eq('mixed summary', S.runSummary(mixed), 'moved db01 rigel → vega; 1 move needs approval');
+eq('mixed summary', S.runSummary(mixed), 'moved db01 rigel → vega; 1 move waiting for approval');
 const rows = S.lastCheckRows(mixed, { now });
-eq('mixed rows chips', rows.map(r => r.chip), ['moved', 'needs approval']);
+eq('mixed rows chips', rows.map(r => r.chip), ['moved', 'waiting for approval']);
 eq('critical auto-run why', rows[0].why, 'rigel CPU 92% > 85%');
 eq('approved auto-run why', S.autoRunWhy({ ...queuedD, auto_run: 'approved' }), 'approved · CPU on orion elevated');
 
@@ -47,14 +47,14 @@ eq('approved auto-run why', S.autoRunWhy({ ...queuedD, auto_run: 'approved' }), 
 eq('plain held run still held', S.runOutcome(live([{ ...queuedD, action: 'filtered', reason: 'In cooldown period' }])).kind, 'held');
 
 // --- status label ------------------------------------------------------------------
-eq('status label', F.runStatusLabel(q).label, 'Needs Approval');
+eq('status label', F.runStatusLabel(q).label, 'Waiting for approval');
 eq('status banner', F.runStatusLabel(q).banner, '1 move waiting for approval on the Automation page.');
 eq('dry-run status banner', F.runStatusLabel({ ...q, mode: 'dry_run' }).banner, '1 move would wait for approval (dry run: nothing queued).');
 
 // --- modes and queue rows ------------------------------------------------------------
 eq('mode lines', S.automationModes({ cpu: 80, mem: 88 }).map(m => [m.id, m.line]), [
   ['automatic', 'Runs every move that passes the rules.'],
-  ['semi', 'Runs evacuations and moves off nodes over 80% CPU or 88% memory; asks you about the rest.'],
+  ['semi', 'Runs evacuations and moves off nodes over 80% CPU or 88% memory; queues other moves for approval.'],
 ]);
 const entry = { vmid: 101, name: 'web01', source_node: 'orion', target_node: 'vega', reason, confidence: 81.6,
   status: 'pending', queued_at: ago(90), expires_at: inMin(22 * 60 + 30) };

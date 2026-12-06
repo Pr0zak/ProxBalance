@@ -217,8 +217,8 @@ def analyze_workload_patterns(score_history: List[Dict[str, Any]], node_name: st
             "avg_cpu": round(quiet["avg"], 1),
         }
         result["recommendation_timing"] = (
-            f"Migrate during {quiet['start']:02d}:00-{quiet['end']:02d}:00 "
-            f"when load is minimal (avg {quiet['avg']:.0f}%)"
+            f"Lowest load: {quiet['start']:02d}:00-{quiet['end']:02d}:00 "
+            f"(avg {quiet['avg']:.0f}%)"
         )
 
     return result

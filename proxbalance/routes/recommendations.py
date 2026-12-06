@@ -270,7 +270,7 @@ def get_cached_recommendations():
     if not os.path.exists(recommendations_cache_file):
         return jsonify({
             "success": False,
-            "error": "No cached recommendations available. Please generate recommendations first.",
+            "error": "No cached recommendations available.",
             "cache_missing": True
         }), 404
 
@@ -381,7 +381,7 @@ def get_skipped_guests():
     if not os.path.exists(recommendations_cache_file):
         return jsonify({
             "success": False,
-            "error": "No cached recommendations available. Please generate recommendations first.",
+            "error": "No cached recommendations available.",
             "cache_missing": True
         }), 404
 
@@ -464,7 +464,7 @@ def get_forecasts():
     if not os.path.exists(recommendations_cache_file):
         return jsonify({
             "success": False,
-            "error": "No cached recommendations available. Please generate recommendations first.",
+            "error": "No cached recommendations available.",
             "cache_missing": True
         }), 404
 
@@ -530,7 +530,7 @@ def get_recommendations_diagnostics():
     if not cached_data:
         return jsonify({
             "success": False,
-            "error": "No cached recommendations available. Generate recommendations first."
+            "error": "No cached recommendations available."
         }), 404
 
     # Basic generation info

@@ -88,7 +88,7 @@ def test_conflict_has_structured_resolution():
     # The alternative is never the guest's own source (lyra) or the conflicted target.
     assert c["resolution_action"] == "retarget"
     assert c["resolution_target"] == "rigel"
-    assert "rigel instead" in c["resolution"] and "(CT " in c["resolution"]
+    assert ": rigel" in c["resolution"] and "(CT " in c["resolution"]
 
 
 def test_conflict_without_alternative_is_a_defer():

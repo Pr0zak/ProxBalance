@@ -239,7 +239,7 @@ export async function validateToken(proxmoxTokenId, proxmoxTokenSecret) {
     if (result.success) {
       return {
         success: true,
-        message: 'Token is valid!',
+        message: 'Token is valid.',
         permissions: result.permissions || [],
         version: result.version || 'Unknown'
       };
@@ -297,15 +297,13 @@ export async function fetchAnalysis() {
           errorMsg.toLowerCase().includes('unauthorized');
         return {
           error: true,
-          message: isTokenError
-            ? `${errorMsg}. Please check your API token configuration in Settings.`
-            : errorMsg,
+          message: errorMsg,
           tokenAuthError: isTokenError
         };
       }
       return {
         error: true,
-        message: `Server error: ${response.status}. Please check your API token configuration in Settings.`
+        message: `Server error: ${response.status}`
       };
     }
 

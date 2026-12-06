@@ -448,7 +448,7 @@ def plan_enforcement(
                 for m in rule["members"]:
                     g = _guest(m, guests)
                     if _movable(g):
-                        fail(m, g, rule, f"members that cannot move run on {', '.join(sorted(pinned_nodes))}")
+                        fail(m, g, rule, f"unmovable members run on {', '.join(sorted(pinned_nodes))}")
                 continue
             if pinned_nodes:
                 home = next(iter(pinned_nodes))

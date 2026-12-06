@@ -614,7 +614,7 @@ def validate_token():
 
         return jsonify({
             "success": True,
-            "message": "Token is valid and working!",
+            "message": "Token is valid.",
             "version": version,
             "permissions": permissions
         })

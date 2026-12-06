@@ -21,13 +21,13 @@ export const WIDGET_GROUPS = [
 
 export const WIDGETS = [
   { id: 'status', group: 'health', name: 'Cluster status', desc: 'Gauges: nodes up, guests running, CPU, memory, moves, backups.' },
-  { id: 'attention', group: 'health', name: 'Needs you', desc: 'Only things with something to do.' },
+  { id: 'attention', group: 'health', name: 'Needs attention', desc: 'Active cluster issues.' },
   { id: 'nodes', group: 'health', name: 'Node load', desc: 'CPU and memory gauges per node with the last 24 hours.' },
   { id: 'moves', group: 'activity', name: 'Moves', desc: 'Moves per day for a week, and the latest ones.' },
   { id: 'backups', group: 'activity', name: 'Backups', desc: 'Last backup of each guest, and results per day for two weeks.' },
   { id: 'forecast', group: 'capacity', name: 'Coming up', desc: 'The node nearest a limit, charted, and when it gets there.' },
   { id: 'automation', group: 'activity', name: 'Automation', desc: 'On or off, and every check in the last 24 hours.' },
-  { id: 'approvals', group: 'activity', name: 'Waiting for approval', desc: 'Moves that need your yes (semi-automatic mode).' },
+  { id: 'approvals', group: 'activity', name: 'Waiting for approval', desc: 'Moves waiting for approval (semi-automatic mode).' },
   { id: 'timeline', group: 'activity', name: 'What happened', desc: 'The last 24 hours on a time line, newest first.' },
   { id: 'capacity', group: 'capacity', name: 'Room left', desc: 'Memory per node up to your limit, and how many 4 GB guests fit.' },
   { id: 'guests', group: 'capacity', name: 'Guests', desc: 'Running and stopped guests on each node.' },
@@ -242,8 +242,8 @@ export function clusterLine({ nodes, guests, attentionCount = 0, badCount = 0, a
   const parts = [];
   if (down > 0) parts.push(`${down} of ${all.length} nodes down`);
   else parts.push(all.length === 1 ? 'The node is up' : `All ${all.length} nodes up`);
-  if (attentionCount > 0) parts.push(`${attentionCount} ${attentionCount === 1 ? 'thing needs' : 'things need'} a look`);
-  else if (down === 0) parts.push('nothing needs you');
+  if (attentionCount > 0) parts.push(`${attentionCount} ${attentionCount === 1 ? 'item needs' : 'items need'} attention`);
+  else if (down === 0) parts.push('no issues');
   const tone = down > 0 || badCount > 0 ? 'bad' : attentionCount > 0 || asOf ? 'warn' : 'ok';
   const sub = [
     gl.length ? `${gl.length} guests, ${running} running` : null,
@@ -724,7 +724,7 @@ export function writeSaved(list, storage = globalThis.localStorage) {
  */
 export function nameProblem(name) {
   const n = (name || '').trim();
-  if (!n) return 'Give it a name.';
+  if (!n) return 'Name is required.';
   if (n.length > MAX_NAME) return `At most ${MAX_NAME} characters.`;
   if (PRESETS.some(p => sameName(p.label, n))) return `"${PRESETS.find(p => sameName(p.label, n)).label}" is a preset name.`;
   return null;

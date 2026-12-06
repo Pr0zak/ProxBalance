@@ -710,7 +710,7 @@ def validates_resource_improvement(recommendation: Dict[str, Any]) -> Tuple[bool
     """
     reason = recommendation.get('reason', '')
     is_dist_bal = recommendation.get('distribution_balancing', False)
-    prefix = "⚖️ Distribution Balancing: " if is_dist_bal else ""
+    prefix = "Distribution balancing: " if is_dist_bal else ""
 
     # Look for pattern like "Balance X load (src: Y%, target: Z%)"
     pattern = r'Balance\s+(\w+)\s+load\s+\(src:\s+([\d.]+)%,\s+target:\s+([\d.]+)%\)'
@@ -1325,7 +1325,7 @@ def is_cycle_migration(vmid: int, target_node: str, cycle_window_hours: int = DE
             visited_nodes.add(r["target_node"])
 
     if target_node in visited_nodes:
-        return True, f"VM was recently on {target_node} (visited: {', '.join(sorted(visited_nodes))})"
+        return True, f"Guest was recently on {target_node} (visited: {', '.join(sorted(visited_nodes))})"
 
     return False, ""
 
@@ -2035,7 +2035,7 @@ def main():
                 live_problem = live_move_problem(guest, cache_data.get('nodes', {}).get(source_node),
                                                  cache_data.get('nodes', {}).get(target_node))
                 if live_problem:
-                    reason = f"Can't move it live: {live_problem}"
+                    reason = f"Cannot live-migrate: {live_problem}"
                     logger.info(f"Skipping VM {vmid}: {reason}")
                     filtered_reasons.append(f"{vm_name} ({vmid}): {reason}")
                     last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'skipped', reason, r))
@@ -2591,6 +2591,8 @@ def main():
                             logger.info(f"Migrating affinity companion {comp_type} {comp_vmid} ({comp_name}) "
                                        f"from {comp_source} to {target} (group: {ag})")
 
+                            leader_label = guest_type if guest_type in ("VM", "CT") else "guest"
+                            comp_reason = f"Affinity group '{ag}' - follows {leader_label} {vmid}"
                             # Add companion decision
                             comp_decision = {
                                 'vmid': comp_vmid,
@@ -2599,7 +2601,7 @@ def main():
                                 'source_node': comp_source,
                                 'target_node': target,
                                 'action': 'pending',
-                                'reason': f"Affinity group '{ag}' - follows VM {vmid}",
+                                'reason': comp_reason,
                                 'affinity_group': ag,
                                 'affinity_leader_vmid': vmid
                             }
@@ -2617,7 +2619,7 @@ def main():
                                                           cache_data.get('nodes', {}).get(target))
                             if comp_live:
                                 logger.info(f"Skipping affinity companion {comp_vmid}: {comp_live}")
-                                comp_decision.update({'action': 'skipped', 'reason': f"Can't move it live: {comp_live}"})
+                                comp_decision.update({'action': 'skipped', 'reason': f"Cannot live-migrate: {comp_live}"})
                                 last_run_summary['decisions'].append(comp_decision)
                                 continue
                             if comp_storage_warning:
@@ -2649,7 +2651,7 @@ def main():
                                 'type': comp_type,
                                 'source_node': comp_source,
                                 'target_node': target,
-                                'reason': f"Affinity group '{ag}' - follows VM {vmid}",
+                                'reason': comp_reason,
                                 'dry_run': dry_run,
                             }
                             if comp_result.get('success'):
@@ -2680,7 +2682,7 @@ def main():
                                     'name': comp_name,
                                     'source_node': comp_source,
                                     'target_node': target,
-                                    'reason': f"Affinity group '{ag}' - follows VM {vmid}",
+                                    'reason': comp_reason,
                                     'status': comp_status,
                                     'duration_seconds': comp_result.get('duration', 0),
                                     'initiated_by': 'automated',
@@ -2702,7 +2704,7 @@ def main():
                                     'name': comp_name,
                                     'source_node': comp_source,
                                     'target_node': target,
-                                    'reason': f"Affinity group '{ag}' - follows VM {vmid}",
+                                    'reason': comp_reason,
                                     'status': 'failed',
                                     'error': comp_result.get('error'),
                                     'initiated_by': 'automated',

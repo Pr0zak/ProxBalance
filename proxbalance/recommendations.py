@@ -474,7 +474,7 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                     "vmid": int(vmid_key) if isinstance(vmid_key, str) and vmid_key.isdigit() else vmid_key,
                     "name": guest_name, "type": guest_type, "node": src_node_name,
                     "reason": "has_ignore_tag",
-                    "detail": ("Guest has the 'ignore' tag: it stays on this node during maintenance; shut it down or move it by hand."
+                    "detail": ("Guest has the 'ignore' tag and stays on this node during maintenance."
                                if src_node_name in maintenance_nodes
                                else "Guest has the 'ignore' tag and will not be considered for migration."),
                 })
@@ -546,7 +546,7 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                     mount_points = mount_info.get("mount_points", [])
                     unshared_bind_mounts = [mp for mp in mount_points if mp.get("is_bind_mount", False) and not mp.get("is_shared", False)]
                     bind_paths = [mp.get("source", "") for mp in unshared_bind_mounts]
-                    bind_mount_warning = f"Container has {len(unshared_bind_mounts)} unshared bind mount(s): {', '.join(bind_paths[:2])}{'...' if len(bind_paths) > 2 else ''}. Migration requires --restart --force and manual path verification on target node."
+                    bind_mount_warning = f"Container has {len(unshared_bind_mounts)} unshared bind mount(s): {', '.join(bind_paths[:2])}{'...' if len(bind_paths) > 2 else ''}; migration uses --restart --force and requires matching paths on target node."
 
                     # Skip CTs with unshared bind mounts (unless on maintenance node where evacuation is priority)
                     if src_node_name not in maintenance_nodes:
@@ -564,7 +564,7 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                     shared_mounts = [mp for mp in mount_points if mp.get("is_bind_mount", False) and mp.get("is_shared", False)]
                     if shared_mounts:
                         shared_paths = [mp.get("source", "") for mp in shared_mounts]
-                        bind_mount_warning = f"Container has {len(shared_mounts)} shared bind mount(s): {', '.join(shared_paths[:2])}{'...' if len(shared_paths) > 2 else ''}. Ensure paths exist on target node."
+                        bind_mount_warning = f"Container has {len(shared_mounts)} shared bind mount(s): {', '.join(shared_paths[:2])}{'...' if len(shared_paths) > 2 else ''}; paths must exist on target node."
 
             # Phase 4d: Seasonal baseline — skip if source node load is within normal for this time
             if seasonal_enabled and score_history_data and src_node_name not in maintenance_nodes:
@@ -614,13 +614,13 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                     skipped_guests.append({
                         "vmid": vmid_out, "name": guest_name, "type": guest_type, "node": src_node_name,
                         "reason": "source_load_anchored",
-                        "detail": f"Source node {src_node_name} CPU ({src_cpu_pct:.0f}%) is above threshold ({cpu_threshold:.0f}%), but {src_anchored:.0f}% of it is guests that can't move ({anchors}). Movable load is {src_movable_cpu:.0f}% of the remaining capacity, so moving other guests wouldn't help."
+                        "detail": f"Source node {src_node_name} CPU ({src_cpu_pct:.0f}%) is above threshold ({cpu_threshold:.0f}%), {src_anchored:.0f}% from unmovable guests ({anchors}); movable load is {src_movable_cpu:.0f}% of the remaining capacity."
                     })
                 else:
                     skipped_guests.append({
                         "vmid": vmid_out, "name": guest_name, "type": guest_type, "node": src_node_name,
                         "reason": "source_memory_healthy",
-                        "detail": f"Source node {src_node_name} memory ({src_mem_pct:.0f}%) is below migration floor ({source_mem_floor}%) and CPU ({src_cpu_pct:.0f}%) is below threshold ({cpu_threshold:.0f}%). No migration needed."
+                        "detail": f"Source node {src_node_name} memory ({src_mem_pct:.0f}%) is below migration floor ({source_mem_floor}%) and CPU ({src_cpu_pct:.0f}%) is below threshold ({cpu_threshold:.0f}%)."
                     })
                 continue
 
@@ -910,13 +910,13 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                         # Unshared bind mounts (only appears for maintenance evacuations)
                         unshared_mounts = [mp for mp in mount_points if mp.get("is_bind_mount", False) and not mp.get("is_shared", False)]
                         bind_paths = [mp.get("source", "") for mp in unshared_mounts]
-                        bind_mount_warning = f"\u26a0\ufe0f Container has {len(unshared_mounts)} unshared bind mount(s): {', '.join(bind_paths[:2])}{'...' if len(bind_paths) > 2 else ''}. Migration requires --restart --force and manual path verification on target node."
+                        bind_mount_warning = f"Container has {len(unshared_mounts)} unshared bind mount(s): {', '.join(bind_paths[:2])}{'...' if len(bind_paths) > 2 else ''}; migration uses --restart --force and requires matching paths on target node."
                     elif mount_info.get("has_shared_mount", False):
                         # Shared bind mounts (informational)
                         shared_mounts = [mp for mp in mount_points if mp.get("is_bind_mount", False) and mp.get("is_shared", False)]
                         if shared_mounts:
                             shared_paths = [mp.get("source", "") for mp in shared_mounts]
-                            bind_mount_warning = f"\u2139\ufe0f Container has {len(shared_mounts)} shared bind mount(s): {', '.join(shared_paths[:2])}{'...' if len(shared_paths) > 2 else ''}. Ensure these paths exist on {best_target}."
+                            bind_mount_warning = f"Container has {len(shared_mounts)} shared bind mount(s): {', '.join(shared_paths[:2])}{'...' if len(shared_paths) > 2 else ''}; paths must exist on {best_target}."
 
             # Build trend evidence for transparency
             trend_evidence = _build_trend_evidence(
@@ -1157,6 +1157,8 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
 
                     suitability_rating = round(max(0, 100 - min(companion_target_score, 100)), 1)
 
+                    leader_type = best_move[2].get("type") or guests.get(str(best_move[0]), {}).get("type")
+                    leader_label = leader_type if leader_type in ("VM", "CT") else "guest"
                     companion_rec = {
                         "vmid": vmid_int,
                         "name": guest.get("name", "unknown"),
@@ -1166,7 +1168,7 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                         "target_node_score": round(companion_target_score, 2),
                         "suitability_rating": suitability_rating,
                         "score_improvement": best_move[2].get('score_improvement', 15),
-                        "reason": f"Affinity group '{ag}' - follows {best_move[2].get('name', 'unknown')} (VM {best_move[0]})",
+                        "reason": f"Affinity group '{ag}' - follows {best_move[2].get('name', 'unknown')} ({leader_label} {best_move[0]})",
                         "mem_gb": guest.get("mem_max_gb", 0),
                         "command": f"{cmd_type} migrate {vmid_int} {group_target} {cmd_flag}",
                         "confidence_score": best_move[2].get('confidence_score', 50),
@@ -1356,7 +1358,7 @@ def _build_trend_evidence(
         # not organic workload growth.  Report as informational, not as a problem.
         if src_mem_rate > 0.5:
             decision_factors.append({
-                "factor": f"Source node memory trending up {src_trend['memory'].get('rate_display', '')} over {lookback // 24}d (likely from recent migrations)",
+                "factor": f"Source node memory trending up {src_trend['memory'].get('rate_display', '')} over {lookback // 24}d",
                 "weight": "low",
                 "type": "info",
             })
@@ -1403,7 +1405,7 @@ def _build_trend_evidence(
             })
         elif guest_behavior == "bursty":
             decision_factors.append({
-                "factor": "Guest is bursty — load spikes may self-resolve",
+                "factor": "Guest is bursty",
                 "weight": "low",
                 "type": "concern",
             })

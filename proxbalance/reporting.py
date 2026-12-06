@@ -249,11 +249,6 @@ def generate_capacity_advisories(nodes: Dict[str, Any], recommendations: List[Di
     # Advisory 1: Cluster-wide saturation
     if avg_cpu > 70 or avg_mem > 80:
         severity = "critical" if (avg_cpu > 85 or avg_mem > 90) else "warning"
-        suggestions = [
-            "Add a new node to increase cluster capacity",
-            "Review guest resource allocations for over-provisioning",
-            "Consider offloading low-priority workloads",
-        ]
         advisories.append({
             "type": "capacity_saturation",
             "severity": severity,
@@ -264,7 +259,7 @@ def generate_capacity_advisories(nodes: Dict[str, Any], recommendations: List[Di
                 "nodes_above_cpu_threshold": nodes_above_cpu,
                 "nodes_above_mem_threshold": nodes_above_mem,
             },
-            "suggestions": suggestions,
+            "suggestions": [],
         })
 
     # Advisory 2: Limited migration headroom (most nodes above threshold)
@@ -278,7 +273,7 @@ def generate_capacity_advisories(nodes: Dict[str, Any], recommendations: List[Di
                 "total_nodes": node_count,
                 "cpu_threshold": cpu_threshold,
             },
-            "suggestions": ["Add compute capacity", "Reduce CPU-intensive workloads"],
+            "suggestions": [],
         })
 
     if nodes_above_mem >= node_count - 1 and node_count > 1:
@@ -291,7 +286,7 @@ def generate_capacity_advisories(nodes: Dict[str, Any], recommendations: List[Di
                 "total_nodes": node_count,
                 "mem_threshold": mem_threshold,
             },
-            "suggestions": ["Add memory to constrained nodes", "Add a new node"],
+            "suggestions": [],
         })
 
     # Advisory 3: Single-node bottleneck
@@ -310,10 +305,7 @@ def generate_capacity_advisories(nodes: Dict[str, Any], recommendations: List[Di
                     "cpu": round(cpu, 1),
                     "mem": round(mem, 1),
                 },
-                "suggestions": [
-                    f"Migrate guests off {name} immediately",
-                    f"Check for runaway processes on {name}",
-                ],
+                "suggestions": [],
             })
 
     # Advisory 4: Minimal cluster (only 1-2 nodes)
@@ -323,7 +315,7 @@ def generate_capacity_advisories(nodes: Dict[str, Any], recommendations: List[Di
             "severity": "info",
             "message": f"Cluster has {node_count} node(s); migration options are limited.",
             "metrics": {"node_count": node_count},
-            "suggestions": ["Add at least one more node for better redundancy"],
+            "suggestions": [],
         })
 
     return advisories

@@ -73,7 +73,7 @@ def test_local_disk_guest_capacity_by_default_strict_on_request():
     assert c["status"] == "ok"
     assert c["local_disk_note"] == (
         "If orion fails unexpectedly, 1 of its 2 guests doesn't restart elsewhere: "
-        "its disks are node-local (restore from backup)")
+        "its disks are node-local")
     # Strict ("unplanned failure"): can't restart elsewhere.
     r = simulate_node_failure("orion", nodes, guests, storage_mode="strict")
     assert [g["vmid"] for g in r["cant_restart"]] == [101]

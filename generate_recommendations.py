@@ -244,7 +244,7 @@ def generate_recommendations():
                         "cluster_cpu_avg": summary.get("avg_cpu", 0),
                         "cluster_mem_avg": summary.get("avg_mem", 0),
                         "cluster_health": health,
-                        "message": f"Cluster health is {health}/100. Consider adding capacity.",
+                        "message": f"Cluster health is {health}/100.",
                     }, higher_is_worse=False, label=f"Cluster health {health:.0f}/100")
             except Exception as e:
                 logger.warning(f"Could not send recommendation notifications: {e}")

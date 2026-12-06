@@ -72,13 +72,13 @@ test('node rows and tones', () => {
 test('cluster line', () => {
   const guests = { 1: { status: 'running' }, 2: { status: 'stopped' }, 3: { template: 1 } };
   assert.deepEqual(S.clusterLine({ nodes: NODES, guests, attentionCount: 2, automationOn: true }),
-    { tone: 'bad', text: '1 of 3 nodes down · 2 things need a look', sub: '2 guests, 1 running · automation on' });
+    { tone: 'bad', text: '1 of 3 nodes down · 2 items need attention', sub: '2 guests, 1 running · automation on' });
   const up = { a: NODES.a, b: NODES.b };
-  assert.equal(S.clusterLine({ nodes: up, attentionCount: 0 }).text, 'All 2 nodes up · nothing needs you');
+  assert.equal(S.clusterLine({ nodes: up, attentionCount: 0 }).text, 'All 2 nodes up · no issues');
   assert.equal(S.clusterLine({ nodes: up, attentionCount: 1 }).tone, 'warn');
   // Old data dates the claim and is never shown as all-clear green.
   const dated = S.clusterLine({ nodes: up, attentionCount: 0, asOf: '14h ago' });
-  assert.equal(dated.text, 'As of 14h ago: all 2 nodes up · nothing needs you');
+  assert.equal(dated.text, 'As of 14h ago: all 2 nodes up · no issues');
   assert.equal(dated.tone, 'warn');
 });
 
@@ -260,7 +260,7 @@ test('named layouts save, replace, match and delete', () => {
   assert.equal(S.matchingSaved([{ id: 'status', span: 4 }], list), 'Phone');
   assert.equal(S.matchingSaved([{ id: 'status', span: 12 }], list), null);
   assert.deepEqual(S.deleteNamed(list, 'phone').map(s => s.name), ['night SHIFT']);
-  assert.equal(S.nameProblem(' '), 'Give it a name.');
+  assert.equal(S.nameProblem(' '), 'Name is required.');
   assert.equal(S.nameProblem('calm'), '"Calm" is a preset name.');
   assert.equal(S.nameProblem('x'.repeat(41)), 'At most 40 characters.');
   assert.equal(S.nameProblem('Wall 2'), null);

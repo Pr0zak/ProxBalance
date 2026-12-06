@@ -63,8 +63,8 @@ export function groupPlannedMoves({ recommendations, approvalQueue = null, guest
 
 /** Hover / tap text for an edge: "orion → vega: loki, nextcloud (awaiting approval)". */
 export function edgeTitle(edge) {
-  const names = edge.guests.map(g => (g.approval && edge.kind !== 'approval' ? `${g.name} (awaiting approval)` : g.name));
-  return `${edge.from} → ${edge.to}${edge.kind === 'approval' ? ' · awaiting approval' : ''}: ${names.join(', ')}`;
+  const names = edge.guests.map(g => (g.approval && edge.kind !== 'approval' ? `${g.name} (waiting for approval)` : g.name));
+  return `${edge.from} → ${edge.to}${edge.kind === 'approval' ? ' · waiting for approval' : ''}: ${names.join(', ')}`;
 }
 
 /** Stroke width: 1.5 for one guest, up to 3 for four or more. */

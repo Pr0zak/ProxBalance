@@ -33,13 +33,13 @@ export function liveMoveProblem(guest, source, target) {
   const mv = machineVersion(guest.running_machine);
   const tq = parseVersion(tv.qemu);
   if (mv && tq && compareVersions(mv, tq.slice(0, 2)) > 0) {
-    return `${target.name} has QEMU ${tv.qemu}; this VM runs machine type ${String(guest.running_machine).split('+')[0]}, which needs QEMU ${mv[0]}.${mv[1]} or newer. Update ${target.name}, or stop the VM before moving it`;
+    return `${target.name} has QEMU ${tv.qemu}; this VM runs machine type ${String(guest.running_machine).split('+')[0]}, which requires QEMU ${mv[0]}.${mv[1]} or newer`;
   }
   if (guest.cpu_type === 'host') {
     const sm = source?.versions?.cpu_model;
     const tm = tv.cpu_model;
     if (sm && tm && sm.trim() !== tm.trim()) {
-      return `This VM uses CPU type host and ${target.name} has a different CPU (${tm} instead of ${sm}); a live move can fail or crash it. Use a generic CPU type such as x86-64-v2-AES, or stop the VM before moving it`;
+      return `This VM uses CPU type host and ${target.name} has a different CPU (${tm} instead of ${sm}); a live move can fail or crash it`;
     }
   }
   return null;

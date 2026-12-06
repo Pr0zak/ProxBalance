@@ -77,7 +77,7 @@ export function failedDisks(disks) {
 /** "Target has a failed disk" text for a move onto `nodeName`, or null. */
 export function failedDiskTargetNote(nodes, nodeName) {
   const f = failedDisks(nodes?.[nodeName]?.disks);
-  return f.length ? `${nodeName} has a disk that failed SMART (${f.join(', ')}); check it before moving guests there.` : null;
+  return f.length ? `${nodeName}: ${f.join(', ')} failed SMART.` : null;
 }
 
 /** Short form for a chip or list row: "sda failed SMART", or null. */

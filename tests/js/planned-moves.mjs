@@ -68,8 +68,8 @@ test('approval-queue entries: own kind, win over the suggestion, skip decided or
     ['orion->vega', 'suggested', [[102, false], [101, true]]],
     ['vega->lyra', 'approval', [[105, true]]],
   ]);
-  assert.equal(edgeTitle(edges[0]), 'orion → vega: mqtt-broker, nextcloud (awaiting approval)');
-  assert.equal(edgeTitle(edges[1]), 'vega → lyra · awaiting approval: db01');
+  assert.equal(edgeTitle(edges[0]), 'orion → vega: mqtt-broker, nextcloud (waiting for approval)');
+  assert.equal(edgeTitle(edges[1]), 'vega → lyra · waiting for approval: db01');
 });
 
 test('stroke width grows with count, capped', () => {

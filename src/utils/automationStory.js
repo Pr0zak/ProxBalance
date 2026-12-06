@@ -27,7 +27,7 @@ export const isDryRun = (run) => run?.mode === 'dry_run';
 export const queuedDecisions = (run) => (Array.isArray(run?.decisions) ? run.decisions : []).filter(d => d.action === 'queued');
 
 /** Chip for a queued move; a dry run never queues, it only says it would. */
-export const queuedChip = (dry) => (dry ? 'would ask' : 'needs approval');
+export const queuedChip = (dry) => (dry ? 'would ask' : 'waiting for approval');
 
 /** "just now" / "3 min ago" / "2 h ago" / "4 d ago", or "" without a time. */
 export function agoText(ts, now = new Date()) {
@@ -170,17 +170,17 @@ export function runSummary(run, ctx = {}) {
   const moved = decisions.filter(d => MOVE_ACTIONS.has(d.action));
   switch (o.kind) {
     case 'would_move':
-      return `${movePhrase(moved.length ? moved : [{}], 'would have moved')} — dry run, nothing moved`;
+      return `${movePhrase(moved.length ? moved : [{}], 'would have moved')} (dry run)`;
     case 'moved': {
       const base = movePhrase(moved.length ? moved : [{}], 'moved');
       const waiting = queuedDecisions(run).length;
-      return [base, o.failed && `${plural(o.failed, 'move')} failed`, waiting && `${plural(waiting, 'move')} ${waiting === 1 ? 'needs' : 'need'} approval`]
+      return [base, o.failed && `${plural(o.failed, 'move')} failed`, waiting && `${plural(waiting, 'move')} waiting for approval`]
         .filter(Boolean).join('; ');
     }
     case 'queued': {
       const queued = queuedDecisions(run);
       return isDryRun(run)
-        ? `${movePhrase(queued, 'would ask approval to move')} — dry run, nothing queued`
+        ? `${movePhrase(queued, 'would queue for approval')} (dry run)`
         : `${movePhrase(queued, 'asks approval to move')}`;
     }
     case 'waiting':
@@ -193,7 +193,7 @@ export function runSummary(run, ctx = {}) {
     }
     case 'nothing':
       // About a past run: it can't vouch for the nodes now, only that no move was found.
-      return 'nothing to do — no move recommended';
+      return 'no move recommended';
     case 'skipped':
       return o.reason || 'run exited early';
     case 'failed':
@@ -360,7 +360,7 @@ export const CATEGORY_LABELS = [
   ['waiting', 'waiting'],
   ['would_move', 'would move (dry run)'],
   ['moved', 'moved'],
-  ['queued', 'needs approval'],
+  ['queued', 'waiting for approval'],
   ['held', 'held back'],
   ['skipped', 'skipped'],
   ['failed', 'failed'],
@@ -546,7 +546,7 @@ export { pct as formatPct };
 export function automationModes({ cpu = 85, mem = 90 } = {}) {
   return [
     { id: 'automatic', label: 'Automatic', line: 'Runs every move that passes the rules.' },
-    { id: 'semi', label: 'Semi-automatic', line: `Runs evacuations and moves off nodes over ${cpu}% CPU or ${mem}% memory; asks you about the rest.` },
+    { id: 'semi', label: 'Semi-automatic', line: `Runs evacuations and moves off nodes over ${cpu}% CPU or ${mem}% memory; queues other moves for approval.` },
   ];
 }
 
@@ -595,7 +595,7 @@ export const pendingApprovals = (queue) => (queue || []).filter(e => e?.status !
  * `live` is true when the run can start real migrations.
  */
 export function automigrateRunNote(automationConfig) {
-  if (!automationConfig) return { live: true, text: 'If automation is on and not in dry-run mode, this can start migrations right away.' };
+  if (!automationConfig) return { live: true, text: 'If automation is on and not in dry run mode, this can start migrations right away.' };
   if (!automationConfig.enabled) return { live: false, text: 'Automation is switched off; this still starts one check.' };
   if (automationConfig.dry_run) return { live: false, text: 'Dry run is on: this run logs what it would do and moves nothing.' };
   return {

@@ -385,7 +385,7 @@ def evacuate_node(proxmox: Any, source_node: str, maintenance_nodes: Optional[Li
                         "target": None,
                         "will_restart": False,
                         "skipped": True,
-                        "skip_reason": f"Can't move it live: {reason}",
+                        "skip_reason": f"Cannot live-migrate: {reason}",
                         "live_move_blocked": True,
                         "storage_volumes": list(storage_volumes),
                         "storage_compatible": True
@@ -631,7 +631,7 @@ def _pick_evacuation_target(
             missing_on_all = storage_volumes
         return None, f"Storage not available on any target node: {', '.join(sorted(missing_on_all))}"
     if live_blocked and all(n['node'] in live_blocked for n in compatible):
-        return None, f"Can't move it live: {next(iter(live_blocked.values()))}"
+        return None, f"Cannot live-migrate: {next(iter(live_blocked.values()))}"
     compatible = [n for n in compatible if n['node'] not in live_blocked]
     verdicts = _ha_verdicts(vmid, compatible, ha_data, guests, ha_pending)
     allowed = [n for n in compatible if not verdicts.get(n['node'], {}).get('blocks')]

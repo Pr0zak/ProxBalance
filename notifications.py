@@ -187,7 +187,7 @@ class TelegramProvider(NotificationProvider):
     def send(self, title: str, message: str, priority: str = "normal") -> bool:
         url = self.API_URL.format(token=self.bot_token)
 
-        priority_emoji = {"low": "", "normal": "", "high": "\u26a0\ufe0f ", "emergency": "\U0001f6a8 "}
+        priority_emoji = {"low": "", "normal": "", "high": "", "emergency": ""}
         prefix = priority_emoji.get(priority, "")
 
         text = f"*{prefix}{self._escape_md(title)}*\n\n{self._escape_md(message)}"
@@ -788,10 +788,11 @@ class NotificationManager:
 
         elif event_type == "queued":
             vmid = data.get("vmid", "?")
-            guest_type = data.get("type") or "VM"
+            raw_type = data.get("type")
+            guest_type = raw_type if raw_type in ("VM", "CT") else "guest"
             title = f"Waiting for approval: {guest_type} {vmid}"
             lines = [
-                f"Guest: {data.get('name', f'VM-{vmid}')} ({guest_type} {vmid})",
+                f"Guest: {data.get('name', f'guest {vmid}')} ({guest_type} {vmid})",
                 f"From: {data.get('source_node', '?')} → To: {data.get('target_node', '?')}",
             ]
             if data.get("reason"):
@@ -831,7 +832,7 @@ class NotificationManager:
             message = "\n".join(lines)
 
         elif event_type == "attention":
-            title = data.get("title", "Needs your attention")
+            title = data.get("title", "Needs attention")
             message = data.get("detail", "")
             priority = "high" if data.get("severity") == "bad" else "normal"
             return title, message, priority

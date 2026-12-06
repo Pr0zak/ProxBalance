@@ -70,7 +70,7 @@ test('failedDisks names the failed devices; the target note uses them', () => {
   assert.deepEqual(failedDisks(null), []);
   assert.deepEqual(failedDisks({ disks: [{ devpath: '/dev/sdb', health: 'PASSED' }] }), []);
   const nodes = { cygnus: { disks }, vega: { disks: { disks: [] } } };
-  assert.match(failedDiskTargetNote(nodes, 'cygnus'), /cygnus has a disk that failed SMART \(sda\)/);
+  assert.match(failedDiskTargetNote(nodes, 'cygnus'), /cygnus: sda failed SMART\./);
   assert.equal(failedDiskTargetNote(nodes, 'vega'), null);
   assert.equal(failedDiskTargetNote(nodes, 'nowhere'), null);
 });

@@ -83,7 +83,7 @@ def execute_migration(proxmox: Any, vmid: Union[int, str], target: str, source: 
 
         blocked = live_move_block(proxmox, vmid, source, target, guest_type)
         if blocked:
-            return {"success": False, "error": f"Can't move it live: {blocked}"}, 409
+            return {"success": False, "error": f"Cannot live-migrate: {blocked}"}, 409
 
         # Execute migration via API. submit_migration sends the POST exactly
         # once and never retries it: Proxmox keeps applying a request we
@@ -173,7 +173,7 @@ def execute_batch_migration(proxmox: Any, migrations: List[Dict[str, Any]]) -> T
                     continue
                 blocked = live_move_block(proxmox, vmid, source, target, guest_type, cache_data or {})
                 if blocked:
-                    results.append({"vmid": vmid, "success": False, "error": f"Can't move it live: {blocked}"})
+                    results.append({"vmid": vmid, "success": False, "error": f"Cannot live-migrate: {blocked}"})
                     continue
 
                 print(f"[{idx+1}/{len(migrations)}] Starting migration of {guest_type} {vmid} from {source} to {target}", file=sys.stderr)
@@ -215,7 +215,7 @@ def execute_batch_migration(proxmox: Any, migrations: List[Dict[str, Any]]) -> T
             "results": results,
             "total": len(migrations),
             "succeeded": succeeded,
-            "message": f"{succeeded} migration(s) started. Check Proxmox task logs for progress. Data will refresh automatically."
+            "message": f"{succeeded} migration(s) started."
         }, 200
 
     except Exception as e:
@@ -301,7 +301,7 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
                 checks.append({
                     "check": "staleness",
                     "passed": False,
-                    "detail": f"Cache data is {cache_age_minutes:.0f} minutes old (>30 min). Re-collect data first."
+                    "detail": f"Cache data is {cache_age_minutes:.0f} minutes old (>30 min)."
                 })
             elif cache_age_minutes > 15:
                 checks.append({
@@ -311,7 +311,7 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
                 })
                 warnings.append({
                     "check": "staleness",
-                    "detail": f"Cache data is {cache_age_minutes:.0f} minutes old — consider refreshing"
+                    "detail": f"Cache data is {cache_age_minutes:.0f} minutes old."
                 })
             else:
                 checks.append({
@@ -728,7 +728,7 @@ def get_rollback_info(vmid: int, config: Optional[Dict[str, Any]] = None) -> Dic
             info["rollback_safe"] = True
             info["detail"] = (
                 f"Original node '{original_node}' is moderately loaded: "
-                f"CPU {cpu_pct:.0f}%, Memory {mem_pct:.0f}% — rollback possible but monitor closely"
+                f"CPU {cpu_pct:.0f}%, Memory {mem_pct:.0f}%"
             )
             return info
 

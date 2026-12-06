@@ -127,7 +127,7 @@ def find_distribution_candidates(
                 'target_count': guest_counts[target_node],
                 'cpu_cores': cpu_cores,
                 'memory_gb': round(memory_gb, 2),
-                'reason': f"\u2696\ufe0f DISTRIBUTION BALANCING: {current_node} ({guest_counts[current_node]} guests) \u2192 {target_node} ({guest_counts[target_node]} guests)"
+                'reason': f"Distribution balancing: {current_node} ({guest_counts[current_node]} guests) \u2192 {target_node} ({guest_counts[target_node]} guests)"
             })
 
     return candidates

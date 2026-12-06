@@ -130,16 +130,14 @@ def live_move_problem(guest: Dict[str, Any], source: Optional[Dict[str, Any]],
     tq = parse_version(tv.get("qemu"))
     if mv and tq and mv > tq[:2]:
         return (f"{tgt_name} has QEMU {tv.get('qemu')}; this VM runs machine type "
-                f"{str(machine).split('+')[0]}, which needs QEMU {mv[0]}.{mv[1]} or newer. "
-                f"Update {tgt_name}, or stop the VM before moving it")
+                f"{str(machine).split('+')[0]}, which requires QEMU {mv[0]}.{mv[1]} or newer")
 
     if guest.get("cpu_type") == "host":
         sm = _versions(source).get("cpu_model")
         tm = tv.get("cpu_model")
         if sm and tm and sm.strip() != tm.strip():
             return (f"This VM uses CPU type host and {tgt_name} has a different CPU "
-                    f"({tm} instead of {sm}); a live move can fail or crash it. "
-                    f"Use a generic CPU type such as x86-64-v2-AES, or stop the VM before moving it")
+                    f"({tm} instead of {sm}); a live move can fail or crash it")
     return None
 
 

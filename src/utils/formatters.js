@@ -90,7 +90,7 @@ export function runStatusLabel(run) {
   if (queued > 0) {
     const n = `${queued} move${queued === 1 ? '' : 's'}`;
     return {
-      label: 'Needs Approval',
+      label: 'Waiting for approval',
       tone: 'info',
       banner: run.mode === 'dry_run'
         ? `${n} would wait for approval (dry run: nothing queued).`
@@ -113,7 +113,7 @@ export function runStatusLabel(run) {
     return {
       label: 'No Action',
       tone: 'info',
-      banner: `No migrations this cycle — ${parts.join(', ')}. See decisions below for details.`,
+      banner: `No migrations this cycle: ${parts.join(', ')}.`,
     };
   }
   // No recommendations to act on. Not "balanced": a node can be over a

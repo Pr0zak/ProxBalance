@@ -353,7 +353,7 @@ def _local_disk_note(failed: str, res: Dict[str, Any]) -> Optional[str]:
         who = f"{n} of its {res['running_guests']} guests"
     disks = "its disks are" if n == 1 else "their disks are"
     return (f"If {failed} fails unexpectedly, {who} {verb} restart elsewhere: "
-            f"{disks} node-local (restore from backup)")
+            f"{disks} node-local")
 
 
 def simulate_all_failures(

@@ -444,9 +444,10 @@ def detect_migration_conflicts(recommendations: List[Dict[str, Any]], nodes: Dic
             # Find best alternative target for the lowest-improvement recommendation
             batch_sorted_asc = sorted(batch_recs, key=lambda r: r.get("score_improvement", 0))
             weakest = batch_sorted_asc[0]
-            weakest_label = f"{weakest.get('name', 'unknown')} ({weakest.get('type') or 'VM'} {weakest.get('vmid')})"
+            weakest_type = weakest.get('type') if weakest.get('type') in ('VM', 'CT') else 'guest'
+            weakest_label = f"{weakest.get('name', 'unknown')} ({weakest_type} {weakest.get('vmid')})"
 
-            resolution = f"Consider deferring migration of {weakest_label}"
+            resolution = f"Conflict includes {weakest_label}"
             resolution_target = None
 
             # Try to find an alternative target (never the guest's own source node)
@@ -456,7 +457,7 @@ def detect_migration_conflicts(recommendations: List[Dict[str, Any]], nodes: Dic
                 alt_cpu = recent_cpu(alt_node.get("metrics", {}))
                 alt_mem = alt_node.get("metrics", {}).get("current_mem", 0)
                 if alt_cpu < cpu_threshold - 10 and alt_mem < mem_threshold - 10:
-                    resolution = f"Consider moving {weakest_label} to {alt_name} instead"
+                    resolution = f"Alternative target for {weakest_label}: {alt_name}"
                     resolution_target = alt_name
                     break
 
