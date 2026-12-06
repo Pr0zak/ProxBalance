@@ -248,7 +248,7 @@ export default function GuestDetailPanel({
       type: isVM ? 'VM' : 'CT',
       source_node: (moveOpts && moveOpts.current_node) || hostNode,
       target_node: opt.node,
-      mem_gb: guest.mem_max_gb || 0,
+      mem_gb: guest.mem_max_gb ?? null,
       suitability_rating: opt.suitability_rating,
       score_improvement: opt.improvement,
       reason: opt.reason,

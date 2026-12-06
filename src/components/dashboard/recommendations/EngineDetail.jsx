@@ -44,7 +44,7 @@ export default function EngineDetail({ rec }) {
                 <div className="text-[11px] font-medium text-pb-text2 dark:text-pb-text3-dark mb-0.5">Trends:</div>
                 <div>CPU: {rec.trend_evidence.source_node_trend?.cpu_trend || 'N/A'}</div>
                 <div>Memory: {rec.trend_evidence.source_node_trend?.mem_trend || 'N/A'}</div>
-                <div>Stability: {rec.trend_evidence.source_node_trend?.stability_score || '?'}/100</div>
+                <div>Stability: {rec.trend_evidence.source_node_trend?.stability_score != null ? `${rec.trend_evidence.source_node_trend.stability_score}/100` : '—'}</div>
                 {rec.trend_evidence.source_node_trend?.above_baseline && (
                   <div className="text-orange-700 dark:text-orange-400 font-medium">
                     Above baseline ({rec.trend_evidence.source_node_trend.baseline_deviation_sigma?.toFixed(1) || '?'}σ)
@@ -87,7 +87,7 @@ export default function EngineDetail({ rec }) {
                 <div className="text-[11px] font-medium text-pb-text2 dark:text-pb-text3-dark mb-0.5">Trends:</div>
                 <div>CPU: {rec.trend_evidence.target_node_trend?.cpu_trend || 'N/A'}</div>
                 <div>Memory: {rec.trend_evidence.target_node_trend?.mem_trend || 'N/A'}</div>
-                <div>Stability: {rec.trend_evidence.target_node_trend?.stability_score || '?'}/100</div>
+                <div>Stability: {rec.trend_evidence.target_node_trend?.stability_score != null ? `${rec.trend_evidence.target_node_trend.stability_score}/100` : '—'}</div>
               </div>
             )}
           </div>
@@ -176,8 +176,8 @@ export default function EngineDetail({ rec }) {
       {/* Data Quality */}
       {rec.trend_evidence?.data_quality && (
         <div className="text-[11px] text-pb-text2 dark:text-pb-text3-dark pt-1">
-          Based on {rec.trend_evidence.data_quality.node_history_days || 0} days of node history,{' '}
-          {rec.trend_evidence.data_quality.guest_history_days || 0} days of guest history.{' '}
+          Based on {rec.trend_evidence.data_quality.node_history_days ?? '—'} days of node history,{' '}
+          {rec.trend_evidence.data_quality.guest_history_days ?? '—'} days of guest history.{' '}
           {rec.trend_evidence.data_quality.confidence_note}
         </div>
       )}

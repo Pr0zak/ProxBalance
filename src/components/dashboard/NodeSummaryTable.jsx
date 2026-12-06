@@ -8,6 +8,7 @@ import { HEADROOM_HINT, DEFAULT_CPU_THRESHOLD, DEFAULT_MEM_THRESHOLD, DEFAULT_IO
 import { penaltyList, penaltyTooltip, toNodeSet, ioPressureFact, overThresholds } from '../../utils/nodeCondition.js';
 import { nodeRoles } from '../../utils/nodeRoles.js';
 import { NodeRoleMarker, NodeRoleLegend } from './NodeRoleMarker.jsx';
+import { headroomOf, isIneligible } from './clusterMapHelpers.js';
 import MoreInfo from '../MoreInfo.jsx';
 
 const { useState, useMemo } = React;
@@ -424,7 +425,8 @@ function GuestList({
       const memShare = isRunning && nodeMemGB ? ((g.mem_used_gb || 0) / nodeMemGB) * 100 : 0;
       const disk = isRunning ? (g.disk_read_bps || 0) + (g.disk_write_bps || 0) : 0;
       const net = isRunning ? (g.net_in_bps || 0) + (g.net_out_bps || 0) : 0;
-      return { g, isRunning, cpuShare, memShare, disk, net };
+      const cpuKnown = typeof g.cpu_current === 'number' && typeof g.cpu_cores === 'number' && !!nodeCores;
+      return { g, isRunning, cpuShare, cpuKnown, memShare, disk, net };
     });
     const metric = { cpu: r => r.cpuShare, mem: r => r.memShare, disk: r => r.disk, net: r => r.net }[sortKey] || (r => r.cpuShare);
     const run = rows.filter(r => r.isRunning).sort((a, b) => (metric(b) - metric(a)) || ((a.g.vmid || 0) - (b.g.vmid || 0)));
@@ -519,15 +521,15 @@ function GuestList({
         ))}
       </div>
 
-      {running.map(({ g, cpuShare, memShare, disk, net }) => (
+      {running.map(({ g, cpuShare, cpuKnown, memShare, disk, net }) => (
         <div key={g.vmid} role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); onGuestClick?.(g); }}
           onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onGuestClick?.(g); } }}
           className={`${rowClass(g)} focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500`}>
           {renderName(g)}
           <ShareCell
             pct={cpuShare}
-            label={`${cpuShare.toFixed(1)}%`}
-            title={`${(g.cpu_current || 0).toFixed(1)}% of its ${g.cpu_cores || 1} vCPU = ${cpuShare.toFixed(1)}% of ${node?.name || 'the node'}'s ${nodeCores} cores`}
+            label={cpuKnown ? `${cpuShare.toFixed(1)}%` : '—'}
+            title={cpuKnown ? `${g.cpu_current.toFixed(1)}% of its ${g.cpu_cores} vCPU = ${cpuShare.toFixed(1)}% of ${node?.name || 'the node'}'s ${nodeCores} cores` : 'CPU use not reported'}
           />
           <ShareCell
             pct={memShare}
@@ -657,7 +659,8 @@ export default function NodeSummaryTable({
       const disk = fullestLocalPool(node.storage);
 
       const nodeScore = nodeScores?.[node.name];
-      const score = nodeScore?.suitability_rating;
+      const score = headroomOf(nodeScore);
+      const ineligible = isIneligible(nodeScore);
       const penalties = penaltyList(nodeScore);
       const penaltyTip = penaltyTooltip(nodeScore);
       const iowaitExempt = !!node.iowait_exempt;
@@ -679,7 +682,7 @@ export default function NodeSummaryTable({
         online: node.status === 'online',
         uptime: node.uptime,
         maintenance: maintSet.has(node.name),
-        cpuPct, memPct, iowaitPct, iowaitAvg, disk, score, penalties, penaltyTip, over, iowaitExempt, vms, cts,
+        cpuPct, memPct, iowaitPct, iowaitAvg, disk, score, ineligible, ineligibleReason: ineligible ? nodeScore.reason : null, penalties, penaltyTip, over, iowaitExempt, vms, cts,
         cpuDetail: `${node.cpu_cores || 0} cores`,
         memDetail: `${usedMemGB.toFixed(1)}/${totalMemGB.toFixed(0)} GB`,
         iowaitDetail: `24h avg ${iowaitAvg.toFixed(1)}%`,
@@ -857,7 +860,7 @@ export default function NodeSummaryTable({
                               {Math.round(node.score)}
                             </span>
                           ) : (
-                            <span className="text-xs text-pb-text2 dark:text-pb-text3-dark">—</span>
+                            <span className="text-xs text-pb-text2 dark:text-pb-text3-dark" title={node.ineligible ? (node.ineligibleReason || undefined) : undefined}>{node.ineligible ? 'not eligible' : '—'}</span>
                           )}
                         </td>
                         <td className="p-3 hidden md:table-cell text-xs text-pb-text2 dark:text-gray-400 tabular-nums text-center">{node.vms}</td>

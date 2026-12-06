@@ -150,7 +150,7 @@ export const toConfirmMigration = (guest, targetNode) => ({
   type: isVmType(guest) ? 'VM' : 'CT',
   source_node: guest.node,
   target_node: targetNode,
-  mem_gb: guest.mem_max_gb || 0,
+  mem_gb: guest.mem_max_gb ?? null,
   reason: 'Manual move planned on the Cluster Map',
 });
 
@@ -183,3 +183,10 @@ export function ruleLinks(rules, vmid, nodeOf) {
   }
   return { partners, rules: out };
 }
+
+// /api/node-scores gives offline and maintenance nodes (and per-guest options
+// that are ruled out) suitability_rating 0 with score 999999 or disqualified:
+// that 0 is not a headroom reading. Returns the rating, or null when the node
+// is not eligible or has no score.
+export const isIneligible = (ns) => !!ns && (!!ns.disqualified || (typeof ns.score === 'number' && ns.score >= 999999));
+export const headroomOf = (ns) => (ns && !isIneligible(ns) && typeof ns.suitability_rating === 'number') ? ns.suitability_rating : null;

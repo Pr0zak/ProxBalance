@@ -5,6 +5,7 @@ import NodeCompareChart from './NodeCompareChart.jsx';
 import { usePhoneOptions, PhoneOptionsButton, PhoneOptionsPanel } from './PhoneOptions.jsx';
 import { RESOURCE_METRICS, GPU_METRIC, gpuState, gpuFacts, gpuFactsText, hasTrendData, useChartPeriod, CHART_PERIODS } from './nodeSeries.js';
 import { nodeColors } from './compareSeries.js';
+import { headroomOf, isIneligible } from './clusterMapHelpers.js';
 
 const { useState, useMemo, useEffect } = React;
 
@@ -375,9 +376,9 @@ export default function NodeStatusSection({
                     <div className="flex justify-between pt-1 border-t border-pb-border dark:border-slate-600">
                       <span className="text-pb-text2 dark:text-gray-400">Headroom:</span>
                       <span className={`font-semibold ${
-                        nodeScores && nodeScores[node.name] ? headroomTextColor(nodeScores[node.name].suitability_rating) : 'text-pb-text dark:text-white'
+                        headroomOf(nodeScores?.[node.name]) != null ? headroomTextColor(headroomOf(nodeScores[node.name])) : 'text-pb-text dark:text-white'
                       }`}>
-                        {nodeScores && nodeScores[node.name] ? `${nodeScores[node.name].suitability_rating}/100` : 'N/A'}
+                        {headroomOf(nodeScores?.[node.name]) != null ? `${headroomOf(nodeScores[node.name])}/100` : isIneligible(nodeScores?.[node.name]) ? 'not eligible' : 'N/A'}
                       </span>
                     </div>
 
@@ -495,10 +496,13 @@ export default function NodeStatusSection({
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    {nodeScores?.[node.name] && (
-                      <span className={statusBadge(headroomTone(nodeScores[node.name].suitability_rating))} title="Headroom 0–100 — higher means more room to take guests">
-                        Headroom {Math.round(nodeScores[node.name].suitability_rating)}
+                    {headroomOf(nodeScores?.[node.name]) != null && (
+                      <span className={statusBadge(headroomTone(headroomOf(nodeScores[node.name])))} title="Headroom 0–100 — higher means more room to take guests">
+                        Headroom {Math.round(headroomOf(nodeScores[node.name]))}
                       </span>
+                    )}
+                    {isIneligible(nodeScores?.[node.name]) && (
+                      <span className={statusBadge('gray')} title={nodeScores[node.name].reason || undefined}>Not eligible</span>
                     )}
                     {hasTrendData(node) && (
                       <button onClick={() => setExpandedNode(node.name)} title="Expand chart" aria-label="Expand chart" className={`${TAP_TARGET} min-w-[40px] sm:min-w-0 inline-flex items-center justify-center ${BTN_ICON} !p-1 text-sm leading-none`}>⤢</button>
