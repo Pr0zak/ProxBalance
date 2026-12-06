@@ -490,7 +490,7 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
                                              node_guests=nodes.get(target_node, {}).get("guests", []))
                 if hit:
                     checks.append({"check": "affinity", "passed": False,
-                                   "detail": f"Anti-affinity conflict: {hit} on {target_node}"})
+                                   "detail": f"{target_node}: {hit}"})
                 else:
                     checks.append({"check": "affinity", "passed": True, "detail": "No affinity conflicts"})
             else:

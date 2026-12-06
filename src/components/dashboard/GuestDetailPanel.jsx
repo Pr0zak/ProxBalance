@@ -97,7 +97,7 @@ function TargetList({ opts, canMove, hostNode, hostRating, onMove, nodes }) {
       ))}
       {hostRating != null && (
         <p className="text-[11px] text-pb-text2 dark:text-gray-400 px-1">
-          Numbers are the headroom each node would have with it. {hostNode} has <span className={`font-semibold ${ratingTone(hostRating)}`}>{Math.round(hostRating)}</span> now.
+          Score = headroom after the move. {hostNode} has <span className={`font-semibold ${ratingTone(hostRating)}`}>{Math.round(hostRating)}</span> now.
         </p>
       )}
     </div>

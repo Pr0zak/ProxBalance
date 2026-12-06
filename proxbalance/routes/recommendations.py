@@ -825,7 +825,7 @@ def guest_migration_options(vmid):
         hit = anti_affinity_conflict(guest.get("vmid", vmid), node_name, placement, guests,
                                      node_guests=node.get("guests", []))
         if hit:
-            conflict_reason = f"Anti-affinity conflict ({hit})"
+            conflict_reason = hit
         conflict = conflict_reason is not None
 
         if conflict:

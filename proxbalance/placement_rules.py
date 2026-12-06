@@ -230,8 +230,10 @@ def anti_affinity_conflict(
         for other in rule["members"]:
             if other == vid:
                 continue
-            if other in on_target or other in pending:
-                return f"anti-affinity {rule['name']} with {_label(other, guests)}"
+            if other in on_target:
+                return f"{_label(other, guests)} runs there (rule {rule['name']})"
+            if other in pending:
+                return f"{_label(other, guests)} is moving there (rule {rule['name']})"
     return None
 
 
