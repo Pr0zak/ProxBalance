@@ -12,6 +12,35 @@ from proxbalance.recommendation_analysis import estimate_move_deltas
 from proxbalance.scoring import calculate_node_health_score
 
 
+_CPU_KEYS = ("current_cpu", "recent_cpu", "avg_cpu", "avg_cpu_week")
+
+
+def _shifted_metrics(metrics: Dict[str, Any], cpu: float, mem: float) -> Dict[str, Any]:
+    """Node metrics with CPU and memory moved by *cpu* / *mem* percentage points.
+
+    Every CPU reading the health score blends (recent, 24 h, 7 d) moves by the
+    same amount, as if the guest had always run there. IOWait, load average
+    and storage are left as they are: no per-guest estimate exists for them.
+    """
+    out = dict(metrics)
+    for key in _CPU_KEYS:
+        if key in out:
+            out[key] = min(100.0, max(0.0, (out[key] or 0) + cpu))
+    out["current_mem"] = min(100.0, max(0.0, (out.get("current_mem") or 0) + mem))
+    return out
+
+
+def _cluster_health(online: Dict[str, Any], shifts: Dict[str, Dict[str, float]],
+                    penalty_cfg: Dict[str, Any]) -> float:
+    """100 minus the average node health score, with *shifts* applied (unrounded)."""
+    total = 0.0
+    for name, node in online.items():
+        sh = shifts.get(name) or {"cpu": 0.0, "mem": 0.0}
+        metrics = _shifted_metrics(node.get("metrics", {}), sh["cpu"], sh["mem"])
+        total += calculate_node_health_score(node, metrics, penalty_config=penalty_cfg)
+    return max(0.0, 100.0 - total / len(online))
+
+
 def build_summary(recommendations: List[Dict[str, Any]], skipped_guests: List[Dict[str, Any]], nodes: Dict[str, Any], penalty_cfg: Dict[str, Any],
                   guests: Optional[Dict[str, Any]] = None,
                   limits: Optional[Dict[str, float]] = None) -> Dict[str, Any]:
@@ -56,11 +85,6 @@ def build_summary(recommendations: List[Dict[str, Any]], skipped_guests: List[Di
         avg_mem = None
         cluster_health = None
 
-    # Estimate post-migration health
-    predicted_health = (
-        round(min(100, cluster_health + (total_improvement * 0.3 / max(1, len(online_nodes)))), 1)
-        if cluster_health is not None else None
-    )
 
     # Build breakdown of reasons
     reasons_breakdown = []
@@ -113,10 +137,15 @@ def build_summary(recommendations: List[Dict[str, Any]], skipped_guests: List[Di
     # deltas are summed, and the result is clamped once at the end. Emitting
     # the per-move deltas lets the UI recompute the "after" picture for any
     # subset of the suggestions (selected / not deferred) with the same math.
-    n_online = max(1, len(online_nodes))
     after_raw = {n: {"cpu": d["cpu"], "mem": d["mem"], "guest_count": d["guest_count"]}
                  for n, d in before_node_scores.items()}
     moves: List[Dict[str, Any]] = []
+    # Health after the moves: each node rescored with the CPU and memory the
+    # moves shift onto or off it (same formula as cluster_health).
+    online_by_name = {n: d for n, d in nodes.items() if d.get("status") == "online"}
+    shifts = {n: {"cpu": 0.0, "mem": 0.0} for n in online_by_name}
+    health_start = _cluster_health(online_by_name, shifts, penalty_cfg) if online_by_name else None
+    health_prev = health_start
 
     for rec in recommendations:
         source = rec.get("source_node")
@@ -137,13 +166,27 @@ def build_summary(recommendations: List[Dict[str, Any]], skipped_guests: List[Di
         after_raw[target]["mem"] += deltas["target_mem"]
         after_raw[target]["guest_count"] += 1
 
+        shifts[source]["cpu"] -= deltas["source_cpu"]
+        shifts[source]["mem"] -= deltas["source_mem"]
+        shifts[target]["cpu"] += deltas["target_cpu"]
+        shifts[target]["mem"] += deltas["target_mem"]
+        health_now = _cluster_health(online_by_name, shifts, penalty_cfg)
+
         moves.append({
             "vmid": rec.get("vmid"),
             "source_node": source,
             "target_node": target,
             **{k: round(v, 2) for k, v in deltas.items()},
-            "health_delta": round(rec.get("score_improvement", 0) * 0.3 / n_online, 2),
+            # What this move adds to the average headroom, on top of the
+            # moves before it. The deltas sum to predicted - current.
+            "health_delta": round(health_now - health_prev, 2),
         })
+        health_prev = health_now
+
+    if cluster_health is None or health_start is None:
+        predicted_health = None
+    else:
+        predicted_health = round(cluster_health + (health_prev - health_start), 1)
 
     after_node_scores = {
         name: {

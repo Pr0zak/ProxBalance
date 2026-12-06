@@ -129,3 +129,24 @@ def test_no_online_nodes_gives_unknown_not_zero():
     assert summary["avg_cpu"] is None
     assert summary["avg_mem"] is None
     assert summary["batch_impact"]["improvement"]["health_delta"] is None
+
+
+def test_predicted_health_rescores_nodes_after_the_moves():
+    # Health is 100 minus the average node score; rescoring with the shifted
+    # CPU and memory must match the predicted figure, with no fixed factor.
+    from proxbalance.scoring import calculate_node_health_score
+    summary = build_summary(RECS, [], NODES, {}, guests=GUESTS)
+    after = summary["batch_impact"]["after"]["node_scores"]
+    scores = []
+    for name, node in NODES.items():
+        m = dict(node["metrics"], current_cpu=after[name]["cpu"], current_mem=after[name]["mem"])
+        scores.append(calculate_node_health_score(node, m, penalty_config={}))
+    assert summary["predicted_health"] == pytest.approx(100 - sum(scores) / len(scores), abs=0.15)
+
+
+def test_predicted_health_is_not_inflated_by_score_improvement():
+    # A large engine score_improvement used to raise predicted health on its
+    # own; the figure now depends only on the shifted load.
+    low = build_summary([_rec(230, "lyra", "orion", 6.0, improvement=1.0)], [], NODES, {}, guests=GUESTS)
+    high = build_summary([_rec(230, "lyra", "orion", 6.0, improvement=90.0)], [], NODES, {}, guests=GUESTS)
+    assert low["predicted_health"] == high["predicted_health"]
