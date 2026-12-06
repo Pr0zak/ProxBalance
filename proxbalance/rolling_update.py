@@ -271,8 +271,12 @@ def plan_rolling_update(
 
     Returns:
         Dict with ``order``, ``suggested_order``, ``self`` (guest + node),
-        ``steps`` (per node: moves, must_stop, doesnt_fit, targets' memory
-        after, copy_gb), ``status`` and a one-line ``verdict``.
+        ``steps`` (per node: moves, must_stop, doesnt_fit, refused, targets'
+        memory after, copy_gb), ``status`` and a one-line ``verdict``.
+        ``doesnt_fit`` holds guests that at least one node accepts but none
+        has the memory for (or no other node is online); ``refused`` holds
+        guests every other node refuses for placement rules, storage, HA or
+        the live-move check, with the per-node ``reasons``.
 
     Raises:
         ValueError: *order* names an unknown node or repeats one.
@@ -303,7 +307,7 @@ def plan_rolling_update(
     for name in planned:
         node = nodes[name]
         step: Dict[str, Any] = {
-            "node": name, "status": "ok", "moves": [], "must_stop": [], "doesnt_fit": [],
+            "node": name, "status": "ok", "moves": [], "must_stop": [], "doesnt_fit": [], "refused": [],
             "stays_stopped": 0, "copy_gb": 0.0, "targets": [], "hosts_proxbalance": False,
             "keeps_quorum": (quorum or {}).get("per_node", {}).get(name, {}).get("keeps_quorum"),
         }
@@ -389,7 +393,7 @@ def plan_rolling_update(
                     "proxbalance": self_vmid is not None and vmid == str(self_vmid),
                 })
             elif not any_allowed and blocks:
-                step["doesnt_fit"].append({**entry, "reason": "; ".join(blocks)})
+                step["refused"].append({**entry, "reason": "; ".join(blocks), "reasons": blocks})
             else:
                 step["doesnt_fit"].append({
                     **entry, "reason": f"no other node has {mem:.1f} GB free under {mem_ceiling:.0f}% memory"
@@ -406,7 +410,7 @@ def plan_rolling_update(
             })
         if step["keeps_quorum"] is False:
             step["status"] = "no_quorum"
-        elif step["doesnt_fit"]:
+        elif step["doesnt_fit"] or step["refused"]:
             step["status"] = "short"
         elif any(x["mem_after"] > tight_pct for x in step["targets"] if x["added"]):
             step["status"] = "tight"
@@ -464,5 +468,8 @@ def _step_verdict(step: Dict[str, Any]) -> str:
     if step["must_stop"]:
         parts.append(f"{len(step['must_stop'])} must shut down")
     if step["doesnt_fit"]:
-        parts.append(f"{len(step['doesnt_fit'])} don't fit")
+        n = len(step["doesnt_fit"])
+        parts.append(f"{n} {'doesn' if n == 1 else 'don'}'t fit")
+    if step["refused"]:
+        parts.append(f"{len(step['refused'])} refused by every node")
     return f"{name}: " + ", ".join(parts)

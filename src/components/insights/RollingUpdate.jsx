@@ -58,11 +58,21 @@ function StepDetails({ step, selfGuest }) {
           </li>
         )}
       </Group>
-      <Group title="Doesn't fit" items={step.doesnt_fit}>
+      <Group title="Doesn't fit" items={step.doesnt_fit || []}>
         {g => (
           <li key={g.vmid}>
             <div className="flex items-center gap-2"><GuestName g={g} /><span className="ml-auto shrink-0 tabular-nums text-red-700 dark:text-red-300">{fmtGb(g.mem_gb)}</span></div>
             <div className="text-pb-text2 dark:text-gray-400 break-words">{g.reason}</div>
+          </li>
+        )}
+      </Group>
+      <Group title="Refused by every node" items={step.refused || []}>
+        {g => (
+          <li key={g.vmid}>
+            <div className="flex items-center gap-2"><GuestName g={g} /><span className="ml-auto shrink-0 tabular-nums text-pb-text2 dark:text-gray-400">{fmtGb(g.mem_gb)}</span></div>
+            <ul className="text-pb-text2 dark:text-gray-400 break-words">
+              {(g.reasons || [g.reason]).map(r => <li key={r}>{r}</li>)}
+            </ul>
           </li>
         )}
       </Group>
