@@ -10,6 +10,7 @@ the remaining available nodes.
 import json
 import os
 import sys
+import re
 import time
 import threading
 import traceback
@@ -31,6 +32,15 @@ from proxbalance.storage import (
 )
 from proxbalance.ha_rules import HA_PREFERENCE_PENALTY, check_ha_placement, fetch_ha_data
 
+
+
+def split_pve_tags(raw: Optional[str]) -> List[str]:
+    """Split a Proxmox ``tags`` config value into tags.
+
+    Proxmox stores tags separated by ``;`` (and accepts ``,`` and spaces), so
+    ``"claude;ignore"`` is two tags.
+    """
+    return [t for t in re.split(r"[;,\s]+", raw or "") if t]
 
 def _ha_verdicts(
     vmid: Any,
@@ -317,7 +327,7 @@ def evacuate_node(proxmox: Any, source_node: str, maintenance_nodes: Optional[Li
                 current_status = guest_status.get('status', 'unknown')
 
                 # Check for 'ignore' tag
-                tags = guest_config.get('tags', '').split(',') if guest_config.get('tags') else []
+                tags = split_pve_tags(guest_config.get('tags'))
                 if 'ignore' in [t.strip().lower() for t in tags]:
                     migration_plan.append({
                         "vmid": vmid,
@@ -760,7 +770,7 @@ def _execute_evacuation(session_id: str, source_node: str, guest_vmids: List[int
                         continue
 
                 # Check for 'ignore' tag
-                tags = guest_config.get('tags', '').split(',') if guest_config.get('tags') else []
+                tags = split_pve_tags(guest_config.get('tags'))
                 if 'ignore' in [t.strip().lower() for t in tags]:
                     print(f"  \u2298 Skipping {guest_type} {vmid} (has 'ignore' tag)", file=sys.stderr)
                     result = {

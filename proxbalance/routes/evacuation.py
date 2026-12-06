@@ -3,7 +3,7 @@ import json, os, sys, uuid, threading
 from proxbalance.config_manager import load_config, get_proxmox_client, BASE_PATH, CACHE_FILE, SESSIONS_DIR, DISK_PREFIXES
 from proxbalance.pve_client import PVE_SLOW_READ_TIMEOUT, PVE_WRITE_TIMEOUT
 from proxbalance.error_handlers import api_route
-from proxbalance.evacuation import _get_session_file, _read_session, _write_session, _update_evacuation_progress, _execute_evacuation
+from proxbalance.evacuation import _get_session_file, _read_session, _write_session, _update_evacuation_progress, _execute_evacuation, split_pve_tags
 from proxbalance.scoring import calculate_target_node_score, DEFAULT_PENALTY_CONFIG
 from proxbalance.recommendations import check_storage_compatibility, build_storage_cache
 
@@ -334,7 +334,7 @@ def evacuate_node():
             current_status = guest_status.get('status', 'unknown')
 
             # Check for 'ignore' tag
-            tags = guest_config.get('tags', '').split(',') if guest_config.get('tags') else []
+            tags = split_pve_tags(guest_config.get('tags'))
             if 'ignore' in [t.strip().lower() for t in tags]:
                 migration_plan.append({
                     "vmid": vmid,
