@@ -1491,7 +1491,7 @@ def _record_external_moves(old_nodes, new_data):
                 "target_node": after,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "status": "completed",
-                "reason": "Seen on a new node: moved outside ProxBalance automation (by hand, HA or another tool)",
+                "reason": "Moved outside ProxBalance",
                 "dry_run": False,
                 "trigger": "external",
                 "initiated_by": "external",

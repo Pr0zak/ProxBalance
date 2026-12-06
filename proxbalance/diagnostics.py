@@ -429,8 +429,6 @@ def check_storage(ctx: DiagContext) -> List[Dict[str, Any]]:
             stores = px.nodes(name).storage.get() or []
         except Exception as e:  # noqa: BLE001
             fact = _error_fact(e)
-            if classify_pve_error(e) == READ_TIMEOUT:
-                fact += ' — a storage backend may be hanging'
             return _result(cid, 'Proxmox', label, FAIL, f'Can\'t list storages — {fact}', _err_details(e))
         rows = [{'storage': s.get('storage'), 'type': s.get('type'),
                  'enabled': bool(s.get('enabled', 1)), 'active': bool(s.get('active')),
@@ -481,8 +479,7 @@ def check_collector(ctx: DiagContext) -> List[Dict[str, Any]]:
         details['systemd_error'] = svc_error
     if svc.get('result') == 'failed':
         return [_result('collector', 'ProxBalance', name, FAIL,
-                        f'Last run failed (exit {svc.get("exit_status") or "?"}, {_fmt_age(age)}) — '
-                        'see journalctl -u proxmox-collector', details)]
+                        f'Last run failed (exit {svc.get("exit_status") or "?"}, {_fmt_age(age)})', details)]
     if age is None:
         return [_result('collector', 'ProxBalance', name, FAIL, 'Has never completed a run', details)]
     if errors:
@@ -517,7 +514,7 @@ def check_disks(ctx: DiagContext) -> List[Dict[str, Any]]:
         cid, label = f'disks:{name}', f'Disk health on {name}'
         if failed:
             out.append(_result(cid, 'Proxmox', label, FAIL,
-                               f'{", ".join(failed)} failed SMART; replace it before moving guests there', details))
+                               f'{", ".join(failed)} failed SMART', details))
         elif worn:
             out.append(_result(cid, 'Proxmox', label, WARN, f'{", ".join(worn)} has 20% or less life left', details))
         else:
@@ -562,8 +559,7 @@ def check_timers(ctx: DiagContext) -> List[Dict[str, Any]]:
         return [_result('timers', 'ProxBalance', name, FAIL, fact[0].upper() + fact[1:], details)]
     if failed:
         return [_result('timers', 'ProxBalance', name, WARN,
-                        f'All {len(labels)} timers armed, but the last run failed: {", ".join(failed)}. '
-                        'It clears on the next good run; Settings > System has the log.', details)]
+                        f'All {len(labels)} timers armed, but the last run failed: {", ".join(failed)}.', details)]
     return [_result('timers', 'ProxBalance', name, PASS, f'All {len(labels)} timers armed', details)]
 
 
@@ -589,7 +585,7 @@ def check_database(ctx: DiagContext) -> List[Dict[str, Any]]:
         return [_result('database', 'ProxBalance', name, FAIL, f'Can\'t open the database: {str(e)[:120]}', details)]
     if total > 2 * 1024 ** 3:
         return [_result('database', 'ProxBalance', name, WARN,
-                        f'{_fmt_bytes(total)} — large; history compression may not be running', details)]
+                        f'{_fmt_bytes(total)} (over 2 GB)', details)]
     return [_result('database', 'ProxBalance', name, PASS, f'{_fmt_bytes(total)}, {tables} tables', details)]
 
 

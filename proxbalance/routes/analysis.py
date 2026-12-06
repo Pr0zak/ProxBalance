@@ -77,8 +77,7 @@ def _no_data_response():
     """
     return jsonify({
         "success": False,
-        "error": "No data collected yet. Use Collect now (POST /api/refresh) "
-                 "and refresh in 30-60 seconds.",
+        "error": "No data collected yet (trigger with POST /api/refresh).",
         "no_data": True,
         "collection_triggered": False,
     }), 503
@@ -93,8 +92,7 @@ def analyze_cluster():
     if config.get('error'):
         return jsonify({
             "success": False,
-            "error": f"Configuration Error: {config.get('message')}\n\n"
-                    f"Please edit {CONFIG_FILE} and set the proxmox_host value."
+            "error": f"Configuration error: {config.get('message')}"
         }), 500
 
     data = read_cache()
@@ -119,7 +117,7 @@ def get_cluster_summary():
     if config.get('error'):
         return jsonify({
             "success": False,
-            "error": f"Configuration Error: {config.get('message')}"
+            "error": f"Configuration error: {config.get('message')}"
         }), 500
 
     data = read_cache()
@@ -192,7 +190,7 @@ def update_pve_crs():
     data = request.json or {}
     config = load_config()
     if config.get("error"):
-        return jsonify({"success": False, "error": f"Configuration Error: {config.get('message')}"}), 500
+        return jsonify({"success": False, "error": f"Configuration error: {config.get('message')}"}), 500
 
     crs_str, err = _build_crs_property(data)
     if err:
@@ -210,8 +208,7 @@ def update_pve_crs():
         if "403" in msg or "permission" in msg.lower() or "privilege" in msg.lower():
             return jsonify({
                 "success": False,
-                "error": "Proxmox API token lacks Sys.Modify on '/'. Grant it (e.g. a role "
-                         "with Sys.Modify on the token) to enable editing CRS settings.",
+                "error": "Proxmox API token lacks Sys.Modify on '/' (required to edit CRS settings).",
             }), 403
         return jsonify({"success": False, "error": f"Failed to update CRS: {msg}"}), 502
 
@@ -315,13 +312,13 @@ def refresh_data():
     if config.get('error'):
         return jsonify({
             "success": False,
-            "error": f"Configuration Error: {config.get('message')}"
+            "error": f"Configuration error: {config.get('message')}"
         }), 500
 
     trigger_collection()
     return jsonify({
         "success": True,
-        "message": "Data collection triggered. Results will be available in 30-60 seconds."
+        "message": "Data collection started."
     })
 
 

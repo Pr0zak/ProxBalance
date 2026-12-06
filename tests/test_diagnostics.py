@@ -379,7 +379,7 @@ def test_storage_timeout_fails_that_node_only(files):
     ctx, _ = make_ctx(files, routes=routes)
     r = by_id(D.check_storage(ctx))
     assert r['storage:lyra']['status'] == 'pass'
-    assert r['storage:orion']['status'] == 'fail' and 'hanging' in r['storage:orion']['fact']
+    assert r['storage:orion']['status'] == 'fail' and "Can't list storages" in r['storage:orion']['fact']
 
 
 def test_storage_skips_offline_nodes(files):

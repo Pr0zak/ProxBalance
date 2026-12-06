@@ -257,8 +257,7 @@ def generate_capacity_advisories(nodes: Dict[str, Any], recommendations: List[Di
         advisories.append({
             "type": "capacity_saturation",
             "severity": severity,
-            "message": f"Cluster-wide utilization is high (avg CPU: {avg_cpu:.0f}%, avg Memory: {avg_mem:.0f}%). "
-                       f"Rebalancing can improve individual node health but overall capacity is constrained.",
+            "message": f"Cluster-wide utilization is high (avg CPU: {avg_cpu:.0f}%, avg memory: {avg_mem:.0f}%).",
             "metrics": {
                 "cluster_cpu_avg": round(avg_cpu, 1),
                 "cluster_mem_avg": round(avg_mem, 1),
@@ -273,8 +272,7 @@ def generate_capacity_advisories(nodes: Dict[str, Any], recommendations: List[Di
         advisories.append({
             "type": "limited_cpu_headroom",
             "severity": "warning",
-            "message": f"{nodes_above_cpu} of {node_count} nodes are above the CPU threshold ({cpu_threshold}%). "
-                       f"Migration can redistribute load but won't reduce total CPU usage.",
+            "message": f"{nodes_above_cpu} of {node_count} nodes are above the {cpu_threshold}% CPU threshold.",
             "metrics": {
                 "nodes_above_cpu_threshold": nodes_above_cpu,
                 "total_nodes": node_count,
@@ -287,8 +285,7 @@ def generate_capacity_advisories(nodes: Dict[str, Any], recommendations: List[Di
         advisories.append({
             "type": "limited_mem_headroom",
             "severity": "warning",
-            "message": f"{nodes_above_mem} of {node_count} nodes are above the memory threshold ({mem_threshold}%). "
-                       f"Consider adding RAM or a new node.",
+            "message": f"{nodes_above_mem} of {node_count} nodes are above the {mem_threshold}% memory threshold.",
             "metrics": {
                 "nodes_above_mem_threshold": nodes_above_mem,
                 "total_nodes": node_count,
@@ -307,8 +304,7 @@ def generate_capacity_advisories(nodes: Dict[str, Any], recommendations: List[Di
             advisories.append({
                 "type": "node_bottleneck",
                 "severity": "critical",
-                "message": f"Node {name} is critically loaded (CPU: {cpu:.0f}%, Memory: {mem:.0f}%). "
-                           f"Immediate action recommended.",
+                "message": f"{name} is critically loaded (CPU: {cpu:.0f}%, memory: {mem:.0f}%).",
                 "metrics": {
                     "node": name,
                     "cpu": round(cpu, 1),
@@ -325,8 +321,7 @@ def generate_capacity_advisories(nodes: Dict[str, Any], recommendations: List[Di
         advisories.append({
             "type": "small_cluster",
             "severity": "info",
-            "message": f"Cluster has only {node_count} node(s). Migration options are limited. "
-                       f"Adding nodes would improve resilience and balancing options.",
+            "message": f"Cluster has {node_count} node(s); migration options are limited.",
             "metrics": {"node_count": node_count},
             "suggestions": ["Add at least one more node for better redundancy"],
         })

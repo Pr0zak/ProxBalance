@@ -292,7 +292,7 @@ def read_status(repo_dir: str = REPO_DIR) -> Dict[str, Any]:
         return {'state': 'idle'}
     if status.get('state') == 'running' and not _runner_alive(status):
         status['state'] = 'failed'
-        status['error'] = 'The update process stopped without finishing. Check: journalctl -u proxbalance-update'
+        status['error'] = 'The update process stopped without finishing.'
     return status
 
 

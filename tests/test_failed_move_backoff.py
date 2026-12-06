@@ -48,7 +48,7 @@ def test_two_failures_to_one_target_park_that_move():
     _move(1, "a", "b", hours_ago=200, status="failed")
     _move(1, "a", "b", hours_ago=190, status="failed")
     blocked = automigrate.failed_move_block(1, "b", now=NOW)
-    assert blocked and "not tried again automatically" in blocked
+    assert blocked and "skipping automatic retries" in blocked
     # Another target is fine once the backoff has passed.
     assert automigrate.failed_move_block(1, "c", now=NOW) is None
 

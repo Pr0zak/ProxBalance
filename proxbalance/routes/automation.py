@@ -794,8 +794,8 @@ def run_automigrate():
 
         return jsonify({
             "success": True,
-            "message": "Automation check started in background. Check status for results.",
-            "output": "Automation process started successfully. Monitor the automation status to see migration progress.",
+            "message": "Automation check started in background.",
+            "output": "Automation process started.",
             "migration_info": migration_info  # Include parsed migration details
         })
 
@@ -846,7 +846,7 @@ def approve_queued_move(vmid):
     if mode != MODE_SEMI:
         return jsonify({"success": False, "error": "Approval applies only in semi-automatic mode"}), 409
     if dry_run:
-        return jsonify({"success": False, "error": "Dry run is on, so nothing would move. Turn dry run off to approve."}), 409
+        return jsonify({"success": False, "error": "Cannot approve while dry run is enabled."}), 409
     from proxbalance import migration_db
     entry = migration_db.get_queue_entry(vmid)
     if not entry or not migration_db.set_queue_status(vmid, migration_db.QUEUE_APPROVED):

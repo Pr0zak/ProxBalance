@@ -375,7 +375,7 @@ def test_api_approve_refused_in_dry_run(api):
     client, cfg_file, spawned = api
     _set_cfg(cfg_file, dry_run=True)
     r = client.post("/api/automigrate/queue/101/approve")
-    assert r.status_code == 409 and "Dry run" in r.get_json()["error"]
+    assert r.status_code == 409 and "dry run" in r.get_json()["error"]
     assert migration_db.get_queue_entry(101)["status"] == "pending"
     assert spawned == []
 

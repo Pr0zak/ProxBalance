@@ -56,13 +56,13 @@ def attention_items(cache: Dict[str, Any], config: Optional[Dict[str, Any]] = No
         if n.get("status") != "online":
             items.append({"kind": "node_offline", "subject": name, "node": name, "severity": "bad",
                           "title": f"{name} is offline",
-                          "detail": f"{name} isn't answering the Proxmox API; its guests may be down."})
+                          "detail": f"{name} isn't answering the Proxmox API."})
             continue
         bad = _failed_disks(n)
         if bad:
             items.append({"kind": "disk_failed", "subject": name, "node": name, "severity": "bad",
                           "title": f"{name}: {', '.join(bad)} failed SMART",
-                          "detail": f"Replace the disk, or move {name}'s guests off it."})
+                          "detail": f"SMART reported a failure for {', '.join(bad)} on {name}."})
         host = n.get("host_cpu")
         if isinstance(host, (int, float)) and host >= HOST_CPU_ALERT:
             items.append({"kind": "host_load", "subject": name, "node": name, "severity": "warn",
@@ -74,8 +74,7 @@ def attention_items(cache: Dict[str, Any], config: Optional[Dict[str, Any]] = No
     if len(groups) > 1:
         items.append({"kind": "version_mismatch", "subject": "pve", "severity": "warn",
                       "title": "Nodes run different Proxmox versions",
-                      "detail": f"{describe_groups(groups)}. Running VMs can't live-migrate to a node "
-                                "with an older QEMU than they started on; update the older nodes."})
+                      "detail": f"{describe_groups(groups)}. Running VMs can't live-migrate to an older QEMU."})
 
     # An installed kernel update waits for a reboot: a reminder, not notified.
     for name, node in sorted(nodes.items()):
@@ -84,8 +83,7 @@ def attention_items(cache: Dict[str, Any], config: Optional[Dict[str, Any]] = No
             items.append({"kind": "reboot_pending", "subject": name, "node": name, "severity": "warn",
                           "title": f"{name} needs a reboot",
                           "detail": f"{name} runs kernel {v.get('kernel')}; {v['kernel_pending']} is installed "
-                                    "and loads on the next reboot. Put the node in maintenance to move its "
-                                    "guests off first."})
+                                    "for the next reboot."})
 
     for vm in stranded_vms(guests, nodes):
         first = next(iter(vm["blocked"].values()))
@@ -99,7 +97,7 @@ def attention_items(cache: Dict[str, Any], config: Optional[Dict[str, Any]] = No
             gname = g.get("name") or f"guest {vmid}"
             items.append({"kind": "backup_failed", "subject": str(vmid), "node": g.get("node"), "severity": "bad",
                           "title": f"Backup of {gname} failed",
-                          "detail": f"The last backup of {gname} ({vmid}) failed; the previous good one is older."})
+                          "detail": f"The last backup of {gname} ({vmid}) failed."})
 
     if failed_moves is None:
         try:
@@ -124,7 +122,7 @@ def attention_items(cache: Dict[str, Any], config: Optional[Dict[str, Any]] = No
         age_min = round((now - collected.timestamp()) / 60)
         items.append({"kind": "stale_data", "subject": "collector", "severity": "bad",
                       "title": f"Cluster data is {age_min} min old",
-                      "detail": "The collector hasn't finished a run; check Settings > System."})
+                      "detail": "The collector hasn't finished a run."})
 
     rank = {"bad": 0, "warn": 1}
     return sorted(items, key=lambda i: rank.get(i["severity"], 2))

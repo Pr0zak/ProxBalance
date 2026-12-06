@@ -445,7 +445,7 @@ def change_host():
     if not api_token_id or not api_token_secret:
         return jsonify({
             "success": False,
-            "error": "API token not configured. Please configure API credentials first."
+            "error": "API token is not configured."
         }), 400
 
     # Test connection to new host
@@ -464,7 +464,7 @@ def change_host():
         if response.status_code == 401:
             return jsonify({
                 "success": False,
-                "error": f"Authentication failed on {new_host}. Please check your API token credentials."
+                "error": f"Authentication failed on {new_host}."
             }), 400
         elif response.status_code != 200:
             return jsonify({
@@ -483,12 +483,12 @@ def change_host():
     except requests.exceptions.Timeout:
         return jsonify({
             "success": False,
-            "error": f"Connection to {new_host}:8006 timed out. Please verify the host is reachable."
+            "error": f"Connection to {new_host}:8006 timed out."
         }), 400
     except requests.exceptions.ConnectionError:
         return jsonify({
             "success": False,
-            "error": f"Cannot connect to {new_host}:8006. Please verify the hostname/IP and that the Proxmox API is accessible."
+            "error": f"Cannot connect to {new_host}:8006."
         }), 400
     except Exception as e:
         return jsonify({
@@ -617,7 +617,7 @@ def test_prometheus():
     try:
         gpus = gpu_summary(url)
     except PrometheusError as e:
-        return jsonify({"success": False, "error": f"The test failed: {e}. Check the address and that ProxBalance can reach it."}), 502
+        return jsonify({"success": False, "error": f"Prometheus test failed: {e}"}), 502
     return jsonify({
         "success": True,
         "gpus": [{"node": node, **info} for node, info in sorted(gpus.items())],

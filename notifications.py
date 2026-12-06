@@ -568,8 +568,8 @@ class NotificationManager:
             Dict with per-provider results, keyed by channel name.
         """
         results = {}
-        title = "ProxBalance Test Notification"
-        message = "This is a test notification from ProxBalance. If you see this, your notification provider is configured correctly."
+        title = "ProxBalance test notification"
+        message = "Test notification from ProxBalance."
 
         for name, provider in self.named_providers.items():
             if only is not None and name != only:
@@ -618,13 +618,13 @@ class NotificationManager:
         dry_run_tag = " [DRY RUN]" if data.get("dry_run") else ""
 
         if event_type == "start":
-            title = f"Migration Run Started{dry_run_tag}"
+            title = f"Migration run started{dry_run_tag}"
             lines = [
                 f"Migrations planned: {data.get('migration_count', '?')}",
                 f"Window: {data.get('window', 'N/A')}",
             ]
             if data.get("dry_run"):
-                lines.append("Mode: Dry run (no actual migrations)")
+                lines.append("Mode: Dry run")
             message = "\n".join(lines)
             priority = "normal"
 
@@ -633,14 +633,14 @@ class NotificationManager:
             successful = data.get("successful", 0)
             failed = data.get("failed", 0)
 
-            title = f"Migration Run Completed{dry_run_tag}"
+            title = f"Migration run completed{dry_run_tag}"
             lines = [
                 f"Total attempted: {total}",
                 f"Successful: {successful}",
                 f"Failed: {failed}",
             ]
             if data.get("dry_run"):
-                lines.append("Mode: Dry run (no actual migrations)")
+                lines.append("Mode: Dry run")
 
             message = "\n".join(lines)
             priority = "high" if failed > 0 else "normal"
@@ -655,7 +655,7 @@ class NotificationManager:
             status = data.get("status", "started")
 
             if status == "success":
-                title = f"Migration Completed: {guest_type} {vmid}{dry_run_tag}"
+                title = f"Migration completed: {guest_type} {vmid}{dry_run_tag}"
                 lines = [
                     f"Guest: {name} ({guest_type} {vmid})",
                     f"From: {source} → To: {target}",
@@ -666,11 +666,11 @@ class NotificationManager:
                 if reason:
                     lines.append(f"Reason: {reason}")
                 if data.get("dry_run"):
-                    lines.append("Mode: Dry run (no actual migration)")
+                    lines.append("Mode: Dry run")
                 message = "\n".join(lines)
                 priority = "normal"
             elif status == "failed":
-                title = f"Migration Failed: {guest_type} {vmid}{dry_run_tag}"
+                title = f"Migration failed: {guest_type} {vmid}{dry_run_tag}"
                 lines = [
                     f"Guest: {name} ({guest_type} {vmid})",
                     f"From: {source} → To: {target}",
@@ -682,7 +682,7 @@ class NotificationManager:
                 message = "\n".join(lines)
                 priority = "high"
             else:
-                title = f"Migration Started: {guest_type} {vmid}{dry_run_tag}"
+                title = f"Migration started: {guest_type} {vmid}{dry_run_tag}"
                 lines = [
                     f"Guest: {name} ({guest_type} {vmid})",
                     f"From: {source} → To: {target}",
@@ -690,12 +690,12 @@ class NotificationManager:
                 if reason:
                     lines.append(f"Reason: {reason}")
                 if data.get("dry_run"):
-                    lines.append("Mode: Dry run (no actual migration)")
+                    lines.append("Mode: Dry run")
                 message = "\n".join(lines)
                 priority = "normal"
 
         elif event_type == "failure":
-            title = f"Migration Safety Check Failed{dry_run_tag}"
+            title = f"Migration safety check failed{dry_run_tag}"
             message = f"Reason: {data.get('reason', 'Unknown')}"
             priority = "high"
 
@@ -705,19 +705,19 @@ class NotificationManager:
             previous = data.get("previous_status", "")
 
             if status == "offline":
-                title = f"Node Offline: {node}"
+                title = f"Node offline: {node}"
                 lines = [f"Node {node} is no longer reachable."]
                 if previous:
                     lines.append(f"Previous status: {previous}")
                 priority = "emergency"
             elif status == "online":
-                title = f"Node Back Online: {node}"
+                title = f"Node back online: {node}"
                 lines = [f"Node {node} is back online."]
                 if data.get("downtime"):
                     lines.append(f"Was offline for: {data['downtime']}")
                 priority = "normal"
             else:
-                title = f"Node Status Change: {node}"
+                title = f"Node status change: {node}"
                 lines = [f"Node {node} status: {status}"]
                 priority = "normal"
             message = "\n".join(lines)
@@ -727,7 +727,7 @@ class NotificationManager:
             resource = data.get("resource", "?")
             value = data.get("value", 0)
             threshold = data.get("threshold", 0)
-            title = f"Resource Alert: {node} {resource} at {value:.1f}%"
+            title = f"Resource alert: {node} {resource} at {value:.1f}%"
             lines = [
                 f"Node: {node}",
                 f"Resource: {resource}",
@@ -740,7 +740,7 @@ class NotificationManager:
         elif event_type == "recommendations":
             count = data.get("count", 0)
             ai_enhanced = data.get("ai_enhanced", False)
-            title = "New Migration Recommendations"
+            title = "New migration recommendations"
             lines = [f"Recommendations generated: {count}"]
             if ai_enhanced:
                 lines.append("AI-enhanced analysis included")
@@ -753,7 +753,7 @@ class NotificationManager:
         elif event_type == "recommendations_urgent":
             count = data.get("count", 0)
             urgency = data.get("urgency", "high")
-            title = "Urgent Migration Recommendations"
+            title = "Urgent migration recommendations"
             lines = [f"Urgent recommendations: {count}"]
             if data.get("top_recommendation"):
                 top = data["top_recommendation"]
@@ -764,17 +764,16 @@ class NotificationManager:
             priority = "high"
 
         elif event_type == "recommendations_cleared":
-            title = "Cluster Balanced - No Migrations Needed"
+            title = "Cluster balanced - no migrations needed"
             previous_count = data.get("previous_count", 0)
-            lines = [f"All {previous_count} previous recommendation(s) have been resolved."]
-            lines.append("The cluster is currently balanced.")
+            lines = [f"Cluster is balanced; {previous_count} previous recommendation(s) cleared."]
             if data.get("cluster_health"):
                 lines.append(f"Cluster health: {data['cluster_health']}/100")
             message = "\n".join(lines)
             priority = "low"
 
         elif event_type == "capacity_warning":
-            title = "Cluster Capacity Warning"
+            title = "Cluster capacity warning"
             lines = []
             if data.get("cluster_cpu_avg"):
                 lines.append(f"Cluster CPU: {data['cluster_cpu_avg']:.1f}%")
@@ -804,14 +803,14 @@ class NotificationManager:
             node = data.get("node", "?")
             evac_status = data.get("status", "started")
             if evac_status == "started":
-                title = f"Evacuation Started: {node}"
+                title = f"Evacuation started: {node}"
                 lines = [
                     f"Node: {node}",
                     f"Guests to evacuate: {data.get('guest_count', '?')}",
                 ]
                 priority = "high"
             elif evac_status == "completed":
-                title = f"Evacuation Completed: {node}"
+                title = f"Evacuation completed: {node}"
                 lines = [
                     f"Node: {node}",
                     f"Guests migrated: {data.get('migrated', 0)}",
@@ -819,14 +818,14 @@ class NotificationManager:
                 ]
                 priority = "high" if data.get("failed", 0) > 0 else "normal"
             elif evac_status == "failed":
-                title = f"Evacuation Failed: {node}"
+                title = f"Evacuation failed: {node}"
                 lines = [
                     f"Node: {node}",
                     f"Error: {data.get('error', 'Unknown')}",
                 ]
                 priority = "emergency"
             else:
-                title = f"Evacuation Update: {node}"
+                title = f"Evacuation update: {node}"
                 lines = [f"Status: {evac_status}"]
                 priority = "normal"
             message = "\n".join(lines)
@@ -838,7 +837,7 @@ class NotificationManager:
             return title, message, priority
 
         elif event_type == "collector_failure":
-            title = "Data Collection Failed"
+            title = "Data collection failed"
             lines = [f"Error: {data.get('error', 'Unknown')}"]
             if data.get("nodes"):
                 lines.append(f"Nodes affected: {data['nodes']}")
@@ -847,13 +846,13 @@ class NotificationManager:
         elif event_type == "collector_status":
             status = data.get("status", "unknown")
             if status == "failure":
-                title = "Data Collection Failed"
+                title = "Data collection failed"
                 lines = [f"Error: {data.get('error', 'Unknown')}"]
                 if data.get("nodes"):
                     lines.append(f"Nodes affected: {data['nodes']}")
                 priority = "high"
             elif status == "success":
-                title = "Data Collection Completed"
+                title = "Data collection completed"
                 lines = [
                     f"Nodes: {data.get('node_count', '?')}",
                     f"Guests: {data.get('guest_count', '?')}",
@@ -862,7 +861,7 @@ class NotificationManager:
                     lines.append(f"Duration: {data['duration']}s")
                 priority = "low"
             else:
-                title = f"Collection Status: {status}"
+                title = f"Collection status: {status}"
                 lines = [json.dumps(data, indent=2)]
                 priority = "normal"
             message = "\n".join(lines)
@@ -870,7 +869,7 @@ class NotificationManager:
         elif event_type == "update_available":
             current = data.get("current_version", "?")
             latest = data.get("latest_version", "?")
-            title = f"Update Available: {latest}"
+            title = f"Update available: {latest}"
             lines = [
                 f"Current version: {current}",
                 f"Available version: {latest}",
@@ -881,7 +880,7 @@ class NotificationManager:
             priority = "normal"
 
         else:
-            title = f"ProxBalance Event: {event_type}"
+            title = f"ProxBalance event: {event_type}"
             message = json.dumps(data, indent=2)
             priority = "normal"
 

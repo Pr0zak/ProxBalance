@@ -136,7 +136,7 @@ def test_notify_threshold_sends_once_and_respects_silence(sent):
     data = {"node": "orion", "resource": "CPU", "value": 90.0, "threshold": 85}
     for v in (90, 84, 91, 83, 90):
         notifications.notify_threshold(CONFIG, "resource_threshold", "orion/cpu", v, 85, dict(data, value=float(v)))
-    assert len(sent) == 1 and sent[0].startswith("Resource Alert: orion CPU")
+    assert len(sent) == 1 and sent[0].startswith("Resource alert: orion CPU")
 
     alert_state.create_silence(fingerprint="resource_threshold:rigel/cpu", duration="8h")
     notifications.notify_threshold(CONFIG, "resource_threshold", "rigel/cpu", 99, 85, dict(data, node="rigel", value=99.0))
@@ -152,7 +152,7 @@ def test_recommendations_cleared_on_resolve(sent):
             resolved_data=lambda t: {"previous_count": int(t.get("previous_value") or 0)})
     for c in (2, 0, 3, 0, 0, 0):
         run(c)
-    assert sent == ["New Migration Recommendations", "Cluster Balanced - No Migrations Needed"]
+    assert sent == ["New migration recommendations", "Cluster balanced - no migrations needed"]
 
 
 def test_event_exact_repeat_guard():
@@ -182,12 +182,12 @@ def test_collector_thresholds_and_node_status(sent):
             "status": status, "cpu_percent": cpu, "mem_percent": 40}}})
     for cpu in (90, 86, 84, 88, 70, 70):
         collect(cpu)
-    assert sent == ["Resource Alert: orion CPU at 90.0%"]
+    assert sent == ["Resource alert: orion CPU at 90.0%"]
 
     collector_api._check_node_status_changes(cfg, {"rigel": "online"}, {"nodes": {"rigel": {"status": "offline"}}})
     collector_api._check_node_status_changes(cfg, {"rigel": "offline"}, {"nodes": {"rigel": {"status": "unknown"}}})
     collector_api._check_node_status_changes(cfg, {"rigel": "unknown"}, {"nodes": {"rigel": {"status": "online"}}})
-    assert sent[1:] == ["Node Offline: rigel", "Node Back Online: rigel"]
+    assert sent[1:] == ["Node offline: rigel", "Node back online: rigel"]
 
 
 def test_endpoints(tmp_path, monkeypatch):

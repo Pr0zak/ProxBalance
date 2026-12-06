@@ -396,7 +396,7 @@ def can_auto_migrate(guest: Dict[str, Any], rules: Dict[str, Any]) -> Tuple[bool
         if mount_info.get('has_unshared_bind_mount', False):
             mount_count = len([mp for mp in mount_info.get('mount_points', [])
                               if mp.get('is_bind_mount', False) and not mp.get('is_shared', False)])
-            return False, f"Container has {mount_count} unshared bind mount(s) - migration requires manual intervention"
+            return False, f"Container has {mount_count} unshared bind mount(s)"
         # A running container can't live-migrate: Proxmox stops it, moves it
         # and starts it again. Off only when the user switched it off;
         # missing means allowed, as before the setting was honoured.
@@ -554,7 +554,7 @@ def perform_safety_checks(config: Dict[str, Any], cache_data: Dict[str, Any]) ->
             # quorum is unknown rather than lost. Don't migrate, but don't
             # report a failure either; the next collection usually has it.
             logger.warning("Cluster quorum unknown: last collection could not read cluster status")
-            return False, "Cluster status unknown: the last collection could not read it (Proxmox API timeout)"
+            return False, "Cluster status unknown; the last collection could not read it"
         if not quorate:
             logger.warning("Cluster not quorate")
             return False, "Cluster not quorate"
@@ -1373,8 +1373,8 @@ def failed_move_block(vmid: int, target_node: str, now: Optional[datetime] = Non
         return None
     to_target = [f for f in failed if f["target_node"] == target_node]
     if len(to_target) >= FAILURE_PARK_COUNT:
-        return (f"Moving it to {target_node} failed {len(to_target)} times in {FAILURE_LOOKBACK_DAYS} days; "
-                f"not tried again automatically (check why, or move it by hand)")
+        return (f"Moving to {target_node} failed {len(to_target)} times in {FAILURE_LOOKBACK_DAYS} days; "
+                f"skipping automatic retries")
     week = [f for f in failed if f["ts"] >= now - timedelta(days=7)]
     if not week:
         return None
@@ -1463,8 +1463,8 @@ def is_in_known_peak_period(source_node: str) -> Tuple[bool, str]:
 
         if current_hour in peak_hours and spread > 15:
             return True, (
-                f"Node {source_node} is in known daily peak hours "
-                f"({peak_hours}) with {spread:.0f}% spread - load typically recovers"
+                f"Node {source_node} is in daily peak hours "
+                f"({peak_hours}, {spread:.0f}% spread)"
             )
 
         return False, ""
@@ -2000,7 +2000,7 @@ def main():
                 vm_name = guest.get('name', f'VM-{vmid}')
 
                 if self_vmid is not None and str(vmid) == str(self_vmid) and not is_maintenance_evac:
-                    reason = "ProxBalance runs in this guest; it doesn't move itself (move it by hand if needed)"
+                    reason = "ProxBalance runs in this guest; it does not move itself"
                     filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
                     last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', reason, r))
                     continue
@@ -2114,7 +2114,7 @@ def main():
                     src_cpu_trend = source_metrics.get('cpu_trend', 'stable')
                     src_mem_trend = source_metrics.get('mem_trend', 'stable')
                     if src_cpu_trend == 'falling' and src_mem_trend != 'rising':
-                        reason = "Source CPU trend falling - problem may be resolving naturally"
+                        reason = "Source CPU trend is falling"
                         filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
                         last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'deferred', reason, r))
                         continue
@@ -2410,7 +2410,7 @@ def main():
                 'status': 'pending',
                 'priority_rank': 1,  # This is the highest priority recommendation
                 'total_candidates': len(filtered),
-                'selected_reason': f'✅ SELECTED - Highest priority recommendation (ranked #1 of {len(filtered)})',
+                'selected_reason': f'Selected (#1 of {len(filtered)})',
                 'tags': guest_info.get('tags', {}).get('all_tags', []),
                 'ha_managed': guest_info.get('ha_managed', False),
                 'has_bind_mount': guest_info.get('mount_points', {}).get('has_bind_mount', False),
