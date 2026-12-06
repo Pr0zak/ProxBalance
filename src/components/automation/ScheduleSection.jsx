@@ -32,7 +32,7 @@ export default function ScheduleSection({
               label="Per-guest cooldown"
               description="Before a guest can move again"
               unit="min" min="0" max="1440"
-              value={automationConfig.rules?.cooldown_minutes || 30}
+              value={automationConfig.rules?.cooldown_minutes ?? 30}
               onCommit={(val) => saveAutomationConfig({ rules: { ...automationConfig.rules, cooldown_minutes: val } })}
             />
             <NumberRow

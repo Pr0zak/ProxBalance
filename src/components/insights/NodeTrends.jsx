@@ -139,7 +139,7 @@ function MetricCell({ node, metricKey, label, m, threshold, scaleTop, exempt, tr
   const overNow = threshold > 0 && typeof m.current_avg === 'number' && m.current_avg >= threshold;
   const toLimit = hoursToLimit(m);
   const rateTitle = noTrend
-    ? `No clear trend (r² ${m.r_squared ?? 0}): day-to-day noise outweighs the slope`
+    ? `No clear trend (r² ${m.r_squared ?? '—'}): day-to-day noise outweighs the slope`
     : `${m.confidence || 'unknown'} confidence (r² ${m.r_squared ?? '—'})`;
   return (
     <>
@@ -216,7 +216,7 @@ export default function NodeTrends({ state, days, thresholds, clusterNodes }) {
           <div key={n.node} className="py-2.5 first:pt-0">
             <div className="flex items-baseline justify-between gap-2 mb-1.5">
               <span className="font-medium text-pb-text dark:text-white">{n.node}</span>
-              <span className="text-[11px] text-pb-text3 dark:text-pb-text3-dark">{showSwing && <>CPU <Swing n={n} /> · </>}{n.data_quality?.coverage_days} d of data</span>
+              <span className="text-[11px] text-pb-text3 dark:text-pb-text3-dark">{showSwing && <>CPU <Swing n={n} /> · </>}{n.data_quality?.coverage_days ?? '—'} d of data</span>
             </div>
             <div className="space-y-2">
               {METRICS.map(([k, label]) => (
@@ -250,7 +250,7 @@ export default function NodeTrends({ state, days, thresholds, clusterNodes }) {
                 {showSwing && (
                   <td className="px-2 py-2 hidden md:table-cell text-xs text-pb-text2 dark:text-gray-400">
                     <Swing n={n} />
-                    <div className="text-pb-text3 dark:text-pb-text3-dark">{n.data_quality?.coverage_days} days of data</div>
+                    <div className="text-pb-text3 dark:text-pb-text3-dark">{n.data_quality?.coverage_days ?? '—'} days of data</div>
                   </td>
                 )}
               </tr>

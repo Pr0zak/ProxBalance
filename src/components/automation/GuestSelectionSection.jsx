@@ -46,7 +46,7 @@ export default function GuestSelectionSection({
                 label="Minimum confidence"
                 description="Skip moves the engine is less sure of"
                 unit="%" min="0" max="100"
-                value={automationConfig.rules?.min_confidence_score || 75}
+                value={automationConfig.rules?.min_confidence_score ?? 75}
                 onCommit={(val) => saveAutomationConfig({ rules: { ...automationConfig.rules, min_confidence_score: val } })}
               />
               <NumberRow

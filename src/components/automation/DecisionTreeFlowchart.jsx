@@ -158,7 +158,7 @@ function buildSteps({ automationConfig: c, penaltyConfig: pc, thresholds: t }) {
       id: 'observe', title: `Recommended ${im.observation_periods || 3} runs in a row?`,
       detail: im.enabled === false
         ? 'Smart migrations off, so this check is skipped'
-        : `Smart migrations (${level}) wait out short spikes${(im.minimum_data_collection_hours ?? 24) > 0 ? `, after ${im.minimum_data_collection_hours ?? 24} h of data` : ''}`,
+        : `Smart migrations (${level}) wait out short spikes${(im.minimum_data_collection_hours ?? 0) > 0 ? `, after ${im.minimum_data_collection_hours} h of data` : ''}`,
       no: 'Keep watching',
     },
     {

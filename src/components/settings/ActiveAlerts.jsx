@@ -7,7 +7,7 @@ const TYPE_LABELS = {
   resource_threshold: 'resource alerts',
   capacity_warning: 'cluster health alerts',
   node_status: 'node status alerts',
-  collector_status: 'collection failure alerts',
+  collector_failure: 'collection failure alerts',
   failure: 'safety check failure alerts',
   recommendations: 'suggestion alerts',
   recommendations_urgent: 'urgent suggestion alerts',

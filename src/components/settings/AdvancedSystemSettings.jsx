@@ -310,11 +310,12 @@ function SystemActions({ data, config, automationConfig, systemInfo, onShowUpdat
       }));
       if (result.success) refreshSoon();
     } catch (err) {
-      // Restarting the API can drop the very request that asked for it.
+      // Restarting the API can drop the request that asked for it, so an
+      // error here does not show whether the restart happened.
       setActionNotice(prev => ({
         ...prev,
         [svc.id]: svc.id === 'proxmox-balance'
-          ? { tone: 'warn', text: `Restart requested; no reply: ${err.message}` }
+          ? { tone: 'warn', text: `Restart could not be confirmed: ${err.message}` }
           : { tone: 'error', text: `${restart ? 'Restart' : 'Run'} failed: ${err.message}` },
       }));
     } finally {
@@ -328,7 +329,7 @@ function SystemActions({ data, config, automationConfig, systemInfo, onShowUpdat
     const num = (v) => (typeof v === 'number' ? v.toFixed(2) : '');
     let csv = 'VMID,Name,Type,Node,Status,CPU Usage (%),Memory Used (GB),Memory Max (GB),CPU Cores\n';
     Object.values(data.guests).forEach(guest => {
-      csv += `${guest.vmid},"${String(guest.name || '').replace(/"/g, '""')}",${guest.type},${guest.node},${guest.status},${num(guest.cpu_current)},${num(guest.mem_used_gb)},${num(guest.mem_max_gb)},${guest.cpu_cores || 0}\n`;
+      csv += `${guest.vmid},"${String(guest.name || '').replace(/"/g, '""')}",${guest.type},${guest.node},${guest.status},${num(guest.cpu_current)},${num(guest.mem_used_gb)},${num(guest.mem_max_gb)},${typeof guest.cpu_cores === 'number' && guest.cpu_cores > 0 ? guest.cpu_cores : ''}\n`;
     });
     saveBlob(csv, 'text/csv', `proxbalance-guests-${new Date().toISOString()}.csv`);
   };
