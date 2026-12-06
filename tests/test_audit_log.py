@@ -181,14 +181,16 @@ def test_evacuation_start_and_finish(env, monkeypatch):
     cache = env["tmp"] / "cache.json"
     cache.write_text(json.dumps({"nodes": {"orion": {"status": "online", "guests": [101]},
                                            "rigel": {"status": "online", "guests": []}}}))
-    monkeypatch.setattr(routes, "CACHE_FILE", str(cache))
+    monkeypatch.setattr(evacuation, "CACHE_FILE", str(cache))
+    monkeypatch.setattr(evacuation, "fetch_ha_data", lambda p: None)
     proxmox = mock.MagicMock()
     proxmox.nodes.return_value.storage.get.return_value = []
     proxmox.nodes.return_value.qemu.return_value.config.get.return_value = {"name": "vm"}
     proxmox.nodes.return_value.qemu.return_value.status.current.get.return_value = {"status": "running"}
     monkeypatch.setattr(routes, "get_proxmox_client", lambda *a, **k: proxmox)
-    monkeypatch.setattr(routes, "_write_session", lambda *a: None)
-    monkeypatch.setattr(routes, "_execute_evacuation", lambda *a, **k: None)
+    monkeypatch.setattr(evacuation, "_write_session", lambda *a: None)
+    execute = evacuation._execute_evacuation
+    monkeypatch.setattr(evacuation, "_execute_evacuation", lambda *a, **k: None)
     client = app_with(routes.evacuation_bp)
     assert client.post("/api/nodes/evacuate", json={"node": "orion", "confirm": True}).status_code == 200
     assert only("evacuation.start")["subject"] == "orion"
@@ -196,13 +198,13 @@ def test_evacuation_start_and_finish(env, monkeypatch):
     monkeypatch.setattr(evacuation, "fetch_ha_data", lambda p: None)
     monkeypatch.setattr(evacuation, "trigger_collection", lambda: None)
     monkeypatch.setattr(evacuation, "_read_session", lambda s: None)
-    evacuation._execute_evacuation("s1", "orion", [], [], {}, None)
+    execute("s1", "orion", [], [], {}, None)
     assert only("evacuation.done")["source"] == "user"
 
     def boom(p):
         raise RuntimeError("api down")
     monkeypatch.setattr(evacuation, "fetch_ha_data", boom)
-    evacuation._execute_evacuation("s2", "orion", [], [], {}, None)
+    execute("s2", "orion", [], [], {}, None)
     assert "api down" in only("evacuation.failed")["summary"]
 
 

@@ -10,6 +10,7 @@ import json, os, sys, time
 from datetime import datetime
 from proxbalance.config_manager import load_config, load_penalty_config, BASE_PATH
 from proxbalance.live_move import live_move_problem
+from proxbalance.ha_rules import check_move_live, fetch_ha_data
 from proxbalance.scoring import (
     calculate_target_node_score, DEFAULT_PENALTY_CONFIG, analyze_workload_patterns,
     annotate_anchored_load, recent_cpu, weighted_cpu, cluster_spread,
@@ -802,6 +803,10 @@ def guest_migration_options(vmid):
     except Exception:
         placement = []
 
+    # Proxmox HA rules, read live once (cache fallback), checked per target the
+    # way /api/migrate checks the move before it starts.
+    live_ha = fetch_ha_data(proxmox) if proxmox else None
+
     # Calculate scores on all other nodes
     target_options = []
     for node_name, node in nodes.items():
@@ -845,6 +850,13 @@ def guest_migration_options(vmid):
             if live_problem:
                 entry.update({"score": 999999, "suitability_rating": 0, "suitable": False,
                               "reason": live_problem, "disqualified": True, "live_move_blocked": True})
+                target_options.append(entry)
+                continue
+
+            ha = check_move_live(None, guest.get("vmid", vmid), node_name, cache_data, ha_data=live_ha)
+            if ha["blocks"]:
+                entry.update({"score": 999999, "suitability_rating": 0, "suitable": False,
+                              "reason": ha["blocks"][0], "disqualified": True, "ha_blocks": ha["blocks"]})
                 target_options.append(entry)
                 continue
 
