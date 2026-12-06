@@ -190,11 +190,17 @@ async def get_audit_log(limit: int = 50) -> dict:
     return await _get("/api/audit-log", {"limit": limit})
 
 
+def _api_type(guest_type: str) -> str:
+    """The API takes "VM" or "CT"; accept Proxmox's 'qemu'/'lxc' too."""
+    t = str(guest_type or "").strip().lower()
+    return "CT" if t in ("lxc", "ct", "container") else "VM"
+
+
 @mcp.tool
 async def validate_migration(vmid: int, source_node: str, target_node: str, guest_type: str) -> dict:
     """Check a move without doing it (storage, resources). guest_type: 'qemu' (VM) or 'lxc' (CT)."""
     return await _call("POST", "/api/migrate/validate", data={
-        "vmid": vmid, "source_node": source_node, "target_node": target_node, "guest_type": guest_type})
+        "vmid": vmid, "source_node": source_node, "target_node": target_node, "type": _api_type(guest_type)})
 
 
 @mcp.tool
@@ -205,7 +211,7 @@ async def execute_migration(vmid: int, source_node: str, target_node: str, guest
     if confirm is not True:
         return {"error": True, "message": "Not executed: pass confirm=True once the person has agreed to this move."}
     return await _call("POST", "/api/migrate", data={
-        "vmid": vmid, "source_node": source_node, "target_node": target_node, "guest_type": guest_type},
+        "vmid": vmid, "source_node": source_node, "target_node": target_node, "type": _api_type(guest_type)},
         timeout=120.0)
 
 
