@@ -40,7 +40,7 @@ test('short verdict', () => {
   assert.equal(M.shortVerdict({ status: 'short', placements: [], cant_restart: [], doesnt_fit: [{ mem_gb: 2.5 }] }), "1 guest (2.5 GB) doesn't fit elsewhere");
   assert.equal(M.shortVerdict({ status: 'stranded', placements: [], cant_restart: [{}, {}], doesnt_fit: [] }), "all 2 guests can't restart elsewhere");
   assert.equal(M.shortVerdict({ status: 'stranded', placements: [{}], cant_restart: [{}], doesnt_fit: [] }), "1 guest restarts elsewhere, 1 can't");
-  assert.equal(M.shortVerdict({ status: 'ok', placements: [], cant_restart: [], doesnt_fit: [] }), 'no running guests to move');
+  assert.equal(M.shortVerdict({ status: 'ok', placements: [], cant_restart: [], doesnt_fit: [] }), 'no guests running on it');
   assert.equal(M.shortVerdict({ status: 'offline' }), null);
   assert.equal(M.shortVerdict(null), null);
 });

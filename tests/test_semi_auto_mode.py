@@ -233,7 +233,7 @@ def test_semi_approval_rechecks_rules(harness):
     c = harness([rec(101, "orion", "vega")], {"mode": "semi"}, cache=cache)
     assert c.executed == []
     d = c.last_run["decisions"][-1]
-    assert d["action"] == "skipped" and "CPU too high" in d["reason"]
+    assert d["action"] == "skipped" and "(limit " in d["reason"]
     assert c.queue[0]["status"] == "approved"  # still approved for a later run
 
 

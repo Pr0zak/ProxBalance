@@ -40,7 +40,7 @@ export default function InflowCapWarning({ over, cap, scoped, onDeferMany }) {
           <button
             onClick={() => onDeferMany(extra.map(s => s.vmid))}
             className={BTN_SECONDARY}
-            title="Leave these out of this run; the next generation re-evaluates them"
+            title="Leave these out of this run; the next suggestions re-evaluate them"
           >
             Leave out {extra.length} extra move{extra.length === 1 ? '' : 's'}
           </button>

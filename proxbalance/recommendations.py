@@ -505,7 +505,7 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                     "vmid": int(vmid_key) if isinstance(vmid_key, str) and vmid_key.isdigit() else vmid_key,
                     "name": guest_name, "type": guest_type, "node": src_node_name,
                     "reason": "stopped",
-                    "detail": f"Guest is not running (status: {guest.get('status', 'unknown')})."
+                    "detail": f"Not running ({guest.get('status', 'unknown')})."
                 })
                 continue
 

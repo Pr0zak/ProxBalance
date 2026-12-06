@@ -90,7 +90,7 @@ export const moveChecks = (guest, target, proj, allGuests, maintenanceNodes, sou
   if (guest.local_disks?.is_pinned) out.push({ level: 'block', text: `Pinned to its host: ${guest.local_disks.pinned_reason || 'local/passthrough disk'}` });
   haPlacementChecks(guest, target.name).forEach(c => out.push(c));
   const live = liveMoveProblem(guest, sourceNode, target);
-  if (live) out.push({ level: 'block', text: `Can't move it live: ${live}` });
+  if (live) out.push({ level: 'block', text: `Can't move live: ${live}` });
   const badDisks = failedDisks(target.disks);
   if (badDisks.length) out.push({ level: 'warn', text: `${target.name} has a disk that failed SMART (${badDisks.join(', ')})` });
 
@@ -121,7 +121,7 @@ export const moveChecks = (guest, target, proj, allGuests, maintenanceNodes, sou
   }
   if (guest.tags?.has_ignore) out.push({ level: 'info', text: 'Tagged "ignore": excluded from automation' });
   if (guest.ha_managed) out.push({ level: 'info', text: 'HA-managed: Proxmox CRS may rebalance it again later' });
-  if (guest.status !== 'running') out.push({ level: 'info', text: 'Powered off: moves config and disks only, no live load' });
+  if (guest.status !== 'running') out.push({ level: 'info', text: 'Stopped: moves config and disks only, no live load' });
   return out;
 };
 

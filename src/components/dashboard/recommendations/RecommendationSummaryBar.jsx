@@ -25,7 +25,7 @@ export default function RecommendationSummaryBar({ recommendationData }) {
             'text-blue-600 dark:text-blue-400'
           } />
           <span className="font-semibold text-sm text-pb-text dark:text-white">
-            Cluster Health: {summary.cluster_health == null ? '—' : `${Math.round(summary.cluster_health)}/100`}
+            Average headroom: {summary.cluster_health == null ? '—' : `${Math.round(summary.cluster_health)}/100`}
           </span>
         </div>
         {summary.urgency !== 'none' && (

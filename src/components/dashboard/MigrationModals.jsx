@@ -186,7 +186,7 @@ export default function MigrationModals({
                   const ineligible = isIneligible(nodeScores?.[node.name]);
                   return (
                     <option key={node.name} value={node.name}>
-                      {node.name}{typeof room === 'number' ? ` · headroom ${Math.round(room)} now` : ''}{ineligible ? ' · not eligible' : ''}{blocked ? ' (blocked by HA rule)' : ''}{live ? ' (can\'t move live)' : ''}{failedDisks(node.disks).length ? ' · disk failed SMART' : ''}
+                      {node.name}{typeof room === 'number' ? ` · headroom ${Math.round(room)} now` : ''}{ineligible ? ' · not eligible' : ''}{blocked ? ' · blocked by HA rule' : ''}{live ? ' · can\'t move live' : ''}{failedDisks(node.disks).length ? ' · disk failed SMART' : ''}
                     </option>
                   );
                 })}
@@ -197,7 +197,7 @@ export default function MigrationModals({
               <p role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1">{failedDiskTargetNote(data.nodes, migrationTarget)}</p>
             )}
             {migrationTarget && dialogLiveProblem(data, selectedGuest, migrationTarget) && (
-              <p role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1">Can't move it live: {dialogLiveProblem(data, selectedGuest, migrationTarget)}.</p>
+              <p role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1">Can't move live: {dialogLiveProblem(data, selectedGuest, migrationTarget)}.</p>
             )}
             <TargetStorageNotes vmid={selectedGuest.vmid} target={migrationTarget} onFull={setDialogStorageFull} />
           </div>

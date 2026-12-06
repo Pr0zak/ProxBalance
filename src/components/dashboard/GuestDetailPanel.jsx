@@ -358,7 +358,7 @@ export default function GuestDetailPanel({
   } else if (mob.key === 'ignored') {
     verdict = { tone: 'gray', icon: Info, title: 'Not moved automatically', short: "Tagged 'ignore'; manual moves allowed", detail: anchoredLine };
   } else if (mob.key === 'stopped') {
-    verdict = { tone: 'gray', icon: Info, title: 'Powered off', short: 'Moved only when its node is emptied', detail: 'Moved automatically only during maintenance evacuation; manual moves allowed.' };
+    verdict = { tone: 'gray', icon: Info, title: 'Stopped', short: 'Moved only when its node is emptied', detail: 'Moved automatically only during maintenance evacuation; manual moves allowed.' };
   } else if (optsLoading) {
     verdict = { tone: 'blue', icon: RefreshCw, spin: true, title: 'Can move', short: 'Scoring the other nodes…' };
   } else if (best && !bestHelps) {

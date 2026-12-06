@@ -103,7 +103,7 @@ export default function ConflictResolver({
             data-suggest-defer
             onClick={() => onDeferMany(st.suggestion.map(g => g.vmid))}
             className={BTN_PRIMARY}
-            title="Leave these out of this run; the next generation re-evaluates them"
+            title="Leave these out of this run; the next suggestions re-evaluate them"
           >
             Defer {st.suggestion.map(g => g.name).join(', ')}
             <span className="opacity-80 font-normal">→ lands at {st.landsAt.toFixed(1)}%</span>

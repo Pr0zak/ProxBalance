@@ -63,7 +63,7 @@ export function shortVerdict(res) {
   const placed = (res.placements || []).length;
   const stuck = (res.cant_restart || []).length;
   const nofit = res.doesnt_fit || [];
-  if (!placed && !stuck && !nofit.length) return 'no running guests to move';
+  if (!placed && !stuck && !nofit.length) return 'no guests running on it';
   if (nofit.length) {
     const gb = nofit.reduce((t, g) => t + (g.mem_gb || 0), 0);
     return `${plural(nofit.length, 'guest')} (${fmtGb(gb)}) ${nofit.length === 1 ? "doesn't" : "don't"} fit elsewhere`

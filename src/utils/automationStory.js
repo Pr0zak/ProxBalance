@@ -92,6 +92,21 @@ export function heldReason(d) {
   return reason || label || (d?.action === 'deferred' ? 'deferred' : 'held back');
 }
 
+/** "Target storage full" → "target storage full"; keeps "QEMU", "CT 101", "pve3". */
+function lowerFirst(s) {
+  return /^[A-Z][a-z]/.test(s || '') ? s.charAt(0).toLowerCase() + s.slice(1) : (s || '');
+}
+
+/** heldReason as a phrase after "—": ranked guests read as queued, sentence case lowered. */
+function heldPhrase(d) {
+  if (isRanked(d)) return 'queued behind higher-priority moves';
+  return lowerFirst(heldReason(d));
+}
+
+function isRanked(d) {
+  return /ranked\s*#?\d+/i.test(d?.reason || '') || /lower priority/i.test(d?.reason || '');
+}
+
 /** Why a whole run was skipped, as a lower-case phrase, or null. */
 export function skipReason(run, { opensAt } = {}) {
   const sc = run?.safety_checks || {};
@@ -189,7 +204,7 @@ export function runSummary(run, ctx = {}) {
       const held = decisions.filter(d => HELD_ACTIONS.has(d.action));
       const first = held[0];
       const more = held.length > 1 ? ` (+${held.length - 1} more)` : '';
-      return `held back ${guestName(first)} — ${heldReason(first)}${more}`;
+      return `held back ${guestName(first)} — ${heldPhrase(first)}${more}`;
     }
     case 'nothing':
       // About a past run: it can't vouch for the nodes now, only that no move was found.
@@ -261,7 +276,7 @@ export function autoRunWhy(d) {
  * priority, ranked #N of M" guest is simply waiting for a later check.
  */
 export function heldKey(d) {
-  if (/ranked\s*#?\d+/i.test(d?.reason || '') || /lower priority/i.test(d?.reason || '')) return 'queued behind higher-priority moves (one move per check)';
+  if (isRanked(d)) return 'queued behind higher-priority moves (one move per check)';
   if (d?.skip_code === 'target_inflow_cap') return 'held by the per-node limit until the next check';
   return shortHeld(d);
 }
@@ -330,7 +345,10 @@ export function lastCheckRows(run, ctx = {}) {
       rows.push({ ...base, chip: 'waiting', tone: 'purple', pips: observationProgress(d), why: '', order: 1 });
     } else if (HELD_ACTIONS.has(d.action)) {
       const key = heldKey(d);
-      if (!held.has(key)) held.set(key, { names: [], first: { ...base, title: heldReason(d) } });
+      // Keys from shortHeld are a bare reason ("Confidence 60% below…"); the
+      // queued and per-node-limit keys already read as a verb phrase.
+      const plain = !isRanked(d) && d?.skip_code !== 'target_inflow_cap';
+      if (!held.has(key)) held.set(key, { names: [], plain, first: { ...base, title: heldReason(d) } });
       held.get(key).names.push(base.name);
     }
   }
@@ -338,7 +356,7 @@ export function lastCheckRows(run, ctx = {}) {
     rows.push(g.names.length === 1
       ? { ...g.first, chip: 'held back', tone: 'gray', pips: null, why: key, order: 2 }
       : { name: null, route: '', chip: 'held back', tone: 'gray', pips: null, order: 2,
-          why: `${g.names.length} guests ${key}`, title: g.names.join(', ') });
+          why: `${g.names.length} guests${g.plain ? ': ' : ' '}${g.plain ? lowerFirst(key) : key}`, title: g.names.join(', ') });
   }
   return rows.sort((a, b) => a.order - b.order);
 }

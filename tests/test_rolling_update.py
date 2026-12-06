@@ -256,7 +256,7 @@ def test_storage_and_anti_affinity_and_required_affinity():
 def test_storage_missing_everywhere_doesnt_fit_with_reason():
     nodes, guests = _cluster(_guest(401, "orion", 2, storages=("fast",)))
     step = plan_rolling_update(nodes, guests, order=["orion"])["steps"][0]
-    assert step["doesnt_fit"][0]["reason"] == "lyra: no storage fast; rigel: no storage fast"
+    assert step["doesnt_fit"][0]["reason"] == "lyra: missing storage fast; rigel: missing storage fast"
 
 
 def test_quorum_loss_marks_step_and_order_validation():

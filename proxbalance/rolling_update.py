@@ -350,7 +350,7 @@ def plan_rolling_update(
                     continue
                 missing = sorted(need - _node_storages(nodes[t]))
                 if missing:
-                    blocks.append(f"{t}: no storage {', '.join(missing)}")
+                    blocks.append(f"{t}: missing storage {', '.join(missing)}")
                     continue
                 live = live_move_problem(g, nodes[name], nodes[t])
                 if live:

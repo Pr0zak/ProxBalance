@@ -27,8 +27,8 @@ const BLOCK_HINT = {
   pinned: "Can't move: it uses passthrough or local hardware on its host",
   manual: 'Moves by hand only: a folder from its host is mounted into it',
   ha: 'Proxmox HA decides where it runs, not ProxBalance',
-  ignored: "Won't move: it has the 'ignore' tag",
-  stopped: 'Powered off: only moved when its node is emptied for maintenance',
+  ignored: "Not moved automatically: it has the 'ignore' tag",
+  stopped: 'Stopped: only moved when its node is emptied for maintenance',
 };
 
 // Guest memory at or above this reads as "hot" in the table, so the verdict

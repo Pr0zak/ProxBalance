@@ -37,7 +37,7 @@ test('movable without a hint keeps the generic line', () => {
 test('ignored guests stay during maintenance too', () => {
   const m = guestMobility(g({ tags: { has_ignore: true } }), null, null);
   assert.equal(m.key, 'ignored');
-  assert.equal(m.detail, "Won't move: it has the 'ignore' tag.\nIt stays on this node during maintenance too.");
+  assert.equal(m.detail, "Not moved automatically: it has the 'ignore' tag.\nIt stays on this node during maintenance too.");
 });
 
 test('HA-managed: hint plus the engine fact, or the hint alone', () => {

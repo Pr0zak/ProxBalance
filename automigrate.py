@@ -648,10 +648,10 @@ def check_target_node_safety(target_node: str, config: Dict[str, Any], cache_dat
     max_mem = safety.get('max_node_memory_percent', 90)
 
     if cpu_pct > max_cpu:
-        return False, f"Target node {target_node} CPU too high: {cpu_pct:.1f}%"
+        return False, f"{target_node} CPU {cpu_pct:.1f}% (limit {max_cpu:g}%)"
 
     if mem_pct > max_mem:
-        return False, f"Target node {target_node} memory too high: {mem_pct:.1f}%"
+        return False, f"{target_node} memory {mem_pct:.1f}% (limit {max_mem:g}%)"
 
     return True, "Target node is within CPU and memory limits"
 

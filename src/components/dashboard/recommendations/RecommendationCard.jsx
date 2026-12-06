@@ -144,7 +144,7 @@ export default function RecommendationCard({
     ...(rec.affinity_split || []).map(g => `Splits ${g} (soft rule).`),
     ...storageWarnings(rec),
     failedDiskTargetNote(nodes, rec.target_node),
-    changedTarget && `Target changed from ${changedTarget.old_target} to ${changedTarget.new_target} since the last generation.`,
+    changedTarget && `Target changed from ${changedTarget.old_target} to ${changedTarget.new_target} since the previous suggestions.`,
     rec.bind_mount_warning && rec.bind_mount_warning.replace(/^[⚠ℹ]️?\s*/, ''),
   ].filter(Boolean);
 
@@ -361,7 +361,7 @@ export default function RecommendationCard({
               {seen && seenCountDetail(rec).slice(1).map((t, i) => (
                 <p key={i} className="text-pb-text2 dark:text-gray-400">{t}</p>
               ))}
-              {isNewRec && <p className="text-pb-text2 dark:text-gray-400">New in this generation.</p>}
+              {isNewRec && <p className="text-pb-text2 dark:text-gray-400">New since the previous suggestions.</p>}
             </DetailRow>
           )}
 

@@ -271,7 +271,7 @@ export default function EvacuationModals({
                       <li className="flex items-start gap-1.5">
                         <AlertTriangle size={13} className="shrink-0 mt-px" />
                         <span>
-                          {storageProblems.map(p => `${p.item.vmid} → ${p.target}`).join(', ')}: target lacks the storage, will fail
+                          {storageProblems.map(p => `${p.item.vmid} → ${p.target}`).join(', ')}: the target lacks the guest's storage; these moves fail
                         </span>
                       </li>
                     )}

@@ -301,7 +301,7 @@ function GuestCard({ g, verdict, hits, onOpen, canMigrate, setConfirmMigration, 
           </div>
         ) : (
           <span className="flex-1 min-w-0 truncate text-xs text-pb-text2 dark:text-pb-text3-dark">
-            Powered off{g.cpu_cores || g.mem_max_gb ? ` · ${[g.cpu_cores && `${g.cpu_cores} vCPU`, g.mem_max_gb && formatMem(g.mem_max_gb)].filter(Boolean).join(' · ')}` : ''}
+            Stopped{g.cpu_cores || g.mem_max_gb ? ` · ${[g.cpu_cores && `${g.cpu_cores} vCPU`, g.mem_max_gb && formatMem(g.mem_max_gb)].filter(Boolean).join(' · ')}` : ''}
           </span>
         )}
         <span className="shrink-0" onClick={(e) => verdict?.rec && e.stopPropagation()}>

@@ -31,10 +31,13 @@ export function manualOnlyReasons(rec, guest) {
   const out = [];
   if (rec?.tags?.has_ignore || guest?.tags?.has_ignore) out.push('has the ignore tag');
   if (rec?.mount_point_info?.has_unshared_bind_mount || guest?.mount_points?.has_unshared_bind_mount) {
-    out.push('unshared bind mount needs a manual move');
+    out.push('unshared bind mount');
   }
   const pinned = rec?.local_disks?.is_pinned ? rec.local_disks : guest?.local_disks?.is_pinned ? guest.local_disks : null;
-  if (pinned) out.push(pinned.pinned_reason || 'pinned to a local disk');
+  // "Hardware passthrough disks" reads mid-list as "hardware passthrough
+  // disks"; "PCI passthrough (hostpci0)" keeps its case.
+  const why = pinned?.pinned_reason;
+  if (pinned) out.push(why && /^[A-Z][a-z]/.test(why) ? why.charAt(0).toLowerCase() + why.slice(1) : (why || 'pinned to a local disk'));
   return out;
 }
 
@@ -126,7 +129,7 @@ function baseAutoStatus(rec, { automation, config, guest, inflow } = {}) {
   const make = (key, label, color, lines) => ({ key, label, color, lines: lines.filter(Boolean) });
 
   if (!automation || !automation.enabled) {
-    return make('manual', 'Manual only', 'gray', ['Automation is off; manual move only.']);
+    return make('manual', 'Manual only', 'gray', ['Automation is off.']);
   }
   const manual = manualOnlyReasons(rec, guest);
   if (manual.length) {
@@ -152,17 +155,17 @@ function baseAutoStatus(rec, { automation, config, guest, inflow } = {}) {
   if (gated && !seen && im?.enabled) {
     const req = num(im.observation_periods) || 3;
     return make('waiting', 'Waiting · not counted yet', 'purple', [
-      `Automation hasn't counted this suggestion yet; it acts after ${req} consecutive runs recommend it.`,
+      `Not counted in a run yet; automation acts after ${req} runs in a row suggest it.`,
     ]);
   }
   if (inflow) {
     return make('blocked', 'Blocked: per-node limit', 'red', [
-      `${inflow.target} already has ${inflow.cap} move${inflow.cap === 1 ? '' : 's'} in this run (max ${inflow.cap} per node per run).`,
+      `${inflow.target} already has ${inflow.cap} move${inflow.cap === 1 ? '' : 's'} in this run, the most automation sends to one node per run.`,
       ...seenLines,
     ]);
   }
   if (automation.dry_run) {
-    return make('ready', 'Ready · dry run', 'blue', ['Automation would pick this up, but dry run mode only logs it.', ...seenLines]);
+    return make('ready', 'Ready · dry run', 'blue', ['Dry run is on: automation only logs it.', ...seenLines]);
   }
   // Semi-automatic (proxbalance/semi_auto.py): evacuations and moves off a
   // node over its critical limit run on their own; everything else is queued.

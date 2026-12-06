@@ -171,3 +171,10 @@ test('why bullets name the nodes; risk, seen and size summaries', () => {
   assert.equal(M.guestSize(base, { cpu_cores: 2 }), '3.0 GB memory · 2 cores');
   assert.equal(M.guestSize({}, null), null);
 });
+
+test('manual-only reasons read as one list', () => {
+  const g = { tags: { has_ignore: true }, local_disks: { is_pinned: true, pinned_reason: 'Hardware passthrough disks' } };
+  assert.deepEqual(M.manualOnlyReasons({}, g), ['has the ignore tag', 'hardware passthrough disks']);
+  const pci = { local_disks: { is_pinned: true, pinned_reason: 'PCI passthrough (hostpci0)' } };
+  assert.deepEqual(M.manualOnlyReasons({}, pci), ['PCI passthrough (hostpci0)']);
+});

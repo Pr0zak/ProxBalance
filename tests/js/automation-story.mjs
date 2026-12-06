@@ -53,7 +53,13 @@ eq('skipped outside window', S.lastCheckSentence(skippedWindow, { now, opensAt: 
   'Last check skipped (3 min ago): outside the migration window (opens 03:00).');
 eq('skipped cluster unreadable', S.lastCheckSentence(skippedCluster, { now }), 'Last check skipped (3 min ago): cluster status unreadable.');
 eq('failed sentence', S.lastCheckSentence(failed, { now }), 'Last check 3 min ago: failed — Cluster not quorate.');
-has('held sentence names reason', S.lastCheckSentence(held, { now }), 'held back db01 — In cooldown period (+1 more)');
+has('held sentence names reason', S.lastCheckSentence(held, { now }), 'held back db01 — in cooldown period (+1 more)');
+has('held sentence: ranked reads as queued', S.lastCheckSentence({ ...nothing(3), decisions: [{ action: 'skipped', name: 'g2', source_node: 'orion', target_node: 'lyra', reason: 'Ranked 2 of 4; no free slot this run' }] }, { now }),
+  'held back g2 — queued behind higher-priority moves');
+{
+  const run = { ...nothing(3), decisions: ['a', 'b'].map(n => ({ action: 'filtered', name: n, source_node: 'orion', target_node: 'lyra', reason: 'Confidence 60% below minimum 75%' })) };
+  eq('held rows: bare reason after a colon', S.lastCheckRows(run, { now })[0].why, '2 guests: confidence 60% below minimum 75%');
+}
 
 // --- outcome kinds / chips -----------------------------------------------------
 eq('dry-run chip', S.runOutcome(dryRun).chip, 'would move');

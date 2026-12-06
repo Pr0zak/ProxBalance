@@ -44,13 +44,13 @@ export const SKIP_REASONS = {
   source_memory_healthy: { label: 'Node below migration thresholds', tone: 'green' },
   source_load_anchored: { label: 'Node busy with unmovable guests', tone: 'green' },
   has_ignore_tag: { label: "Tagged 'ignore'", tone: 'gray' },
-  stopped: { label: 'Not running', tone: 'gray' },
+  stopped: { label: 'Stopped', tone: 'gray' },
   insufficient_improvement: { label: 'Below minimum score gain', tone: 'yellow' },
   no_suitable_target: { label: 'No node can take it', tone: 'red' },
   ha_managed: { label: 'Managed by Proxmox HA', tone: 'blue' },
   passthrough_disk: { label: 'Has passthrough disk', tone: 'orange' },
   passthrough_device: { label: 'Has PCI/USB passthrough', tone: 'orange' },
-  unshared_bind_mount: { label: 'Has local bind mount', tone: 'orange' },
+  unshared_bind_mount: { label: 'Host folder mount', tone: 'orange' },
   seasonal_baseline: { label: 'Normal for this time of day', tone: 'green' },
 };
 

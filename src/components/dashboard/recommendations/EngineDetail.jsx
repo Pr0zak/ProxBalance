@@ -128,7 +128,7 @@ export default function EngineDetail({ rec }) {
       {/* Guest Behavior */}
       {rec.trend_evidence?.guest_trend && (
         <div className="pt-2 border-t border-slate-200 dark:border-pb-border-dark">
-          <div className="font-medium text-pb-text dark:text-gray-300 mb-1">Guest Behavior</div>
+          <div className="font-medium text-pb-text dark:text-gray-300 mb-1">Guest behavior</div>
           <div className="flex flex-wrap gap-2">
             <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
               rec.trend_evidence.guest_trend.behavior === 'growing' ? 'bg-orange-50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300' :
@@ -154,7 +154,7 @@ export default function EngineDetail({ rec }) {
       {/* Decision Factors */}
       {rec.trend_evidence?.decision_factors?.length > 0 && (
         <div className="pt-2 border-t border-slate-200 dark:border-pb-border-dark">
-          <div className="font-medium text-pb-text dark:text-gray-300 mb-1">Decision Factors</div>
+          <div className="font-medium text-pb-text dark:text-gray-300 mb-1">Decision factors</div>
           <div className="space-y-1">
             {rec.trend_evidence.decision_factors.map((f, i) => (
               <div key={i} className="flex items-start gap-2">
@@ -166,7 +166,7 @@ export default function EngineDetail({ rec }) {
                 }`} />
                 <span className="text-pb-text2 dark:text-gray-400">
                   {f.factor}
-                  {f.weight === 'high' && <span className="ml-1 text-[11px] font-bold text-pb-text2 dark:text-pb-text3-dark">(HIGH)</span>}
+                  {f.weight === 'high' && <span className="ml-1 text-[11px] text-pb-text2 dark:text-pb-text3-dark">(high)</span>}
                 </span>
               </div>
             ))}

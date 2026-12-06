@@ -66,8 +66,8 @@ export default function AlertsBanner({
           >
             <ChevronDown size={16} className={`transition-transform ${collapsedSections.forecastAlerts ? '' : 'rotate-180'}`} />
             <Zap size={14} className="text-amber-500" />
-            Trend Forecasts ({recommendationData.forecasts.length})
-            <span className="text-xs text-pb-text2 dark:text-pb-text3-dark">— Projected threshold crossings</span>
+            Trend forecasts ({recommendationData.forecasts.length})
+            <span className="text-xs text-pb-text2 dark:text-pb-text3-dark">— projected threshold crossings</span>
           </button>
           {!collapsedSections.forecastAlerts && (
             <div className="space-y-2">

@@ -302,7 +302,7 @@ def evacuate_node(proxmox: Any, source_node: str, maintenance_nodes: Optional[Li
                             "target": None,
                             "will_restart": False,
                             "skipped": True,
-                            "skip_reason": f"Cannot determine type: {str(e)}"
+                            "skip_reason": f"Could not read the guest type: {str(e)}"
                         })
                         continue
 
