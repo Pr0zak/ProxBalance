@@ -289,7 +289,7 @@ export function reasonSentence(rec, params) {
   const rise = sourceCpuRise(rec);
   if (rise != null) return `${src} CPU rising ${round1(rise)}%/day`;
   if (f?.value != null) return `${src} CPU at ${Math.round(f.value)}%`;
-  if (factorOf(rec, 'source_cpu_trend')) return `${src} CPU trending upward`;
+  if (factorOf(rec, 'source_cpu_trend')) return `${src} CPU rising`;
   return `${rec?.target_node || 'Target'} has more CPU headroom than ${src}`;
 }
 
@@ -309,9 +309,9 @@ export function whyBullets(rec) {
       case 'target_mem_headroom': return v != null ? `${tgt} keeps ${Math.round(v)}% memory free after the move` : f.label;
       case 'source_cpu_trend': {
         const rise = sourceCpuRise(rec);
-        return rise != null ? `${src} CPU rising ${round1(rise)}%/day` : `${src} CPU trending upward`;
+        return rise != null ? `${src} CPU rising ${round1(rise)}%/day` : `${src} CPU rising`;
       }
-      case 'source_mem_trend': return `${src} memory trending upward`;
+      case 'source_mem_trend': return `${src} memory rising`;
       default: return f.label;
     }
   }).filter(Boolean);

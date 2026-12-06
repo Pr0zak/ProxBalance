@@ -10,6 +10,9 @@ const { useState, useEffect } = React;
 import { tightestNode, toNodeSet, overThresholds } from '../../utils/nodeCondition.js';
 import { describeDataAge } from '../../utils/dataAge.js';
 import { failedDisks } from '../../utils/diskHealth.js';
+
+/** "Memory" → "memory" mid-sentence; keeps "CPU", "IOWait". */
+const lowerFirst = (s) => (/^[A-Z][a-z]/.test(s || '') ? s.charAt(0).toLowerCase() + s.slice(1) : (s || ''));
 import { versionGroups, describeGroups, strandedVms } from '../../utils/liveMove.js';
 import { scrollBehavior } from '../../utils/motion.js';
 
@@ -95,7 +98,7 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
       const stuck = Math.round(Math.min(n.anchored_cpu || 0, n.cpu_percent || 0));
       items.push({
         id: `over-${n.name}`,
-        label: `${n.name} ${first.label} over its limit (${Math.round(first.value)}%, limit ${first.threshold}%)`,
+        label: `${n.name} ${lowerFirst(first.label)} ${Math.round(first.value)}%, over its ${first.threshold}% limit`,
         detail: o.map(x => `${x.label} ${Math.round(x.value)}%, limit ${x.threshold}%`).join('; ')
           + (first.label === 'CPU' && stuck >= 25 ? `. ${stuck}% of its CPU is unmovable.` : '.'),
         href: `#/dashboard/nodes/node/${encodeURIComponent(n.name)}`,
@@ -196,7 +199,7 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
     items.push({
       id: 'low-headroom',
       label: low.length === 1
-        ? `${t.name} is low on capacity (${Math.round(t.rating)}/100)${t.top ? ` — mostly: ${t.top.description}` : ''}`
+        ? `${t.name} headroom ${Math.round(t.rating)}/100${t.top ? `, largest penalty: ${lowerFirst(t.top.description)}` : ''}`
         : `${low.length} nodes under ${LOW_HEADROOM}/100 headroom`,
       detail: low.map(([n, s]) => `${n}: ${Math.round(s.suitability_rating)}`).join(', '),
       href: '#/dashboard/nodes',

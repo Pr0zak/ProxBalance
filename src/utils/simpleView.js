@@ -385,7 +385,7 @@ export function needsYou({ attention = [], approvals = [], backups = null, cross
 }
 
 /**
- * One row per node: "lyra: Memory over its limit (80%, limit 70%); memory full
+ * One row per node: "lyra: memory 80%, over its 70% limit; memory full
  * in about 10 days". A many-node row (low headroom) drops the nodes already
  * listed and goes away when none are left.
  */
@@ -411,7 +411,7 @@ function groupByNode(rows) {
     const left = r.nodes.filter(n => !byNode.has(n));
     if (!left.length) return [];
     if (left.length === r.nodes.length) return [r];
-    return [{ ...r, text: left.length === 1 ? `${left[0]} is low on capacity` : `${left.length} more nodes low on capacity` }];
+    return [{ ...r, text: left.length === 1 ? `${left[0]} low on headroom` : `${left.length} more nodes low on headroom` }];
   });
 }
 

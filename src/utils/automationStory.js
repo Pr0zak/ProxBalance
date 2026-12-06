@@ -73,8 +73,8 @@ export function observationProgress(d) {
 }
 
 /**
- * The "because …" half of a recommendation reason, e.g.
- * "rigel has elevated CPU usage (51% CPU), while lyra has more capacity".
+ * The reason without the guest: the "because …" half of an older reason
+ * ("rigel has elevated CPU usage (51% CPU), …"), or a current reason as is.
  */
 export function whyText(d) {
   const reason = d?.reason || '';
@@ -259,6 +259,20 @@ export function lastCheckSentence(run, ctx = {}) {
  */
 export function shortWhy(d) {
   const reason = d?.reason || '';
+  // Current engine wording: "lyra is in maintenance",
+  // "lyra at 80% memory and 41% CPU, memory rising; cygnus at …",
+  // "lyra IOWait 25%; cygnus at …".
+  const maint = /^(\S+) is in maintenance$/.exec(reason.trim());
+  if (maint) return `${maint[1]} in maintenance`;
+  const plain = /^(\S+) at (\d+)% (CPU|memory)[^;]*/.exec(reason);
+  if (plain) {
+    const [clause, node, value, metric] = plain;
+    const rising = (/, ([\w ]+) rising$/.exec(clause) || [])[1] || '';
+    return rising.split(' and ').includes(metric) ? `${metric} on ${node} rising` : `${metric} on ${node} ${value}%`;
+  }
+  const io = /^(\S+) IOWait (\d+)%/.exec(reason);
+  if (io) return `IOWait on ${io[1]} ${io[2]}%`;
+  // Older reasons in run history: "web01 should move to vega because …".
   const evac = /because (\S+) is (?:entering maintenance|in maintenance mode)/.exec(reason);
   if (evac) return `${evac[1]} in maintenance mode`;
   const m = /because (\S+) has (\w+) (I\/O wait|IOWait|CPU usage|memory usage)\s*\(([^)]*)\)/.exec(reason);

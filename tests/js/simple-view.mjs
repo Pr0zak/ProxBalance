@@ -141,22 +141,22 @@ test('needs you groups rows by node', () => {
   const rows = S.needsYou({
     attention: [
       { id: 'disk-cygnus', label: 'cygnus: sda failed SMART', tone: 'error', href: '#c', node: 'cygnus' },
-      { id: 'over-lyra', label: 'lyra Memory over its limit (80%, limit 70%)', tone: 'warn', href: '#l', node: 'lyra' },
-      { id: 'over-draco', label: 'draco CPU over its limit (77%, limit 60%)', tone: 'warn', href: '#d', node: 'draco' },
+      { id: 'over-lyra', label: 'lyra memory 80%, over its 70% limit', tone: 'warn', href: '#l', node: 'lyra' },
+      { id: 'over-draco', label: 'draco CPU 77%, over its 60% limit', tone: 'warn', href: '#d', node: 'draco' },
       { id: 'low-headroom', label: '2 nodes under 30/100 headroom', tone: 'warn', href: '#n', nodes: ['draco', 'lyra'] },
     ],
     crossings: [{ node: 'lyra', metric: 'memory', kind: 'over', days: 9.6 }],
   });
   assert.deepEqual(rows.map(r => r.text), [
     'cygnus: sda failed SMART',
-    'lyra: Memory over its limit (80%, limit 70%); memory full in about 10 days',
-    'draco CPU over its limit (77%, limit 60%)',
+    'lyra: memory 80%, over its 70% limit; memory full in about 10 days',
+    'draco CPU 77%, over its 60% limit',
   ]);
   const one = S.needsYou({ attention: [
     { id: 'over-a', label: 'a CPU over its limit', tone: 'warn', node: 'a' },
     { id: 'low-headroom', label: '2 nodes under 30/100 headroom', tone: 'warn', nodes: ['a', 'b'] },
   ] });
-  assert.deepEqual(one.map(r => r.text), ['a CPU over its limit', 'b is low on capacity']);
+  assert.deepEqual(one.map(r => r.text), ['a CPU over its limit', 'b low on headroom']);
 });
 
 test('downsample averages into buckets and keeps gaps', () => {

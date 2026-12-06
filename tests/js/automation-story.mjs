@@ -194,3 +194,11 @@ eq('headroom prefers suitability_rating', S.targetHeadroom({ target_node_score: 
 eq('headroom clamps at 0', S.targetHeadroom({ target_node_score: 130 }), 0);
 eq('headroom missing', S.targetHeadroom({ target_node_score: 'N/A' }), null);
 eq('headroom none for distribution moves', S.targetHeadroom({ distribution_balancing: true, target_node_score: 50 }), null);
+
+// Current engine wording (plain facts, no "should move … because").
+eq('plain memory reason', S.shortWhy({ reason: 'lyra at 80% memory and 41% CPU; cygnus at 11% CPU and 16% memory' }), 'memory on lyra 80%');
+eq('plain memory rising', S.shortWhy({ reason: 'lyra at 80% memory and 41% CPU, memory rising; cygnus at 11% CPU and 16% memory' }), 'memory on lyra rising');
+eq('plain CPU, only memory rising', S.shortWhy({ reason: 'draco at 72% CPU (12% unmovable) and 56% memory, memory rising; vega at 15% CPU and 37% memory' }), 'CPU on draco 72%');
+eq('plain both rising', S.shortWhy({ reason: 'draco at 72% CPU and 56% memory, CPU and memory rising; vega at 15% CPU and 37% memory' }), 'CPU on draco rising');
+eq('plain IOWait', S.shortWhy({ reason: 'vega IOWait 25%; orion at 20% CPU and 30% memory' }), 'IOWait on vega 25%');
+eq('plain maintenance', S.shortWhy({ reason: 'lyra is in maintenance' }), 'lyra in maintenance');
