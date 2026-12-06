@@ -314,8 +314,13 @@ export default function GuestDetailPanel({
     ? `Counted as unmovable load: ${anchored.cpu_share.toFixed(0)}% of ${hostNode}'s CPU, so ${hostNode} isn't drained because of it.`
     : null;
   const join = (...parts) => parts.filter(Boolean).join('\n');
-  // "Won't move now: orion isn't busy enough to move guests off it (memory 30%, …)" → the part before the numbers.
-  const shortHint = (h) => (h ? h.replace(/\s*\(.*\)\s*$/, '') : null);
+  // "Not suggested: orion is under its move limits (memory 30%, …)" → "Orion is under its move limits".
+  const shortHint = (h) => {
+    if (!h) return null;
+    const s = h.replace(/^Not suggested:\s*/, '').replace(/\s*\(.*\)\s*$/, '');
+    // Node names stay lower-case ("pve6 is under…"); other reasons start with a capital.
+    return /^pve|^[a-z0-9-]+'s |^[a-z0-9-]+ is /.test(s) ? s : s.charAt(0).toUpperCase() + s.slice(1);
+  };
   const hintNumbers = (h) => {
     const m = h && /\((.*)\)\s*$/.exec(h);
     return m ? `${m[1].charAt(0).toUpperCase()}${m[1].slice(1)}.` : null;
@@ -361,8 +366,8 @@ export default function GuestDetailPanel({
     };
   } else if (best) {
     verdict = {
-      tone: 'blue', icon: CheckCircle, title: `Can move · best is ${best.node}`,
-      short: shortHint(mob.hint) || 'Not suggested right now',
+      tone: 'blue', icon: CheckCircle, title: `Not suggested · best target ${best.node}`,
+      short: shortHint(mob.hint) || 'No move suggested for it',
       // The short line is the hint without its numbers; the detail adds only
       // what it left out, so nothing is said twice.
       detail: join(

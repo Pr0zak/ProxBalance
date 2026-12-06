@@ -57,18 +57,18 @@ function softHint(skipped) {
         mem && `memory ${mem[1]}%, moves start at ${mem[2]}%`,
         cpu && `CPU ${cpu[1]}%, moves start at ${cpu[2]}%`,
       ].filter(Boolean);
-      return `Won't move now: ${node} isn't busy enough to move guests off it${parts.length ? ` (${parts.join('; ')})` : ''}`;
+      return `Not suggested: ${node} is under its move limits${parts.length ? ` (${parts.join('; ')})` : ''}`;
     }
     case 'source_load_anchored': {
       const m = /but (\d+)% of it is guests that can't move/.exec(d);
-      return `Won't move now: ${m ? `${m[1]}% of ` : 'most of '}${node}'s load is guests that can't move`;
+      return `Not suggested: ${m ? `${m[1]}% of ` : 'most of '}${node}'s load is unmovable guests`;
     }
     case 'seasonal_baseline':
-      return `Won't move now: ${node}'s load is normal for this time of day`;
+      return `Not suggested: ${node}'s load is normal for this time of day`;
     case 'insufficient_improvement':
-      return 'Below minimum score gain';
+      return 'Not suggested: below the minimum score gain';
     case 'no_suitable_target':
-      return 'Won\'t move now: no other node has room for it';
+      return 'Not suggested: no other node has room for it';
     default:
       return null;
   }
