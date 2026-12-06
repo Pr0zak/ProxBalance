@@ -142,7 +142,7 @@ export default function ThresholdSlider({ label, value, onChange, min, max, step
 
   const tooltip = g => g.items.map(n =>
     `${n.name}: ${pct(n.now)} now${n.below ? ` (below the ${min}% scale)` : n.above ? ` (above the ${max}% scale)` : ''}, ${pct(n.peak)} 24h peak`
-    + (n.exempt ? ' (exempt: IOWait comes from passthrough/NAS storage, moving guests won\'t lower it)' : '')
+    + (n.exempt ? ' (exempt: passthrough/NAS IOWait)' : '')
     + (n.anchoredOnly ? ` (over only because of guests that don't move${n.anchoredNames.length ? `: ${n.anchoredNames.join(', ')}` : ''})` : '')
   ).join('\n');
 
@@ -218,19 +218,19 @@ export default function ThresholdSlider({ label, value, onChange, min, max, step
         <p className="text-xs text-pb-text2 dark:text-gray-400 mt-1">
           {overNow.length > 0 ? (
             <span className="font-semibold text-amber-700 dark:text-amber-400">
-              Over {value}% now, so a source: {overNow.map(n => `${n.name} ${pct(n.now)}`).join(', ')}.
+              Over {value}% now (source): {overNow.map(n => `${n.name} ${pct(n.now)}`).join(', ')}.
             </span>
           ) : highest ? (
             <span>No node is over {value}% right now{anchoredOver.length === 0 ? ` (highest: ${highest.name} at ${pct(highest.now)})` : ''}.</span>
           ) : null}
           {anchoredOver.map(n => (
             <span key={n.name} className="ml-1">
-              {n.name} ({pct(n.now)}) is not a source: the load is from guests that don't move{n.anchoredNames.length ? ` (${n.anchoredNames.slice(0, 3).join(', ')})` : ''}.
+              {n.name} ({pct(n.now)}) excluded: load is from unmovable guests{n.anchoredNames.length ? ` (${n.anchoredNames.slice(0, 3).join(', ')})` : ''}.
             </span>
           ))}
           {exemptOver.length > 0 && (
             <span className="ml-1">
-              {exemptOver.map(n => `${n.name} (${pct(n.now)})`).join(', ')} {exemptOver.length === 1 ? 'is' : 'are'} exempt: passthrough/NAS IOWait, which a move can't fix.
+              {exemptOver.map(n => `${n.name} (${pct(n.now)})`).join(', ')} {exemptOver.length === 1 ? 'is' : 'are'} exempt: passthrough/NAS IOWait.
             </span>
           )}
           {peakOnly.length > 0 && (
@@ -241,7 +241,7 @@ export default function ThresholdSlider({ label, value, onChange, min, max, step
           {/* The engine has a second, lower memory line (the Reference tab's "memory floor"); name it here so the two numbers don't read as one rule. */}
           {metric === 'mem' && memFloor < value && (
             <span className="block mt-0.5">
-              Separately, from {memFloor}% memory (the memory floor) a node's guests may already move when that gains enough points.
+              Guests may also move starting at {memFloor}% memory (memory floor) if the score gain is high enough.
             </span>
           )}
         </p>

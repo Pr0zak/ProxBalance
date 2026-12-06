@@ -147,7 +147,7 @@ export default function MigrationBehaviorSection({
           {crs && typeof crs === 'object' && (
             <div className="border-t border-pb-border dark:border-slate-700 pt-4">
               <h3 className="text-base font-bold text-pb-text dark:text-white">Proxmox balancer (CRS)</h3>
-              <p className="text-sm text-pb-text2 dark:text-gray-400 mb-2">Proxmox's own HA balancer, shown so the two don't fight.</p>
+              <p className="text-sm text-pb-text2 dark:text-gray-400 mb-2">Proxmox's built-in HA balancer.</p>
               <CrsStatusBanner
                 pveCrs={crs}
                 automationEnabled={automationStatus?.enabled ?? automationConfig.enabled}

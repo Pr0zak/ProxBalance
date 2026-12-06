@@ -33,7 +33,7 @@ function StepDetails({ step, selfGuest }) {
     <div className="mt-2 space-y-3 text-xs">
       {step.hosts_proxbalance && selfGuest && (
         <p className="text-amber-700 dark:text-amber-300">
-          {selfGuest.name} ({selfGuest.type} {selfGuest.vmid}) moves in this step: this page goes away while it restarts.
+          {selfGuest.name} ({selfGuest.type} {selfGuest.vmid}) moves in this step; this UI is unavailable while it restarts.
         </p>
       )}
       <Group title="Move" items={step.moves}>
@@ -42,7 +42,7 @@ function StepDetails({ step, selfGuest }) {
           <li key={m.vmid} className="flex flex-wrap sm:flex-nowrap items-center gap-x-2 gap-y-0.5">
             <GuestName g={m} />
             {m.restarts && <span className={`${statusBadge('gray')} !px-1.5 !py-0 shrink-0`} title="Containers restart when they migrate">restarts</span>}
-            {m.ignored && <span className={`${statusBadge('yellow')} !px-1.5 !py-0 shrink-0`} title="Tagged ignore: the maintenance flow skips it, so move it by hand">ignored</span>}
+            {m.ignored && <span className={`${statusBadge('yellow')} !px-1.5 !py-0 shrink-0`} title="Tagged ignore: skipped during maintenance">ignored</span>}
             {m.ha_managed && <span className={`${statusBadge('blue')} !px-1.5 !py-0 shrink-0 !hidden sm:!inline-flex`} title="Proxmox HA moves it when the node enters maintenance">HA</span>}
             <span className="basis-full sm:basis-auto sm:ml-auto shrink-0 tabular-nums text-pb-text2 dark:text-gray-400 whitespace-nowrap">
               → {m.to} · {fmtGb(m.mem_gb)}{m.copy_gb ? <span className="hidden sm:inline"> · copy {fmtGb(m.copy_gb)}</span> : null}
@@ -131,7 +131,7 @@ export default function RollingUpdate({ state }) {
         {(q?.flags || []).map(f => <p key={f} className="text-xs text-amber-700 dark:text-amber-300">{f}</p>)}
         <p className="text-xs text-pb-text2 dark:text-gray-400">
           {plan.order.join(' → ')}{selfLast ? ` (${plan.self.node} runs ProxBalance, so it goes last)` : ''}.
-          {' '}Updated nodes count as back, and empty, for later steps.
+          {' '}Updated nodes are treated as online and empty in later steps.
         </p>
       </div>
       <ol className="space-y-2 max-w-3xl">

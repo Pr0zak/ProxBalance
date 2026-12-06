@@ -422,8 +422,8 @@ export default function PenaltyScoringSection({
                 <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
                   <ToggleRow
                     label="Exempt passthrough / NAS IOWait"
-                    description="Moving guests can't fix that IOWait"
-                    detail="When a node's IOWait comes mostly from a guest on dedicated or passthrough storage (e.g. a NAS VM doing a RAID resync), the node is not penalized or evacuated. Guests are detected from passthrough disks, or tag one 'io_exempt'. Off: IOWait is scored normally everywhere."
+                    description="Ignores passthrough/NAS disk IOWait"
+                    detail="Nodes whose IOWait comes mostly from passthrough-disk or 'io_exempt'-tagged guests are not penalized or evacuated. Off: IOWait is scored everywhere."
                     checked={penaltyConfig.iowait_exempt_enabled !== false}
                     onChange={(e) => setPenaltyConfig({ ...penaltyConfig, iowait_exempt_enabled: e.target.checked })}
                   />

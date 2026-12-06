@@ -46,7 +46,7 @@ function lastRunPath(lastRun, config, { nodes = null, thresholds = null } = {}) 
     case 'disabled':
       return { step: 'enabled', outcome: 'Automation was off.', tone: 'stop' };
     case 'error':
-      return { step: null, outcome: 'The run hit an error; see Script Logs.', tone: 'stop' };
+      return { step: null, outcome: 'Run failed with an error.', tone: 'stop' };
     default:
       break;
   }
@@ -82,11 +82,11 @@ function lastRunPath(lastRun, config, { nodes = null, thresholds = null } = {}) 
     if (over.length) {
       return {
         step: 'pick',
-        outcome: `No move was recommended, though ${over.join(', ')} ${over.length === 1 ? 'is' : 'are'} over a trigger: no guest move would bring ${over.length === 1 ? 'it' : 'them'} under (CPU that stays put, or no node with room). Suggestions shows the engine's reasons.`,
+        outcome: `No move recommended; ${over.join(', ')} ${over.length === 1 ? 'is' : 'are'} over a trigger, but no allowed move brings ${over.length === 1 ? 'it' : 'them'} under (unmovable CPU or no node with room).`,
         tone: 'stop',
       };
     }
-    return { step: 'pick', outcome: 'No move was recommended: nothing worth moving.', tone: 'rest' };
+    return { step: 'pick', outcome: 'No move recommended.', tone: 'rest' };
   }
   const queued = decisions.filter(d => d.action === 'queued');
   if (queued.length > 0) {
@@ -147,8 +147,8 @@ function buildSteps({ automationConfig: c, penaltyConfig: pc, thresholds: t }) {
       detail: `Source: CPU ${pct(t?.cpu)}+, memory over ${pct(t?.mem)} (from ${memFloor}% when a move gains enough) or IOWait over ${pct(t?.iowait)}. A move must gain ${msi} points.`,
       lines: [
         `A node is a source when its CPU stays at ${pct(t?.cpu)} or more (15-minute average, weighted with the last day and week), its memory is at ${memFloor}% or more (the memory floor; the ${pct(t?.mem)} memory trigger on Filters is where it is scored as overloaded), or its IOWait is over ${pct(t?.iowait)}. Nodes in maintenance always count.`,
-        'CPU from guests that never move (ignore tag, passthrough disks) is taken out first; a node over only because of them is not a source.',
-        'IOWait from passthrough / NAS storage is exempt: moving guests can\'t lower it.',
+        'Excludes CPU from unmovable guests (ignore tag, passthrough disks); a node over the threshold only from them is not a source.',
+        'IOWait from passthrough / NAS storage is exempt.',
         `Each guest's gain is scaled by how much of the node's excess it removes; it must reach ${msi} points.`,
         `The target must stay under ${safety.max_node_cpu_percent || 85}% CPU and ${safety.max_node_memory_percent || 90}% memory.`,
       ],

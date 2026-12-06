@@ -138,7 +138,7 @@ function DayGroup({ day, open, onToggle }) {
                 <th className={`${TABLE_HEADER} !py-1.5`}>Time</th>
                 <th className={`${TABLE_HEADER} !py-1.5`}>Guest</th>
                 <th className={`${TABLE_HEADER} !py-1.5`}>Move</th>
-                <th className={`${TABLE_HEADER} !py-1.5`}>Source, on what the move was for</th>
+                <th className={`${TABLE_HEADER} !py-1.5`}>Source metric</th>
                 <th className={`${TABLE_HEADER} !py-1.5`}>Result</th>
               </tr>
             </thead>
@@ -277,7 +277,7 @@ export default function OutcomesByDay() {
     <div className="space-y-2">
       {history === 'failed' && (
         <p className="text-xs text-amber-800 dark:text-amber-300">
-          Couldn't read what each move was for, so all are judged on CPU.{' '}
+          Couldn't load move reasons; scoring all moves by CPU.{' '}
           <button type="button" onClick={() => { setHistory(null); setHistoryTry(t => t + 1); }} className="underline">Retry</button>
         </p>
       )}
@@ -288,7 +288,7 @@ export default function OutcomesByDay() {
         detail={'Each move is judged on what it was for, read from its reason: a CPU move on the source node\'s CPU, a memory move on its memory, an IO-wait move on its IO wait (helped = down 2+ points). Placement-rule, guest-count and by-hand moves are shown on CPU but not judged. CPU moves use the server\'s verdict: day averages before and after, corrected for how the other nodes changed; a guest using less than about 4 points of its node\'s CPU is "too small to tell", since day-to-day swing is bigger than that. After is 24 h after the move, else 1 h, else 5 min. Day: effective if most moves helped, not effective if none did, mixed otherwise.'
           + (hidden > 0 ? ` ${hidden} older record${hidden !== 1 ? 's' : ''} hidden: their after-move metrics were captured long after the move.` : '')}
       >
-        Source node before → after the move, on the metric the move was for.
+        Source node before → after the move, on its target metric.
         {data?.total > outcomes.length && ` Latest ${outcomes.length} of ${data.total} moves.`}
       </MoreInfo>
     </div>
