@@ -2001,7 +2001,7 @@ def main():
 
                 if self_vmid is not None and str(vmid) == str(self_vmid) and not is_maintenance_evac:
                     reason = "ProxBalance runs in this guest; it does not move itself"
-                    filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
+                    filtered_reasons.append(f"{vm_name} ({vmid}): {reason}")
                     last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', reason, r))
                     continue
 
@@ -2024,7 +2024,7 @@ def main():
                     r.pop('storage_warning', None)
                 if not storage_ok:
                     logger.info(f"Skipping VM {vmid}: {storage_msg}")
-                    filtered_reasons.append(f"{vm_name} ({vmid}): {storage_msg.lower()}")
+                    filtered_reasons.append(f"{vm_name} ({vmid}): {storage_msg}")
                     decision = create_decision(vmid, guest, source_node, target_node, 'skipped', storage_msg, r)
                     decision['skip_code'] = TARGET_STORAGE_SKIP_CODE
                     last_run_summary['decisions'].append(decision)
@@ -2044,7 +2044,7 @@ def main():
                 # Check cooldown
                 if not is_maintenance_evac and is_vm_in_cooldown(vmid, cooldown_minutes, cooldown_reset_at):
                     reason = "In cooldown period"
-                    filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
+                    filtered_reasons.append(f"{vm_name} ({vmid}): {reason}")
                     last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', reason, r))
                     continue
 
@@ -2052,7 +2052,7 @@ def main():
                 if not is_maintenance_evac:
                     blocked = failed_move_block(vmid, target_node)
                     if blocked:
-                        filtered_reasons.append(f"{vm_name} ({vmid}): {blocked.lower()}")
+                        filtered_reasons.append(f"{vm_name} ({vmid}): {blocked}")
                         last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', blocked, r))
                         continue
 
@@ -2065,7 +2065,7 @@ def main():
                     is_cycle, cycle_msg = is_cycle_migration(vmid, target_node, cycle_window)
                     if is_cycle:
                         reason = cycle_msg
-                        filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
+                        filtered_reasons.append(f"{vm_name} ({vmid}): {reason}")
                         last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', reason, r))
                         continue
 
@@ -2081,7 +2081,7 @@ def main():
                     reason = (f"Confidence {confidence}% below the {min_confidence}% needed to move it back to {target_node}, which it left recently"
                               if min_confidence != rules.get('min_confidence_score', 75)
                               else f"Confidence {confidence}% below minimum {min_confidence}%")
-                    filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
+                    filtered_reasons.append(f"{vm_name} ({vmid}): {reason}")
                     last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', reason, r))
                     continue
 
@@ -2089,7 +2089,7 @@ def main():
                 if not is_maintenance_evac and r.get('has_conflict', False):
                     conflict_target = r.get('conflict_target', 'unknown')
                     reason = f"Planned moves together would put {conflict_target} over its thresholds"
-                    filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
+                    filtered_reasons.append(f"{vm_name} ({vmid}): {reason}")
                     last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', reason, r))
                     continue
 
@@ -2102,7 +2102,7 @@ def main():
                         adjusted_min = min(100, min_confidence * risk_multiplier)
                         if confidence < adjusted_min:
                             reason = f"Risk {risk_score}: needs {adjusted_min:.0f}% confidence, has {confidence}%"
-                            filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
+                            filtered_reasons.append(f"{vm_name} ({vmid}): {reason}")
                             last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', reason, r))
                             continue
 
@@ -2115,7 +2115,7 @@ def main():
                     src_mem_trend = source_metrics.get('mem_trend', 'stable')
                     if src_cpu_trend == 'falling' and src_mem_trend != 'rising':
                         reason = "Source CPU is falling"
-                        filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
+                        filtered_reasons.append(f"{vm_name} ({vmid}): {reason}")
                         last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'deferred', reason, r))
                         continue
 
@@ -2129,7 +2129,7 @@ def main():
                             adjusted_min = min(100, min_confidence * 1.3)
                             if confidence < adjusted_min:
                                 reason = f"Past {source_node} → {target_node} moves {neg_rate:.0%} negative: needs {adjusted_min:.0f}% confidence"
-                                filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
+                                filtered_reasons.append(f"{vm_name} ({vmid}): {reason}")
                                 last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', reason, r))
                                 continue
 
@@ -2138,7 +2138,7 @@ def main():
                 if not is_maintenance_evac and not is_distribution_balancing and pattern_suppression_enabled:
                     in_peak, peak_msg = is_in_known_peak_period(source_node)
                     if in_peak:
-                        filtered_reasons.append(f"{vm_name} ({vmid}): {peak_msg.lower()}")
+                        filtered_reasons.append(f"{vm_name} ({vmid}): {peak_msg}")
                         last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'deferred', peak_msg, r))
                         continue
 
@@ -2168,7 +2168,7 @@ def main():
                         cb_ratio = cb.get('ratio', float('inf'))
                         if cb_ratio < min_cb_ratio:
                             reason = f"Cost-benefit {cb_ratio:.1f}, needs {min_cb_ratio:.1f}"
-                            filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
+                            filtered_reasons.append(f"{vm_name} ({vmid}): {reason}")
                             last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', reason, r))
                             continue
 
@@ -2185,7 +2185,7 @@ def main():
                                 success_rate = positive / len(guest_outcomes)
                                 if success_rate < 0.3:
                                     reason = f"Earlier moves of this guest: {positive} of {len(guest_outcomes)} positive"
-                                    filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
+                                    filtered_reasons.append(f"{vm_name} ({vmid}): {reason}")
                                     last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', reason, r))
                                     continue
                         except Exception as e:
@@ -2204,7 +2204,7 @@ def main():
                 if is_target_capped(target_node, target_inflow, target_inflow_cap):
                     reason = inflow_cap_reason(target_node, target_inflow.get(target_node, 0), target_inflow_cap)
                     logger.info(f"Skipping VM {vmid}: {reason}")
-                    filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
+                    filtered_reasons.append(f"{vm_name} ({vmid}): {reason}")
                     decision = create_decision(vmid, guest, source_node, target_node, 'skipped', reason, r)
                     decision['skip_code'] = TARGET_INFLOW_SKIP_CODE
                     last_run_summary['decisions'].append(decision)
