@@ -68,6 +68,21 @@ export function inflowCappedCount(run) {
 
 const inflowCapNote = (n) => `${n} move${n === 1 ? '' : 's'} held back by the per-node limit until the next check.`;
 
+/**
+ * Why a skipped run was skipped. The window and blackout skips happen before
+ * the cluster check, so their cluster_health is still the 'Unknown'
+ * placeholder; a skip for running migrations has a passed cluster check.
+ */
+function runSkipWhy(sc) {
+  const win = String(sc.migration_window || '');
+  const health = String(sc.cluster_health || '');
+  if (/^(outside|in blackout)/i.test(win)) return win;
+  if (health && !/^unknown$|passed|disabled/i.test(health)) return health;
+  const running = Number(sc.running_migrations) || 0;
+  if (running > 0) return `${running} migration${running === 1 ? '' : 's'} already running`;
+  return null;
+}
+
 export function runStatusLabel(run) {
   if (!run) return { label: '—', tone: 'neutral', banner: null };
   const status = run.status;
@@ -76,7 +91,7 @@ export function runStatusLabel(run) {
   if (status === 'partial') return { label: 'Partial', tone: 'warn', banner: capped ? inflowCapNote(capped) : null };
   if (status === 'failed')  return { label: 'Failed',  tone: 'error', banner: runFailureReason(run) };
   if (status === 'skipped') {
-    const why = run.safety_checks?.cluster_health || run.safety_checks?.migration_window;
+    const why = runSkipWhy(run.safety_checks || {});
     return { label: 'Skipped', tone: 'neutral', banner: why ? `Skipped: ${why}` : null };
   }
   if (status !== 'no_action') return { label: status || '—', tone: 'neutral', banner: null };

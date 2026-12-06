@@ -48,6 +48,12 @@ eq('plain held run still held', S.runOutcome(live([{ ...queuedD, action: 'filter
 
 // --- status label ------------------------------------------------------------------
 eq('status label', F.runStatusLabel(q).label, 'Waiting for approval');
+eq('skipped for the window', F.runStatusLabel({ status: 'skipped', safety_checks: { migration_window: 'Outside the migration windows (Sunday 12:19 UTC)', cluster_health: 'Unknown', running_migrations: 0 } }).banner,
+  'Skipped: Outside the migration windows (Sunday 12:19 UTC)');
+eq('skipped for running migrations', F.runStatusLabel({ status: 'skipped', safety_checks: { migration_window: 'In migration window: nightly', cluster_health: 'Cluster safety checks passed', running_migrations: 2 } }).banner,
+  'Skipped: 2 migrations already running');
+eq('skipped for cluster health', F.runStatusLabel({ status: 'skipped', safety_checks: { migration_window: 'In migration window: nightly', cluster_health: 'Cluster not quorate', running_migrations: 0 } }).banner,
+  'Skipped: Cluster not quorate');
 eq('status banner', F.runStatusLabel(q).banner, '1 move waiting for approval on the Automation page.');
 eq('dry-run status banner', F.runStatusLabel({ ...q, mode: 'dry_run' }).banner, '1 move would wait for approval (dry run: nothing queued).');
 
