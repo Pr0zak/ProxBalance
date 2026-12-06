@@ -378,7 +378,7 @@ export default function NodeStatusSection({
                       <span className={`font-semibold ${
                         headroomOf(nodeScores?.[node.name]) != null ? headroomTextColor(headroomOf(nodeScores[node.name])) : 'text-pb-text dark:text-white'
                       }`}>
-                        {headroomOf(nodeScores?.[node.name]) != null ? `${headroomOf(nodeScores[node.name])}/100` : isIneligible(nodeScores?.[node.name]) ? 'not eligible' : 'N/A'}
+                        {headroomOf(nodeScores?.[node.name]) != null ? `${headroomOf(nodeScores[node.name])}/100` : isIneligible(nodeScores?.[node.name]) ? 'not eligible' : '—'}
                       </span>
                     </div>
 

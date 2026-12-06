@@ -138,9 +138,9 @@ def build_structured_reason(guest: Dict[str, Any], src_node: Dict[str, Any], tgt
             "primary_reason": "maintenance_evacuation",
             "primary_label": "Maintenance evacuation",
             "contributing_factors": [
-                {"factor": "maintenance", "label": f"Source node {src_node.get('name')} is in maintenance mode"}
+                {"factor": "maintenance", "label": f"{src_node.get('name')} is in maintenance mode"}
             ],
-            "summary": f"{guest.get('name')} must be evacuated because {src_node.get('name')} is entering maintenance."
+            "summary": f"{guest.get('name')} must be evacuated because {src_node.get('name')} is in maintenance mode."
         }
 
     src_metrics = src_node.get("metrics", {})
@@ -202,7 +202,7 @@ def build_structured_reason(guest: Dict[str, Any], src_node: Dict[str, Any], tgt
     if src_metrics.get("cpu_trend") == "rising":
         factors.append({"factor": "source_cpu_trend", "severity": "medium", "label": "Source CPU trending upward"})
     if src_metrics.get("mem_trend") == "rising":
-        factors.append({"factor": "source_mem_trend", "severity": "low", "label": "Source memory trending upward (memory is largely static)"})
+        factors.append({"factor": "source_mem_trend", "severity": "low", "label": "Source memory trending upward"})
 
     # IOWait
     src_iowait = recent_iowait(src_metrics)
@@ -249,7 +249,7 @@ def build_structured_reason(guest: Dict[str, Any], src_node: Dict[str, Any], tgt
     if is_iowait_triggered:
         iowait_severity = _severity_label(src_iowait)
         summary = (
-            f"{guest_name} should move to {tgt_name} because {src_name} has {iowait_severity} I/O wait "
+            f"{guest_name} should move to {tgt_name} because {src_name} has {iowait_severity} IOWait "
             f"({src_iowait:.0f}%{trend_note}), "
             f"while {tgt_name} has more capacity ({tgt_cpu:.0f}% CPU, {tgt_mem:.0f}% mem)."
         )

@@ -86,8 +86,8 @@ def inflow_cap_reason(target: str, received: int, cap: int) -> str:
         A one-line reason for decisions and the activity log.
     """
     return (
-        f"Target inflow cap: {target} already received {received} migration"
-        f"{'' if received == 1 else 's'} this run (max {cap} per node per run)"
+        f"Per-node limit: {target} already received {received} move"
+        f"{'' if received == 1 else 's'} this run (max {cap})"
     )
 
 

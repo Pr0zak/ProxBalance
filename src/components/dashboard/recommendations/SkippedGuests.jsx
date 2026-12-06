@@ -32,7 +32,7 @@ export default function SkippedGuests({
         className={`${TAP_TARGET} flex items-center gap-2 text-sm text-pb-text2 dark:text-gray-400 hover:text-pb-text dark:hover:text-gray-300 transition-colors`}
       >
         <ChevronDown size={16} className={`transition-transform duration-200 ${!collapsed ? 'rotate-180' : ''}`} />
-        <span className="font-medium">Not recommended · {skipped.length} guests</span>
+        <span className="font-medium">Not suggested · {skipped.length} guests</span>
       </button>
       {!collapsed && (
         <div className="mt-2">

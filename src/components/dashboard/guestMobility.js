@@ -48,11 +48,11 @@ function formatGb(gb) {
 function softHint(skipped) {
   if (!skipped) return null;
   const d = skipped.detail || '';
-  const node = skipped.node || /Source node (\S+)/.exec(d)?.[1] || 'its node';
+  const node = skipped.node || 'its node';
   switch (skipped.reason) {
     case 'source_memory_healthy': {
-      const mem = /memory \((\d+)%\) is below migration floor \((\d+)%\)/.exec(d);
-      const cpu = /CPU \((\d+)%\) is below threshold \((\d+)%\)/.exec(d);
+      const mem = /memory (\d+)% \(moves start at (\d+)%\)/.exec(d);
+      const cpu = /CPU (\d+)% \(moves start at (\d+)%\)/.exec(d);
       const parts = [
         mem && `memory ${mem[1]}%, moves start at ${mem[2]}%`,
         cpu && `CPU ${cpu[1]}%, moves start at ${cpu[2]}%`,
@@ -60,7 +60,7 @@ function softHint(skipped) {
       return `Not suggested: ${node} is under its move limits${parts.length ? ` (${parts.join('; ')})` : ''}`;
     }
     case 'source_load_anchored': {
-      const m = /but (\d+)% of it is guests that can't move/.exec(d);
+      const m = /but (\d+)% of it is unmovable guests/.exec(d);
       return `Not suggested: ${m ? `${m[1]}% of ` : 'most of '}${node}'s load is unmovable guests`;
     }
     case 'seasonal_baseline':
@@ -68,7 +68,7 @@ function softHint(skipped) {
     case 'insufficient_improvement':
       return 'Not suggested: below the minimum score gain';
     case 'no_suitable_target':
-      return 'Not suggested: no other node has room for it';
+      return 'Not suggested: no other node can take it';
     default:
       return null;
   }
@@ -102,7 +102,7 @@ export function guestMobility(g, rec, skipped) {
     detail = engine('unshared_bind_mount') || "Proxmox won't migrate it while the folder mount is unshared.";
   } else if (ha) {
     key = 'ha';
-    detail = engine('ha_managed') || 'Proxmox HA (CRS) places it; ProxBalance leaves it alone.';
+    detail = engine('ha_managed') || '';
   } else if (ignored) {
     key = 'ignored';
     detail = 'ProxBalance skips it unless its node is emptied for maintenance.';
@@ -114,7 +114,8 @@ export function guestMobility(g, rec, skipped) {
     detail = 'ProxBalance can move it when its node needs relief.';
   }
   const hint = key === 'movable' ? softHint(skipped) : (BLOCK_HINT[key] || null);
-  if (hint) detail = `${hint}.\n${detail}`;
+  // A soft hint on a movable guest replaces the generic line (the pill already says Movable).
+  if (hint) detail = (key === 'movable' || !detail) ? `${hint}.` : `${hint}.\n${detail}`;
 
   // A guest using most of its own RAM on a relaxed node looks alarming next
   // to "Movable". Say plainly that this is pressure inside the guest, which a

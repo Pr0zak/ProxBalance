@@ -25,6 +25,8 @@ def test_newer_machine_than_target_qemu_is_blocked():
     src, tgt = _node("n1", qemu="11.1.3-4"), _node("n2", qemu="11.0.0-3")
     problem = live_move.live_move_problem(_vm(), src, tgt)
     assert problem and "QEMU 11.0.0-3" in problem and "11.1" in problem
+    # Same text as src/utils/liveMove.js (tests/js/live-move.mjs); callers name the node.
+    assert problem == "QEMU 11.0.0-3; this VM's machine type pc-q35-11.1 requires QEMU 11.1 or newer"
 
 
 def test_vm_started_before_its_node_was_upgraded_can_still_move():
@@ -55,6 +57,8 @@ def test_cpu_type_host_needs_the_same_cpu():
     same = _node("n3", qemu="11.1.3-4", cpu="CPU A")
     vm = _vm(cpu_type="host")
     assert "different CPU" in live_move.live_move_problem(vm, src, other)
+    assert live_move.live_move_problem(vm, src, other) == (
+        "CPU type host and a different CPU (CPU B instead of CPU A); a live move can fail")
     assert live_move.live_move_problem(vm, src, same) is None
     assert live_move.live_move_problem(_vm(), src, other) is None  # generic CPU type
 

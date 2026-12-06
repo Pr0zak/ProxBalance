@@ -115,6 +115,9 @@ def live_move_problem(guest: Dict[str, Any], source: Optional[Dict[str, Any]],
                       target: Optional[Dict[str, Any]]) -> Optional[str]:
     """Why a live migration of ``guest`` to ``target`` would fail, or None.
 
+    The text does not name the target node; callers that show it put
+    ``<node>: `` or ``to <node>`` in front.
+
     Args:
         guest: guest entry from cluster_cache.json.
         source: the node the guest is on (cache entry), or None.
@@ -122,22 +125,21 @@ def live_move_problem(guest: Dict[str, Any], source: Optional[Dict[str, Any]],
     """
     if guest.get("type") not in ("VM", "qemu") or guest.get("status") != "running" or not target:
         return None
-    tgt_name = target.get("name") or "the target"
     tv = _versions(target)
 
     machine = guest.get("running_machine")
     mv = machine_version(machine)
     tq = parse_version(tv.get("qemu"))
     if mv and tq and mv > tq[:2]:
-        return (f"{tgt_name} has QEMU {tv.get('qemu')}; this VM runs machine type "
-                f"{str(machine).split('+')[0]}, which requires QEMU {mv[0]}.{mv[1]} or newer")
+        return (f"QEMU {tv.get('qemu')}; this VM's machine type "
+                f"{str(machine).split('+')[0]} requires QEMU {mv[0]}.{mv[1]} or newer")
 
     if guest.get("cpu_type") == "host":
         sm = _versions(source).get("cpu_model")
         tm = tv.get("cpu_model")
         if sm and tm and sm.strip() != tm.strip():
-            return (f"This VM uses CPU type host and {tgt_name} has a different CPU "
-                    f"({tm} instead of {sm}); a live move can fail or crash it")
+            return (f"CPU type host and a different CPU "
+                    f"({tm} instead of {sm}); a live move can fail")
     return None
 
 

@@ -16,7 +16,7 @@
 export function moveKind(reason) {
   const r = String(reason || '');
   if (/by hand|manual(ly)? (move|migrat)|moved manually/i.test(r)) return 'manual';
-  if (/distribution balancing|anti-affinit|affinity rule|exclude_|placement rule|\bpool\b/i.test(r)) return 'rule';
+  if (/distribution balancing|anti-affinit|affinity rule|affinity group|exclude_|placement rule|\bpool\b/i.test(r)) return 'rule';
   if (/i\/o wait|iowait|io wait/i.test(r)) return 'iowait';
   if (/memory (usage|load)|low on memory|Balance Memory/i.test(r)) return 'mem';
   return 'cpu';

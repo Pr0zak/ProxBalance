@@ -100,7 +100,7 @@ function TargetStorageNotes({ vmid, target, provided, onFull }) {
               : 'text-amber-700 dark:text-amber-300'}`}
           >
             <AlertTriangle size={12} className="mt-0.5 shrink-0" />
-            <span>{e.level === 'wont_fit' ? 'Blocked: ' : ''}Target storage: {storageLine(e)}</span>
+            <span>{e.level === 'wont_fit' ? 'Blocked: ' : 'Target storage: '}{storageLine(e)}</span>
           </li>
         );
       })}

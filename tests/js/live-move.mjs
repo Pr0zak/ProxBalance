@@ -23,6 +23,8 @@ test('versions compare as numbers', () => {
 test('newer machine than target QEMU is blocked', () => {
   const p = liveMoveProblem(vm(), node('n1', '11.1.3-4'), node('n2'));
   assert.match(p, /QEMU 11\.0\.0-3/);
+  // Same text as proxbalance/live_move.py (tests/test_live_move.py).
+  assert.equal(p, "QEMU 11.0.0-3; this VM's machine type pc-q35-11.1 requires QEMU 11.1 or newer");
 });
 
 test('VM started on the old QEMU can still move', () => {
@@ -37,7 +39,8 @@ test('stopped VMs, containers and missing data are never blocked', () => {
 
 test('CPU type host needs the same CPU', () => {
   const v = vm({ cpu_type: 'host', running_machine: 'pc-q35-11.0' });
-  assert.match(liveMoveProblem(v, node('n1'), node('n2', undefined, undefined, 'CPU B')), /different CPU/);
+  assert.equal(liveMoveProblem(v, node('n1'), node('n2', undefined, undefined, 'CPU B')),
+    'CPU type host and a different CPU (CPU B instead of CPU A); a live move can fail');
   assert.equal(liveMoveProblem(v, node('n1'), node('n3')), null);
 });
 
@@ -48,5 +51,6 @@ test('version groups and stranded VMs', () => {
   const s = strandedVms({ 101: vm() }, nodes);
   assert.equal(s.length, 1);
   assert.equal(s[0].vmid, '101');
+  assert.match(s[0].reason, /^n2: QEMU /);
   assert.equal(strandedVms({ 101: vm({ running_machine: 'pc-q35-11.0' }) }, nodes).length, 0);
 });

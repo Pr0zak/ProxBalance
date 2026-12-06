@@ -51,6 +51,7 @@ def test_local_disk_onto_85pct_storage_plus_10pct_is_critical():
     assert e["used_after_pct"] == 95.0
     assert e["level"] == LEVEL_CRITICAL
     assert format_storage_line(e) == "local-lvm on vega: 85% → 95%"
+    assert format_storage_line(e, with_node=False) == "local-lvm 85% → 95%"
 
 
 def test_shared_storage_is_never_flagged():

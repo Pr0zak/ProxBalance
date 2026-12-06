@@ -86,4 +86,4 @@ def test_failure_sim_reports_pci_pin_once_as_hardware():
 
 def test_placement_rules_names_pci_reason():
     guest = {"type": "VM", "tags": {}, "local_disks": _local_disks({"hostpci0": "0000:00:02.0"})}
-    assert _movable(guest) == "has PCI passthrough (hostpci0)"
+    assert _movable(guest) == "pinned to its host (PCI passthrough (hostpci0))"

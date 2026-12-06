@@ -331,7 +331,9 @@ export default function GuestDetailPanel({
     const n = disks.total_pinned_disks || disks.passthrough_count;
     const tie = disks.pinned_devices?.length
       ? `${disks.pinned_reason} ${(disks.pinned_reasons || []).length > 1 ? 'tie' : 'ties'} it to this host.`
-      : `${n ? `${n} ` : ''}${(disks.pinned_reason || 'Local hardware').toLowerCase()} tie it to this host.`;
+      : n
+        ? `${n} hardware passthrough disk${n === 1 ? '' : 's'} ${n === 1 ? 'ties' : 'tie'} it to this host.`
+        : `${disks.pinned_reason || 'Local hardware'} ${disks.pinned_reason ? 'tie' : 'ties'} it to this host.`;
     verdict = {
       tone: 'red', icon: Lock, title: `Stays on ${hostNode}`,
       short: disks.pinned_devices?.length ? disks.pinned_reason : `${n ? `${n} ` : ''}passthrough disk${n === 1 ? '' : 's'}`,

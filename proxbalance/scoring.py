@@ -720,7 +720,7 @@ def calculate_target_node_score(target_node: Dict[str, Any], guest: Dict[str, An
                 )
                 if _cpu_key in penalty_inputs:
                     penalty_inputs[_cpu_key]["adjustments"].append(
-                        f"x{cpu_stability_factor:g} (steady CPU this week)")
+                        f"× {cpu_stability_factor:g} (steady CPU this week)")
 
     # Memory overcommit penalty — running guests' allocated memory exceeds physical RAM.
     # Proxmox commonly overcommits via ballooning, so use relaxed thresholds:
@@ -768,7 +768,7 @@ def calculate_target_node_score(target_node: Dict[str, Any], guest: Dict[str, An
                 penalty_breakdown[k] = int(round(penalty_breakdown[k] * scale))
                 if k in penalty_inputs:
                     penalty_inputs[k]["adjustments"].append(
-                        f"x{scale:.2f} (memory penalties capped at {mem_penalty_cap} pts)")
+                        f"× {scale:.2f} (memory penalties capped at {mem_penalty_cap} pts)")
 
     # Sum all penalties
     penalties = sum(penalty_breakdown.values())
@@ -902,7 +902,7 @@ PENALTY_ITEM_CATEGORY = {
 SCORE_COMPONENTS = {
     "health": ("Current load (CPU, RAM, IOWait, load, disk)", 0.25),
     "predicted": ("Load after taking a small guest", 0.40),
-    "headroom": ("Capacity in use (CPU 65%, RAM 35%)", 0.20),
+    "headroom": ("Capacity in use (CPU weighted 65%, RAM 35%)", 0.20),
     "storage": ("Local storage fill", 0.15),
 }
 

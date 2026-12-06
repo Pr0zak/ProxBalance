@@ -33,13 +33,13 @@ export function liveMoveProblem(guest, source, target) {
   const mv = machineVersion(guest.running_machine);
   const tq = parseVersion(tv.qemu);
   if (mv && tq && compareVersions(mv, tq.slice(0, 2)) > 0) {
-    return `${target.name} has QEMU ${tv.qemu}; this VM runs machine type ${String(guest.running_machine).split('+')[0]}, which requires QEMU ${mv[0]}.${mv[1]} or newer`;
+    return `QEMU ${tv.qemu}; this VM's machine type ${String(guest.running_machine).split('+')[0]} requires QEMU ${mv[0]}.${mv[1]} or newer`;
   }
   if (guest.cpu_type === 'host') {
     const sm = source?.versions?.cpu_model;
     const tm = tv.cpu_model;
     if (sm && tm && sm.trim() !== tm.trim()) {
-      return `This VM uses CPU type host and ${target.name} has a different CPU (${tm} instead of ${sm}); a live move can fail or crash it`;
+      return `CPU type host and a different CPU (${tm} instead of ${sm}); a live move can fail`;
     }
   }
   return null;
@@ -69,7 +69,7 @@ export function strandedVms(guests, nodes) {
     const others = online.filter(n => n.name !== g.node);
     const reasons = others.map(n => liveMoveProblem(g, nodes[g.node], n));
     if (others.length && reasons.every(Boolean)) {
-      out.push({ vmid, name: g.name || `VM ${vmid}`, node: g.node, reason: reasons[0] });
+      out.push({ vmid, name: g.name || `VM ${vmid}`, node: g.node, reason: `${others[0].name}: ${reasons[0]}` });
     }
   });
   return out;

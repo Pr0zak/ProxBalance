@@ -377,7 +377,7 @@ export function needsYou({ attention = [], approvals = [], backups = null, cross
     const c = soon[0];
     rows.push({
       id: 'forecast', tone: 'warn', href: '#/insights', node: soon.length === 1 ? c.node : undefined,
-      text: `${c.node} ${c.metric === 'cpu' ? 'CPU' : c.metric === 'iowait' ? 'IO wait' : c.metric} ${c.kind === 'over' ? 'full' : 'over its limit'} in about ${Math.max(1, Math.round(c.days))} days${soon.length > 1 ? ` (+${soon.length - 1} more)` : ''}`,
+      text: `${c.node} ${c.metric === 'cpu' ? 'CPU' : c.metric === 'iowait' ? 'IOWait' : c.metric} ${c.kind === 'over' ? 'full' : 'over its limit'} in about ${Math.max(1, Math.round(c.days))} days${soon.length > 1 ? ` (+${soon.length - 1} more)` : ''}`,
     });
   }
   const rank = { bad: 0, warn: 1 };

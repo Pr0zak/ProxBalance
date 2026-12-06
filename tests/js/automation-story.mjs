@@ -76,7 +76,7 @@ eq('count never exceeds requirement', JSON.stringify(S.observationProgress({ act
   const run = { timestamp: '2026-10-12T01:45:00Z', mode: 'dry_run', dry_run: true, status: 'success', migrations_executed: 1, migrations_successful: 1,
     decisions: [
       { action: 'executed', name: 'nextcloud', source_node: 'lyra', target_node: 'vega', reason: 'nextcloud must be evacuated because lyra is entering maintenance' },
-      ...[2, 3, 4, 5, 6].map(n => ({ action: 'skipped', name: `g${n}`, source_node: 'lyra', target_node: 'vega', reason: `Lower priority - Ranked #${n} of 20` })),
+      ...[2, 3, 4, 5, 6].map(n => ({ action: 'skipped', name: `g${n}`, source_node: 'lyra', target_node: 'vega', reason: `Ranked ${n} of 20; no free slot this run` })),
     ] };
   const rows = S.lastCheckRows(run, { now });
   eq('held rows folded into one', rows.filter(r => r.chip === 'held back').length, 1);
@@ -99,6 +99,11 @@ eq('held row chip', rHeld[0].chip, 'held back');
 has('held row reason', rHeld[0].why, 'cooldown period');
 eq('inflow cap row chip', rHeld[1].chip, 'held back');
 has('inflow cap row reason', rHeld[1].why, 'per-node limit');
+eq('held reason: label not doubled', S.heldReason({ skip_code: 'target_storage_full', reason: "Target storage full: local-lvm on pve3: 72% → 102% (32 GB won't fit)" }),
+  "Target storage full: local-lvm on pve3: 72% → 102% (32 GB won't fit)");
+eq('held reason: label added', S.heldReason({ skip_code: 'target_storage_full', reason: 'local-lvm on pve3: 72% → 102%' }),
+  'Target storage full: local-lvm on pve3: 72% → 102%');
+eq('evacuation short why', S.shortWhy({ reason: 'web01 must be evacuated because pve3 is in maintenance mode.' }), 'pve3 in maintenance mode');
 eq('skipped row reason', S.lastCheckRows(skippedWindow)[0].why, 'outside the migration window');
 eq('old-format reason rising', S.shortWhy({ reason: 'gitlab should move to vega because rigel has elevated CPU usage (63% CPU, 35% mem with an upward trend), while vega has more capacity (42% CPU, 19% mem).' }), 'CPU on rigel rising');
 eq('memory reason not rising', S.shortWhy({ reason: 'x should move to lyra because orion has high memory usage (20% CPU, 81% mem), while lyra has more capacity.' }), 'memory on orion high');

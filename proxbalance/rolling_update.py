@@ -127,7 +127,7 @@ def quorum_math(
     elif real_nodes == 2:
         flags.append("Two-node cluster: quorum during each reboot depends on the QDevice")
     if qdevice:
-        flags.append("QDevice configured: keep it reachable during the update")
+        flags.append("QDevice configured")
     elif qdevice is None:
         flags.append("QDevice status unknown (counted as none)")
     offline = [m["name"] for m in members if m.get("online") is False]
@@ -138,7 +138,7 @@ def quorum_math(
 
     all_ok = bool(per_node) and all(v["keeps_quorum"] for v in per_node.values())
     if not members:
-        verdict = "No cluster members known"
+        verdict = "no cluster members known"
     elif all_ok:
         verdict = (f"{present} of {expected} votes present, {quorum} needed: "
                    f"any one node can be down")
@@ -346,7 +346,7 @@ def plan_rolling_update(
 
             for t in sorted(targets, key=rank):
                 if want and t != want:
-                    blocks.append(f"{t}: required affinity keeps it with its group on {want}")
+                    blocks.append(f"{t}: its required affinity group is on {want}")
                     continue
                 missing = sorted(need - _node_storages(nodes[t]))
                 if missing:

@@ -89,7 +89,7 @@ def _live_blocked(vmid: Any, guest_type: str, status: str, cluster_guests: Dict[
 def _ha_none_allowed(verdicts: Dict[str, Dict[str, Any]]) -> str:
     """Reason string when HA rules leave no candidate node."""
     parts = [f"{node}: {v['blocks'][0]}" for node, v in sorted(verdicts.items()) if v['blocks']]
-    return "Proxmox HA rules allow no target node (" + "; ".join(parts) + ")"
+    return "No target node allowed: " + "; ".join(parts)
 
 
 # ---------------------------------------------------------------------------
@@ -337,7 +337,7 @@ def evacuate_node(proxmox: Any, source_node: str, maintenance_nodes: Optional[Li
                         "target": None,
                         "will_restart": False,
                         "skipped": True,
-                        "skip_reason": "Has 'ignore' tag",
+                        "skip_reason": "Has the 'ignore' tag; stays on this node during maintenance.",
                         "storage_volumes": [],
                         "storage_compatible": True
                     })
@@ -375,7 +375,7 @@ def evacuate_node(proxmox: Any, source_node: str, maintenance_nodes: Optional[Li
                         "target": None,
                         "will_restart": False,
                         "skipped": True,
-                        "skip_reason": f"Storage not available on any target: {', '.join(sorted(missing_on_all))}",
+                        "skip_reason": f"No target has storage {', '.join(sorted(missing_on_all))}",
                         "storage_volumes": list(storage_volumes),
                         "storage_compatible": False
                     })
@@ -386,7 +386,8 @@ def evacuate_node(proxmox: Any, source_node: str, maintenance_nodes: Optional[Li
                 requested_live = guest_targets.get(str(vmid)) or target_node
                 if live_blocked and (requested_live in live_blocked
                                      or all(n['node'] in live_blocked for n in compatible_nodes)):
-                    reason = live_blocked.get(requested_live) or next(iter(live_blocked.values()))
+                    live_node = requested_live if requested_live in live_blocked else next(iter(live_blocked))
+                    reason = live_blocked[live_node]
                     migration_plan.append({
                         "vmid": vmid,
                         "name": guest_name,
@@ -395,7 +396,7 @@ def evacuate_node(proxmox: Any, source_node: str, maintenance_nodes: Optional[Li
                         "target": None,
                         "will_restart": False,
                         "skipped": True,
-                        "skip_reason": f"Cannot live-migrate: {reason}",
+                        "skip_reason": f"Cannot live-migrate to {live_node}: {reason}",
                         "live_move_blocked": True,
                         "storage_volumes": list(storage_volumes),
                         "storage_compatible": True
@@ -422,14 +423,14 @@ def evacuate_node(proxmox: Any, source_node: str, maintenance_nodes: Optional[Li
                             "target": None,
                             "will_restart": False,
                             "skipped": True,
-                            "skip_reason": f"Selected target '{requested_target}' missing required storage: {', '.join(sorted(missing_storage))}",
+                            "skip_reason": f"{requested_target} is missing storage {', '.join(sorted(missing_storage))}",
                             "storage_volumes": list(storage_volumes),
                             "storage_compatible": False
                         })
                         continue
                     selected_target = requested_target
                     if ha_by_node.get(selected_target, {}).get('blocks'):
-                        ha_skip = f"Selected target '{selected_target}' is blocked by Proxmox HA rules: {ha_by_node[selected_target]['blocks'][0]}"
+                        ha_skip = f"{selected_target}: {ha_by_node[selected_target]['blocks'][0]}"
                 elif target_node:
                     # Check if forced target_node is compatible with this guest's storage
                     if target_node not in [n['node'] for n in compatible_nodes]:
@@ -442,14 +443,14 @@ def evacuate_node(proxmox: Any, source_node: str, maintenance_nodes: Optional[Li
                             "target": None,
                             "will_restart": False,
                             "skipped": True,
-                            "skip_reason": f"Target node '{target_node}' missing required storage: {', '.join(sorted(storage_volumes - target_storage_map.get(target_node, set())))}",
+                            "skip_reason": f"{target_node} is missing storage {', '.join(sorted(storage_volumes - target_storage_map.get(target_node, set())))}",
                             "storage_volumes": list(storage_volumes),
                             "storage_compatible": False
                         })
                         continue
                     selected_target = target_node
                     if ha_by_node.get(selected_target, {}).get('blocks'):
-                        ha_skip = f"Target node '{selected_target}' is blocked by Proxmox HA rules: {ha_by_node[selected_target]['blocks'][0]}"
+                        ha_skip = f"{selected_target}: {ha_by_node[selected_target]['blocks'][0]}"
                 else:
                     # Auto-select best target based on load, among nodes HA rules allow
                     ha_allowed = [n for n in compatible_nodes if not ha_by_node.get(n['node'], {}).get('blocks')]
@@ -618,17 +619,16 @@ def _pick_evacuation_target(
     picked = (guest_targets or {}).get(str(vmid))
     requested = picked or target_node
     if requested:
-        label = "Selected target" if picked else "Target node"
         if requested not in [n['node'] for n in available_nodes]:
-            return None, f"{label} '{requested}' is not available (offline, in maintenance, or the source node)"
+            return None, f"{requested} is offline, in maintenance or the source node"
         missing = storage_volumes - target_storage_map.get(requested, set())
         if missing:
-            return None, f"{label} '{requested}' missing required storage: {', '.join(sorted(missing))}"
+            return None, f"{requested} is missing storage {', '.join(sorted(missing))}"
         if requested in live_blocked:
-            return None, f"{label} '{requested}': {live_blocked[requested]}"
+            return None, f"{requested}: {live_blocked[requested]}"
         verdict = _ha_verdicts(vmid, [{'node': requested}], ha_data, guests, ha_pending).get(requested)
         if verdict and verdict['blocks']:
-            return None, f"{label} '{requested}' is blocked by Proxmox HA rules: {verdict['blocks'][0]}"
+            return None, f"{requested}: {verdict['blocks'][0]}"
         return requested, None
 
     compatible = [n for n in available_nodes
@@ -639,9 +639,10 @@ def _pick_evacuation_target(
             missing_on_all = storage_volumes - common
         else:
             missing_on_all = storage_volumes
-        return None, f"Storage not available on any target node: {', '.join(sorted(missing_on_all))}"
+        return None, f"No target has storage {', '.join(sorted(missing_on_all))}"
     if live_blocked and all(n['node'] in live_blocked for n in compatible):
-        return None, f"Cannot live-migrate: {next(iter(live_blocked.values()))}"
+        live_node, live_reason = next(iter(live_blocked.items()))
+        return None, f"Cannot live-migrate to {live_node}: {live_reason}"
     compatible = [n for n in compatible if n['node'] not in live_blocked]
     verdicts = _ha_verdicts(vmid, compatible, ha_data, guests, ha_pending)
     allowed = [n for n in compatible if not verdicts.get(n['node'], {}).get('blocks')]
@@ -776,7 +777,7 @@ def _execute_evacuation(session_id: str, source_node: str, guest_vmids: List[int
                     result = {
                         "vmid": vmid,
                         "success": False,
-                        "error": "Skipped (ignore tag)"
+                        "error": "Has the 'ignore' tag; stays on this node during maintenance."
                     }
                     results.append(result)
                     failed += 1

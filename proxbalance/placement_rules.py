@@ -329,8 +329,8 @@ def _movable(guest: Dict[str, Any]) -> Optional[str]:
     local_disks = guest.get("local_disks") or {}
     if local_disks.get("is_pinned"):
         if local_disks.get("pinned_devices"):
-            return f"has {local_disks.get('pinned_reason') or 'passthrough hardware'}"
-        return "has passthrough disks"
+            return f"pinned to its host ({local_disks.get('pinned_reason') or 'passthrough hardware'})"
+        return "pinned to its host (passthrough disks)"
     if guest.get("type") == "CT" and (guest.get("mount_points") or {}).get("has_unshared_bind_mount"):
         return "has an unshared bind mount"
     return None
@@ -401,7 +401,7 @@ def plan_enforcement(
 
     def target_problem(vid: str, g: Dict[str, Any], source: str, target: str) -> Optional[str]:
         if target == source or target not in online:
-            return "not available"
+            return "offline or in maintenance"
         # Members moved by this plan count at their new node.
         others_on_target = [v for v in (str(x.get("vmid", k)) for k, x in guests.items())
                             if v != vid and current_location(v) == target]
@@ -411,7 +411,7 @@ def plan_enforcement(
         if not fits(target, g):
             return "not enough memory"
         if storage_check and not storage_check(g, source, target):
-            return "storage not available"
+            return "missing storage"
         live = live_move_problem(g, nodes.get(source), nodes.get(target))
         if live:
             return live
@@ -496,6 +496,6 @@ def plan_enforcement(
                     if best:
                         add_move(m, g, node, best, rule, f"Leave {node}, which also runs another {rule['name']} member")
                     else:
-                        fail(m, g, rule, "; ".join(reasons) or "no other online node")
+                        fail(m, g, rule, "; ".join(reasons) or "no other node is online")
 
     return {"violations": violations, "moves": moves, "unresolved": unresolved}

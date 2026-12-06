@@ -72,7 +72,7 @@ def test_local_disk_guest_capacity_by_default_strict_on_request():
     assert placed[101]["local_storage"] == ["local-lvm"]
     assert c["status"] == "ok"
     assert c["local_disk_note"] == (
-        "If orion fails unexpectedly, 1 of its 2 guests doesn't restart elsewhere: "
+        "If orion fails unexpectedly, 1 of its 2 guests can't restart elsewhere: "
         "its disks are node-local")
     # Strict ("unplanned failure"): can't restart elsewhere.
     r = simulate_node_failure("orion", nodes, guests, storage_mode="strict")
@@ -86,7 +86,7 @@ def test_local_disk_note_all_guests_and_shared_fallback():
     nodes, guests = _cluster(_guest(101, "orion", 4, storages=("local-lvm",)),
                              _guest(102, "orion", 2, storages=("local-lvm", "nas")))
     assert simulate_node_failure("orion", nodes, guests)["local_disk_note"].startswith(
-        "If orion fails unexpectedly, its 2 guests don't restart elsewhere")
+        "If orion fails unexpectedly, its 2 guests can't restart elsewhere")
     # Storage entries without the shared flag fall back to the type (lvmthin = local).
     for n in nodes.values():
         n["storage"] = [{"storage": "local-lvm", "type": "lvmthin"}, {"storage": "nas", "type": "nfs"}]
@@ -156,7 +156,7 @@ def test_anti_affinity_everywhere_is_cant_restart():
     )
     r = simulate_node_failure("orion", nodes, guests)
     assert r["placements"] == []
-    assert "anti-affinity tag exclude_dns" in r["cant_restart"][0]["reason"]
+    assert "runs there (rule exclude_dns)" in r["cant_restart"][0]["reason"]
 
 
 def test_ha_negative_rule_respected():

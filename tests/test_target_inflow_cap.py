@@ -28,7 +28,7 @@ def test_cap_one_three_recs_same_target_only_first_executes():
     assert [r["vmid"] for r in selected] == [101]
     assert [r["vmid"] for r, _ in capped] == [102, 103]
     for _, reason in capped:
-        assert reason.startswith("Target inflow cap: rigel already received 1 migration this run")
+        assert reason.startswith("Per-node limit: rigel already received 1 move this run")
         assert "max 1" in reason
 
 

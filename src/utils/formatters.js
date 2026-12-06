@@ -49,7 +49,7 @@ export function runFailureReason(run) {
  * some decisions (the free-text `reason` stays the detailed explanation).
  */
 export const SKIP_CODE_LABELS = {
-  target_inflow_cap: 'Per-node inflow cap',
+  target_inflow_cap: 'Per-node limit',
   target_storage_full: 'Target storage full',
 };
 
@@ -66,7 +66,7 @@ export function inflowCappedCount(run) {
   return new Set(decisions.filter(d => d.skip_code === 'target_inflow_cap').map(d => String(d.vmid))).size;
 }
 
-const inflowCapNote = (n) => `${n} move${n === 1 ? '' : 's'} held back by the per-node inflow cap until the next check.`;
+const inflowCapNote = (n) => `${n} move${n === 1 ? '' : 's'} held back by the per-node limit until the next check.`;
 
 export function runStatusLabel(run) {
   if (!run) return { label: '—', tone: 'neutral', banner: null };
@@ -109,7 +109,7 @@ export function runStatusLabel(run) {
     const parts = [];
     if (observing) parts.push(`${observing} observing`);
     if (filtered)  parts.push(`${filtered} filtered`);
-    if (capped)    parts.push(`${capped} held by the per-node inflow cap`);
+    if (capped)    parts.push(`${capped} held by the per-node limit`);
     return {
       label: 'No action',
       tone: 'info',

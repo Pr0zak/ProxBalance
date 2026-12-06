@@ -281,7 +281,7 @@ def test_evacuation_picker_avoids_blocked_node():
     target, err = evacuation._pick_evacuation_target(
         100, {"shared"}, available, storage, {}, guest_targets={"100": "rigel"},
         ha_data=ha, guests=_guests())
-    assert target is None and "blocked by Proxmox HA rules" in err
+    assert target is None and "HA rule" in err
     # Without HA data the old behaviour stands.
     assert evacuation._pick_evacuation_target(100, {"shared"}, available, storage, {})[0] == "rigel"
 

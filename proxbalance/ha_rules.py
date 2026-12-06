@@ -405,8 +405,7 @@ def check_ha_placement(
                 if peer not in result["co_migrate"]:
                     result["co_migrate"].append(peer)
                 # The peer goes to the same node, so its own node rules apply too.
-                p_blocks, _ = _node_checks(peer, target_node, ha_data, guests, online,
-                                           _label(peer, guests))
+                p_blocks, _ = _node_checks(peer, target_node, ha_data, guests, online, "it")
                 for b in p_blocks:
                     result["blocks"].append(f"{_label(peer, guests)} must move with it, but {b}")
             result["warnings"].append(

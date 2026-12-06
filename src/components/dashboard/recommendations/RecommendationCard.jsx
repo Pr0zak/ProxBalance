@@ -139,9 +139,9 @@ export default function RecommendationCard({
   const ha = haWarnings(rec, guest);
   const warnings = [
     hasConflict && `Several suggestions target ${rec.conflict_target || rec.target_node}; together they would put it over the limits.`,
-    inflow && `Inflow cap: automation sends at most ${inflow.cap} migration${inflow.cap === 1 ? '' : 's'} into ${inflow.target} per run.`,
-    ...ha.map(w => `HA rule: ${w}`),
-    ...(rec.affinity_split || []).map(g => `Splits soft group ${g}.`),
+    inflow && `Per-node limit: automation sends at most ${inflow.cap} move${inflow.cap === 1 ? '' : 's'} into ${inflow.target} per run.`,
+    ...ha,
+    ...(rec.affinity_split || []).map(g => `Splits ${g} (soft rule).`),
     ...storageWarnings(rec),
     failedDiskTargetNote(nodes, rec.target_node),
     changedTarget && `Target changed from ${changedTarget.old_target} to ${changedTarget.new_target} since the last generation.`,
@@ -168,7 +168,7 @@ export default function RecommendationCard({
         if (infoRes?.error || !infoRes?.success || !info) {
           setRbAsk({ error: `Rollback check failed${infoRes?.message ? `: ${infoRes.message}` : ''}.` });
         } else if (!info.available) {
-          setRbAsk({ error: `Rollback is not available: ${info.detail}` });
+          setRbAsk({ error: `Rollback not available: ${String(info.detail || '').replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())}` });
         } else {
           setRbAsk({ info });
         }

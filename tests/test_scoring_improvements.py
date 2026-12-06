@@ -482,8 +482,8 @@ test("IOWait reason has primary_reason='iowait_relief'",
 test("IOWait reason label is 'Relieve I/O pressure'",
      reason_iowait["primary_label"] == "Relieve I/O pressure",
      f"Got: {reason_iowait['primary_label']}")
-test("IOWait summary mentions I/O wait",
-     "I/O wait" in reason_iowait["summary"],
+test("IOWait summary mentions IOWait",
+     "IOWait" in reason_iowait["summary"],
      f"Summary: {reason_iowait['summary']}")
 
 # Non-IOWait reason should NOT say iowait_relief

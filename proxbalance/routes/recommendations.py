@@ -691,7 +691,7 @@ def node_scores():
             elif weighted_mem > mem_threshold:
                 reason = f'Memory above threshold ({weighted_mem:.1f}%)'
             else:
-                reason = f'High penalty score'
+                reason = 'many penalty points'
 
         # Get additional metrics for display
         max_cpu_week = metrics.get("max_cpu_week", 0)
@@ -811,12 +811,12 @@ def guest_migration_options(vmid):
         }
 
         if node.get("status") != "online":
-            entry.update({"score": 999999, "suitability_rating": 0, "suitable": False, "reason": "Node offline", "disqualified": True})
+            entry.update({"score": 999999, "suitability_rating": 0, "suitable": False, "reason": "offline", "disqualified": True})
             target_options.append(entry)
             continue
 
         if node_name in maintenance_nodes:
-            entry.update({"score": 999999, "suitability_rating": 0, "suitable": False, "reason": "In maintenance mode", "disqualified": True})
+            entry.update({"score": 999999, "suitability_rating": 0, "suitable": False, "reason": "in maintenance mode", "disqualified": True})
             target_options.append(entry)
             continue
 
@@ -836,7 +836,7 @@ def guest_migration_options(vmid):
         # Check storage compatibility
         if proxmox and not node_name == src_node_name:
             if not check_storage_compatibility(guest, src_node_name, node_name, proxmox, storage_cache):
-                entry.update({"score": 999999, "suitability_rating": 0, "suitable": False, "reason": "Storage incompatible", "disqualified": True})
+                entry.update({"score": 999999, "suitability_rating": 0, "suitable": False, "reason": "missing storage", "disqualified": True})
                 target_options.append(entry)
                 continue
 
@@ -857,7 +857,7 @@ def guest_migration_options(vmid):
         if full:
             entry.update({
                 "score": 999999, "suitability_rating": 0, "suitable": False,
-                "reason": f"Storage full: {format_storage_line(full[0])}",
+                "reason": format_storage_line(full[0], with_node=False),
                 "disqualified": True,
             })
             target_options.append(entry)
@@ -875,7 +875,8 @@ def guest_migration_options(vmid):
             if (target_used_mem_gb + guest_mem_max_gb) > (target_total_mem_gb * 0.95):
                 entry.update({
                     "score": 999999, "suitability_rating": 0, "suitable": False,
-                    "reason": f"Insufficient memory ({target_used_mem_gb:.0f}+{guest_mem_max_gb:.0f}GB > {target_total_mem_gb:.0f}GB)",
+                    "reason": (f"{guest_mem_max_gb:.1f} GB needed, "
+                               f"{max(0.0, target_total_mem_gb * 0.95 - target_used_mem_gb):.1f} GB free under the 95% memory limit"),
                     "disqualified": True,
                 })
                 target_options.append(entry)

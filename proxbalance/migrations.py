@@ -83,7 +83,7 @@ def execute_migration(proxmox: Any, vmid: Union[int, str], target: str, source: 
 
         blocked = live_move_block(proxmox, vmid, source, target, guest_type)
         if blocked:
-            return {"success": False, "error": f"Cannot live-migrate: {blocked}"}, 409
+            return {"success": False, "error": f"Cannot live-migrate to {target}: {blocked}"}, 409
 
         # Execute migration via API. submit_migration sends the POST exactly
         # once and never retries it: Proxmox keeps applying a request we
@@ -168,12 +168,12 @@ def execute_batch_migration(proxmox: Any, migrations: List[Dict[str, Any]]) -> T
                     results.append({
                         "vmid": vmid,
                         "success": False,
-                        "error": f"Blocked by Proxmox HA rules: {'; '.join(ha['blocks'])}",
+                        "error": '; '.join(ha['blocks']),
                     })
                     continue
                 blocked = live_move_block(proxmox, vmid, source, target, guest_type, cache_data or {})
                 if blocked:
-                    results.append({"vmid": vmid, "success": False, "error": f"Cannot live-migrate: {blocked}"})
+                    results.append({"vmid": vmid, "success": False, "error": f"Cannot live-migrate to {target}: {blocked}"})
                     continue
 
                 print(f"[{idx+1}/{len(migrations)}] Starting migration of {guest_type} {vmid} from {source} to {target}", file=sys.stderr)
@@ -326,7 +326,7 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
                 "detail": "No cache file found"
             })
     except Exception as e:
-        checks.append({"check": "staleness", "passed": True, "detail": f"Could not check cache age: {e}"})
+        checks.append({"check": "staleness", "passed": True, "detail": f"Not checked: {e}"})
 
     # 2. Guest state check — verify guest is running on expected node
     try:
@@ -347,7 +347,7 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
                 checks.append({
                     "check": "guest_state",
                     "passed": False,
-                    "detail": f"Guest is stopped on {source_node}; cannot live-migrate"
+                    "detail": f"Guest is stopped on {source_node}"
                 })
             else:
                 checks.append({
@@ -356,7 +356,7 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
                     "detail": f"Guest status is '{guest_status}' on {source_node}"
                 })
         else:
-            checks.append({"check": "guest_state", "passed": True, "detail": "Proxmox client unavailable — skipped"})
+            checks.append({"check": "guest_state", "passed": True, "detail": "Not checked: no Proxmox connection"})
     except Exception as e:
         # If we get an error, the guest may have already moved
         checks.append({
@@ -402,11 +402,11 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
                         "detail": f"Target has {cpu_headroom:.0f}% CPU and {mem_headroom:.0f}% memory headroom"
                     })
             else:
-                checks.append({"check": "resources", "passed": True, "detail": "Could not query target status"})
+                checks.append({"check": "resources", "passed": True, "detail": "Not checked: no target status"})
         else:
-            checks.append({"check": "resources", "passed": True, "detail": "Proxmox client unavailable — skipped"})
+            checks.append({"check": "resources", "passed": True, "detail": "Not checked: no Proxmox connection"})
     except Exception as e:
-        checks.append({"check": "resources", "passed": True, "detail": f"Could not check resources: {e}"})
+        checks.append({"check": "resources", "passed": True, "detail": f"Not checked: {e}"})
 
     # 4. Storage re-verification
     try:
@@ -444,9 +444,9 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
             else:
                 checks.append({"check": "storage", "passed": True, "detail": "No specific storage requirements"})
         else:
-            checks.append({"check": "storage", "passed": True, "detail": "Proxmox client unavailable — skipped"})
+            checks.append({"check": "storage", "passed": True, "detail": "Not checked: no Proxmox connection"})
     except Exception as e:
-        checks.append({"check": "storage", "passed": True, "detail": f"Could not verify storage: {e}"})
+        checks.append({"check": "storage", "passed": True, "detail": f"Not checked: {e}"})
 
     # 5. Lock check
     try:
@@ -470,9 +470,9 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
                     "detail": "No active locks"
                 })
         else:
-            checks.append({"check": "locks", "passed": True, "detail": "Proxmox client unavailable — skipped"})
+            checks.append({"check": "locks", "passed": True, "detail": "Not checked: no Proxmox connection"})
     except Exception as e:
-        checks.append({"check": "locks", "passed": True, "detail": f"Could not check locks: {e}"})
+        checks.append({"check": "locks", "passed": True, "detail": f"Not checked: {e}"})
 
     # 6. Affinity validation (using cache_data if provided)
     try:
@@ -496,9 +496,9 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
             else:
                 checks.append({"check": "affinity", "passed": True, "detail": "No affinity rules"})
         else:
-            checks.append({"check": "affinity", "passed": True, "detail": "No cache data — skipped"})
+            checks.append({"check": "affinity", "passed": True, "detail": "Not checked: no cluster data"})
     except Exception as e:
-        checks.append({"check": "affinity", "passed": True, "detail": f"Could not check affinity: {e}"})
+        checks.append({"check": "affinity", "passed": True, "detail": f"Not checked: {e}"})
 
     # 7. Proxmox HA rules (PVE 9 resource/node affinity, PVE 8 restricted groups)
     try:
@@ -507,13 +507,13 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
         if ha["blocks"]:
             checks.append({"check": "ha_rules", "passed": False, "detail": "; ".join(ha["blocks"])})
         elif ha["source"] == "none":
-            checks.append({"check": "ha_rules", "passed": True, "detail": "HA rules unavailable — skipped"})
+            checks.append({"check": "ha_rules", "passed": True, "detail": "Not checked: HA rules not read"})
         else:
             checks.append({"check": "ha_rules", "passed": True, "detail": "No HA rule conflicts"})
         for w in ha["warnings"]:
             warnings.append({"check": "ha_rules", "detail": w})
     except Exception as e:
-        checks.append({"check": "ha_rules", "passed": True, "detail": f"Could not check HA rules: {e}"})
+        checks.append({"check": "ha_rules", "passed": True, "detail": f"Not checked: {e}"})
 
     # 8. Live migration limits: QEMU version and CPU type host (see live_move)
     try:
@@ -524,7 +524,7 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
             checks.append({"check": "live_move", "passed": True,
                            "detail": "Target can run this VM (QEMU version and CPU type)"})
     except Exception as e:
-        checks.append({"check": "live_move", "passed": True, "detail": f"Could not check live migration limits: {e}"})
+        checks.append({"check": "live_move", "passed": True, "detail": f"Not checked: {e}"})
 
     all_passed = all(c["passed"] for c in checks)
 
@@ -650,7 +650,7 @@ def get_rollback_info(vmid: int, config: Optional[Dict[str, Any]] = None) -> Dic
         last_migration = migration_db._row_to_migration(dict(row))
 
     if last_migration is None:
-        info["detail"] = f"No successful migration found for guest {vmid}"
+        info["detail"] = f"no successful migration found for guest {vmid}"
         return info
 
     # --- check whether migration is within the rollback window ------------
@@ -671,8 +671,8 @@ def get_rollback_info(vmid: int, config: Optional[Dict[str, Any]] = None) -> Dic
 
     if elapsed_minutes > rollback_window_hours * 60:
         info["detail"] = (
-            f"Migration occurred {elapsed_minutes:.0f} minutes ago, "
-            f"outside the {rollback_window_hours}h rollback window"
+            f"migrated {elapsed_minutes:.0f} minutes ago, "
+            f"outside the {rollback_window_hours} h rollback window"
         )
         return info
 

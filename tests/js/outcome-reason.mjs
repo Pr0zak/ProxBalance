@@ -15,6 +15,7 @@ test('reason text to kind', () => {
   assert.equal(M.moveKind('x should move to y because z has moderate I/O wait (25% with an upward trend)'), 'iowait');
   assert.equal(M.moveKind('dns2 should move to cygnus because orion also runs another exclude_dns guest (anti-affinity)'), 'rule');
   assert.equal(M.moveKind('⚖️ DISTRIBUTION BALANCING: pve4 (20 guests) → pve6 (8 guests)'), 'rule');
+  assert.equal(M.moveKind('Stays with web-01 (VM 100) in affinity group affinity_web'), 'rule');
   assert.equal(M.moveKind(''), 'cpu');
 });
 

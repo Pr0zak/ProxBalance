@@ -42,7 +42,7 @@ def test_two_node_with_qdevice_keeps_quorum():
     q = quorum_math(_members(2), qdevice=True)
     assert q["expected_votes"] == 3 and q["quorum"] == 2 and q["all_ok"]
     assert any("depends on the QDevice" in f for f in q["flags"])
-    assert any("keep it reachable" in f for f in q["flags"])
+    assert "QDevice configured" in q["flags"]
 
 
 def test_node_already_offline_eats_the_margin():

@@ -474,9 +474,9 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                     "vmid": int(vmid_key) if isinstance(vmid_key, str) and vmid_key.isdigit() else vmid_key,
                     "name": guest_name, "type": guest_type, "node": src_node_name,
                     "reason": "has_ignore_tag",
-                    "detail": ("Guest has the 'ignore' tag and stays on this node during maintenance."
+                    "detail": ("Has the 'ignore' tag; stays on this node during maintenance."
                                if src_node_name in maintenance_nodes
-                               else "Guest has the 'ignore' tag and will not be considered for migration."),
+                               else "Has the 'ignore' tag."),
                 })
                 continue
 
@@ -484,17 +484,13 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
             if guest.get("ha_managed", False) and src_node_name not in maintenance_nodes:
                 if pve_crs and pve_crs.get("dynamic_balancer_active"):
                     ha_detail = (
-                        f"Guest is HA-managed; the PVE 9.2 Dynamic Load Balancer is active "
-                        f"(threshold {pve_crs.get('ha-auto-rebalance-threshold', 30)}%) "
-                        f"and places HA guests."
+                        f"Proxmox dynamic load balancer on "
+                        f"(threshold {pve_crs.get('ha-auto-rebalance-threshold', 30)}%)."
                     )
                 elif pve_crs and pve_crs.get("ha") in ("static", "dynamic"):
-                    ha_detail = (
-                        f"Guest is HA-managed. Proxmox CRS (mode: {pve_crs.get('ha')}) "
-                        f"controls its placement."
-                    )
+                    ha_detail = f"Proxmox CRS mode: {pve_crs.get('ha')}."
                 else:
-                    ha_detail = "Guest is HA-managed. Proxmox HA controls its placement."
+                    ha_detail = ""
                 skipped_guests.append({
                     "vmid": int(vmid_key) if isinstance(vmid_key, str) and vmid_key.isdigit() else vmid_key,
                     "name": guest_name, "type": guest_type, "node": src_node_name,
@@ -525,10 +521,9 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                     "name": guest_name, "type": guest_type, "node": src_node_name,
                     "reason": "passthrough_device" if by_device else "passthrough_disk",
                     "detail": (
-                        f"Guest has {local_disk_info.get('pinned_reason') or 'passthrough hardware'}, "
-                        "which prevents migration."
+                        f"{local_disk_info.get('pinned_reason') or 'Passthrough hardware'}."
                     ) if local_disk_info.get("pinned_devices") else
-                    "Guest has passthrough/local disk hardware that prevents migration."
+                    "Passthrough or local disk hardware."
                 })
                 continue
 
@@ -545,7 +540,7 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                     mount_points = mount_info.get("mount_points", [])
                     unshared_bind_mounts = [mp for mp in mount_points if mp.get("is_bind_mount", False) and not mp.get("is_shared", False)]
                     bind_paths = [mp.get("source", "") for mp in unshared_bind_mounts]
-                    bind_mount_warning = f"Container has {len(unshared_bind_mounts)} unshared bind mount{'' if len(unshared_bind_mounts) == 1 else 's'}: {', '.join(bind_paths[:2])}{'...' if len(bind_paths) > 2 else ''}; migration uses --restart --force and requires matching paths on target node."
+                    bind_mount_warning = f"Container has {len(unshared_bind_mounts)} unshared bind mount{'' if len(unshared_bind_mounts) == 1 else 's'}: {', '.join(bind_paths[:2])}{'...' if len(bind_paths) > 2 else ''}."
 
                     # Skip CTs with unshared bind mounts (unless on maintenance node where evacuation is priority)
                     if src_node_name not in maintenance_nodes:
@@ -581,7 +576,7 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                         "vmid": int(vmid_key) if isinstance(vmid_key, str) and vmid_key.isdigit() else vmid_key,
                         "name": guest_name, "type": guest_type, "node": src_node_name,
                         "reason": "seasonal_baseline",
-                        "detail": f"Source node {src_node_name} load is within seasonal baseline for current hour."
+                        "detail": f"{src_node_name} load is normal for this time of day."
                     })
                     continue
 
@@ -613,13 +608,13 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                     skipped_guests.append({
                         "vmid": vmid_out, "name": guest_name, "type": guest_type, "node": src_node_name,
                         "reason": "source_load_anchored",
-                        "detail": f"Source node {src_node_name} CPU ({src_cpu_pct:.0f}%) is above threshold ({cpu_threshold:.0f}%), {src_anchored:.0f}% from unmovable guests ({anchors}); movable load is {src_movable_cpu:.0f}% of the remaining capacity."
+                        "detail": f"{src_node_name} CPU {src_cpu_pct:.0f}% (moves start at {cpu_threshold:.0f}%), but {src_anchored:.0f}% of it is unmovable guests ({anchors}); the movable rest is {src_movable_cpu:.0f}% of the capacity left."
                     })
                 else:
                     skipped_guests.append({
                         "vmid": vmid_out, "name": guest_name, "type": guest_type, "node": src_node_name,
                         "reason": "source_memory_healthy",
-                        "detail": f"Source node {src_node_name} memory ({src_mem_pct:.0f}%) is below migration floor ({source_mem_floor}%) and CPU ({src_cpu_pct:.0f}%) is below threshold ({cpu_threshold:.0f}%)."
+                        "detail": f"{src_node_name} memory {src_mem_pct:.0f}% (moves start at {source_mem_floor:.0f}%), CPU {src_cpu_pct:.0f}% (moves start at {cpu_threshold:.0f}%)."
                     })
                 continue
 
@@ -703,12 +698,13 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                             )
                         # Leave 5% headroom for host OS overhead
                         if (target_used_mem_gb + pending_mem_gb + guest_mem_max_gb) > (target_total_mem_gb * 0.95):
-                            skip_reasons_per_target.append(f"{tgt_name}: insufficient memory capacity ({target_used_mem_gb:.1f}+{guest_mem_max_gb:.1f} > {target_total_mem_gb:.1f}GB)")
+                            free_gb = max(0.0, target_total_mem_gb * 0.95 - target_used_mem_gb - pending_mem_gb)
+                            skip_reasons_per_target.append(f"{tgt_name}: {guest_mem_max_gb:.1f} GB needed, {free_gb:.1f} GB free under the 95% memory limit")
                             continue
 
                     # Check storage compatibility (skip target if storage is incompatible)
                     if proxmox and not check_storage_compatibility(guest, src_node_name, tgt_name, proxmox, storage_cache):
-                        skip_reasons_per_target.append(f"{tgt_name}: storage incompatible")
+                        skip_reasons_per_target.append(f"{tgt_name}: missing storage")
                         continue
 
                     # A running VM can't live-migrate to an older QEMU or, with
@@ -725,7 +721,7 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                         LEVEL_WONT_FIT,
                     )
                     if full:
-                        skip_reasons_per_target.append(f"{tgt_name}: target storage full ({format_storage_line(full[0])})")
+                        skip_reasons_per_target.append(f"{tgt_name}: {format_storage_line(full[0], with_node=False)}")
                         continue
 
                     # Calculate target suitability score with details
@@ -812,8 +808,8 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                     "name": guest_name, "type": guest_type, "node": src_node_name,
                     "reason": "insufficient_improvement",
                     "detail": (
-                        f"Best target ({best_target}) would improve score by {score_improvement:.1f} points (minimum {MIN_SCORE_IMPROVEMENT})."
-                        + (f" Moving it would remove {relief_fraction * 100:.0f}% of {src_node_name}'s excess load." if relief_fraction < 1.0 else "")
+                        f"Moving it to {best_target} gains {score_improvement:.1f} points; {MIN_SCORE_IMPROVEMENT} needed."
+                        + (f" It would remove {relief_fraction * 100:.0f}% of {src_node_name}'s excess load." if relief_fraction < 1.0 else "")
                     ),
                     "best_target": best_target,
                     "score_improvement": round(score_improvement, 1),
@@ -826,7 +822,7 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                     "vmid": int(vmid_key) if isinstance(vmid_key, str) and vmid_key.isdigit() else vmid_key,
                     "name": guest_name, "type": guest_type, "node": src_node_name,
                     "reason": "no_suitable_target",
-                    "detail": f"No suitable target node found. Reasons: {'; '.join(skip_reasons_per_target[:3])}{'...' if len(skip_reasons_per_target) > 3 else ''}",
+                    "detail": f"No other node can take it: {'; '.join(skip_reasons_per_target)}",
                 })
 
         except Exception as e:
@@ -909,7 +905,7 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                         # Unshared bind mounts (only appears for maintenance evacuations)
                         unshared_mounts = [mp for mp in mount_points if mp.get("is_bind_mount", False) and not mp.get("is_shared", False)]
                         bind_paths = [mp.get("source", "") for mp in unshared_mounts]
-                        bind_mount_warning = f"Container has {len(unshared_mounts)} unshared bind mount{'' if len(unshared_mounts) == 1 else 's'}: {', '.join(bind_paths[:2])}{'...' if len(bind_paths) > 2 else ''}; migration uses --restart --force and requires matching paths on target node."
+                        bind_mount_warning = f"Container has {len(unshared_mounts)} unshared bind mount{'' if len(unshared_mounts) == 1 else 's'}: {', '.join(bind_paths[:2])}{'...' if len(bind_paths) > 2 else ''}."
                     elif mount_info.get("has_shared_mount", False):
                         # Shared bind mounts (informational)
                         shared_mounts = [mp for mp in mount_points if mp.get("is_bind_mount", False) and mp.get("is_shared", False)]
@@ -1167,7 +1163,7 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                         "target_node_score": round(companion_target_score, 2),
                         "suitability_rating": suitability_rating,
                         "score_improvement": best_move[2].get('score_improvement', 15),
-                        "reason": f"Affinity group '{ag}' - follows {best_move[2].get('name', 'unknown')} ({leader_label} {best_move[0]})",
+                        "reason": f"Stays with {best_move[2].get('name', 'unknown')} ({leader_label} {best_move[0]}) in affinity group {ag}",
                         "mem_gb": guest.get("mem_max_gb", 0),
                         "command": f"{cmd_type} migrate {vmid_int} {group_target} {cmd_flag}",
                         "confidence_score": best_move[2].get('confidence_score', 50),
@@ -1363,7 +1359,7 @@ def _build_trend_evidence(
             })
         if src_trend.get("cpu_above_baseline"):
             decision_factors.append({
-                "factor": f"Source node CPU is above seasonal baseline ({src_trend.get('cpu_baseline_sigma', 0):.1f}σ)",
+                "factor": f"Source node CPU {src_trend.get('cpu_baseline_sigma', 0):.1f}σ above its usual level for this hour",
                 "weight": "medium",
                 "type": "problem",
             })
@@ -1374,7 +1370,7 @@ def _build_trend_evidence(
 
         if tgt_stab >= 70:
             decision_factors.append({
-                "factor": f"Target node is stable (stability score {tgt_stab}/100)",
+                "factor": f"Target node is stable (stability {tgt_stab}/100)",
                 "weight": "high",
                 "type": "positive",
             })
@@ -1398,7 +1394,7 @@ def _build_trend_evidence(
 
         if guest_behavior == "growing":
             decision_factors.append({
-                "factor": f"Guest CPU growing {guest_trend['cpu'].get('rate_display', '')}, contributing to source overload",
+                "factor": f"Guest CPU growing {guest_trend['cpu'].get('rate_display', '')}",
                 "weight": "high",
                 "type": "problem",
             })

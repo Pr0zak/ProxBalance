@@ -1,4 +1,5 @@
 import { TrendingUp, TrendingDown, Minus } from '../../Icons.jsx';
+import { penaltyLabel } from '../../../utils/nodeCondition.js';
 
 /**
  * The engine's own working for one suggestion: per-node scores and penalties,
@@ -26,11 +27,11 @@ export default function EngineDetail({ rec }) {
           <div className="space-y-0.5 text-pb-text2 dark:text-gray-400">
             {rec.score_details && (
               <>
-                <div>Score: {rec.score_details.source?.total_score?.toFixed(1) || 'N/A'}</div>
+                <div>Score: {rec.score_details.source?.total_score?.toFixed(1) || '—'}</div>
                 <div className="text-[11px] mt-1 font-medium text-pb-text2 dark:text-pb-text3-dark">Penalties:</div>
                 {Object.entries(rec.score_details.source?.penalties || {}).filter(([, v]) => v > 0).map(([key, val]) => (
                   <div key={key} className="flex justify-between">
-                    <span>{key.replace(/_/g, ' ')}</span>
+                    <span>{penaltyLabel(key)}</span>
                     <span className="text-red-600 dark:text-red-400 font-mono">+{val}</span>
                   </div>
                 ))}
@@ -42,8 +43,8 @@ export default function EngineDetail({ rec }) {
             {rec.trend_evidence?.available && (
               <div className={rec.score_details ? 'mt-2 pt-2 border-t border-slate-200 dark:border-pb-border-dark' : ''}>
                 <div className="text-[11px] font-medium text-pb-text2 dark:text-pb-text3-dark mb-0.5">Trends:</div>
-                <div>CPU: {rec.trend_evidence.source_node_trend?.cpu_trend || 'N/A'}</div>
-                <div>Memory: {rec.trend_evidence.source_node_trend?.mem_trend || 'N/A'}</div>
+                <div>CPU: {rec.trend_evidence.source_node_trend?.cpu_trend || '—'}</div>
+                <div>Memory: {rec.trend_evidence.source_node_trend?.mem_trend || '—'}</div>
                 <div>Stability: {rec.trend_evidence.source_node_trend?.stability_score != null ? `${rec.trend_evidence.source_node_trend.stability_score}/100` : '—'}</div>
                 {rec.trend_evidence.source_node_trend?.above_baseline && (
                   <div className="text-orange-700 dark:text-orange-400 font-medium">
@@ -69,11 +70,11 @@ export default function EngineDetail({ rec }) {
           <div className="space-y-0.5 text-pb-text2 dark:text-gray-400">
             {rec.score_details && (
               <>
-                <div>Score: {rec.score_details.target?.total_score?.toFixed(1) || 'N/A'}</div>
+                <div>Score: {rec.score_details.target?.total_score?.toFixed(1) || '—'}</div>
                 <div className="text-[11px] mt-1 font-medium text-pb-text2 dark:text-pb-text3-dark">Penalties:</div>
                 {Object.entries(rec.score_details.target?.penalties || {}).filter(([, v]) => v > 0).map(([key, val]) => (
                   <div key={key} className="flex justify-between">
-                    <span>{key.replace(/_/g, ' ')}</span>
+                    <span>{penaltyLabel(key)}</span>
                     <span className="text-red-600 dark:text-red-400 font-mono">+{val}</span>
                   </div>
                 ))}
@@ -85,8 +86,8 @@ export default function EngineDetail({ rec }) {
             {rec.trend_evidence?.available && (
               <div className={rec.score_details ? 'mt-2 pt-2 border-t border-slate-200 dark:border-pb-border-dark' : ''}>
                 <div className="text-[11px] font-medium text-pb-text2 dark:text-pb-text3-dark mb-0.5">Trends:</div>
-                <div>CPU: {rec.trend_evidence.target_node_trend?.cpu_trend || 'N/A'}</div>
-                <div>Memory: {rec.trend_evidence.target_node_trend?.mem_trend || 'N/A'}</div>
+                <div>CPU: {rec.trend_evidence.target_node_trend?.cpu_trend || '—'}</div>
+                <div>Memory: {rec.trend_evidence.target_node_trend?.mem_trend || '—'}</div>
                 <div>Stability: {rec.trend_evidence.target_node_trend?.stability_score != null ? `${rec.trend_evidence.target_node_trend.stability_score}/100` : '—'}</div>
               </div>
             )}
@@ -135,7 +136,7 @@ export default function EngineDetail({ rec }) {
               rec.trend_evidence.guest_trend.behavior === 'steady' ? 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300' :
               'bg-white dark:bg-gray-800 text-pb-text2 dark:text-gray-400'
             }`}>{rec.trend_evidence.guest_trend.behavior || 'unknown'}</span>
-            <span className="text-pb-text2 dark:text-gray-400">CPU: {rec.trend_evidence.guest_trend.cpu_growth_rate || 'N/A'}</span>
+            <span className="text-pb-text2 dark:text-gray-400">CPU: {rec.trend_evidence.guest_trend.cpu_growth_rate || '—'}</span>
             {rec.trend_evidence.guest_trend.previous_migrations > 0 && (
               <span className="text-pb-text2 dark:text-gray-400">
                 | Migrated {rec.trend_evidence.guest_trend.previous_migrations}x before

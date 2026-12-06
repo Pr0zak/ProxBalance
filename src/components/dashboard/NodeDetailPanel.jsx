@@ -646,7 +646,7 @@ export default function NodeDetailPanel({
             Headroom is 0–100 (higher = more room to take guests): 100 minus a weighted base load (current and predicted CPU/RAM/IOWait, capacity in use, storage fill) minus penalty points for high load, sustained averages, IOWait, spikes and trends. The list above shows each part.
             Load is weighted {penaltyConfig ? `${(penaltyConfig.weight_current * 100).toFixed(0)}% now, ${(penaltyConfig.weight_24h * 100).toFixed(0)}% 24h avg, ${(penaltyConfig.weight_7d * 100).toFixed(0)}% 7-day avg` : '50% now, 30% 24h avg, 20% 7-day avg'}.
             {' '}<span className="font-semibold">50+</span> fine · <span className="text-amber-700 dark:text-amber-400 font-semibold">30–49</span> tight · <span className="text-red-600 dark:text-red-400 font-semibold">under 30</span> under pressure.
-            {score.reason ? ` Engine summary: ${score.reason}.` : ''}
+            {score.reason ? ` Rating: ${score.reason}.` : ''}
           </p>
         </Section>
       )}

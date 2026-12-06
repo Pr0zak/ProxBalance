@@ -121,7 +121,7 @@ function NodeResult({ res }) {
             : res.verdict}
         </p>
         {res.storage_mode !== 'strict' && res.local_disk_note && (
-          <p className="text-xs text-pb-text2 dark:text-gray-400 mt-0.5">{res.local_disk_note}. Unplanned failure shows that case.</p>
+          <p className="text-xs text-pb-text2 dark:text-gray-400 mt-0.5">{res.local_disk_note}.</p>
         )}
       </div>
       {res.nodes.length > 0 && (
@@ -213,10 +213,12 @@ export default function FailureSim({ storage, routedNode, summaryState }) {
       >
         {/* The summary and the node chips are always the capacity view; say so
             when the picker shows an unplanned failure for the selected node. */}
-        {storage === 'strict' ? 'Capacity view, all nodes: ' : ''}
-        {summary.n1_ok || !(summary.can_lose || []).length
-          ? (summary.n1_ok ? summary.verdict : 'No node can fail without leaving guests behind')
-          : `Can lose ${summary.can_lose.join(' or ')}; the others leave guests behind`}
+        {(() => {
+          const text = summary.n1_ok || !(summary.can_lose || []).length
+            ? (summary.n1_ok ? summary.verdict : 'No node can fail without leaving guests behind')
+            : `Can lose ${summary.can_lose.join(' or ')}; the others leave guests behind`;
+          return storage === 'strict' ? `Capacity view, all nodes: ${text.charAt(0).toLowerCase()}${text.slice(1)}` : text;
+        })()}
       </MoreInfo>
       <NodePicker rows={rows} selected={selected} onSelect={setSelected} />
       {nodeState.error && !res ? <Failed error={nodeState.error} onRetry={nodeState.retry} />

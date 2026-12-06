@@ -88,7 +88,7 @@ export function heldReason(d) {
   const label = decisionSkipLabel(d);
   const reason = (d?.reason || '').replace(/\.\s*$/, '');
   if (d?.skip_code === 'target_inflow_cap') return `${reason || label}; held until the next check`;
-  if (label && reason) return `${label}: ${reason}`;
+  if (label && reason && !reason.toLowerCase().startsWith(label.toLowerCase())) return `${label}: ${reason}`;
   return reason || label || (d?.action === 'deferred' ? 'deferred' : 'held back');
 }
 
@@ -230,15 +230,15 @@ export function lastCheckSentence(run, ctx = {}) {
  */
 export function shortWhy(d) {
   const reason = d?.reason || '';
-  const evac = /because (\S+) is entering maintenance/.exec(reason);
-  if (evac) return `${evac[1]} entering maintenance`;
-  const m = /because (\S+) has (\w+) (I\/O wait|CPU usage|memory usage)\s*\(([^)]*)\)/.exec(reason);
+  const evac = /because (\S+) is (?:entering maintenance|in maintenance mode)/.exec(reason);
+  if (evac) return `${evac[1]} in maintenance mode`;
+  const m = /because (\S+) has (\w+) (I\/O wait|IOWait|CPU usage|memory usage)\s*\(([^)]*)\)/.exec(reason);
   if (m) {
     const [, node, severity, what, detail] = m;
-    const metric = what.startsWith('I/O') ? 'I/O wait' : what.startsWith('CPU') ? 'CPU' : 'memory';
+    const metric = (what.startsWith('I/O') || what === 'IOWait') ? 'IOWait' : what.startsWith('CPU') ? 'CPU' : 'memory';
     const trend = detail.split(';')[1] || '';
     const rising = /upward trend/.test(detail)
-      || (/rising/.test(trend) && (metric === 'I/O wait' || new RegExp(metric, 'i').test(trend)));
+      || (/rising/.test(trend) && (metric === 'IOWait' || new RegExp(metric, 'i').test(trend)));
     return `${metric} on ${node} ${rising ? 'rising' : severity}`;
   }
   if (d?.distribution_balancing) return 'evens out guest counts';

@@ -119,7 +119,7 @@ def restart_blocker(guest: Dict[str, Any], local_storages: set, storage_mode: st
     if guest.get("type") == "CT" and mp.get("has_unshared_bind_mount"):
         unshared = [m for m in mp.get("mount_points", []) if m.get("is_bind_mount") and not m.get("is_shared")]
         paths = _paths(unshared, "source")
-        return f"unshared bind mount{f' {paths}' if paths else ''} on its host"
+        return f"unshared bind mount{f' {paths}' if paths else ''}"
     if storage_mode == "strict":
         local = sorted(guest_storages(guest) & local_storages)
         if local:
@@ -144,7 +144,7 @@ def _anti_affinity_conflict(guest: Dict[str, Any], others: List[Dict[str, Any]])
         tags = (other.get("tags") or {}).get("all_tags") or []
         for g in groups:
             if g in tags:
-                return f"anti-affinity tag {g} (with {other.get('name') or other.get('vmid')})"
+                return f"{other.get('name') or other.get('vmid')} runs there (rule {g})"
     return None
 
 
@@ -309,7 +309,7 @@ def simulate_node_failure(
         elif not allowed_any and rule_blocks:
             res["cant_restart"].append({**entry, "reason": "; ".join(rule_blocks)})
         else:
-            reason = (f"no survivor has {_fmt_gb(mem)} free under {mem_ceiling:.0f}% memory"
+            reason = (f"no other node has {_fmt_gb(mem)} free under {mem_ceiling:.0f}% memory"
                       if survivors else "no other node is online")
             res["doesnt_fit"].append({**entry, "reason": reason})
 
@@ -346,13 +346,12 @@ def _local_disk_note(failed: str, res: Dict[str, Any]) -> Optional[str]:
     n = res["local_storage_guests"]
     if not n:
         return None
-    verb = "doesn't" if n == 1 else "don't"
     if n == res["running_guests"]:
         who = "its guest" if n == 1 else f"its {n} guests"
     else:
         who = f"{n} of its {res['running_guests']} guests"
     disks = "its disks are" if n == 1 else "their disks are"
-    return (f"If {failed} fails unexpectedly, {who} {verb} restart elsewhere: "
+    return (f"If {failed} fails unexpectedly, {who} can't restart elsewhere: "
             f"{disks} node-local")
 
 

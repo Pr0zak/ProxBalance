@@ -86,7 +86,7 @@ def execute_migration():
     if ha_verdict["blocks"]:
         blocked = {
             "success": False,
-            "error": f"Blocked by Proxmox HA rules: {'; '.join(ha_verdict['blocks'])}",
+            "error": '; '.join(ha_verdict['blocks']),
             "ha_blocks": ha_verdict["blocks"],
             "ha_warnings": ha_verdict["warnings"],
         }
@@ -251,7 +251,7 @@ def execute_rollback():
         if ha_verdict["blocks"]:
             return jsonify({
                 "success": False,
-                "error": f"Rollback blocked by Proxmox HA rules: {'; '.join(ha_verdict['blocks'])}",
+                "error": f"Rollback blocked: {'; '.join(ha_verdict['blocks'])}",
                 "ha_blocks": ha_verdict["blocks"],
             }), 409
         result, status_code = _execute_migration(

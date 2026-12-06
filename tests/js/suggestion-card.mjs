@@ -70,7 +70,7 @@ test('status: paused, HA block and inflow cap', () => {
   const guest = { ha_placement: { lyra: { blocks: ['Rule r1 keeps it off lyra'], warnings: [] } } };
   assert.equal(M.autoStatus(ready, { automation: live, guest }).label, 'Blocked: HA rule');
   const s = M.autoStatus(ready, { automation: live, config: imOn, inflow: { target: 'lyra', cap: 1 } });
-  assert.equal(s.label, 'Blocked: inflow cap');
+  assert.equal(s.label, 'Blocked: per-node limit');
   assert.equal(s.color, 'red');
 });
 

@@ -3,6 +3,15 @@ import {
 } from '../../Icons.jsx';
 import { INNER_CARD, statusBadge } from '../../../utils/designTokens.js';
 
+// Readable names for capacity advisory types (proxbalance/reporting.py).
+const ADVISORY_LABELS = {
+  capacity_saturation: 'cluster capacity high',
+  limited_cpu_headroom: 'limited CPU headroom',
+  limited_mem_headroom: 'limited memory headroom',
+  node_bottleneck: 'node critically loaded',
+  small_cluster: 'small cluster',
+};
+
 export default function AlertsBanner({
   recommendationData, collapsedSections, setCollapsedSections
 }) {
@@ -33,7 +42,7 @@ export default function AlertsBanner({
                 }`} />
                 <div className="flex-1">
                   <div className="font-medium text-xs uppercase tracking-wide mb-0.5">
-                    {adv.severity === 'critical' ? 'Critical' : adv.severity === 'warning' ? 'Warning' : 'Info'}: {adv.type.replace(/_/g, ' ')}
+                    {adv.severity === 'critical' ? 'Critical' : adv.severity === 'warning' ? 'Warning' : 'Info'}: {ADVISORY_LABELS[adv.type] || adv.type.replace(/_/g, ' ')}
                   </div>
                   <div>{adv.message}</div>
                   {adv.suggestions?.length > 0 && (

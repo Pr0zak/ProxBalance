@@ -111,7 +111,7 @@ def test_stability_factor_is_listed_as_adjustment(trends):
     item = next(i for i in details["penalty_items"] if i["key"] == "current_cpu")
     assert item["base_points"] == scoring.DEFAULT_PENALTY_CONFIG["cpu_high_penalty"]
     assert item["points"] == round(item["base_points"] * 0.7)
-    assert any("x0.7" in a for a in item["adjustments"])
+    assert any("× 0.7" in a for a in item["adjustments"])
     assert_adds_up(total, details)
 
 

@@ -18,8 +18,8 @@ function stepFacts(step, planCtx) {
   const isCT = type === 'lxc' || type === 'ct';
   const restarts = isCT && (guest?.status || 'running') === 'running';
   const blocks = [
-    ...haBlocks(rec, guest).map(b => `HA rule: ${b}`),
-    ...storageEntries(rec, 'wont_fit').map(e => `Won't fit: ${storageLine(e)}`),
+    ...haBlocks(rec, guest),
+    ...storageEntries(rec, 'wont_fit').map(e => storageLine(e)),
   ];
   const disk = failedDiskTargetNote(planCtx?.nodes, step.target_node);
   return { restarts, blocks, disk };

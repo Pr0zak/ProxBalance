@@ -100,7 +100,7 @@ export const moveChecks = (guest, target, proj, allGuests, maintenanceNodes, sou
     if (o.vmid === guest.vmid) return;
     if (o.node === target.name) {
       const shared = (o.tags?.exclude_groups || []).filter(x => excl.includes(x));
-      if (shared.length) out.push({ level: 'warn', text: `Anti-affinity: ${o.vmid} ${o.name || ''} (${shared.join(', ')}) already runs on ${target.name}` });
+      if (shared.length) out.push({ level: 'warn', text: `${o.name || o.vmid} (${o.vmid}) runs on ${target.name} (rule ${shared.join(', ')})` });
     } else if (o.node === guest.node) {
       const shared = (o.tags?.affinity_groups || []).filter(x => aff.includes(x));
       if (shared.length) out.push({ level: 'warn', text: `Affinity: splits it from ${o.vmid} ${o.name || ''} (${shared.join(', ')}), which stays on ${guest.node}` });

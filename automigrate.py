@@ -287,9 +287,9 @@ def _check_time_window(config, window_key, window_label, default_when_empty):
     try:
         tz = pytz.timezone(global_tz)
         now = datetime.now(tz)
-        return False, f"Outside all {window_label}s (Current time: {now.strftime('%A')} {now.strftime('%H:%M')} {global_tz})"
+        return False, f"Outside the {window_label}s ({now.strftime('%A')} {now.strftime('%H:%M')} {global_tz})"
     except Exception:
-        return False, f"Outside all {window_label}s"
+        return False, f"Outside the {window_label}s"
 
 
 def is_in_migration_window(config: Dict[str, Any]) -> Tuple[bool, str]:
@@ -366,11 +366,11 @@ def can_auto_migrate(guest: Dict[str, Any], rules: Dict[str, Any]) -> Tuple[bool
     # Check ignore flag (dict format has dedicated flag, string format checks tag list)
     if rules.get('respect_ignore_tags', True):
         if isinstance(tags_raw, dict) and tags_raw.get('has_ignore', False):
-            return False, "Has 'ignore' tag"
+            return False, "Has the 'ignore' tag"
         elif isinstance(tags_raw, str):
             quick_tags = [t.strip().lower() for t in tags_raw.split(';') if t.strip()]
             if 'ignore' in quick_tags:
-                return False, "Has 'ignore' tag"
+                return False, "Has the 'ignore' tag"
 
     # NOTE: exclude tags are handled by check_exclude_group_affinity() per-target-node
     # They don't prevent migration entirely, only migration to nodes with same tag
@@ -386,7 +386,7 @@ def can_auto_migrate(guest: Dict[str, Any], rules: Dict[str, Any]) -> Tuple[bool
     # The UI tags guests 'auto_migrate_ok'; older docs used 'auto-migrate-ok'. Accept both.
     if rules.get('require_auto_migrate_ok_tag', False):
         if 'auto-migrate-ok' not in tags and 'auto_migrate_ok' not in tags:
-            return False, "Missing 'auto_migrate_ok' tag (whitelist mode)"
+            return False, "Missing 'auto_migrate_ok' tag"
 
     # Check for bind mounts on containers (LXC only)
     # Only block if container has UNSHARED bind mounts
@@ -401,7 +401,7 @@ def can_auto_migrate(guest: Dict[str, Any], rules: Dict[str, Any]) -> Tuple[bool
         # and starts it again. Off only when the user switched it off;
         # missing means allowed, as before the setting was honoured.
         if guest.get('status') == 'running' and rules.get('allow_container_restarts', True) is False:
-            return False, "Container would restart (container restarts are off)"
+            return False, "Container restarts are off"
 
     return True, "OK"
 
@@ -452,7 +452,7 @@ def check_exclude_group_affinity(
         # Don't migrate if it would create or worsen clustering
         min_other_count = min(other_nodes_counts.values()) if other_nodes_counts else 0
         if target_count + 1 > min_other_count + 1:
-            return False, f"Would cluster {rule['name']} VMs on {target_node}"
+            return False, f"{target_node} already has more {rule['name']} guests than another node"
 
     return True, "No exclude group clustering"
 
@@ -605,7 +605,7 @@ def check_ha_rules_for_move(
                 online_nodes=[n for n, d in nodes.items() if d.get('status') == 'online'],
             )
         if verdict['blocks']:
-            return False, f"Blocked by Proxmox HA rules: {'; '.join(verdict['blocks'])}"
+            return False, '; '.join(verdict['blocks'])
         if verdict['warnings']:
             return True, f"HA rules: {'; '.join(verdict['warnings'])}"
         return True, "No HA rule conflicts"
@@ -1325,7 +1325,7 @@ def is_cycle_migration(vmid: int, target_node: str, cycle_window_hours: int = DE
             visited_nodes.add(r["target_node"])
 
     if target_node in visited_nodes:
-        return True, f"Guest was recently on {target_node} (visited: {', '.join(sorted(visited_nodes))})"
+        return True, f"Was on {target_node} recently (visited {', '.join(sorted(visited_nodes))})"
 
     return False, ""
 
@@ -1380,7 +1380,7 @@ def failed_move_block(vmid: int, target_node: str, now: Optional[datetime] = Non
         return None
     hours = min(FAILURE_BACKOFF_MAX_HOURS, FAILURE_BACKOFF_BASE_HOURS * 2 ** (len(week) - 1))
     if now - week[0]["ts"] < timedelta(hours=hours):
-        return f"Its last move failed; waiting {hours} h before trying again"
+        return f"Last move failed; waiting {hours} h before trying again"
     return None
 
 
@@ -1463,8 +1463,8 @@ def is_in_known_peak_period(source_node: str) -> Tuple[bool, str]:
 
         if current_hour in peak_hours and spread > 15:
             return True, (
-                f"Node {source_node} is in daily peak hours "
-                f"({peak_hours}, {spread:.0f}% spread)"
+                f"{source_node} is in its daily peak hours "
+                f"({', '.join(f'{int(h):02d}:00' for h in peak_hours)} UTC; {spread:.0f}% spread)"
             )
 
         return False, ""
@@ -1601,7 +1601,7 @@ def _hold_for_approval(
         queued_count = sum(1 for d in last_run_summary['decisions'] if d.get('action') == 'queued')
         if queued_count >= slots_left:
             decision = create_decision(vmid, guest, source, r['target_node'], 'skipped',
-                                       f"Lower priority - Ranked #{idx} of {len(held)}", r)
+                                       f"Ranked {idx} of {len(held)}; no free slot this run", r)
             decision['priority_rank'] = idx
             decision['total_candidates'] = len(held)
             last_run_summary['decisions'].append(decision)
@@ -2035,7 +2035,7 @@ def main():
                 live_problem = live_move_problem(guest, cache_data.get('nodes', {}).get(source_node),
                                                  cache_data.get('nodes', {}).get(target_node))
                 if live_problem:
-                    reason = f"Cannot live-migrate: {live_problem}"
+                    reason = f"Cannot live-migrate to {target_node}: {live_problem}"
                     logger.info(f"Skipping VM {vmid}: {reason}")
                     filtered_reasons.append(f"{vm_name} ({vmid}): {reason}")
                     last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'skipped', reason, r))
@@ -2064,7 +2064,7 @@ def main():
                 if not is_maintenance_evac and not is_distribution_balancing and cycle_detection_enabled:
                     is_cycle, cycle_msg = is_cycle_migration(vmid, target_node, cycle_window)
                     if is_cycle:
-                        reason = f"Cycle prevention: {cycle_msg}"
+                        reason = cycle_msg
                         filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
                         last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', reason, r))
                         continue
@@ -2088,7 +2088,7 @@ def main():
                 # Phase 2a: Conflict detection (always active, no toggle needed)
                 if not is_maintenance_evac and r.get('has_conflict', False):
                     conflict_target = r.get('conflict_target', 'unknown')
-                    reason = f"Migration conflict on target {conflict_target} (combined load would exceed thresholds)"
+                    reason = f"Planned moves together would put {conflict_target} over its thresholds"
                     filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
                     last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', reason, r))
                     continue
@@ -2101,7 +2101,7 @@ def main():
                     if risk_score > 50:
                         adjusted_min = min(100, min_confidence * risk_multiplier)
                         if confidence < adjusted_min:
-                            reason = f"High risk ({risk_score}) requires confidence >= {adjusted_min:.0f}% (has {confidence}%)"
+                            reason = f"Risk {risk_score}: needs {adjusted_min:.0f}% confidence, has {confidence}%"
                             filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
                             last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', reason, r))
                             continue
@@ -2114,7 +2114,7 @@ def main():
                     src_cpu_trend = source_metrics.get('cpu_trend', 'stable')
                     src_mem_trend = source_metrics.get('mem_trend', 'stable')
                     if src_cpu_trend == 'falling' and src_mem_trend != 'rising':
-                        reason = "Source CPU trend is falling"
+                        reason = "Source CPU is falling"
                         filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
                         last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'deferred', reason, r))
                         continue
@@ -2128,7 +2128,7 @@ def main():
                         if neg_rate > 0.5:
                             adjusted_min = min(100, min_confidence * 1.3)
                             if confidence < adjusted_min:
-                                reason = f"Poor outcome history for {source_node}->{target_node} ({neg_rate:.0%} negative), requires confidence >= {adjusted_min:.0f}%"
+                                reason = f"Past {source_node} → {target_node} moves {neg_rate:.0%} negative: needs {adjusted_min:.0f}% confidence"
                                 filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
                                 last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', reason, r))
                                 continue
@@ -2167,7 +2167,7 @@ def main():
                         cb = r.get('cost_benefit', {})
                         cb_ratio = cb.get('ratio', float('inf'))
                         if cb_ratio < min_cb_ratio:
-                            reason = f"Poor cost-benefit ratio ({cb_ratio:.1f} < {min_cb_ratio:.1f})"
+                            reason = f"Cost-benefit {cb_ratio:.1f}, needs {min_cb_ratio:.1f}"
                             filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
                             last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', reason, r))
                             continue
@@ -2184,7 +2184,7 @@ def main():
                                              if o.get('actual_improvement', {}).get('source_cpu_delta', 0) > 0)
                                 success_rate = positive / len(guest_outcomes)
                                 if success_rate < 0.3:
-                                    reason = f"Guest has poor migration history ({positive}/{len(guest_outcomes)} positive outcomes)"
+                                    reason = f"Earlier moves of this guest: {positive} of {len(guest_outcomes)} positive"
                                     filtered_reasons.append(f"{vm_name} ({vmid}): {reason.lower()}")
                                     last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', reason, r))
                                     continue
@@ -2436,7 +2436,7 @@ def main():
                         r.get('source_node', r.get('current_node')),
                         r['target_node'],
                         'skipped',
-                        f"Lower priority - Ranked #{idx} of {len(filtered)}",
+                        f"Ranked {idx} of {len(filtered)}; no free slot this run",
                         r
                     )
                     decision['priority_rank'] = idx
@@ -2592,7 +2592,7 @@ def main():
                                        f"from {comp_source} to {target} (group: {ag})")
 
                             leader_label = guest_type if guest_type in ("VM", "CT") else "guest"
-                            comp_reason = f"Affinity group '{ag}' - follows {leader_label} {vmid}"
+                            comp_reason = f"Stays with {rec.get('name') or vmid} ({leader_label} {vmid}) in affinity group {ag}"
                             # Add companion decision
                             comp_decision = {
                                 'vmid': comp_vmid,
@@ -2619,7 +2619,7 @@ def main():
                                                           cache_data.get('nodes', {}).get(target))
                             if comp_live:
                                 logger.info(f"Skipping affinity companion {comp_vmid}: {comp_live}")
-                                comp_decision.update({'action': 'skipped', 'reason': f"Cannot live-migrate: {comp_live}"})
+                                comp_decision.update({'action': 'skipped', 'reason': f"Cannot live-migrate to {target}: {comp_live}"})
                                 last_run_summary['decisions'].append(comp_decision)
                                 continue
                             if comp_storage_warning:

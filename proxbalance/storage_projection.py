@@ -256,13 +256,16 @@ def entries_at_least(entries: Iterable[Mapping[str, Any]], level: str) -> List[M
     return [e for e in entries or () if _LEVEL_RANK.get(e.get("level"), -1) >= floor]
 
 
-def format_storage_line(entry: Mapping[str, Any]) -> str:
+def format_storage_line(entry: Mapping[str, Any], with_node: bool = True) -> str:
     """Human-readable line: ``local-lvm on vega: 72% → 88%``.
 
-    Mentions data from other planned moves and the won't-fit case.
+    Mentions data from other planned moves and the won't-fit case. With
+    ``with_node=False`` the node is left out (``local-lvm 72% → 88%``), for
+    callers that already name it.
     """
-    line = (f"{entry.get('storage')} on {entry.get('node')}: "
-            f"{entry.get('used_before_pct', 0):.0f}% → {entry.get('used_after_pct', 0):.0f}%")
+    pcts = f"{entry.get('used_before_pct', 0):.0f}% → {entry.get('used_after_pct', 0):.0f}%"
+    line = (f"{entry.get('storage')} on {entry.get('node')}: {pcts}" if with_node
+            else f"{entry.get('storage')} {pcts}")
     extras = []
     if (entry.get("pending_gb") or 0) > 0:
         extras.append(f"incl. {entry['pending_gb']:.0f} GB from other planned moves")

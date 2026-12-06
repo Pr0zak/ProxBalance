@@ -134,7 +134,7 @@ function baseAutoStatus(rec, { automation, config, guest, inflow } = {}) {
   }
   const ha = haBlocks(rec, guest);
   if (ha.length) {
-    return make('blocked', 'Blocked: HA rule', 'red', [`An HA rule refuses ${rec.target_node}: ${ha[0]}`]);
+    return make('blocked', 'Blocked: HA rule', 'red', [`${rec.target_node}: ${ha[0]}`]);
   }
   if (!automation.timer_active) {
     return make('paused', 'Automation paused', 'orange', ['Automation timer is paused.', ...seenLines]);
@@ -156,7 +156,7 @@ function baseAutoStatus(rec, { automation, config, guest, inflow } = {}) {
     ]);
   }
   if (inflow) {
-    return make('blocked', 'Blocked: inflow cap', 'red', [
+    return make('blocked', 'Blocked: per-node limit', 'red', [
       `${inflow.target} already has ${inflow.cap} move${inflow.cap === 1 ? '' : 's'} in this run (max ${inflow.cap} per node per run).`,
       ...seenLines,
     ]);
@@ -269,7 +269,7 @@ export function reasonSentence(rec, params) {
   const metric = drivingMetric(rec);
   if (metric === 'iowait') {
     const f = factorOf(rec, 'source_iowait');
-    return f?.value != null ? `${src} IOWait at ${Math.round(f.value)}%` : `${src} has high I/O wait`;
+    return f?.value != null ? `${src} IOWait at ${Math.round(f.value)}%` : `${src} has high IOWait`;
   }
   if (metric === 'mem') {
     const f = factorOf(rec, 'source_mem');

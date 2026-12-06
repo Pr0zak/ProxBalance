@@ -272,7 +272,7 @@ def generate_capacity_advisories(nodes: Dict[str, Any], recommendations: List[Di
         advisories.append({
             "type": "limited_cpu_headroom",
             "severity": "warning",
-            "message": f"{nodes_above_cpu} of {node_count} nodes are above the {cpu_threshold}% CPU threshold.",
+            "message": f"{nodes_above_cpu} of {node_count} nodes are above the {cpu_threshold:.0f}% CPU threshold.",
             "metrics": {
                 "nodes_above_cpu_threshold": nodes_above_cpu,
                 "total_nodes": node_count,
@@ -285,7 +285,7 @@ def generate_capacity_advisories(nodes: Dict[str, Any], recommendations: List[Di
         advisories.append({
             "type": "limited_mem_headroom",
             "severity": "warning",
-            "message": f"{nodes_above_mem} of {node_count} nodes are above the {mem_threshold}% memory threshold.",
+            "message": f"{nodes_above_mem} of {node_count} nodes are above the {mem_threshold:.0f}% memory threshold.",
             "metrics": {
                 "nodes_above_mem_threshold": nodes_above_mem,
                 "total_nodes": node_count,
