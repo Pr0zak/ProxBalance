@@ -51,6 +51,6 @@ test('version groups and stranded VMs', () => {
   const s = strandedVms({ 101: vm() }, nodes);
   assert.equal(s.length, 1);
   assert.equal(s[0].vmid, '101');
-  assert.match(s[0].reason, /^n2: QEMU /);
+  assert.match(s[0].reason, /^n2: QEMU .*; n3: QEMU /);
   assert.equal(strandedVms({ 101: vm({ running_machine: 'pc-q35-11.0' }) }, nodes).length, 0);
 });

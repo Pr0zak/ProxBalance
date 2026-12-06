@@ -86,11 +86,10 @@ def attention_items(cache: Dict[str, Any], config: Optional[Dict[str, Any]] = No
                                     "for the next reboot."})
 
     for vm in stranded_vms(guests, nodes):
-        first_node, first_reason = next(iter(vm["blocked"].items()))
-        first = f"{first_node}: {first_reason}"
+        every = "; ".join(f"{node}: {why}" for node, why in vm["blocked"].items())
         items.append({"kind": "vm_stranded", "subject": vm["vmid"], "node": vm["node"], "severity": "warn",
                       "title": f"{vm['name']} can't live-migrate to any node",
-                      "detail": f"{vm['name']} ({vm['vmid']}) on {vm['node']}: {first}"})
+                      "detail": f"{vm['name']} ({vm['vmid']}) on {vm['node']}: {every}"})
 
     for vmid, g in sorted(guests.items(), key=lambda kv: str(kv[0])):
         b = g.get("backup")

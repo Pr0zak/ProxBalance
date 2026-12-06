@@ -69,7 +69,7 @@ export function strandedVms(guests, nodes) {
     const others = online.filter(n => n.name !== g.node);
     const reasons = others.map(n => liveMoveProblem(g, nodes[g.node], n));
     if (others.length && reasons.every(Boolean)) {
-      out.push({ vmid, name: g.name || `VM ${vmid}`, node: g.node, reason: `${others[0].name}: ${reasons[0]}` });
+      out.push({ vmid, name: g.name || `VM ${vmid}`, node: g.node, reason: others.map((n, i) => `${n.name}: ${reasons[i]}`).join('; ') });
     }
   });
   return out;

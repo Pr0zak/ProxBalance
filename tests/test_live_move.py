@@ -76,6 +76,10 @@ def test_attention_lists_mixed_versions_and_stranded_vms():
     kinds = {i["kind"]: i for i in items}
     assert "9.3.1: n1" in kinds["version_mismatch"]["detail"]
     assert kinds["vm_stranded"]["subject"] == "101"
+    # Every node's reason, not only the first one's.
+    assert kinds["vm_stranded"]["detail"] == (
+        "web-01 (101) on n1: n2: QEMU 11.0.0-3; this VM's machine type pc-q35-11.1 requires QEMU 11.1 or newer; "
+        "n3: QEMU 11.0.0-3; this VM's machine type pc-q35-11.1 requires QEMU 11.1 or newer")
     assert "vm_stranded" in attention.NOTIFY_KINDS and "version_mismatch" not in attention.NOTIFY_KINDS
 
 
