@@ -25,3 +25,22 @@ def test_iowait_and_maintenance_reasons():
     assert r["summary"] == "vega IOWait 25%; orion at 20% CPU and 30% memory"
     m = build_structured_reason({"name": "db"}, _node("lyra", 1, 1), _node("orion", 1, 1), {}, None, True, {})
     assert m["summary"] == "lyra is in maintenance"
+
+
+def test_risk_factor_details_state_values():
+    from proxbalance.scoring import calculate_migration_risk
+    guest = {"type": "VM", "mem_max_gb": 24, "disk_read_bps": 0, "disk_write_bps": 0}
+    risk = calculate_migration_risk(guest, {}, {}, cluster_health=42)
+    details = [f.get("detail", "") for f in risk.get("risk_factors", [])]
+    joined = " | ".join(details)
+    for word in ("Very large", "Moderate", "stressed", "heavy stress"):
+        assert word not in joined
+    assert "Cluster health 42/100" in joined
+
+
+def test_rollback_detail_has_no_quotes_or_severity():
+    from proxbalance import migrations
+    src = open(migrations.__file__).read()
+    assert "critically loaded" not in src
+    assert "moderately loaded" not in src
+    assert "Original node '" not in src

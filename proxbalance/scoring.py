@@ -1147,19 +1147,19 @@ def calculate_migration_risk(guest: Dict[str, Any], source_node: Dict[str, Any],
     guest_mem_gb = guest.get("mem_max_gb", 0)
     if guest_mem_gb >= 64:
         size_risk = 100
-        size_detail = f"Very large guest ({guest_mem_gb:.0f} GB RAM)"
+        size_detail = f"Memory {guest_mem_gb:.0f} GB"
     elif guest_mem_gb >= 32:
         size_risk = 75
-        size_detail = f"Large guest ({guest_mem_gb:.0f} GB RAM)"
+        size_detail = f"Memory {guest_mem_gb:.0f} GB"
     elif guest_mem_gb >= 16:
         size_risk = 50
-        size_detail = f"Medium guest ({guest_mem_gb:.0f} GB RAM)"
+        size_detail = f"Memory {guest_mem_gb:.0f} GB"
     elif guest_mem_gb >= 4:
         size_risk = 25
-        size_detail = f"Small-medium guest ({guest_mem_gb:.1f} GB RAM)"
+        size_detail = f"Memory {guest_mem_gb:.1f} GB"
     else:
         size_risk = 10
-        size_detail = f"Small guest ({guest_mem_gb:.1f} GB RAM)"
+        size_detail = f"Memory {guest_mem_gb:.1f} GB"
 
     risk_factors.append({
         "factor": "guest_memory",
@@ -1176,19 +1176,19 @@ def calculate_migration_risk(guest: Dict[str, Any], source_node: Dict[str, Any],
 
     if total_disk_io >= 100:
         io_risk = 100
-        io_detail = f"Very high disk I/O ({total_disk_io:.0f} MB/s)"
+        io_detail = f"Disk I/O {total_disk_io:.0f} MB/s"
     elif total_disk_io >= 50:
         io_risk = 75
-        io_detail = f"High disk I/O ({total_disk_io:.0f} MB/s)"
+        io_detail = f"Disk I/O {total_disk_io:.0f} MB/s"
     elif total_disk_io >= 20:
         io_risk = 50
-        io_detail = f"Moderate disk I/O ({total_disk_io:.0f} MB/s)"
+        io_detail = f"Disk I/O {total_disk_io:.0f} MB/s"
     elif total_disk_io >= 5:
         io_risk = 25
-        io_detail = f"Low disk I/O ({total_disk_io:.1f} MB/s)"
+        io_detail = f"Disk I/O {total_disk_io:.1f} MB/s"
     else:
         io_risk = 5
-        io_detail = f"Minimal disk I/O ({total_disk_io:.1f} MB/s)"
+        io_detail = f"Disk I/O {total_disk_io:.1f} MB/s"
 
     risk_factors.append({
         "factor": "disk_io",
@@ -1235,7 +1235,7 @@ def calculate_migration_risk(guest: Dict[str, Any], source_node: Dict[str, Any],
         "value": storage_value,
         "risk": _risk_label(storage_risk),
         "risk_score": storage_risk,
-        "detail": f"Storage complexity: {storage_value}",
+        "detail": f"Storage: {storage_value}",
     })
 
     # Factor 4: Network sensitivity (15%) — based on network I/O rates
@@ -1245,16 +1245,16 @@ def calculate_migration_risk(guest: Dict[str, Any], source_node: Dict[str, Any],
 
     if total_net >= 100:
         net_risk = 90
-        net_detail = f"Very high network I/O ({total_net:.0f} MB/s)"
+        net_detail = f"Network {total_net:.0f} MB/s"
     elif total_net >= 50:
         net_risk = 65
-        net_detail = f"High network I/O ({total_net:.0f} MB/s)"
+        net_detail = f"Network {total_net:.0f} MB/s"
     elif total_net >= 10:
         net_risk = 35
-        net_detail = f"Moderate network I/O ({total_net:.1f} MB/s)"
+        net_detail = f"Network {total_net:.1f} MB/s"
     else:
         net_risk = 10
-        net_detail = f"Low network I/O ({total_net:.1f} MB/s)"
+        net_detail = f"Network {total_net:.1f} MB/s"
 
     risk_factors.append({
         "factor": "network_io",
@@ -1267,16 +1267,16 @@ def calculate_migration_risk(guest: Dict[str, Any], source_node: Dict[str, Any],
     # Factor 5: Cluster health risk (10%) — stressed cluster = riskier migration
     if cluster_health < 30:
         cluster_risk = 90
-        cluster_detail = "Cluster under heavy stress"
+        cluster_detail = f"Cluster health {cluster_health:.0f}/100"
     elif cluster_health < 50:
         cluster_risk = 60
-        cluster_detail = "Cluster moderately stressed"
+        cluster_detail = f"Cluster health {cluster_health:.0f}/100"
     elif cluster_health < 70:
         cluster_risk = 30
-        cluster_detail = "Cluster in fair health"
+        cluster_detail = f"Cluster health {cluster_health:.0f}/100"
     else:
         cluster_risk = 10
-        cluster_detail = "Cluster healthy"
+        cluster_detail = f"Cluster health {cluster_health:.0f}/100"
 
     risk_factors.append({
         "factor": "cluster_health",

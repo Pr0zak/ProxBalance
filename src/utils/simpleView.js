@@ -377,7 +377,7 @@ export function needsYou({ attention = [], approvals = [], backups = null, cross
     const c = soon[0];
     rows.push({
       id: 'forecast', tone: 'warn', href: '#/insights', node: soon.length === 1 ? c.node : undefined,
-      text: `${c.node} ${c.metric === 'cpu' ? 'CPU' : c.metric === 'iowait' ? 'IOWait' : c.metric} ${c.kind === 'over' ? 'full' : 'over its limit'} in about ${Math.max(1, Math.round(c.days))} days${soon.length > 1 ? ` (+${soon.length - 1} more)` : ''}`,
+      text: `${c.node} ${c.metric === 'cpu' ? 'CPU' : c.metric === 'iowait' ? 'IOWait' : c.metric} reaches ${c.kind === 'over' || typeof c.limit !== 'number' ? '100%' : `${Math.round(c.limit)}%`} in about ${Math.max(1, Math.round(c.days))} days${soon.length > 1 ? ` (+${soon.length - 1} more)` : ''}`,
     });
   }
   const rank = { bad: 0, warn: 1 };
@@ -385,8 +385,8 @@ export function needsYou({ attention = [], approvals = [], backups = null, cross
 }
 
 /**
- * One row per node: "lyra: memory 80%, over its 70% limit; memory full
- * in about 10 days". A many-node row (low headroom) drops the nodes already
+ * One row per node: "lyra: memory 80%, over its 70% limit; memory reaches
+ * 100% in about 10 days". A many-node row (low headroom) drops the nodes already
  * listed and goes away when none are left.
  */
 function groupByNode(rows) {

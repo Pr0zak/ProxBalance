@@ -31,7 +31,7 @@ def test_memory_reading_uses_cache_key(history, monkeypatch):
     info = migrations.get_rollback_info(101, config={})
     assert info["available"] is True
     assert info["rollback_safe"] is False
-    assert "Memory 97%" in info["detail"]
+    assert "memory 97%" in info["detail"]
 
 
 def test_missing_metrics_are_not_safe(history, monkeypatch):
@@ -54,4 +54,4 @@ def test_known_capacity_is_safe(history, monkeypatch):
     _cache(monkeypatch, {"status": "online", "cpu_percent": 20, "mem_percent": 40})
     info = migrations.get_rollback_info(101, config={})
     assert info["rollback_safe"] is True
-    assert "Memory 40%" in info["detail"]
+    assert "memory 40%" in info["detail"]

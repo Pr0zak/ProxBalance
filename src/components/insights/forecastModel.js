@@ -95,7 +95,7 @@ export function overNowUnclear(trends) {
 }
 
 export function overNowText({ node, metric, current, limit }) {
-  return `${node} ${METRIC_WORDS[metric] || metric} is over its ${Math.round(limit)}% limit now (${Math.round(current)}%), with no clear trend`;
+  return `${node} ${METRIC_WORDS[metric] || metric} ${Math.round(current)}%, over its ${Math.round(limit)}% limit, no clear trend`;
 }
 
 /**
@@ -157,15 +157,15 @@ export function spanPhrase(days) {
 
 /**
  * "rigel memory reaches 85% in about 12 days";
- * "rigel memory is past its 70% limit and reaches 100% in about 10 days".
+ * "rigel memory is over its 70% limit and reaches 100% in about 10 days".
  */
 export function headline({ node, metric, limit, days, kind = 'crossing' }) {
   const words = metricWords(metric);
   const when = timePhrase(days);
   if (kind === 'over') {
     return when === '—'
-      ? `${node} ${words} is past its ${pct(limit)} limit and still rising`
-      : `${node} ${words} is past its ${pct(limit)} limit and reaches 100% in ${when}`;
+      ? `${node} ${words} is over its ${pct(limit)} limit and still rising`
+      : `${node} ${words} is over its ${pct(limit)} limit and reaches 100% in ${when}`;
   }
   return when === '—'
     ? `${node} ${words} is heading for ${pct(limit)}`

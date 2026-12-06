@@ -291,14 +291,13 @@ def _node_preference(
             return (f"{what} only allows {subject} on {_fmt_nodes(nodes)}", None)
         if online_nodes is not None and not any(n in online_nodes for n in nodes):
             return None, None  # every preferred node is down; HA places it anywhere
-        return (None,f"{what} prefers {_fmt_nodes(nodes)} for {subject}; "
-                      f"Proxmox HA may move it back there")
+        return (None, f"{what} prefers {_fmt_nodes(nodes)} for {subject}")
     usable = {n: p for n, p in nodes.items() if online_nodes is None or n in online_nodes or n == target}
     top = max(usable.values()) if usable else nodes[target]
     if nodes[target] < top:
         better = sorted(n for n, p in usable.items() if p == top)
         return (None, f"{what} prefers {', '.join(better)} (priority {top}) over {target} "
-                      f"(priority {nodes[target]}) for {subject}; Proxmox HA may move it back")
+                      f"(priority {nodes[target]}) for {subject}")
     return None, None
 
 

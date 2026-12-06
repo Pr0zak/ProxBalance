@@ -48,7 +48,7 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
       items.push({
         id: 'stale',
         label: `Cluster data is ${ago(collected)} old`,
-        detail: `Collected ${collected.toLocaleString()}; collection interval is ${intervalMin} min.`,
+        detail: `Last collection ${collected.toLocaleString()}; interval ${intervalMin} min.`,
         href: '#/settings/system',
         collector: true,
         tone: age.tone === 'old' ? 'error' : 'warn',
@@ -153,7 +153,7 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
   if (versions.length > 1) {
     items.push({
       id: 'pve-versions',
-      label: `Nodes run ${versions.length} different Proxmox versions`,
+      label: `Nodes run ${versions.length} Proxmox versions`,
       detail: `${describeGroups(versions)}. Running VMs can't live-migrate to an older QEMU.`,
       href: '#/dashboard/nodes',
       tone: 'warn',

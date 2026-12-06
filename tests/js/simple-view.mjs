@@ -133,7 +133,7 @@ test('needs you merges and ranks', () => {
     crossings: [{ node: 'lyra', metric: 'memory', kind: 'over', days: 9.6 }, { node: 'x', metric: 'cpu', kind: 'crossing', days: 40 }],
   });
   assert.deepEqual(rows.map(r => r.text), [
-    'Backup of gpu failed', 'b in maintenance', 'ci: waiting for approval', 'lyra memory full in about 10 days']);
+    'Backup of gpu failed', 'b in maintenance', 'ci: waiting for approval', 'lyra memory reaches 100% in about 10 days']);
   assert.equal(rows[0].href, '#/dashboard/guests/guest/9');
 });
 
@@ -149,7 +149,7 @@ test('needs you groups rows by node', () => {
   });
   assert.deepEqual(rows.map(r => r.text), [
     'cygnus: sda failed SMART',
-    'lyra: memory 80%, over its 70% limit; memory full in about 10 days',
+    'lyra: memory 80%, over its 70% limit; memory reaches 100% in about 10 days',
     'draco CPU 77%, over its 60% limit',
   ]);
   const one = S.needsYou({ attention: [

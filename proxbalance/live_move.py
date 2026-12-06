@@ -139,7 +139,7 @@ def live_move_problem(guest: Dict[str, Any], source: Optional[Dict[str, Any]],
         tm = tv.get("cpu_model")
         if sm and tm and sm.strip() != tm.strip():
             return (f"CPU type host and a different CPU "
-                    f"({tm} instead of {sm}); a live move can fail")
+                    f"({tm} instead of {sm})")
     return None
 
 

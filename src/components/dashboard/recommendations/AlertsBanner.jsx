@@ -5,10 +5,10 @@ import { INNER_CARD, statusBadge } from '../../../utils/designTokens.js';
 
 // Readable names for capacity advisory types (proxbalance/reporting.py).
 const ADVISORY_LABELS = {
-  capacity_saturation: 'cluster capacity high',
+  capacity_saturation: 'cluster average high',
   limited_cpu_headroom: 'limited CPU headroom',
   limited_mem_headroom: 'limited memory headroom',
-  node_bottleneck: 'node critically loaded',
+  node_bottleneck: 'node over 90% CPU or 95% memory',
   small_cluster: 'small cluster',
 };
 

@@ -94,7 +94,7 @@ def test_evacuation_plan_pick_refused_by_ha_rule(evac_client):
 def test_evacuation_plan_pick_refused_by_live_move_check(evac_client):
     entry = evac_client(guest_targets={"101": "rigel"})
     assert entry["skipped"] is True and entry["live_move_blocked"] is True
-    assert entry["skip_reason"].startswith("Cannot live-migrate to rigel: QEMU 9.2.0")
+    assert entry["skip_reason"].startswith("Can't live-migrate to rigel: QEMU 9.2.0")
 
 
 def test_evacuation_plan_allowed_pick_is_kept(evac_client):

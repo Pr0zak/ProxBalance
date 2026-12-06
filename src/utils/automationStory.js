@@ -192,7 +192,7 @@ function waitingPhrase(observing) {
   return `${plural(n, 'suggestion')} still waiting${tail}`;
 }
 
-/** What the run did, after the colon: "would have moved x rigel → lyra — dry run, nothing moved". */
+/** What the run did, after the colon: "would have moved x rigel → lyra (dry run)". */
 export function runSummary(run, ctx = {}) {
   const o = runOutcome(run, ctx);
   const decisions = Array.isArray(run?.decisions) ? run.decisions : [];
@@ -218,7 +218,7 @@ export function runSummary(run, ctx = {}) {
       const held = decisions.filter(d => HELD_ACTIONS.has(d.action));
       const first = held[0];
       const more = held.length > 1 ? ` (+${held.length - 1} more)` : '';
-      return `held back ${guestName(first)} — ${heldPhrase(first)}${more}`;
+      return `held back ${guestName(first)}: ${heldPhrase(first)}${more}`;
     }
     case 'nothing':
       // About a past run: it can't vouch for the nodes now, only that no move was found.
@@ -226,7 +226,7 @@ export function runSummary(run, ctx = {}) {
     case 'skipped':
       return o.reason || 'run exited early';
     case 'failed':
-      return o.reason ? `failed — ${o.reason}` : 'failed';
+      return o.reason ? `failed: ${o.reason}` : 'failed';
     case 'running':
       return 'checking now…';
     case 'off':
@@ -238,7 +238,7 @@ export function runSummary(run, ctx = {}) {
 
 /**
  * The one-sentence banner line for the latest run, e.g.
- *   "Last check 3 min ago: would have moved worker-02 rigel → lyra — dry run, nothing moved."
+ *   "Last check 3 min ago: would have moved worker-02 rigel → lyra (dry run)."
  *   "Last check skipped: outside the migration window (opens 03:00)."
  */
 export function lastCheckSentence(run, ctx = {}) {
@@ -249,6 +249,9 @@ export function lastCheckSentence(run, ctx = {}) {
   if (o.kind === 'running') return 'Checking now…';
   if (o.kind === 'skipped') {
     return `Last check skipped${ago ? ` (${ago})` : ''}: ${o.reason || 'exited early'}.`;
+  }
+  if (o.kind === 'failed' && o.reason) {
+    return `Last check failed${ago ? ` (${ago})` : ''}: ${o.reason}${/[.!?]$/.test(o.reason) ? '' : '.'}`;
   }
   return `Last check${ago ? ` ${ago}` : ''}: ${runSummary(run, ctx)}.`;
 }

@@ -29,7 +29,7 @@ export function hintText(h, { limit = false } = {}) {
     return `${formatSize(h.current_gb)} → ${formatSize(h.suggested_gb)}${tail(`avg ${formatSize(h.avg_gb)}, p95 ${formatSize(h.p95_gb)}`)}`;
   }
   if (h.kind === 'stopped') {
-    return `mostly stopped (running ${pct(h.running_pct)} of the week)`;
+    return `running ${pct(h.running_pct)} of the week`;
   }
   return '';
 }
@@ -57,8 +57,8 @@ export function summaryText(data) {
   const free = totalsText(vm);
   if (n === 0) return { lead: null, rest: `No VM is oversized for its last ${days} days of use.` };
   return {
-    lead: free ? `VMs ${free}` : null,
-    rest: `${free ? 'across' : 'Hints for'} ${n} VM${n === 1 ? '' : 's'}, from the last ${days} days of use.`,
+    lead: free ? `${n} VM${n === 1 ? '' : 's'} ${free}` : null,
+    rest: free ? `From the last ${days} days of use.` : `Hints for ${n} VM${n === 1 ? '' : 's'}, from the last ${days} days of use.`,
   };
 }
 

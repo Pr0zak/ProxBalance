@@ -243,7 +243,7 @@ def evacuate_node(proxmox: Any, source_node: str, maintenance_nodes: Optional[Li
             if target_node not in [n['node'] for n in available_nodes]:
                 return {
                     "success": False,
-                    "error": f"Target node '{target_node}' is not available (offline, in maintenance, or is source node)"
+                    "error": f"{target_node} is offline, in maintenance or the source node"
                 }, 400
             print(f"Using forced target node: {target_node}", file=sys.stderr)
         else:
@@ -396,7 +396,7 @@ def evacuate_node(proxmox: Any, source_node: str, maintenance_nodes: Optional[Li
                         "target": None,
                         "will_restart": False,
                         "skipped": True,
-                        "skip_reason": f"Cannot live-migrate to {live_node}: {reason}",
+                        "skip_reason": f"Can't live-migrate to {live_node}: {reason}",
                         "live_move_blocked": True,
                         "storage_volumes": list(storage_volumes),
                         "storage_compatible": True
@@ -642,7 +642,7 @@ def _pick_evacuation_target(
         return None, f"No target has storage {', '.join(sorted(missing_on_all))}"
     if live_blocked and all(n['node'] in live_blocked for n in compatible):
         live_node, live_reason = next(iter(live_blocked.items()))
-        return None, f"Cannot live-migrate to {live_node}: {live_reason}"
+        return None, f"Can't live-migrate to {live_node}: {live_reason}"
     compatible = [n for n in compatible if n['node'] not in live_blocked]
     verdicts = _ha_verdicts(vmid, compatible, ha_data, guests, ha_pending)
     allowed = [n for n in compatible if not verdicts.get(n['node'], {}).get('blocks')]

@@ -145,7 +145,7 @@ export default function ThresholdSlider({ label, value, onChange, min, max, step
   const tooltip = g => g.items.map(n =>
     `${n.name}: ${pct(n.now)} now${n.below ? ` (below the ${min}% scale)` : n.above ? ` (above the ${max}% scale)` : ''}, ${n.peak == null ? '—' : pct(n.peak)} 24h peak`
     + (n.exempt ? ' (exempt: passthrough/NAS IOWait)' : '')
-    + (n.anchoredOnly ? ` (over only because of unmovable guests${n.anchoredNames.length ? `: ${n.anchoredNames.join(', ')}` : ''})` : '')
+    + (n.anchoredOnly ? ` (over from unmovable guests only${n.anchoredNames.length ? `: ${n.anchoredNames.join(', ')}` : ''})` : '')
   ).join('\n');
 
   return (
