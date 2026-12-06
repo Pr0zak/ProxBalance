@@ -40,5 +40,5 @@ test('moves by hand are not judged on load', () => {
   assert.equal(M.notJudged('mem'), false);
   assert.equal(M.shownMetric('manual'), 'cpu');
   assert.equal(M.shownMetric('iowait'), 'iowait');
-  assert.equal(M.KIND_LABEL.manual, 'by hand');
+  assert.equal(M.KIND_LABEL.manual, 'manual');
 });

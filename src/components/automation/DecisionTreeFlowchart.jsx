@@ -171,7 +171,7 @@ function buildSteps({ automationConfig: c, penaltyConfig: pc, thresholds: t }) {
     ...(c.mode === 'semi' ? [{
       id: 'approve', title: 'Runs without asking?',
       detail: `An evacuation, a move off a node over ${safety.max_node_cpu_percent ?? 85}% CPU or ${safety.max_node_memory_percent ?? 90}% memory, or one you approved`,
-      lines: ['Semi-automatic: every other move goes to the approval queue on Automation and runs on the first check after you approve it.'],
+      lines: ['Semi-automatic: other moves wait in the approval queue and run on the next check once approved.'],
       no: 'Waits for your approval',
     }] : []),
     {

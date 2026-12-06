@@ -6,9 +6,9 @@ const { useState, useEffect, useCallback } = React;
 const TYPE_LABELS = {
   resource_threshold: 'node resource alerts',
   capacity_warning: 'cluster health alerts',
-  node_status: 'node offline alerts',
+  node_status: 'node status alerts',
   collector_status: 'collection failure alerts',
-  failure: 'safety check alerts',
+  failure: 'safety check failure alerts',
   recommendations: 'suggestion alerts',
   recommendations_urgent: 'urgent suggestion alerts',
 };

@@ -34,7 +34,7 @@ export default function GuestSelectionSection({
           {/* ── Triggers ── */}
           <div>
             <h3 className="text-base font-bold text-pb-text dark:text-white">Triggers</h3>
-            <p className="text-sm text-pb-text2 dark:text-gray-400 mb-3">Nodes staying above a threshold become migration sources; lower thresholds trigger earlier moves.</p>
+            <p className="text-sm text-pb-text2 dark:text-gray-400 mb-3">Nodes staying above a threshold become migration sources.</p>
             <TriggerThresholds nodes={nodes} fetchConfig={fetchConfig} memFloor={memFloor} />
           </div>
 
@@ -133,7 +133,7 @@ export default function GuestSelectionSection({
                       <div className="flex items-start gap-2">
                         <AlertTriangle size={18} className="text-orange-700 dark:text-orange-400 shrink-0 mt-0.5" />
                         <div className="flex-1">
-                          <div className="font-semibold text-orange-800 dark:text-orange-200 text-sm mb-1">ALLOW CONTAINER RESTARTS?</div>
+                          <div className="font-semibold text-orange-800 dark:text-orange-200 text-sm mb-1">Allow container restarts?</div>
                           <div className="text-xs text-orange-700 dark:text-orange-300 space-y-1 mb-2">
                             <p>This will allow automated migrations to restart containers that cannot be live-migrated.</p>
                             <p className="font-semibold">Containers will experience brief downtime during migration.</p>
@@ -147,7 +147,7 @@ export default function GuestSelectionSection({
                               className="px-2 py-1 bg-orange-600 hover:bg-orange-700 text-white rounded text-xs font-medium flex items-center justify-center gap-1"
                             >
                               <AlertTriangle size={14} />
-                              Yes, Allow Restarts
+                              Allow restarts
                             </button>
                             <button data-confirm-cancel
                               onClick={() => setConfirmAllowContainerRestarts(false)}

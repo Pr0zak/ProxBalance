@@ -101,7 +101,7 @@ export default function MigrationBehaviorSection({
               />
               <ToggleRow
                 label="Turn off automation on a failure"
-                description="Stays off until you turn it back on"
+                description="Stays off until re-enabled"
                 checked={automationConfig.safety_checks?.pause_on_failure === true}
                 onChange={(e) => saveAutomationConfig({ safety_checks: { ...automationConfig.safety_checks, pause_on_failure: e.target.checked } })}
               />

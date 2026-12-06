@@ -95,7 +95,7 @@ export default function Rightsizing({ state }) {
           {showCts && (
             <>
               <p className="text-xs text-pb-text3 dark:text-pb-text3-dark mt-1">
-                Container limits aren't reserved on the host; lowering them mostly matters for overcommit accounting.
+                Container limits aren't reserved on the host.
               </p>
               <Rows rows={cts} />
             </>

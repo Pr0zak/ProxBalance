@@ -43,7 +43,7 @@ export function matchHistory(outcome, history, when) {
   return best ? best.h : null;
 }
 
-export const KIND_LABEL = { cpu: 'CPU', mem: 'memory', iowait: 'IO wait', rule: 'placement', manual: 'by hand' };
+export const KIND_LABEL = { cpu: 'CPU', mem: 'memory', iowait: 'IOWait', rule: 'placement', manual: 'manual' };
 
 /** The metric a move is shown on: its own, or CPU for moves not judged on load. */
 export const shownMetric = (kind) => (kind === 'rule' || kind === 'manual' ? 'cpu' : kind);

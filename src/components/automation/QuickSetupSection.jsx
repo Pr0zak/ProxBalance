@@ -212,7 +212,7 @@ export default function QuickSetupSection({
           <span className="flex-1 min-w-[12rem]">Switch to Automatic? Automation is on and dry run is off, so every move that passes the rules will run without asking you first.</span>
           {unsavedNote}
           <div className="flex gap-2">
-            <button type="button" data-confirm-cancel onClick={() => setConfirmAutomatic(false)} className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}>Keep asking me</button>
+            <button type="button" data-confirm-cancel onClick={() => setConfirmAutomatic(false)} className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}>Keep semi-automatic</button>
             <button type="button" onClick={() => { saveAutomationConfig({ mode: 'automatic' }); setConfirmAutomatic(false); }} className={`${TAP_TARGET} ${BTN_DANGER} !px-3 !py-1.5`}>Switch to Automatic</button>
           </div>
         </div>
@@ -276,7 +276,7 @@ export default function QuickSetupSection({
               <div className="flex-1">
                 <div className="font-bold text-red-800 dark:text-red-200 mb-1 text-lg">Turn off dry run?</div>
                 <p className="text-sm font-semibold text-red-700 dark:text-red-300 mb-3">
-                  Migrations become real: guests will actually move, by your rules.
+                  Live mode: guests are migrated by your rules.
                 </p>
                 {unsavedNote && <div className="mb-3">{unsavedNote}</div>}
                 <div className="flex flex-wrap gap-2 [&>button]:whitespace-nowrap">

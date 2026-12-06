@@ -702,7 +702,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                         setNewWindowData({ name: '', type: 'migration', days: [], start_time: '00:00', end_time: '00:00' });
                         setShowTimeWindowForm(false);
                       } else {
-                        setError('Please fill in all fields');
+                        setError('Fill in all fields');
                       }
                     }}
                     className={`${TAP_TARGET} ${BTN_PRIMARY}`}

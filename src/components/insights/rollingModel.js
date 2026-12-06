@@ -45,7 +45,7 @@ export function planVerdict(plan) {
   const steps = plan?.steps || [];
   if (!steps.length) return null;
   const blocked = steps.map((s, i) => ({ s, i })).filter(({ s }) => s.status === 'short' || s.status === 'no_quorum');
-  if (!blocked.length) return { text: 'Every step fits: each node can be emptied in turn.', tone: 'green' };
+  if (!blocked.length) return { text: 'Every step fits.', tone: 'green' };
   const guests = blocked.reduce((n, { s }) => n + (s.doesnt_fit || []).length, 0);
   const at = blocked.map(({ i }) => i + 1).join(' and ');
   return {

@@ -41,7 +41,7 @@ export default function AIProviderSection({
                             <option value="local">Local LLM (Ollama)</option>
                           </select>
                           {(!aiProvider || aiProvider === 'none') && (
-                            <p className="text-sm text-amber-700 dark:text-amber-400 mt-1.5">AI stays off until you choose a provider.</p>
+                            <p className="text-sm text-amber-700 dark:text-amber-400 mt-1.5">AI stays off until a provider is chosen.</p>
                           )}
                         </div>
 
@@ -124,7 +124,6 @@ export default function AIProviderSection({
                                 className={INPUT_FIELD}
                                 placeholder="http://localhost:11434"
                               />
-                              <p className="text-xs text-pb-text2 dark:text-gray-400 mt-1">The URL where Ollama is running</p>
                             </div>
                             <div>
                               <div className="flex items-center justify-between mb-1">
@@ -189,7 +188,6 @@ export default function AIProviderSection({
                                   placeholder="llama3.1:8b"
                                 />
                               )}
-                              <p className="text-xs text-pb-text2 dark:text-gray-400 mt-1">Ollama model to use for recommendations</p>
                             </div>
                             <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded p-3">
                               <p className="text-sm text-blue-800 dark:text-blue-200">

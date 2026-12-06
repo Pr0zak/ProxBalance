@@ -160,9 +160,9 @@ export default function DataCollectionSection({
         <div>
           <label htmlFor="pb-cluster-size" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">Cluster size preset</label>
           <select id="pb-cluster-size" value={form.cluster_size} onChange={(e) => (e.target.value === 'custom' ? set('cluster_size', 'custom') : applyPreset(e.target.value))} className={`${SELECT_FIELD} w-full`}>
-            <option value="small">Small (&lt; 30 VMs/CTs) — 5 min interval</option>
-            <option value="medium">Medium (30–100 VMs/CTs) — 15 min interval</option>
-            <option value="large">Large (100+ VMs/CTs) — 30 min interval</option>
+            <option value="small">Small (&lt; 30 guests) — 5 min interval</option>
+            <option value="medium">Medium (30–100 guests) — 15 min interval</option>
+            <option value="large">Large (100+ guests) — 30 min interval</option>
             <option value="custom">Custom</option>
           </select>
           <p className="text-xs text-pb-text2 dark:text-gray-400 mt-1">A preset fills the fields below; editing one switches to Custom.</p>
@@ -174,7 +174,6 @@ export default function DataCollectionSection({
             <NumberField min="1" max="240" value={form.collection_interval_minutes} aria-label="Collection interval (minutes)"
               onCommit={(n) => { set('collection_interval_minutes', Math.min(240, Math.max(1, n))); set('cluster_size', 'custom'); }}
               className={INPUT_FIELD} />
-            <p className="text-xs text-pb-text2 dark:text-gray-400 mt-1">How often the collector gathers full cluster metrics</p>
           </div>
           <div>
             <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">Max parallel workers</label>
