@@ -248,7 +248,7 @@ export default function GuestDetailPanel({
       type: isVM ? 'VM' : 'CT',
       source_node: (moveOpts && moveOpts.current_node) || hostNode,
       target_node: opt.node,
-      mem_gb: guest.mem_max_gb || 0,
+      mem_gb: guest.mem_max_gb ?? null,
       suitability_rating: opt.suitability_rating,
       score_improvement: opt.improvement,
       reason: opt.reason,
@@ -355,7 +355,7 @@ export default function GuestDetailPanel({
     verdict = { tone: 'blue', icon: RefreshCw, spin: true, title: 'Can move', short: 'Scoring the other nodes…' };
   } else if (best && !bestHelps) {
     verdict = {
-      tone: 'gray', icon: CheckCircle, title: 'Best where it is',
+      tone: 'gray', icon: CheckCircle, title: 'Already on the best node',
       short: `Headroom ${Math.round(hostRating)} here, ${Math.round(best.suitability_rating)} on ${best.node}`,
       detail: `No other node would have more headroom with it: ${best.node} would have ${Math.round(best.suitability_rating)}, ${hostNode} has ${Math.round(hostRating)} now.`,
     };

@@ -6,7 +6,7 @@ import { failedDisks, failedDiskTargetNote } from '../../utils/diskHealth.js';
 import { liveMoveProblem } from '../../utils/liveMove.js';
 import { API_BASE } from '../../utils/constants.js';
 import { MODAL_OVERLAY, MODAL_CONTAINER, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, ICON, INPUT_FIELD, SELECT_FIELD, guestTypeBadge, CLOSE_BTN } from '../../utils/designTokens.js';
-import { haPlacementChecks } from './clusterMapHelpers.js';
+import { haPlacementChecks, headroomOf, isIneligible } from './clusterMapHelpers.js';
 import { storageEntries, storageLine, reasonSentence } from './recommendations/cardModel.js';
 import { fetchGuestMigrationOptions } from '../../api/client.js';
 import MoreInfo from '../MoreInfo.jsx';
@@ -54,7 +54,7 @@ function MoveEffect({ data, vmid, type, status, className = '' }) {
   }
   return isVm
     ? <p className={`text-sm text-pb-text2 dark:text-gray-400 ${className}`}>A running VM moves live, without a restart.</p>
-    : <p className={`text-sm font-medium text-amber-700 dark:text-amber-400 ${className}`}>A running container is stopped, moved and started again on the target: expect a short outage.</p>;
+    : <p className={`text-sm font-medium text-amber-700 dark:text-amber-400 ${className}`}>A running container is stopped, moved and started again on the target.</p>;
 }
 
 const haBlocked = (data, vmid, target) =>
@@ -148,7 +148,6 @@ export default function MigrationModals({
             </div>
             <div>
               <h2 id="migrate-dialog-title" className="text-xl sm:text-2xl font-bold text-pb-text dark:text-white">Migrate Guest</h2>
-              <p className="text-sm text-pb-text2 dark:text-gray-400 mt-0.5">Move VM or container</p>
             </div>
           </div>
 
@@ -179,14 +178,15 @@ export default function MigrationModals({
               {data && data.nodes && Object.values(data.nodes)
                 .filter(node => node.name !== (selectedGuest.currentNode || selectedGuest.node) && node.status === 'online')
                 // Most room first, so the likely choice is at the top.
-                .sort((a, b) => (nodeScores?.[b.name]?.suitability_rating ?? -1) - (nodeScores?.[a.name]?.suitability_rating ?? -1))
+                .sort((a, b) => (headroomOf(nodeScores?.[b.name]) ?? -1) - (headroomOf(nodeScores?.[a.name]) ?? -1))
                 .map(node => {
                   const blocked = haBlocked(data, selectedGuest.vmid, node.name);
                   const live = dialogLiveProblem(data, selectedGuest, node.name);
-                  const room = nodeScores?.[node.name]?.suitability_rating;
+                  const room = headroomOf(nodeScores?.[node.name]);
+                  const ineligible = isIneligible(nodeScores?.[node.name]);
                   return (
                     <option key={node.name} value={node.name}>
-                      {node.name}{typeof room === 'number' ? ` · headroom ${Math.round(room)} now` : ''}{blocked ? ' (blocked by HA rule)' : ''}{live ? ' (can\'t move live)' : ''}{failedDisks(node.disks).length ? ' · disk failed SMART' : ''}
+                      {node.name}{typeof room === 'number' ? ` · headroom ${Math.round(room)} now` : ''}{ineligible ? ' · not eligible' : ''}{blocked ? ' (blocked by HA rule)' : ''}{live ? ' (can\'t move live)' : ''}{failedDisks(node.disks).length ? ' · disk failed SMART' : ''}
                     </option>
                   );
                 })}
@@ -519,7 +519,7 @@ export default function MigrationModals({
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-pb-text2 dark:text-gray-400">Memory:</span>
-                <span className="font-mono text-pb-text dark:text-gray-100">{(confirmMigration.mem_gb || 0).toFixed(1)} GB</span>
+                <span className="font-mono text-pb-text dark:text-gray-100">{typeof confirmMigration.mem_gb === 'number' ? `${confirmMigration.mem_gb.toFixed(1)} GB` : '—'}</span>
               </div>
               {confirmMigration.score_improvement !== undefined && (
                 <div className="flex items-center justify-between">

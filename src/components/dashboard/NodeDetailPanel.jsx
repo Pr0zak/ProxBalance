@@ -275,7 +275,7 @@ export default function NodeDetailPanel({
 
   const handlePlanEvacuation = async () => {
     if (!canMigrate) {
-      setError('Read-only API token (PVEAuditor) - Cannot perform migrations');
+      setError('Migrations are disabled for this API token');
       return;
     }
     if (guestCount === 0) {
@@ -418,7 +418,7 @@ export default function NodeDetailPanel({
           onClick={handlePlanEvacuation}
           disabled={!canPlan}
           className={`${BTN_PRIMARY} min-w-0 justify-center whitespace-nowrap !px-3 overflow-hidden`}
-          title={!canMigrate ? 'Read-only API token - Cannot migrate' : guestCount === 0 ? 'No guests to evacuate' : 'Build a plan to move every guest off this node (nothing moves until you confirm)'}
+          title={!canMigrate ? 'Migrations are disabled for this API token' : guestCount === 0 ? 'No guests to evacuate' : 'Build a plan to move every guest off this node (nothing moves until you confirm)'}
         >
           {!canMigrate ? <><Lock size={16} /> Read-only</>
             : isPlanning ? <><Loader className="animate-spin" size={16} /> Planning…</>
@@ -492,7 +492,7 @@ export default function NodeDetailPanel({
                 href={`#/insights/${ROUTE_PREFIX}${encodeURIComponent(node.name)}`}
                 onClick={() => setSelectedNode(null)}
                 className={`font-medium underline decoration-dotted underline-offset-2 hover:decoration-solid ${FAILURE_TONE[verdictTone(failure)]}`}
-                title={`${shortVerdict(failure)}. Open the node-failure simulation on the Insights page`}
+                title={`${shortVerdict(failure)}. Node-failure simulation on Insights`}
               >{compactVerdict(failure) || shortVerdict(failure)}</a>
             </NodeFact>
           )}

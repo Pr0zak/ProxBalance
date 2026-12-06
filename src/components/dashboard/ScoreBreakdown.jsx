@@ -40,7 +40,7 @@ export function ScoreBreakdown({ score, compact = false }) {
   const sb = score?.score_breakdown;
   const items = Array.isArray(score?.penalty_items) ? score.penalty_items : null;
   if (!sb || !items) {
-    return <p className="text-xs text-pb-text2 dark:text-gray-400">Breakdown {DASH} (not reported by this server version)</p>;
+    return <p className="text-xs text-pb-text2 dark:text-gray-400">Breakdown {DASH} (not reported)</p>;
   }
   const text = compact ? 'text-[11px]' : 'text-xs';
 

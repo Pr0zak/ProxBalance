@@ -22,7 +22,9 @@ export function useAuth(API_BASE) {
       }
     } catch (err) {
       console.error('Permission check failed:', err);
-      setCanMigrate(true);
+      setCanMigrate(false);
+      setCanEditTags(false);
+      setPermissionReason('Permission check failed');
     }
   };
 

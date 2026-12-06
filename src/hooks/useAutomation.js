@@ -26,7 +26,7 @@ export function useAutomation(API_BASE, deps = {}) {
   useEffect(() => {
     if (!runNowMessage?.text) return;
     const tone = { success: 'success', error: 'error' }[runNowMessage.type] || 'info';
-    const interim = /running\.\.\./.test(runNowMessage.text);
+    const interim = /running(\.\.\.|…)/.test(runNowMessage.text);
     notify({ tone, message: runNowMessage.text, duration: interim ? 4000 : 12000 });
   }, [runNowMessage]);
 
@@ -211,7 +211,7 @@ export function useAutomation(API_BASE, deps = {}) {
               } else {
                 // Don't claim "balanced" — that implies a measurement was made.
                 // It just means nothing reached the migration step.
-                messageText += ' — no actionable recommendations this cycle.';
+                messageText += ' — no move recommended this cycle.';
               }
 
               setRunNowMessage({

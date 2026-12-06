@@ -445,7 +445,7 @@ function AutomationWidget({ ctx }) {
       )}
       {st?.enabled && runs.length > 0 && (
         <div>
-          <div className={`text-[11px] mb-1 ${TEXT.muted}`}>Checks, last 24 h (tap one)</div>
+          <div className={`text-[11px] mb-1 ${TEXT.muted}`}>Checks, last 24 h</div>
           <RunStrip runs={runs} ctx={{ now: new Date(ctx.nowMs) }} />
         </div>
       )}

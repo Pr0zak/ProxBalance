@@ -178,7 +178,7 @@ export default function RunDetailBlock({ run, compact = false, ctx = {}, headerC
     showTime && run.timestamp && `${shortDateTime(run.timestamp)} (${agoText(run.timestamp)})`,
     `took ${fmtDuration(run.duration_seconds)}`,
     run.mode === 'dry_run' ? 'dry run' : run.mode === 'live' ? 'live' : null,
-    run.migrations_executed > 0 && `${run.migrations_successful ?? 0} of ${run.migrations_executed} ${dry ? 'logged' : 'moves succeeded'}`,
+    run.migrations_executed > 0 && `${run.migrations_successful ?? '—'} of ${run.migrations_executed} ${dry ? 'logged' : 'moves succeeded'}`,
   ].filter(Boolean).join(' · ');
   return (
     <div className="space-y-2">

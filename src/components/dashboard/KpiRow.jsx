@@ -99,7 +99,6 @@ export default function KpiRow({
     balance.value !== null
       ? `Balance ${balance.value}/100: 100 minus the larger CPU or memory gap between nodes.`
       : null,
-    'Click for the per-node breakdown.',
   ].filter(Boolean).join('\n');
 
   // ── Migrations running now (Proxmox's list + ones this browser started).

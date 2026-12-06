@@ -57,9 +57,9 @@ export function getGuestFlags(guest) {
     flags.push({ key: 'ignored', detail: "Tagged 'ignore'; suggestions and automated moves leave it where it is" });
   }
   if (mounts.has_unshared_bind_mount) {
-    flags.push({ key: 'localMount', detail: `${mounts.mount_count || 1} mount point(s); paths must exist on the target` });
+    flags.push({ key: 'localMount', detail: `${mounts.mount_count ? `${mounts.mount_count} mount point(s)` : 'Mount points'}; paths must exist on the target` });
   } else if (mounts.has_mount_points) {
-    flags.push({ key: 'sharedMount', detail: `${mounts.mount_count || 1} mount point(s), shared storage` });
+    flags.push({ key: 'sharedMount', detail: `${mounts.mount_count ? `${mounts.mount_count} mount point(s)` : 'Mount points'}, shared storage` });
   }
   if (guest.io_exempt) {
     flags.push({

@@ -499,7 +499,7 @@ export default function ClusterHealthChart({ scoreHistory, migrationHistory, fet
         <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
           {view === 'cluster' && latest != null && (
             <div className="flex items-center gap-2 text-sm">
-              <span className="text-xs text-pb-text2 dark:text-gray-400" title="The mean across online nodes at the last stored point of this history (smoothed). The Capacity tile shows the node with the least room right now, so it can be much lower.">{lastPointT ? `average at ${new Date(lastPointT < 1e12 ? lastPointT * 1000 : lastPointT).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'average, latest'}</span>
+              <span className="text-xs text-pb-text2 dark:text-gray-400" title="Mean across online nodes at the last point (smoothed). The Capacity tile shows the node with the least room now.">{lastPointT ? `average at ${new Date(lastPointT < 1e12 ? lastPointT * 1000 : lastPointT).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'average, latest'}</span>
               <span className="font-bold text-pb-text dark:text-white tabular-nums">{latest.toFixed(1)}</span>
               {trend != null && (
                 <span className={`text-xs font-semibold tabular-nums ${trend >= 0 ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>

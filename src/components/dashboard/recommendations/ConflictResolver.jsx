@@ -89,7 +89,7 @@ export default function ConflictResolver({
             className={`inline-flex items-baseline gap-1 px-2 py-0.5 rounded-md border text-xs transition-colors ${g.deferred
               ? 'border-dashed border-slate-300 dark:border-slate-600 text-pb-text2 dark:text-pb-text3-dark line-through'
               : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800/70 text-pb-text dark:text-gray-200 hover:border-orange-400'}`}
-            title={g.deferred ? 'Left out of this run. Click to put it back' : 'Leave this migration out of this run'}
+            title={g.deferred ? 'Left out of this run' : 'Leave this migration out of this run'}
           >
             {g.name}
             <span className={`tabular-nums ${g.deferred ? '' : 'text-orange-700 dark:text-orange-400'}`}>+{g.impact.toFixed(1)}%</span>
@@ -113,7 +113,7 @@ export default function ConflictResolver({
           <button
             onClick={() => onSendElsewhere(altRec, altTarget)}
             className={BTN_SECONDARY}
-            title="The engine's own resolution: opens the migrate dialog with the alternative target"
+            title={`Opens the migration dialog with ${altTarget} as the target`}
           >
             Send {altRec.name} to {altTarget} instead <ArrowRight size={14} />
           </button>

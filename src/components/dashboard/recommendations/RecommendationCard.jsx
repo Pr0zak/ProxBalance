@@ -138,7 +138,7 @@ export default function RecommendationCard({
   const size = guestSize(rec, guest);
   const ha = haWarnings(rec, guest);
   const warnings = [
-    hasConflict && `Several suggestions target ${rec.conflict_target || rec.target_node}; together they may push it over the limits.`,
+    hasConflict && `Several suggestions target ${rec.conflict_target || rec.target_node}; together they would put it over the limits.`,
     inflow && `Inflow cap: automation sends at most ${inflow.cap} migration${inflow.cap === 1 ? '' : 's'} into ${inflow.target} per run.`,
     ...ha.map(w => `HA rule: ${w}`),
     ...(rec.affinity_split || []).map(g => `Splits soft group ${g}.`),
@@ -198,7 +198,7 @@ export default function RecommendationCard({
           {rbAsk?.info && (
             <div className="text-xs text-right text-pb-text dark:text-gray-200" role="group" aria-label="Confirm rollback">
               <p>Move {rec.name || rec.vmid} back to {rbAsk.info.original_node}?</p>
-              {!rbAsk.info.rollback_safe && <p className="text-amber-700 dark:text-amber-400">This may be risky: {rbAsk.info.detail}</p>}
+              {!rbAsk.info.rollback_safe && <p className="text-amber-700 dark:text-amber-400">{rbAsk.info.detail}</p>}
               <div className="mt-1 flex justify-end gap-2">
                 <button data-confirm-cancel onClick={() => setRbAsk(null)} className={`${BTN_SECONDARY} !px-3 !py-1.5 !text-xs`}>Cancel</button>
                 <button onClick={run} className={`${rbAsk.info.rollback_safe ? BTN_PRIMARY : BTN_DANGER} !px-3 !py-1.5 !text-xs`}>Roll back</button>
@@ -232,7 +232,7 @@ export default function RecommendationCard({
         onClick={() => setConfirmMigration(rec)}
         disabled={!canMigrate || status === 'running' || isMigrating}
         className={`${BTN_PRIMARY} !px-3 !py-1.5`}
-        title={!canMigrate ? 'Read-only API token (PVEAuditor) - Cannot perform migrations' : isMigrating ? 'Migration in progress' : 'Review and start this migration'}
+        title={!canMigrate ? 'Migrations are disabled for this API token' : isMigrating ? 'Migration in progress' : 'Review and start this migration'}
         data-rec-migrate
       >
         {!canMigrate ? <><Lock size={14} /> Read-only</>
@@ -389,7 +389,7 @@ export default function RecommendationCard({
                 className={`w-full text-left font-mono p-2 rounded break-all transition-colors ${copied
                   ? 'bg-green-50 dark:bg-green-900/40 text-green-700 dark:text-green-300'
                   : 'bg-white dark:bg-gray-900 border border-slate-200 dark:border-pb-border-dark text-pb-text dark:text-gray-300 hover:border-pb-accent/60'}`}
-                title="Click to copy"
+                title="Copy command"
               >
                 {copied ? 'Copied' : rec.command}
               </button>

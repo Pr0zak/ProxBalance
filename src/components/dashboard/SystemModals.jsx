@@ -30,7 +30,6 @@ const SystemModals = ({
               </div>
               <div>
                 <h2 className="text-xl sm:text-2xl font-bold text-pb-text dark:text-white">Update ProxBalance</h2>
-                <p className="text-sm text-pb-text2 dark:text-gray-400 mt-0.5">System update management</p>
               </div>
             </div>
             {!updating && updateResult !== 'success' && (
@@ -173,7 +172,7 @@ const SystemModals = ({
               <RefreshCw size={40} className="text-blue-600 dark:text-blue-400 animate-spin" />
               <div className="text-center">
                 <p className="text-lg font-semibold text-pb-text dark:text-white">Updating ProxBalance…</p>
-                <p className="text-sm text-pb-text2 dark:text-gray-400 mt-1">This may take a minute. The page may briefly lose connection while ProxBalance restarts.</p>
+                <p className="text-sm text-pb-text2 dark:text-gray-400 mt-1">The page loses connection while ProxBalance restarts.</p>
               </div>
               {updateLog.length > 0 && (
                 <ul className="w-full text-sm font-mono space-y-1">

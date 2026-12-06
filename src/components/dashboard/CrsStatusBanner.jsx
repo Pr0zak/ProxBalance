@@ -1,5 +1,5 @@
 import { TAP_TARGET } from '../../utils/designTokens.js';
-import { Info, AlertTriangle, Server, ChevronDown } from '../Icons.jsx';
+import { AlertTriangle, Server, ChevronDown } from '../Icons.jsx';
 
 const { useState } = React;
 
@@ -64,21 +64,14 @@ export default function CrsStatusBanner({ pveCrs, automationEnabled, onEdit }) {
 
   const dueling = dynamicActive && automationEnabled;
 
-  const tone = dueling
-    ? {
-        wrap: 'bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500',
-        icon: 'text-yellow-700 dark:text-yellow-400',
-        title: 'text-yellow-900 dark:text-yellow-200',
-        body: 'text-yellow-800 dark:text-yellow-300/80',
-        Icon: AlertTriangle,
-      }
-    : {
-        wrap: 'bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500',
-        icon: 'text-blue-600 dark:text-blue-400',
-        title: 'text-blue-900 dark:text-blue-200',
-        body: 'text-blue-800 dark:text-blue-300/80',
-        Icon: Info,
-      };
+  // Only the dueling state reaches the full banner (see the early return below).
+  const tone = {
+    wrap: 'bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500',
+    icon: 'text-yellow-700 dark:text-yellow-400',
+    title: 'text-yellow-900 dark:text-yellow-200',
+    body: 'text-yellow-800 dark:text-yellow-300/80',
+    Icon: AlertTriangle,
+  };
 
   const modeLabel = CRS_MODE_LABEL[mode] || mode;
   const methodLabel = CRS_METHOD_LABEL[pveCrs['ha-auto-rebalance-method']] || pveCrs['ha-auto-rebalance-method'];
@@ -130,7 +123,7 @@ export default function CrsStatusBanner({ pveCrs, automationEnabled, onEdit }) {
           <div className="flex items-center gap-2 flex-wrap">
             <Server size={14} className={tone.icon} />
             <h3 className={`text-sm font-semibold ${tone.title}`}>
-              {dueling ? 'PVE CRS dynamic balancer and ProxBalance automation are both active' : 'PVE Cluster Resource Scheduler detected'}
+              PVE CRS dynamic balancer and ProxBalance automation are both active
             </h3>
             <span className={`text-xs px-2 py-0.5 rounded-full bg-white/60 dark:bg-slate-800/60 ${tone.title} font-mono`}>
               ha={mode}
@@ -150,20 +143,8 @@ export default function CrsStatusBanner({ pveCrs, automationEnabled, onEdit }) {
             )}
           </div>
           <p className={`text-xs mt-1.5 ${tone.body}`}>
-            {dueling ? (
-              <>
-                PVE HA Manager checks HA guests every ~10s (threshold <strong>{pveCrs['ha-auto-rebalance-threshold']}%</strong>,{' '}
-                <strong>{pveCrs['ha-auto-rebalance-hold-duration']}</strong> rounds). ProxBalance excludes HA-managed guests.
-              </>
-            ) : autoRebalance ? (
-              <>
-                PVE CRS rebalances HA-managed guests at <strong>{pveCrs['ha-auto-rebalance-threshold']}%</strong> imbalance (<strong>{methodLabel}</strong>); ProxBalance handles non-HA guests.
-              </>
-            ) : (
-              <>
-                Mode: <strong>{modeLabel}</strong>. {rebalanceOnStart && 'CRS picks the best start node when HA guests transition from stopped to running. '}This affects start-node selection only; ProxBalance still owns periodic rebalancing.
-              </>
-            )}
+            PVE HA Manager checks HA guests every ~10s (threshold <strong>{pveCrs['ha-auto-rebalance-threshold']}%</strong>,{' '}
+            <strong>{pveCrs['ha-auto-rebalance-hold-duration']}</strong> rounds). ProxBalance excludes HA-managed guests.
           </p>
         </div>
       </div>

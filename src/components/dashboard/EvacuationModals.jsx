@@ -25,19 +25,24 @@ function missingStorage(item, target, data) {
 const { useState, useEffect } = React;
 
 // Project each target node's load after the plan runs, from the live cluster data
-// and the operator's current per-guest target/action choices.
+// and the operator's current per-guest target/action choices. A value the data
+// does not give stays null (shown as "—"), and so does any projection built on it.
+const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 function projectLanding(plan, targets, actionFor, targetFor, data) {
   const nodes = (data && data.nodes) || {};
   const guests = (data && data.guests) || {};
   const out = {};
   targets.forEach(t => {
     const n = nodes[t] || {};
-    const totalGb = n.total_mem_gb || 0;
+    const totalGb = num(n.total_mem_gb);
+    const memNow = num(n.mem_percent);
+    const cpuNow = num(n.cpu_percent);
+    const cores = num(n.cpu_cores);
     out[t] = {
       node: t, count: 0, allocGb: 0, restarts: 0,
-      memNow: n.mem_percent || 0, memAfter: n.mem_percent || 0,
-      cpuNow: n.cpu_percent || 0, cpuAfter: n.cpu_percent || 0,
-      _usedGb: totalGb * (n.mem_percent || 0) / 100, _totalGb: totalGb, _cores: n.cpu_cores || 1,
+      memNow, memAfter: memNow, cpuNow, cpuAfter: cpuNow,
+      _usedGb: totalGb > 0 && memNow != null ? totalGb * memNow / 100 : null,
+      _totalGb: totalGb, _cores: cores > 0 ? cores : null,
     };
   });
   plan.forEach(item => {
@@ -46,18 +51,26 @@ function projectLanding(plan, targets, actionFor, targetFor, data) {
     if (!t) return;
     const g = guests[String(item.vmid)] || {};
     t.count += 1;
-    t.allocGb += g.mem_max_gb || 0;
+    const alloc = num(g.mem_max_gb);
+    t.allocGb = t.allocGb != null && alloc != null ? t.allocGb + alloc : null;
     if (item.will_restart) t.restarts += 1;
     if (item.status === 'running') {
-      t._usedGb += g.mem_used_gb || 0;
-      t.cpuAfter += ((g.cpu_current || 0) / 100) * (g.cpu_cores || 1) / t._cores * 100;
+      const used = num(g.mem_used_gb);
+      t._usedGb = t._usedGb != null && used != null ? t._usedGb + used : null;
+      const gCpu = num(g.cpu_current);
+      const gCores = num(g.cpu_cores);
+      t.cpuAfter = t.cpuAfter != null && t._cores && gCpu != null && gCores != null
+        ? t.cpuAfter + (gCpu / 100) * gCores / t._cores * 100
+        : null;
     }
   });
   Object.values(out).forEach(t => {
-    if (t._totalGb > 0) t.memAfter = (t._usedGb / t._totalGb) * 100;
+    t.memAfter = t._usedGb != null && t._totalGb > 0 ? (t._usedGb / t._totalGb) * 100 : null;
   });
   return Object.values(out);
 }
+
+const pct = (v) => (v == null ? '—' : `${v.toFixed(0)}%`);
 
 function LandingCard({ t }) {
   const tight = t.memAfter > TIGHT_PCT || t.cpuAfter > TIGHT_PCT;
@@ -66,7 +79,7 @@ function LandingCard({ t }) {
       <div className="flex items-baseline justify-between gap-2">
         <span className="font-semibold text-sm text-pb-text dark:text-white">{t.node}</span>
         <span className="text-[11px] text-pb-text2 dark:text-gray-400 tabular-nums">
-          {t.count === 0 ? 'nothing lands here' : `+${t.count} guest${t.count !== 1 ? 's' : ''} · +${t.allocGb.toFixed(0)} GB alloc`}
+          {t.count === 0 ? 'nothing lands here' : `+${t.count} guest${t.count !== 1 ? 's' : ''}${t.allocGb != null ? ` · +${t.allocGb.toFixed(0)} GB alloc` : ''}`}
         </span>
       </div>
       {[['RAM', t.memNow, t.memAfter], ['CPU', t.cpuNow, t.cpuAfter]].map(([label, now, after]) => (
@@ -74,12 +87,12 @@ function LandingCard({ t }) {
           <div className="flex items-center justify-between text-[11px] tabular-nums mb-0.5">
             <span className="text-pb-text2 dark:text-gray-400">{label}</span>
             <span className="text-pb-text2 dark:text-gray-400">
-              {now.toFixed(0)}% → <span className={`font-semibold ${after > TIGHT_PCT ? 'text-red-600 dark:text-red-400' : metricTextColor(after)}`}>{after.toFixed(0)}%</span>
+              {pct(now)} → <span className={`font-semibold ${after == null ? '' : after > TIGHT_PCT ? 'text-red-600 dark:text-red-400' : metricTextColor(after)}`}>{pct(after)}</span>
             </span>
           </div>
           <div className={`${PROGRESS_BAR_BG} flex`}>
-            <div className="h-full bg-slate-400 dark:bg-slate-500" style={{ width: `${Math.min(100, now)}%` }} />
-            <div className={`h-full ${after > TIGHT_PCT ? 'bg-red-500' : metricColor(after)}`} style={{ width: `${Math.max(0, Math.min(100, after) - Math.min(100, now))}%` }} />
+            {now != null && <div className="h-full bg-slate-400 dark:bg-slate-500" style={{ width: `${Math.min(100, now)}%` }} />}
+            {now != null && after != null && <div className={`h-full ${after > TIGHT_PCT ? 'bg-red-500' : metricColor(after)}`} style={{ width: `${Math.max(0, Math.min(100, after) - Math.min(100, now))}%` }} />}
           </div>
         </div>
       ))}
@@ -214,7 +227,7 @@ export default function EvacuationModals({
           <div role="dialog" aria-modal="true" className={MODAL_CONTAINER.replace('max-w-md', 'max-w-4xl').replace('overflow-y-auto', 'overflow-hidden')} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-4 sm:p-6 border-b border-pb-border dark:border-slate-700">
               <h3 className="text-lg sm:text-xl font-bold text-pb-text dark:text-white">
-                Evacuation Plan for {evacuationPlan.source_node}
+                Evacuation plan for {evacuationPlan.source_node}
               </h3>
               <button
                 onClick={closePlan}
@@ -332,7 +345,7 @@ export default function EvacuationModals({
                       <th className="px-4 py-3 text-left text-xs font-medium text-pb-text dark:text-gray-300 uppercase">Storage</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-pb-text dark:text-gray-300 uppercase">Status</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-pb-text dark:text-gray-300 uppercase">Target</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-pb-text dark:text-gray-300 uppercase">Will Restart?</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-pb-text dark:text-gray-300 uppercase">Restarts</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-pb-text dark:text-gray-300 uppercase">Action</th>
                     </tr>
                   </thead>
@@ -394,9 +407,9 @@ export default function EvacuationModals({
               <MoreInfo
                 className="mt-4 text-xs text-pb-text2 dark:text-gray-400"
                 label="How the evacuation runs"
-                detail="Running VMs live-migrate with no downtime. Running containers restart on the target, a brief outage. Guests go one at a time so no host gets overloaded."
+                detail="Running VMs live-migrate. Running containers restart on the target. Guests move one at a time."
               >
-                One at a time · VMs live · containers restart briefly
+                One at a time · VMs live · containers restart
               </MoreInfo>
             </div>
 
@@ -468,7 +481,7 @@ export default function EvacuationModals({
             if (result.success) {
               setShowConfirmModal(false);
               closePlan();
-              notify({ tone: 'success', message: `Evacuation of ${planNode} started: ${toMigrate.length} move${toMigrate.length === 1 ? '' : 's'}, one at a time${toPowerOff.length ? `, ${toPowerOff.length} stopped` : ''}. Progress shows on the node and its guests.` });
+              notify({ tone: 'success', message: `Evacuation of ${planNode} started: ${toMigrate.length} move${toMigrate.length === 1 ? '' : 's'}, one at a time${toPowerOff.length ? `, ${toPowerOff.length} stopped` : ''}.` });
               fetchGuestLocations(); // evacuation tracking provides visual feedback
             } else {
               throw new Error(result.error || 'Failed to start evacuation');
@@ -520,7 +533,7 @@ export default function EvacuationModals({
                         )}
                         {t && (
                           <span className={`text-[11px] tabular-nums ${tight ? 'text-red-600 dark:text-red-400 font-medium' : 'text-pb-text2 dark:text-gray-400'}`}>
-                            RAM {t.memNow.toFixed(0)}% → {t.memAfter.toFixed(0)}% · CPU {t.cpuNow.toFixed(0)}% → {t.cpuAfter.toFixed(0)}%
+                            RAM {pct(t.memNow)} → {pct(t.memAfter)} · CPU {pct(t.cpuNow)} → {pct(t.cpuAfter)}
                           </span>
                         )}
                       </div>

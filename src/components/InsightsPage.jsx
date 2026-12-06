@@ -96,7 +96,7 @@ export default function InsightsPage({ cpuThreshold, memThreshold, iowaitThresho
       <div id="main" role="main" tabIndex={-1} className="max-w-screen-2xl mx-auto p-4 space-y-4 focus:outline-none">
         <div>
           <h1 className="text-xl font-bold text-pb-text dark:text-white">Insights</h1>
-          <p className="text-sm text-pb-text2 dark:text-gray-400">Where load is heading, and what the cluster can survive.</p>
+          <p className="text-sm text-pb-text2 dark:text-gray-400">Trends, forecasts and what-if plans for the cluster.</p>
           <nav aria-label="Insights sections" className="mt-2 flex flex-wrap gap-x-4 gap-y-0 text-sm">
             {JUMPS.filter(j => !(noForecasts && j.id === 'insights-forecasts')).map(j => (
               <button key={j.id} type="button" onClick={() => jumpTo(j.id)}

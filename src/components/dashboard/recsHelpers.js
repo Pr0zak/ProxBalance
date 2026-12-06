@@ -32,7 +32,7 @@ export function recBadgeTooltip(rec) {
   if (rec.confidence_score != null) lines.push(`Confidence: ${rec.confidence_score}%`);
   if (rec.mem_gb != null) lines.push(`Memory: ${rec.mem_gb.toFixed(1)} GB`);
   lines.push('');
-  lines.push('Click to open migration dialog');
+  lines.push('Opens the migration dialog');
   return lines.join('\n');
 }
 
@@ -41,7 +41,7 @@ export function recBadgeTooltip(rec) {
  * `tone` picks the pill color; unknown codes fall back to a prettified key.
  */
 export const SKIP_REASONS = {
-  source_memory_healthy: { label: 'Node healthy — no need to move', tone: 'green' },
+  source_memory_healthy: { label: 'Node below migration thresholds', tone: 'green' },
   source_load_anchored: { label: 'Node busy with unmovable guests', tone: 'green' },
   has_ignore_tag: { label: "Tagged 'ignore'", tone: 'gray' },
   stopped: { label: 'Not running', tone: 'gray' },
