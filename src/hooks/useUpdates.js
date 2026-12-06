@@ -52,7 +52,7 @@ export function useUpdates(API_BASE, deps = {}) {
         // API restarting; try again.
       }
     }
-    return { state: 'failed', error: 'Timed out waiting for the update to finish. Check: journalctl -u proxbalance-update' };
+    return { state: 'failed', error: 'Timed out waiting for the update to finish.' };
   };
 
   const handleUpdate = async () => {

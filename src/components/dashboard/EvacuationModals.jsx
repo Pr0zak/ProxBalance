@@ -214,7 +214,7 @@ export default function EvacuationModals({
           <div role="dialog" aria-modal="true" className={MODAL_CONTAINER.replace('max-w-md', 'max-w-4xl').replace('overflow-y-auto', 'overflow-hidden')} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-4 sm:p-6 border-b border-pb-border dark:border-slate-700">
               <h3 className="text-lg sm:text-xl font-bold text-pb-text dark:text-white">
-                Evacuation Plan for {evacuationPlan.source_node}
+                Evacuation plan for {evacuationPlan.source_node}
               </h3>
               <button
                 onClick={closePlan}
@@ -332,7 +332,7 @@ export default function EvacuationModals({
                       <th className="px-4 py-3 text-left text-xs font-medium text-pb-text dark:text-gray-300 uppercase">Storage</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-pb-text dark:text-gray-300 uppercase">Status</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-pb-text dark:text-gray-300 uppercase">Target</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-pb-text dark:text-gray-300 uppercase">Will Restart?</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-pb-text dark:text-gray-300 uppercase">Restarts</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-pb-text dark:text-gray-300 uppercase">Action</th>
                     </tr>
                   </thead>
@@ -394,9 +394,9 @@ export default function EvacuationModals({
               <MoreInfo
                 className="mt-4 text-xs text-pb-text2 dark:text-gray-400"
                 label="How the evacuation runs"
-                detail="Running VMs live-migrate with no downtime. Running containers restart on the target, a brief outage. Guests go one at a time so no host gets overloaded."
+                detail="Running VMs live-migrate. Running containers restart on the target. Guests move one at a time."
               >
-                One at a time · VMs live · containers restart briefly
+                One at a time · VMs live · containers restart
               </MoreInfo>
             </div>
 
@@ -468,7 +468,7 @@ export default function EvacuationModals({
             if (result.success) {
               setShowConfirmModal(false);
               closePlan();
-              notify({ tone: 'success', message: `Evacuation of ${planNode} started: ${toMigrate.length} move${toMigrate.length === 1 ? '' : 's'}, one at a time${toPowerOff.length ? `, ${toPowerOff.length} stopped` : ''}. Progress shows on the node and its guests.` });
+              notify({ tone: 'success', message: `Evacuation of ${planNode} started: ${toMigrate.length} move${toMigrate.length === 1 ? '' : 's'}, one at a time${toPowerOff.length ? `, ${toPowerOff.length} stopped` : ''}.` });
               fetchGuestLocations(); // evacuation tracking provides visual feedback
             } else {
               throw new Error(result.error || 'Failed to start evacuation');

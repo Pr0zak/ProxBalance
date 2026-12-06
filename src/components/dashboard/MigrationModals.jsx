@@ -54,7 +54,7 @@ function MoveEffect({ data, vmid, type, status, className = '' }) {
   }
   return isVm
     ? <p className={`text-sm text-pb-text2 dark:text-gray-400 ${className}`}>A running VM moves live, without a restart.</p>
-    : <p className={`text-sm font-medium text-amber-700 dark:text-amber-400 ${className}`}>A running container is stopped, moved and started again on the target: expect a short outage.</p>;
+    : <p className={`text-sm font-medium text-amber-700 dark:text-amber-400 ${className}`}>A running container is stopped, moved and started again on the target.</p>;
 }
 
 const haBlocked = (data, vmid, target) =>
@@ -148,7 +148,6 @@ export default function MigrationModals({
             </div>
             <div>
               <h2 id="migrate-dialog-title" className="text-xl sm:text-2xl font-bold text-pb-text dark:text-white">Migrate Guest</h2>
-              <p className="text-sm text-pb-text2 dark:text-gray-400 mt-0.5">Move VM or container</p>
             </div>
           </div>
 

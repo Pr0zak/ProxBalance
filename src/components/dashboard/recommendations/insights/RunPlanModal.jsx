@@ -91,7 +91,7 @@ export default function RunPlanModal({
             <p className="text-xs text-pb-text2 dark:text-gray-400 mt-0.5">
               {steps.length} step{steps.length !== 1 ? 's' : ''} across {groups.length} wave{groups.length !== 1 ? 's' : ''}.
               {maxConcurrent === 1
-                ? ' Running 1 at a time (max_concurrent_migrations).'
+                ? ' Running 1 at a time.'
                 : ` Up to ${maxConcurrent} at a time within each wave; waves run in order.`}
             </p>
           </div>
@@ -123,7 +123,7 @@ export default function RunPlanModal({
             )}
             {restartCount > 0 && (
               <p className="text-amber-800 dark:text-amber-200">
-                {restartCount} running container{restartCount === 1 ? '' : 's'} will stop and restart on the new node (a short outage each); VMs move live.
+                {restartCount} running container{restartCount === 1 ? '' : 's'} will stop and restart on the target; VMs move live.
               </p>
             )}
             {diskSteps.length > 0 && (
@@ -138,7 +138,7 @@ export default function RunPlanModal({
           <div className="mb-4 p-3 rounded-lg border bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800/40 text-yellow-700 dark:text-yellow-300 text-xs flex items-start gap-2">
             <AlertTriangle size={14} className="shrink-0 mt-0.5" />
             <div>
-              Waves run one after another. If any migration in a wave fails, the run halts and the remaining waves are skipped. Already-started migrations cannot be cleanly cancelled. Closing this dialog leaves the plan running.
+              Waves run one after another. If a migration in a wave fails, the run halts and the remaining waves are skipped. The run cannot be stopped from this dialog; closing it leaves the plan running.
             </div>
           </div>
         )}
@@ -220,7 +220,7 @@ export default function RunPlanModal({
             <>
               <button onClick={onClose} className={BTN_SECONDARY}>Cancel</button>
               <button onClick={onStart} disabled={blockedSteps.length > 0} className={BTN_PRIMARY}
-                title={blockedSteps.length ? 'Some steps cannot run; defer or deselect them first' : undefined}>
+                title={blockedSteps.length ? 'Some steps cannot run' : undefined}>
                 <Play size={14} /> Run {steps.length} migration{steps.length !== 1 ? 's' : ''}
               </button>
             </>

@@ -211,7 +211,7 @@ export function useAutomation(API_BASE, deps = {}) {
               } else {
                 // Don't claim "balanced" — that implies a measurement was made.
                 // It just means nothing reached the migration step.
-                messageText += ' — no actionable recommendations this cycle.';
+                messageText += ' — no move recommended this cycle.';
               }
 
               setRunNowMessage({

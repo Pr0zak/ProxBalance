@@ -102,7 +102,7 @@ export function useMigrations(API_BASE, deps = {}) {
       };
 
       const finishUnknown = (reason) => {
-        const error = `unknown — check Proxmox (${reason})`;
+        const error = `unknown (${reason})`;
         notify({ tone: 'warn', message: `${label} → ${targetNode}: outcome ${error}`, duration: 0 });
         finish('failed', { error, unknown: true });
       };
@@ -286,7 +286,7 @@ export function useMigrations(API_BASE, deps = {}) {
       }
       if (groupResults.some(r => r.status !== 'success')) {
         planHaltedRef.current = true;
-        const msg = `Halted after wave ${groupKey}: at least one migration did not succeed. Remaining steps were not started.`;
+        const msg = `Halted after wave ${groupKey}: a migration did not succeed. Remaining steps were not started.`;
         const groupIdx = groups.findIndex(([k]) => k === groupKey);
         setPlanRun(prev => {
           if (!prev) return prev;
@@ -469,7 +469,7 @@ export function useMigrations(API_BASE, deps = {}) {
 
   const handleAddTag = async (data) => {
     if (!newTag.trim()) {
-      if (setError) setError('Please enter a tag name');
+      if (setError) setError('Enter a tag name');
       return;
     }
 

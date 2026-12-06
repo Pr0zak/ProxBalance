@@ -239,7 +239,6 @@ export default function NodeStatusSection({
                 </div>
                 <div className="min-w-0">
                   <h2 className="text-lg sm:text-2xl font-bold text-pb-text dark:text-white">Node Status</h2>
-                  <p className="text-sm text-pb-text2 dark:text-gray-400 mt-0.5">Detailed node metrics</p>
                 </div>
                 <button
                   onClick={() => toggleSection('nodeStatus')}
@@ -514,7 +513,7 @@ export default function NodeStatusSection({
                     className="mt-3 cursor-pointer"
                     style={{height: '200px'}}
                     onClick={() => setExpandedNode(node.name)}
-                    title="Click to expand"
+                    title="Expand chart"
                   >
                     <NodeChart
                       nodeName={node.name}

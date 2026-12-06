@@ -336,7 +336,6 @@ export default function ClusterMap({
             </div>
             <div className="min-w-0">
               <h2 className="text-lg sm:text-2xl font-bold text-pb-text dark:text-white">Cluster Map</h2>
-              <p className="text-sm text-pb-text2 dark:text-gray-400 mt-0.5">Visual cluster overview</p>
             </div>
             <button
               onClick={() => toggleSection('clusterMap')}
@@ -680,7 +679,7 @@ export default function ClusterMap({
                     {scored && (
                       <div
                         className="absolute -top-2 -right-2 z-20 flex items-center gap-1 pl-1.5 pr-1.5 py-0.5 rounded-md bg-white/85 dark:bg-slate-900/85 backdrop-blur-sm border border-pb-border/70 dark:border-slate-700/70 shadow-sm"
-                        title={`Headroom ${Math.round(rating)} / 100 — ${ns.suitable ? 'suitable migration target' : 'not a good target'}. ${HEADROOM_HINT}`}
+                        title={`Headroom ${Math.round(rating)} / 100 — ${ns.suitable ? 'suitable target' : 'not suitable as a target'}. ${HEADROOM_HINT}`}
                       >
                         <span className="w-1.5 h-1.5 rounded-full" style={{ background: sc }} />
                         <span className="text-[11px] uppercase tracking-wide font-semibold text-pb-text2 dark:text-gray-400">Headroom</span>
@@ -914,7 +913,7 @@ export default function ClusterMap({
                             )}
                             {isCompleted && !isMigrating && (
                               <div className="text-green-700 dark:text-green-400 font-bold bg-green-50 dark:bg-green-900/30 px-2 py-1 rounded mb-2">
-                                ✓ Migration Complete
+                                ✓ Migration complete
                               </div>
                             )}
 
@@ -1038,7 +1037,7 @@ export default function ClusterMap({
                   </span>
                 ))}
                 {Object.values(data.nodes || {}).some(n => n.status === 'online' && !maintenanceNodes.has(n.name) && !(nodeScores && nodeScores[n.name])) && (
-                  <span className="flex items-center gap-1 whitespace-nowrap" title="Headroom couldn't be worked out for this node yet">
+                  <span className="flex items-center gap-1 whitespace-nowrap" title="No headroom score for this node yet">
                     <span className="inline-block w-3 h-3 rounded-full border-2 border-dashed border-slate-400 dark:border-slate-500" />no score yet
                   </span>
                 )}

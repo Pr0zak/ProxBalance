@@ -338,7 +338,6 @@ export default function MigrationRecommendationsSection({
                   </button>
                 </div>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <p className="text-sm text-pb-text2 dark:text-gray-400">Suggested optimizations</p>
                   {recommendationData?.ai_enhanced && (
                     <span className="px-2 py-0.5 bg-gradient-to-r from-purple-100 to-blue-100 dark:from-purple-900/40 dark:to-blue-900/40 border border-purple-300 dark:border-purple-600 rounded text-xs font-semibold text-purple-700 dark:text-purple-300">
                       AI Enhanced
@@ -435,7 +434,7 @@ export default function MigrationRecommendationsSection({
             <div className="mb-4 flex items-start gap-2 px-3 py-2 rounded-lg border bg-slate-100 dark:bg-slate-700/50 border-slate-300 dark:border-slate-600/60 text-slate-700 dark:text-slate-300">
               <Moon size={14} className="shrink-0 mt-0.5" />
               <div className="text-xs">
-                <span className="font-semibold">Outside migration window</span> — auto-migration is paused and will not pick these up until the next window opens. Manual migrations from the cards below still work.
+                <span className="font-semibold">Outside migration window</span> — auto-migration is paused until the next window opens. Manual migrations from the cards below still work.
               </div>
             </div>
           )}
@@ -528,7 +527,7 @@ export default function MigrationRecommendationsSection({
             <div className="flex items-center gap-3 py-4">
               <CheckCircle size={28} className="shrink-0 text-green-700 dark:text-green-400" />
               <div className="min-w-0">
-                <p className="font-medium text-pb-text dark:text-gray-200">Cluster is balanced — no migrations recommended right now</p>
+                <p className="font-medium text-pb-text dark:text-gray-200">No migrations recommended</p>
                 <EngineDiagnostics recommendationData={recommendationData} recommendations={recommendations} />
               </div>
             </div>
@@ -557,7 +556,7 @@ export default function MigrationRecommendationsSection({
                         onClick={() => openPlanFor(runnableRecs)}
                         className={over ? BTN_SECONDARY : BTN_PRIMARY}
                         title={over
-                          ? `Running every suggestion leaves ${[...overTargets].join(', ')} over the safety cap; defer or deselect some first`
+                          ? `Running every suggestion leaves ${[...overTargets].join(', ')} over the safety cap`
                           : 'Review, then run every suggestion wave by wave; halts on the first failure'}
                       >
                         <Play size={14} /> Run all {runnableRecs.length} in order

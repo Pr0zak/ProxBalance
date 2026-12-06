@@ -193,7 +193,7 @@ export default function DashboardPage({
               <div className="flex-1">
                 <h3 className="text-base font-bold text-red-800 dark:text-red-200 mb-1">API Token Authentication Failed</h3>
                 <p className="text-sm text-red-700 dark:text-red-300/80 mb-3">
-                  ProxBalance cannot connect to the Proxmox API due to invalid or misconfigured token credentials.
+                  ProxBalance could not authenticate with the Proxmox API.
                 </p>
                 <div className="flex flex-wrap items-center gap-3">
                   <button onClick={() => { setScrollToApiConfig(true); setCurrentPage('settings'); }} className={`${BTN_DANGER} flex items-center gap-2`}>
