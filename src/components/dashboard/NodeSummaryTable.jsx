@@ -54,7 +54,7 @@ function CpuBar({ pct, anchored, anchoredGuests, detail, nodeName, limit }) {
   const names = (anchoredGuests || []).filter(g => (g.cpu_share || 0) >= 0.5);
   const title = fixed >= 0.5
     ? `${Math.round(total)}% CPU in use on ${nodeName}.\n`
-      + `${names.length ? names.map(g => g.name).join(', ') : 'Guests that stay put'} ${names.length === 1 ? 'holds' : 'hold'} ${Math.round(fixed)}% — can't be moved`
+      + `${names.length ? names.map(g => g.name).join(', ') : 'Unmovable guests'} ${names.length === 1 ? 'holds' : 'hold'} ${Math.round(fixed)}% — can't be moved`
       + (names.length > 1 ? ` (${names.map(g => `${g.name} ${Math.round(g.cpu_share)}%`).join(', ')})` : '')
       + `.\nThe other ${Math.round(movable)}% is guests ProxBalance can move.`
     : `${Math.round(total)}% CPU in use on ${nodeName}`;
@@ -63,7 +63,7 @@ function CpuBar({ pct, anchored, anchoredGuests, detail, nodeName, limit }) {
       <div className="flex items-center justify-between mb-0.5">
         <span className={`text-xs font-mono tabular-nums ${metricTextColor(total, limit)}`}>{Math.round(total)}%</span>
         {fixed >= 0.5
-          ? <span className="text-[11px] text-pb-text2 dark:text-pb-text3-dark ml-1 hidden xl:inline tabular-nums">{Math.round(fixed)}% stays put</span>
+          ? <span className="text-[11px] text-pb-text2 dark:text-pb-text3-dark ml-1 hidden xl:inline tabular-nums">{Math.round(fixed)}% unmovable</span>
           : detail && <span className="text-[11px] text-pb-text2 dark:text-pb-text3-dark ml-1 hidden xl:inline">{detail}</span>}
       </div>
       <div className={`${PROGRESS_BAR_BG} flex`}>
@@ -896,7 +896,7 @@ export default function NodeSummaryTable({
             <div className="flex items-center gap-1.5 pt-2 text-[11px] text-pb-text2 dark:text-pb-text3-dark">
               <span className="inline-block w-4 h-1.5 rounded-full bg-slate-400 dark:bg-slate-500" style={{ backgroundImage: HATCH }} />
               <MoreInfo as="span" detail="Guests ProxBalance won't move: ignored ones, or ones tied to the host's hardware (passthrough or local-only disks). On desktop, hover a bar for their names.">
-                CPU of guests that stay put
+                Unmovable CPU
               </MoreInfo>
             </div>
           )}

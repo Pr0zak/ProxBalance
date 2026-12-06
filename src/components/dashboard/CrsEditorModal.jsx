@@ -97,7 +97,7 @@ export default function CrsEditorModal({ pveCrs, automationEnabled, onClose, onS
         <div className="p-4 sm:p-6 space-y-4">
           <div className="flex items-start gap-2 text-xs text-pb-text2 dark:text-gray-400">
             <Info size={14} className="shrink-0 mt-0.5" />
-            <span>Writes to the cluster's <code>datacenter.cfg</code> via the Proxmox API. Requires the ProxBalance token to have <code>Sys.Modify</code> on <code>/</code> — a permission error here means it hasn't been granted yet.</span>
+            <span>Writes to <code>datacenter.cfg</code> via the Proxmox API. Requires <code>Sys.Modify</code> on <code>/</code>.</span>
           </div>
 
           <label className="block text-sm">

@@ -742,7 +742,7 @@ export default function ClusterMap({
                           >
                             <span className="inline-block w-2.5 h-2 rounded-sm shrink-0 bg-slate-400 dark:bg-slate-500" style={{ backgroundImage: HATCH }} />
                             <span className="truncate">
-                              {Math.round(anch.pct)}% stays put{anch.guests[0] ? `: ${anch.guests[0].name}` : ''}
+                              {Math.round(anch.pct)}% unmovable{anch.guests[0] ? `: ${anch.guests[0].name}` : ''}
                               {anch.guests.length > 1 ? ` +${anch.guests.length - 1}` : ''}
                             </span>
                           </div>
@@ -1072,7 +1072,7 @@ export default function ClusterMap({
             <div className="flex items-center justify-center gap-x-5 gap-y-1.5 flex-wrap">
               <span className="flex items-center gap-1.5" title="CPU used by guests ProxBalance won't move: ignored ones, or ones tied to the host's hardware">
                 <span className="inline-block w-5 h-2 rounded-full bg-slate-400 dark:bg-slate-500" style={{ backgroundImage: HATCH }} />
-                CPU of guests that stay put
+                Unmovable CPU
               </span>
               <GuestFlagLegend />
               {showPlan && arrows.length > 0 && [...new Set(arrows.map(a => a.kind))].sort().reverse().map(kind => (

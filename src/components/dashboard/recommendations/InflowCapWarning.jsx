@@ -27,7 +27,7 @@ export default function InflowCapWarning({ over, cap, scoped, onDeferMany }) {
             {scoped ? 'The selection sends' : 'This plan sends'} more than {cap} migration{cap === 1 ? '' : 's'} into one node
           </div>
           <div className="text-xs text-pb-text2 dark:text-gray-400 mb-2">
-            Automation would spread these over several runs (max {cap} into one node per run). A manual run is not limited, but you can leave the extra moves out.
+            Automation moves at most {cap} guests into one node per run. Manual runs have no limit.
           </div>
           <ul className="space-y-1 mb-3 text-xs">
             {over.map(o => (

@@ -35,8 +35,8 @@ export function seenCountDetail(rec, info = seenCountInfo(rec)) {
   else if (met) lines.push('Count met; automation is still waiting for its minimum data-collection time.');
   if (targetNewer) {
     lines.push(same === 0
-      ? `Automation's last run suggested another node, so ${rec.target_node} hasn't been counted yet. The count is per guest: a new target doesn't restart it.`
-      : `Only the ${same === 1 ? 'latest run' : `last ${same} of those runs`} named ${rec.target_node}. The count is per guest: a new target doesn't restart it.`);
+      ? `Automation's last run suggested another node, so ${rec.target_node} hasn't been counted yet.`
+      : `Only the ${same === 1 ? 'latest run' : `last ${same} of those runs`} named ${rec.target_node}.`);
   }
   return lines;
 }

@@ -201,7 +201,7 @@ export default function RecommendationCard({
               {!rbAsk.info.rollback_safe && <p className="text-amber-700 dark:text-amber-400">This may be risky: {rbAsk.info.detail}</p>}
               <div className="mt-1 flex justify-end gap-2">
                 <button data-confirm-cancel onClick={() => setRbAsk(null)} className={`${BTN_SECONDARY} !px-3 !py-1.5 !text-xs`}>Cancel</button>
-                <button onClick={run} className={`${rbAsk.info.rollback_safe ? BTN_PRIMARY : BTN_DANGER} !px-3 !py-1.5 !text-xs`}>Move it back</button>
+                <button onClick={run} className={`${rbAsk.info.rollback_safe ? BTN_PRIMARY : BTN_DANGER} !px-3 !py-1.5 !text-xs`}>Roll back</button>
               </div>
             </div>
           )}
@@ -391,7 +391,7 @@ export default function RecommendationCard({
                   : 'bg-white dark:bg-gray-900 border border-slate-200 dark:border-pb-border-dark text-pb-text dark:text-gray-300 hover:border-pb-accent/60'}`}
                 title="Click to copy"
               >
-                {copied ? 'Copied!' : rec.command}
+                {copied ? 'Copied' : rec.command}
               </button>
             </DetailRow>
           )}

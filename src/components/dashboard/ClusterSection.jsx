@@ -109,7 +109,6 @@ export default function ClusterSection(props) {
                   {p.label}
                 </label>
               ))}
-              <div className="text-[11px] text-pb-text2 dark:text-pb-text3-dark mt-2">When checked, the tab moves to its own collapsible section below.</div>
             </div>
           )}
         </div>

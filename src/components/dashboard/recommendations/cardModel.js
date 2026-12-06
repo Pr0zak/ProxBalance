@@ -112,7 +112,7 @@ export function autoStatus(rec, ctx = {}) {
       key: 'storage', label: 'Storage nearly full', color: 'orange',
       lines: [
         `The target's storage ends above 90%: ${critical.map(storageLine).join('; ')}.`,
-        base.key === 'ask' ? 'Semi-automatic still asks you before it runs.' : `Automation still runs it (${base.label}).`,
+        base.key === 'ask' ? 'Semi-automatic requires approval before running.' : `Automation still runs it (${base.label}).`,
         ...base.lines,
       ],
     };
@@ -126,7 +126,7 @@ function baseAutoStatus(rec, { automation, config, guest, inflow } = {}) {
   const make = (key, label, color, lines) => ({ key, label, color, lines: lines.filter(Boolean) });
 
   if (!automation || !automation.enabled) {
-    return make('manual', 'Manual only', 'gray', ['Automation is off, so this only happens if you run it.']);
+    return make('manual', 'Manual only', 'gray', ['Automation is off; manual move only.']);
   }
   const manual = manualOnlyReasons(rec, guest);
   if (manual.length) {
@@ -162,14 +162,14 @@ function baseAutoStatus(rec, { automation, config, guest, inflow } = {}) {
     ]);
   }
   if (automation.dry_run) {
-    return make('ready', 'Ready · dry run', 'blue', ['Automation would pick this up, but dry-run mode only logs it.', ...seenLines]);
+    return make('ready', 'Ready · dry run', 'blue', ['Automation would pick this up, but dry run mode only logs it.', ...seenLines]);
   }
   // Semi-automatic (proxbalance/semi_auto.py): evacuations and moves off a
   // node over its critical limit run on their own; everything else is queued.
   const evacuation = rec.structured_reason?.primary_reason === 'maintenance_evacuation';
   if ((automation.mode || config?.mode) === 'semi' && !evacuation) {
-    return make('ask', 'Asks you first', 'blue', [
-      'Semi-automatic: its next check puts this in the approval queue, and it runs once you approve it. It runs without asking only if the source goes over its critical limit.',
+    return make('ask', 'Needs approval', 'blue', [
+      'Semi-automatic queues this for approval unless the source exceeds its critical limit.',
       ...seenLines,
     ]);
   }

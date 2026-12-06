@@ -368,7 +368,7 @@ export default function SettingsPage(props) {
                   <NotificationsSection
                     automationConfig={draftAutomationConfig}
                     saveAutomationConfig={stageNotifications}
-                    testDisabledReason={notifCount ? 'Save your notification changes first — the test uses the saved settings.' : null}
+                    testDisabledReason={notifCount ? 'Save notification changes first; the test uses saved settings.' : null}
                   />
                 ) : automationConfigError ? (
                   <div role="alert" className="flex items-center gap-3 flex-wrap text-sm text-red-600 dark:text-red-400">

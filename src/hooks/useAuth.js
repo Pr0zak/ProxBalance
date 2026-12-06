@@ -44,7 +44,7 @@ export function useAuth(API_BASE) {
       if (result.success) {
         setTokenValidationResult({
           success: true,
-          message: 'Token is valid!',
+          message: 'Token is valid',
           permissions: result.permissions || [],
           version: result.version || 'Unknown'
         });

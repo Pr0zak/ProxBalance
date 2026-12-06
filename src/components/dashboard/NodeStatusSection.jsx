@@ -94,7 +94,7 @@ function AnchoredChip({ node }) {
       title={`Shaded band at the bottom of the CPU chart: CPU used now by guests ProxBalance won't move${detail ? ` (${detail})` : ''}. Current value only, drawn flat.`}
     >
       <span className="inline-block w-3 h-2.5 rounded-sm bg-slate-500/25 dark:bg-slate-400/25 border-t border-slate-500/60 dark:border-slate-400/60" />
-      stays put{short && ` (${short})`}
+      unmovable{short && ` (${short})`}
       <span className="font-semibold tabular-nums text-pb-text dark:text-white">{v.toFixed(0)}%</span>
       <span className="text-[11px]">now</span>
     </span>

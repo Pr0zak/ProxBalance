@@ -91,7 +91,7 @@ function StatusWidget({ ctx }) {
           {ctx.needs.length > 0 && ctx.shown?.has('attention') && (
             <button type="button" className={`text-sm ${LINK} inline-flex items-center min-h-[44px] sm:min-h-0`}
               onClick={() => document.querySelector('[data-widget="attention"]')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })}>
-              Show what needs you
+              Show what needs attention
             </button>
           )}
           {/* The items themselves, only when the Needs-you card is not on the page to list them. */}
@@ -129,7 +129,7 @@ function StatusWidget({ ctx }) {
           </Kpi>
         )}
         {!ctx.shown?.has('attention') && (
-          <Kpi label="Needs you" href={ctx.needs[0]?.href}>
+          <Kpi label="Needs attention" href={ctx.needs[0]?.href}>
             <BigNumber value={ctx.needs.length} tone={needTone} />
           </Kpi>
         )}
@@ -142,11 +142,11 @@ function AttentionWidget({ ctx }) {
   const bad = ctx.needs.filter(n => n.tone === 'bad').length;
   const warn = ctx.needs.length - bad;
   return (
-    <Card title="Needs you">
+    <Card title="Needs attention">
       {ctx.needs.length === 0 ? (
         <div className="flex items-center gap-3">
           <CheckCircle size={20} className={`shrink-0 ${TEXT.ok}`} />
-          <Empty>Nothing needs you.</Empty>
+          <Empty>Nothing needs attention.</Empty>
         </div>
       ) : (
         <>
@@ -222,7 +222,7 @@ function NodesWidget({ ctx }) {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Legend items={[{ tone: 'cpu', text: 'CPU' }, { tone: 'mem', text: 'Memory' }]} />
-            <p className={`text-[11px] ${TEXT.muted}`}>Tick on the ring = your limit (CPU {ctx.cpuThreshold}%, memory {ctx.memThreshold}%)</p>
+            <p className={`text-[11px] ${TEXT.muted}`}>Tick = {ctx.cpuThreshold}% CPU / {ctx.memThreshold}% memory limit</p>
           </div>
         </>
       )}
@@ -232,7 +232,7 @@ function NodesWidget({ ctx }) {
 
 function MovesWidget({ ctx }) {
   const { widthPx } = useSlot();
-  if (ctx.migrations == null) return <Card title="Moves" href="#/automation/history"><Empty>{ctx.movesFailed ? "Couldn't load the move history. It is retried every minute." : 'Loading…'}</Empty></Card>;
+  if (ctx.migrations == null) return <Card title="Moves" href="#/automation/history"><Empty>{ctx.movesFailed ? "Couldn't load move history." : 'Loading…'}</Empty></Card>;
   const days = movesByDay(ctx.migrations, ctx.nowMs, 7).map(d => {
     const total = d.auto + d.manual + d.failed;
     return {
@@ -472,7 +472,7 @@ function ApprovalsWidget({ ctx }) {
   if (automationStatusError && !st) return <StatusFailed title="Waiting for approval" />;
   return (
     <Card title="Waiting for approval" href="#/automation">
-      {st?.mode !== 'semi' && items.length === 0 ? <Empty>Automation isn't asking for approval (it's not in semi-automatic mode).</Empty>
+      {st?.mode !== 'semi' && items.length === 0 ? <Empty>Automation is not in semi-automatic mode.</Empty>
         : items.length === 0 ? <Empty>Nothing waiting.</Empty> : (
           <ul className="flex flex-col gap-3">
             {items.map(it => (
@@ -505,7 +505,7 @@ function ApprovalsWidget({ ctx }) {
             ))}
           </ul>
         )}
-      {dry && items.length > 0 && <p className={`text-xs ${TEXT.warn}`}>Approvals disabled in dry-run mode.</p>}
+      {dry && items.length > 0 && <p className={`text-xs ${TEXT.warn}`}>Approvals disabled in dry run mode.</p>}
       {!ctx.canMigrate && !dry && items.length > 0 && <p className={`text-xs ${TEXT.muted}`}>Approvals disabled (read-only API token).</p>}
       {msg && <p role={msg.bad ? 'alert' : 'status'} className={`text-xs ${msg.bad ? TEXT.bad : TEXT.muted}`}>{msg.text}</p>}
     </Card>
@@ -534,7 +534,7 @@ function TimelineWidget({ ctx }) {
   const ev = all.slice(0, 8);
   return (
     <Card title="What happened, last 24 h" href="#/automation/history" linkText="History">
-      {ctx.migrations == null ? <Empty>{ctx.movesFailed ? "Couldn't load the move history. It is retried every minute." : 'Loading…'}</Empty> : all.length === 0 ? <Empty>Nothing happened in the last 24 hours.</Empty> : (
+      {ctx.migrations == null ? <Empty>{ctx.movesFailed ? "Couldn't load move history." : 'Loading…'}</Empty> : all.length === 0 ? <Empty>Nothing happened in the last 24 hours.</Empty> : (
         <>
           <DayTrack events={all} nowMs={ctx.nowMs} />
           <ol className="flex flex-col">
@@ -584,7 +584,7 @@ function CapacityWidget({ ctx }) {
               </div>
             ))}
           </div>
-          <p className={`text-[11px] ${TEXT.muted}`}>Bar = memory used; line = your {r.memLimit}% limit; number = guests that still fit.</p>
+          <p className={`text-[11px] ${TEXT.muted}`}>Bar = memory used; line = {r.memLimit}% limit; number = guests that fit.</p>
         </>
       )}
     </Card>
@@ -633,7 +633,7 @@ function MaintenanceWidget({ ctx }) {
             return (
               <li key={n} className="flex items-center gap-2.5">
                 <Dot tone={left === 0 ? 'ok' : 'warn'} />
-                <span className="text-pb-text dark:text-gray-200"><b className="font-semibold">{n}</b> · {left === 0 ? 'empty, ready for work' : `${left} running guest${left === 1 ? '' : 's'} still on it`}</span>
+                <span className="text-pb-text dark:text-gray-200"><b className="font-semibold">{n}</b> · {left === 0 ? 'empty' : `${left} running guest${left === 1 ? '' : 's'} still on it`}</span>
               </li>
             );
           })}
@@ -702,7 +702,7 @@ function CustomizeDialog({ layout, setLayout, saved, setSaved, onClose }) {
           <h3 className="text-lg font-bold text-pb-text dark:text-white">Customize</h3>
           <button type="button" onClick={onClose} aria-label="Close" className={`${BTN_ICON} !border-0`}><X size={18} /></button>
         </div>
-        <p className={`text-sm mb-3 ${TEXT.muted}`}>Saved in this browser only, so a wall screen and a phone can differ.</p>
+        <p className={`text-sm mb-3 ${TEXT.muted}`}>Saved in this browser only.</p>
         <div className="flex flex-wrap gap-2 mb-3" role="group" aria-label="Presets">
           {PRESETS.map(p => (
             <button key={p.id} type="button" aria-pressed={preset === p.id} onClick={() => setLayout(presetLayout(p.id))}
@@ -1000,7 +1000,7 @@ export default function SimpleView({
         </div>
       </div>
       {!data ? <Empty>Loading cluster data…</Empty> : layout.length === 0 ? (
-        <div className={WALL_PANEL}><Empty>No widgets picked. Use Customize to add some.</Empty></div>
+        <div className={WALL_PANEL}><Empty>No widgets selected.</Empty></div>
       ) : (
         <>
           {arrange && (

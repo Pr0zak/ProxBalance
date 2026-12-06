@@ -44,8 +44,8 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
     if (age && age.tone !== 'ok') {
       items.push({
         id: 'stale',
-        label: `Data ${ago(collected)} old`,
-        detail: `Data on this page was collected ${collected.toLocaleString()}; the collector runs every ${intervalMin} min. Click for the collector's status and log.`,
+        label: `Cluster data is ${ago(collected)} old`,
+        detail: `Collected ${collected.toLocaleString()}; collection interval is ${intervalMin} min.`,
         href: '#/settings/system',
         collector: true,
         tone: age.tone === 'old' ? 'error' : 'warn',
@@ -61,7 +61,7 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
     items.push({
       id: 'run-failed',
       label: reason ? `Last automation run failed: ${reason.length > 60 ? `${reason.slice(0, 58)}…` : reason}` : 'Last automation run failed',
-      detail: `${when ? `Run at ${when.toLocaleString()}` : 'Last run'}${reason ? `: ${reason}` : ''}. Click for the run's details.`,
+      detail: `${when ? `Run at ${when.toLocaleString()}` : 'Last run'}${reason ? `: ${reason}` : ''}.`,
       href: '#/automation/history',
       run: lastRun,
       tone: 'error',
@@ -97,7 +97,7 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
         id: `over-${n.name}`,
         label: `${n.name} ${first.label} over its limit (${Math.round(first.value)}%, limit ${first.threshold}%)`,
         detail: o.map(x => `${x.label} ${Math.round(x.value)}%, limit ${x.threshold}%`).join('; ')
-          + (first.label === 'CPU' && stuck >= 25 ? `. ${stuck}% of its CPU is guests that can't move.` : '.'),
+          + (first.label === 'CPU' && stuck >= 25 ? `. ${stuck}% of its CPU is unmovable.` : '.'),
         href: `#/dashboard/nodes/node/${encodeURIComponent(n.name)}`,
         tone: 'warn',
         node: n.name,
@@ -125,8 +125,8 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
     if (!f.length) return;
     items.push({
       id: `disk-${n.name}`,
-      label: `${n.name}: ${f.length === 1 ? `${f[0]} failed SMART` : `${f.length} disks failed SMART`}`,
-      detail: `SMART failed on ${f.join(', ')} (${n.name}); suggestions may still send guests to ${n.name}.`,
+      label: `${n.name}: ${f.join(', ')} failed SMART`,
+      detail: `SMART reported a failure for ${f.join(', ')} on ${n.name}.`,
       href: `#/dashboard/nodes/node/${encodeURIComponent(n.name)}`,
       tone: 'error',
       node: n.name,
@@ -151,7 +151,7 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
     items.push({
       id: 'pve-versions',
       label: `Nodes run ${versions.length} different Proxmox versions`,
-      detail: `${describeGroups(versions)}. Running VMs can't live-migrate to a node with an older QEMU than they started on.`,
+      detail: `${describeGroups(versions)}. Running VMs can't live-migrate to an older QEMU.`,
       href: '#/dashboard/nodes',
       tone: 'warn',
       nodes: versions.slice(1).flatMap(([, names]) => names),
@@ -165,7 +165,7 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
     items.push({
       id: `reboot-${n.name}`,
       label: `${n.name} needs a reboot`,
-      detail: `${n.name} runs kernel ${v.kernel}; ${v.kernel_pending} is installed and loads on next reboot.`,
+      detail: `${n.name} runs kernel ${v.kernel}; ${v.kernel_pending} is installed for the next reboot.`,
       href: `#/dashboard/nodes/node/${encodeURIComponent(n.name)}`,
       tone: 'warn',
       node: n.name,
@@ -177,7 +177,7 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
     items.push({
       id: 'scores-failed',
       label: 'Headroom unavailable · Retry',
-      detail: `Couldn't work out each node's headroom (${nodeScoresError}). Click to try again.`,
+      detail: `Couldn't work out each node's headroom (${nodeScoresError}).`,
       href: '#/dashboard/nodes',
       retryScores: true,
       tone: 'error',
@@ -245,7 +245,7 @@ function CollectorModal({ collectedAt, onClose, onCollect }) {
             Collector: {unit === undefined ? 'checking…' : state ? state.text : 'status unavailable'}
           </p>
           {state?.tone === 'green' && (
-            <p className="text-pb-text2 dark:text-gray-400">The collector is running normally, so only this page's copy is old. Collect now reloads it.</p>
+            <p className="text-pb-text2 dark:text-gray-400">Collector is running; this page shows an older snapshot.</p>
           )}
         </div>
         <div className="flex gap-2 mb-3">

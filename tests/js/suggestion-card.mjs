@@ -46,7 +46,7 @@ test('status: ready, dry run vs live', () => {
 test('status: semi-automatic asks first, except evacuations', () => {
   const semi = { ...live, mode: 'semi' };
   const s = M.autoStatus(ready, { automation: semi, config: imOn });
-  assert.equal(s.label, 'Asks you first');
+  assert.equal(s.label, 'Needs approval');
   assert.equal(s.key, 'ask');
   const evac = { ...ready, structured_reason: { ...(ready.structured_reason || {}), primary_reason: 'maintenance_evacuation' } };
   assert.equal(M.autoStatus(evac, { automation: semi, config: imOn }).label, 'Ready · will run next check');

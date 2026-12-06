@@ -106,7 +106,7 @@ const SystemModals = ({
 
               {!available && !updateCheckError && !systemInfo.update_check_error && (
                 <p className="text-sm text-pb-text2 dark:text-gray-400 flex items-center gap-2">
-                  <CheckCircle size={16} className="text-green-700 dark:text-green-400" /> You're on the latest version for this channel.
+                  <CheckCircle size={16} className="text-green-700 dark:text-green-400" /> Already on the latest version for this channel.
                 </p>
               )}
 
@@ -213,7 +213,7 @@ const SystemModals = ({
             <div className="space-y-4">
               <div className="flex items-center gap-3">
                 <CheckCircle size={24} className="text-green-700 dark:text-green-400" />
-                <p className="text-lg font-semibold text-pb-text dark:text-white">Update complete!</p>
+                <p className="text-lg font-semibold text-pb-text dark:text-white">Update complete</p>
               </div>
               {updateLog.length > 0 && (
                 <div className="bg-pb-bg dark:bg-gray-900 rounded-lg p-4 max-h-64 overflow-y-auto">
@@ -251,7 +251,6 @@ const SystemModals = ({
               <CheckCircle size={40} className="text-blue-600 dark:text-blue-400" />
               <div className="text-center">
                 <p className="text-lg font-semibold text-pb-text dark:text-white">Already up to date</p>
-                <p className="text-sm text-pb-text2 dark:text-gray-400 mt-1">No new updates available.</p>
               </div>
               <button
                 onClick={() => { setShowUpdateModal(false); setUpdateLog([]); setUpdateResult(null); }}

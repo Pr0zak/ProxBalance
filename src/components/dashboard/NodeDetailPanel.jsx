@@ -379,12 +379,12 @@ export default function NodeDetailPanel({
             {maxPerRun ? `, up to ${maxPerRun} per run` : ''}{hasWindows ? ', inside its migration windows' : ''},
             skipping the usual observation and cooldown checks, and keeps going every run until none are left.
             {runningCount > 0 ? ' Running containers restart when they move.' : ''}
-            {ignoredHere.length > 0 ? ` Guests tagged ignore stay here; shut them down or move them yourself: ${ignoredHere.map(g => g.name || g.vmid).join(', ')}.` : ''}
+            {ignoredHere.length > 0 ? ` Guests tagged ignore stay here; shut down or move manually: ${ignoredHere.map(g => g.name || g.vmid).join(', ')}.` : ''}
           </li>
         ) : auto.enabled ? (
-          <li>Automation is in dry-run, so nothing moves on its own; its runs only log the evacuation moves they would make.</li>
+          <li>Automation is in dry run, so nothing moves on its own; its runs only log the evacuation moves they would make.</li>
         ) : (
-          <li>Automation is off, so nothing moves on its own. Use Plan evacuation to move the guests yourself.</li>
+          <li>Automation is off, so nothing moves on its own. Use Plan evacuation to move guests manually.</li>
         )}
         <li>Saved on the server, so it applies in every browser until someone exits maintenance.</li>
       </ul>
@@ -462,14 +462,14 @@ export default function NodeDetailPanel({
               ? 'The node is empty.'
               : autoLive
                 ? `Live automation moves its ${plural(guestCount, 'guest')} off${stoppedCount > 0 ? ` (including ${stoppedCount} stopped)` : ''}${maxPerRun ? `, up to ${maxPerRun} per run` : ''}.`
-                : `Automation is ${auto.enabled ? 'in dry-run' : 'off'}, so its guests stay until you use Plan evacuation.`}`}
+                : `Automation is ${auto.enabled ? 'in dry run' : 'off'}; guests remain until evacuated manually.`}`}
           >
             <span className="font-semibold">In maintenance</span>
             {' · '}{guestCount === 0
               ? 'empty'
               : autoLive
                 ? `moving ${plural(guestCount, 'guest')} off`
-                : `${plural(guestCount, 'guest')} stay until you evacuate`}
+                : `${plural(guestCount, 'guest')} remain until evacuated`}
           </MoreInfo>
         </div>
       )}
@@ -513,7 +513,7 @@ export default function NodeDetailPanel({
             </NodeFact>
           )}
           {anchoredShown >= 1 && (
-            <NodeFact label="Stays put">
+            <NodeFact label="Unmovable">
               <MoreInfo as="span" detail={`${anchoredShown.toFixed(0)}% of ${node.name}'s CPU is guests that won't be moved (hatched on the CPU bar): ${nameList(anchoredGuests.map(a => a.name))}.`}>
                 <span className="inline-block w-2.5 h-2.5 rounded-sm align-middle mr-1" style={HATCH} />
                 {anchoredShown.toFixed(0)}% CPU{(() => { const big = anchoredGuests.filter(a => (a.cpu_share || 0) >= 0.5).map(a => a.name).slice(0, 2); return big.length ? ` · ${nameList(big)}` : ''; })()}
@@ -543,7 +543,7 @@ export default function NodeDetailPanel({
           points={trendPoints}
           height={100}
           band={anchoredShown}
-          bandLabel="CPU that stays put, now"
+          bandLabel="Unmovable CPU, now"
           series={[
             { key: 'cpu', label: 'CPU', color: '#3b82f6' },
             { key: 'mem', label: 'Mem', color: '#10b981' },
