@@ -774,13 +774,15 @@ def _execute_evacuation(session_id: str, source_node: str, guest_vmids: List[int
                 tags = split_pve_tags(guest_config.get('tags'))
                 if 'ignore' in [t.strip().lower() for t in tags]:
                     print(f"  \u2298 Skipping {guest_type} {vmid} (has 'ignore' tag)", file=sys.stderr)
+                    # A deliberate skip, reported like a guest the user chose to ignore.
                     result = {
                         "vmid": vmid,
-                        "success": False,
-                        "error": "Has the 'ignore' tag; stays on this node during maintenance."
+                        "success": True,
+                        "action": "ignored",
+                        "message": "Has the 'ignore' tag; stays on this node during maintenance."
                     }
                     results.append(result)
-                    failed += 1
+                    successful += 1
                     _update_evacuation_progress(session_id, idx + 1, successful, failed, result)
                     continue
 

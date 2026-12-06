@@ -105,7 +105,7 @@ export function guestMobility(g, rec, skipped) {
     detail = engine('ha_managed') || '';
   } else if (ignored) {
     key = 'ignored';
-    detail = 'ProxBalance skips it unless its node is emptied for maintenance.';
+    detail = 'It stays on this node during maintenance too.';
   } else if (stopped) {
     key = 'stopped';
     detail = 'Nothing to balance while it is off.';

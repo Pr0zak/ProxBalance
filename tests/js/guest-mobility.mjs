@@ -34,6 +34,12 @@ test('movable without a hint keeps the generic line', () => {
   assert.equal(guestMobility(g(), null, null).detail, 'ProxBalance can move it when its node needs relief.');
 });
 
+test('ignored guests stay during maintenance too', () => {
+  const m = guestMobility(g({ tags: { has_ignore: true } }), null, null);
+  assert.equal(m.key, 'ignored');
+  assert.equal(m.detail, "Won't move: it has the 'ignore' tag.\nIt stays on this node during maintenance too.");
+});
+
 test('HA-managed: hint plus the engine fact, or the hint alone', () => {
   const ha = g({ ha_managed: true });
   assert.equal(guestMobility(ha, null, null).detail, 'Proxmox HA decides where it runs, not ProxBalance.');
