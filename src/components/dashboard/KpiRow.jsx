@@ -220,7 +220,7 @@ export default function KpiRow({
         <div className="min-w-0">
           <div className={`text-xl font-bold tabular-nums ${suggestionsActive ? 'text-purple-700 dark:text-purple-300' : 'text-pb-text2 dark:text-gray-400'}`}>{recCount ?? '—'}</div>
           <Label>Suggestion{recCount !== 1 ? 's' : ''}</Label>
-          {recCount === 0 && <Sub>nothing worth moving</Sub>}
+          {recCount === 0 && <Sub>no migrations recommended</Sub>}
           {suggestionsActive && <Sub>moves that would even out load</Sub>}
         </div>
       </Tile>

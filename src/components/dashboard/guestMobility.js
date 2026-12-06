@@ -66,7 +66,7 @@ function softHint(skipped) {
     case 'seasonal_baseline':
       return `Won't move now: ${node}'s load is normal for this time of day`;
     case 'insufficient_improvement':
-      return "Won't move now: moving it wouldn't help enough";
+      return 'Below minimum score gain';
     case 'no_suitable_target':
       return 'Won\'t move now: no other node has room for it';
     default:

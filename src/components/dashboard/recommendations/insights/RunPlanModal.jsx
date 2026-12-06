@@ -138,7 +138,7 @@ export default function RunPlanModal({
           <div className="mb-4 p-3 rounded-lg border bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800/40 text-yellow-700 dark:text-yellow-300 text-xs flex items-start gap-2">
             <AlertTriangle size={14} className="shrink-0 mt-0.5" />
             <div>
-              Waves run one after another. If any migration in a wave fails, the run halts and the remaining waves are skipped. Already-started migrations cannot be cleanly cancelled. You can close this dialog while it runs — migrations continue in the background and you can reopen it from the “Running plan” button.
+              Waves run one after another. If any migration in a wave fails, the run halts and the remaining waves are skipped. Already-started migrations cannot be cleanly cancelled. Closing this dialog leaves the plan running.
             </div>
           </div>
         )}
@@ -229,7 +229,7 @@ export default function RunPlanModal({
             <>
               <div className="mr-auto text-xs text-pb-text2 dark:text-gray-400 flex items-center gap-2">
                 <RefreshCw size={12} className="animate-spin" />
-                Running — you can close this; it continues in the background.
+                Running in the background.
               </div>
               <button onClick={onClose} className={BTN_SECONDARY}>Close</button>
             </>

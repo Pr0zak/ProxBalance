@@ -34,7 +34,7 @@ export function useClusterData(API_BASE, deps = {}) {
             // empty state offers "Collect now" (POST /api/refresh).
             if (setTokenAuthError) setTokenAuthError(false);
           } else if (errorMsg.toLowerCase().includes('token') || errorMsg.toLowerCase().includes('auth') || errorMsg.toLowerCase().includes('401') || errorMsg.toLowerCase().includes('unauthorized')) {
-            setError(`${errorMsg}. Please check your API token configuration in Settings.`);
+            setError(`${errorMsg}.`);
             if (setTokenAuthError) setTokenAuthError(true);
           } else {
             setError(errorMsg);

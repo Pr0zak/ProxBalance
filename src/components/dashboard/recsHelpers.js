@@ -42,10 +42,10 @@ export function recBadgeTooltip(rec) {
  */
 export const SKIP_REASONS = {
   source_memory_healthy: { label: 'Node healthy — no need to move', tone: 'green' },
-  source_load_anchored: { label: 'Node busy with guests that stay put', tone: 'green' },
+  source_load_anchored: { label: 'Node busy with unmovable guests', tone: 'green' },
   has_ignore_tag: { label: "Tagged 'ignore'", tone: 'gray' },
   stopped: { label: 'Not running', tone: 'gray' },
-  insufficient_improvement: { label: 'Move would barely help', tone: 'yellow' },
+  insufficient_improvement: { label: 'Below minimum score gain', tone: 'yellow' },
   no_suitable_target: { label: 'No node has room', tone: 'red' },
   ha_managed: { label: 'Managed by PVE HA', tone: 'blue' },
   passthrough_disk: { label: 'Has passthrough disk', tone: 'orange' },

@@ -25,7 +25,7 @@ const { useState, useEffect, useMemo } = React;
 export function getStatus(automationStatus) {
   if (!automationStatus) return { label: 'Unknown', color: 'gray', dotColor: 'bg-gray-500' };
   if (!automationStatus.enabled) return { label: 'Off', color: 'gray', dotColor: 'bg-gray-500' };
-  if (automationStatus.dry_run) return { label: 'Dry-Run', color: 'yellow', dotColor: 'bg-yellow-400' };
+  if (automationStatus.dry_run) return { label: 'Dry run', color: 'yellow', dotColor: 'bg-yellow-400' };
   if (!automationStatus.timer_active) return { label: 'Paused', color: 'orange', dotColor: 'bg-orange-400' };
   // Timer is running but we're outside every configured migration window —
   // scheduled runs will exit early, so don't claim "Active".
@@ -202,7 +202,7 @@ export default function AutoStatusPill({
   }
 
   // banner OR strip
-  const modeLabel = status.label === 'Dry-Run' ? 'Dry run' : status.label;
+  const modeLabel = status.label;
   const tz = nextAct?.tz || automationConfig?.schedule?.timezone;
   const nextAt = parseTimestamp(automationStatus.next_check);
   const opensAt = nextAct?.blocked && actAt ? formatInZone(nextAct.opensAt || actAt, nextAct.tz, now) : null;

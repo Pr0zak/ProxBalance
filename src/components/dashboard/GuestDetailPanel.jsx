@@ -348,9 +348,9 @@ export default function GuestDetailPanel({
   } else if (mob.key === 'ha') {
     verdict = { tone: 'blue', icon: Info, title: 'Proxmox HA places it', short: 'ProxBalance leaves it to the Proxmox balancer' };
   } else if (mob.key === 'ignored') {
-    verdict = { tone: 'gray', icon: Info, title: 'Not moved automatically', short: "Tagged 'ignore'; you can still move it", detail: anchoredLine };
+    verdict = { tone: 'gray', icon: Info, title: 'Not moved automatically', short: "Tagged 'ignore'; manual moves allowed", detail: anchoredLine };
   } else if (mob.key === 'stopped') {
-    verdict = { tone: 'gray', icon: Info, title: 'Powered off', short: 'Moved only when its node is emptied', detail: 'Only moved when its node is emptied for maintenance. You can still move it yourself.' };
+    verdict = { tone: 'gray', icon: Info, title: 'Powered off', short: 'Moved only when its node is emptied', detail: 'Moved automatically only during maintenance evacuation; manual moves allowed.' };
   } else if (optsLoading) {
     verdict = { tone: 'blue', icon: RefreshCw, spin: true, title: 'Can move', short: 'Scoring the other nodes…' };
   } else if (best && !bestHelps) {
@@ -372,7 +372,7 @@ export default function GuestDetailPanel({
     };
   } else if (optsFailed) {
     // The request failed: say that, not a verdict about the guest.
-    verdict = { tone: 'red', icon: AlertTriangle, title: "Couldn't check the other nodes", short: 'Scoring the other nodes failed. Retry, or migrate by hand.' };
+    verdict = { tone: 'red', icon: AlertTriangle, title: "Couldn't check the other nodes", short: 'Scoring the other nodes failed.' };
   } else {
     verdict = { tone: 'gray', icon: Info, title: 'Can move, but not now', short: 'No other node can take it right now' };
   }

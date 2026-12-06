@@ -119,7 +119,7 @@ export const moveChecks = (guest, target, proj, allGuests, maintenanceNodes, sou
   if (guest.mount_points?.has_unshared_bind_mount && !isVmType(guest)) {
     out.push({ level: 'block', text: "Host folder mount: Proxmox won't migrate it until the mount is shared" });
   }
-  if (guest.tags?.has_ignore) out.push({ level: 'info', text: 'Tagged "ignore": automation will leave it wherever you put it' });
+  if (guest.tags?.has_ignore) out.push({ level: 'info', text: 'Tagged "ignore": excluded from automation' });
   if (guest.ha_managed) out.push({ level: 'info', text: 'HA-managed: Proxmox CRS may rebalance it again later' });
   if (guest.status !== 'running') out.push({ level: 'info', text: 'Powered off: moves config and disks only, no live load' });
   return out;

@@ -349,7 +349,7 @@ export default function MigrationRecommendationsSection({
                       • Generated: {(() => {
                         const genTime = new Date(recommendationData.generated_at);
                         return formatLocalTime(genTime);
-                      })()} (backend auto-generates every 10-60min based on cluster size)
+                      })()}
                     </span>
                   )}
                 </div>
