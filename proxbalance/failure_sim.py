@@ -20,8 +20,9 @@ Rules, in order:
 3. The remaining guests are placed largest memory first, each onto the
    surviving online node with the most free memory that can take it while
    staying at or under the memory ceiling (95 % by default). Tag anti-affinity
-   (``exclude_*``) and Proxmox HA rules (``cluster_cache['ha_rules']``) are
-   respected: a node a rule blocks is skipped and the next one tried. CPU is
+   (``exclude_*``), anti-affinity pool rules (``pool_rules`` in config, passed
+   in as built placement rules) and Proxmox HA rules
+   (``cluster_cache['ha_rules']``) are respected: a node a rule blocks is skipped and the next one tried. CPU is
    reported but is not a limit.
 4. A guest no survivor can take is "doesn't fit". A guest that every survivor
    refuses because of a rule (not memory) can't restart elsewhere, with the
@@ -35,6 +36,7 @@ now (its memory setting is only a cgroup ceiling).
 from typing import Any, Dict, List, Optional, Tuple
 
 from proxbalance.ha_rules import check_ha_placement
+from proxbalance.placement_rules import KIND_ANTI_AFFINITY, anti_affinity_conflict
 from proxbalance.storage_projection import is_shared_storage
 
 DEFAULT_MEM_CEILING = 95.0   # % of a survivor's RAM a placement may reach
@@ -191,6 +193,7 @@ def simulate_node_failure(
     mem_ceiling: float = DEFAULT_MEM_CEILING,
     tight_pct: float = DEFAULT_TIGHT_PCT,
     storage_mode: str = "capacity",
+    placement_rules: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Simulate *failed_node* going down and restarting its guests elsewhere.
 
@@ -205,6 +208,10 @@ def simulate_node_failure(
             guests? node-local disks are assumed restored, and those
             placements are flagged with ``local_storage``) or ``strict``
             (unplanned failure: node-local disks can't restart elsewhere).
+        placement_rules: Rules from
+            :func:`proxbalance.placement_rules.build_rules` (tag and pool
+            rules). When given, every anti-affinity rule in it is enforced;
+            when None, only ``exclude_*`` tags are.
 
     Returns:
         Dict with ``status`` (ok | tight | stranded | short | offline),
@@ -245,7 +252,11 @@ def simulate_node_failure(
             "added_gb": 0.0, "added": 0,
             # Running guests on the node, for tag anti-affinity.
             "residents": [g for g in guests.values() if g.get("node") == name and g.get("status") == "running"],
+            "resident_ids": [str(v) for v, g in guests.items()
+                             if g.get("node") == name and g.get("status") == "running"],
         }
+    anti_rules = ([r for r in placement_rules if r.get("kind") == KIND_ANTI_AFFINITY]
+                  if placement_rules is not None else None)
 
     local = node_local_storages(failed)
     displaced: List[Tuple[str, Dict[str, Any]]] = [
@@ -276,7 +287,11 @@ def simulate_node_failure(
         order = sorted(state, key=lambda n: (-(state[n]["total"] * mem_ceiling / 100.0 - state[n]["used"]), n))
         for name in order:
             st = state[name]
-            conflict = _anti_affinity_conflict(g, st["residents"])
+            if anti_rules is not None:
+                conflict = anti_affinity_conflict(vmid, name, anti_rules, guests,
+                                                  node_guests=st["resident_ids"])
+            else:
+                conflict = _anti_affinity_conflict(g, st["residents"])
             if conflict:
                 rule_blocks.append(f"{name}: {conflict}")
                 continue
@@ -298,6 +313,7 @@ def simulate_node_failure(
             st["added_gb"] += mem
             st["added"] += 1
             st["residents"].append(g)
+            st["resident_ids"].append(vmid)
             pending[vmid] = chosen
             on_local = sorted(guest_storages(g) & local)
             res["placements"].append({
@@ -362,6 +378,7 @@ def simulate_all_failures(
     mem_ceiling: float = DEFAULT_MEM_CEILING,
     tight_pct: float = DEFAULT_TIGHT_PCT,
     storage_mode: str = "capacity",
+    placement_rules: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Run :func:`simulate_node_failure` for every online node (N-1 status).
 
@@ -377,7 +394,8 @@ def simulate_all_failures(
         if nodes[name].get("status", "online") != "online":
             rows.append({"node": name, "status": "offline", "verdict": f"{name} is already offline"})
             continue
-        r = simulate_node_failure(name, nodes, guests, ha_rules, mem_ceiling, tight_pct, storage_mode)
+        r = simulate_node_failure(name, nodes, guests, ha_rules, mem_ceiling, tight_pct, storage_mode,
+                                  placement_rules)
         local_total += r["local_storage_guests"]
         rows.append({
             "node": name,

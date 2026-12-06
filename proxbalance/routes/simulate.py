@@ -49,7 +49,11 @@ def simulate_failure():
     storage = request.args.get("storage", "capacity")
     if storage not in STORAGE_MODES:
         return api_error(f"storage must be one of: {', '.join(STORAGE_MODES)}", 400)
+    from proxbalance.config_manager import load_config
+    from proxbalance.placement_rules import build_rules
+    rules_cfg = load_config().get("automated_migrations", {}).get("rules", {})
     kwargs = {
+        "placement_rules": build_rules(guests, rules_cfg, data.get("pools_available")),
         "mem_ceiling": _pct_arg("mem_ceiling", DEFAULT_MEM_CEILING),
         "tight_pct": _pct_arg("tight_pct", DEFAULT_TIGHT_PCT),
         "storage_mode": storage,

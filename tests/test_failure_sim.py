@@ -268,3 +268,42 @@ def test_passthrough_device_cant_restart():
     nodes, guests = _cluster(g)
     r = simulate_node_failure("orion", nodes, guests)
     assert r["cant_restart"][0]["reason"] == "passthrough hardware (hostpci0)"
+
+
+def test_pool_anti_affinity_rule_respected():
+    # 101 and 201 are in pool "web", configured anti-affinity; no tags.
+    from proxbalance.placement_rules import build_rules
+    nodes, guests = _cluster(
+        _guest(101, "orion", 2, pool="web"), _guest(201, "lyra", 2, pool="web"),
+        lyra={"mem_pct": 5.0}, rigel={"mem_pct": 40.0},
+    )
+    rules = build_rules(guests, {"pool_rules": {"web": "anti-affinity"}}, pools_available=True)
+    assert simulate_node_failure("orion", nodes, guests)["placements"][0]["to"] == "lyra"
+    r = simulate_node_failure("orion", nodes, guests, placement_rules=rules)
+    assert r["placements"][0]["to"] == "rigel"
+
+
+def test_pool_anti_affinity_between_displaced_guests_and_refused_everywhere():
+    from proxbalance.placement_rules import build_rules
+    nodes, guests = _cluster(
+        _guest(101, "orion", 2, pool="web"), _guest(102, "orion", 2, pool="web"),
+        _guest(103, "orion", 2, pool="web"),
+    )
+    rules = build_rules(guests, {"pool_rules": {"web": "anti-affinity"}}, pools_available=True)
+    r = simulate_node_failure("orion", nodes, guests, placement_rules=rules)
+    # Two survivors: two members land apart, the third has nowhere allowed.
+    assert len({p["to"] for p in r["placements"]}) == 2
+    assert len(r["cant_restart"]) == 1
+    assert "(rule web)" in r["cant_restart"][0]["reason"]
+    assert r["status"] == "stranded"
+
+
+def test_tag_rules_still_apply_with_placement_rules():
+    from proxbalance.placement_rules import build_rules
+    nodes, guests = _cluster(
+        _guest(101, "orion", 2, tags=("exclude_dns",)), _guest(201, "lyra", 2, tags=("exclude_dns",)),
+        lyra={"mem_pct": 5.0},
+    )
+    rules = build_rules(guests, {}, pools_available=True)
+    r = simulate_node_failure("orion", nodes, guests, placement_rules=rules)
+    assert r["placements"][0]["to"] == "rigel"
