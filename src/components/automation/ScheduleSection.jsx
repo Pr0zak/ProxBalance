@@ -12,7 +12,7 @@ export default function ScheduleSection({
   return (
     <div className={GLASS_CARD + ' overflow-hidden'}>
       <SectionHeader
-        title="When to Migrate"
+        title="When to migrate"
         icon={Clock}
         accent={['indigo', 'violet']}
       />
@@ -32,7 +32,7 @@ export default function ScheduleSection({
               label="Per-guest cooldown"
               description="Before a guest can move again"
               unit="min" min="0" max="1440"
-              value={automationConfig.rules?.cooldown_minutes || 30}
+              value={automationConfig.rules?.cooldown_minutes ?? 30}
               onCommit={(val) => saveAutomationConfig({ rules: { ...automationConfig.rules, cooldown_minutes: val } })}
             />
             <NumberRow

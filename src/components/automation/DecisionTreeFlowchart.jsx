@@ -82,7 +82,7 @@ function lastRunPath(lastRun, config, { nodes = null, thresholds = null } = {}) 
     if (over.length) {
       return {
         step: 'pick',
-        outcome: `No move recommended; ${over.join(', ')} ${over.length === 1 ? 'is' : 'are'} over a trigger, but no allowed move brings ${over.length === 1 ? 'it' : 'them'} under (unmovable CPU or no node with room).`,
+        outcome: `No move recommended; ${over.join(', ')} ${over.length === 1 ? 'is' : 'are'} over a trigger, but no allowed move brings ${over.length === 1 ? 'it' : 'them'} under.`,
         tone: 'stop',
       };
     }
@@ -90,7 +90,7 @@ function lastRunPath(lastRun, config, { nodes = null, thresholds = null } = {}) 
   }
   const queued = decisions.filter(d => d.action === 'queued');
   if (queued.length > 0) {
-    return { step: 'approve', outcome: `${queued.length} move${queued.length === 1 ? '' : 's'} waiting for your approval.`, tone: 'wait' };
+    return { step: 'approve', outcome: `${queued.length} move${queued.length === 1 ? '' : 's'} waiting for approval.`, tone: 'wait' };
   }
   const observing = decisions.filter(d => d.action === 'observing');
   const filtered = decisions.filter(d => d.action === 'filtered');
@@ -158,7 +158,7 @@ function buildSteps({ automationConfig: c, penaltyConfig: pc, thresholds: t }) {
       id: 'observe', title: `Recommended ${im.observation_periods || 3} runs in a row?`,
       detail: im.enabled === false
         ? 'Smart migrations off, so this check is skipped'
-        : `Smart migrations (${level}) wait out short spikes${(im.minimum_data_collection_hours ?? 24) > 0 ? `, after ${im.minimum_data_collection_hours ?? 24} h of data` : ''}`,
+        : `Smart migrations (${level}) wait out short spikes${(im.minimum_data_collection_hours ?? 0) > 0 ? `, after ${im.minimum_data_collection_hours} h of data` : ''}`,
       no: 'Keep watching',
     },
     {
@@ -170,9 +170,9 @@ function buildSteps({ automationConfig: c, penaltyConfig: pc, thresholds: t }) {
     // Semi-automatic (proxbalance/semi_auto.py): only some moves run unasked.
     ...(c.mode === 'semi' ? [{
       id: 'approve', title: 'Runs without asking?',
-      detail: `An evacuation, a move off a node over ${safety.max_node_cpu_percent ?? 85}% CPU or ${safety.max_node_memory_percent ?? 90}% memory, or one you approved`,
+      detail: `An evacuation, a move off a node over ${safety.max_node_cpu_percent ?? 85}% CPU or ${safety.max_node_memory_percent ?? 90}% memory, or an approved move`,
       lines: ['Semi-automatic: other moves wait in the approval queue and run on the next check once approved.'],
-      no: 'Waits for your approval',
+      no: 'Waits for approval',
     }] : []),
     {
       id: 'run', title: c.dry_run !== false ? 'Dry run: log the move' : 'Migrate',

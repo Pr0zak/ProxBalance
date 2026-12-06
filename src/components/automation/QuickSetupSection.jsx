@@ -109,7 +109,7 @@ export default function QuickSetupSection({
           title and last-run / next-check line. */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3">
         <div className={`${iconBadge('blue', 'cyan')} hidden sm:block`}><Power size={ICON.section} /></div>
-        <h2 className="hidden sm:block text-xl font-bold text-pb-text dark:text-white">Quick Setup</h2>
+        <h2 className="hidden sm:block text-xl font-bold text-pb-text dark:text-white">Quick setup</h2>
         <span className={statusBadge(status.color)}>
           <span className="w-1.5 h-1.5 rounded-full bg-current" />
           {status.label}
@@ -209,7 +209,7 @@ export default function QuickSetupSection({
       {confirmAutomatic && (
         <div className={`${BANNER_WARN} mt-3 flex-wrap text-sm`} role="group" aria-label="Confirm automatic mode">
           <AlertTriangle size={16} className="shrink-0" />
-          <span className="flex-1 min-w-[12rem]">Switch to Automatic? Automation is on and dry run is off, so every move that passes the rules will run without asking you first.</span>
+          <span className="flex-1 min-w-[12rem]">Switch to Automatic? Automation is on and dry run is off, so every move that passes the rules will run without asking first.</span>
           {unsavedNote}
           <div className="flex gap-2">
             <button type="button" data-confirm-cancel onClick={() => setConfirmAutomatic(false)} className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}>Keep semi-automatic</button>
@@ -239,10 +239,10 @@ export default function QuickSetupSection({
                 {!dryRun && unsavedNote && <div className="mb-2">{unsavedNote}</div>}
                 <p className="text-sm text-orange-700 dark:text-orange-300 mb-3">
                   {dryRun
-                    ? 'Dry run is on, so checks will run and log what they would do; nothing moves until you turn dry run off.'
+                    ? 'Dry run is on, so checks will run and log what they would do; nothing moves while dry run is on.'
                     : mode === 'semi'
-                      ? 'Evacuations and moves off overloaded nodes will run on their own; other moves wait for your approval.'
-                      : 'Guests will move on their own, by your rules.'}
+                      ? 'Evacuations and moves off overloaded nodes will run on their own; other moves wait for approval.'
+                      : 'Guests move on their own when the rules allow.'}
                 </p>
                 <div className="flex flex-wrap gap-2 [&>button]:whitespace-nowrap">
                   <button data-confirm-cancel
@@ -276,7 +276,7 @@ export default function QuickSetupSection({
               <div className="flex-1">
                 <div className="font-bold text-red-800 dark:text-red-200 mb-1 text-lg">Turn off dry run?</div>
                 <p className="text-sm font-semibold text-red-700 dark:text-red-300 mb-3">
-                  Live mode: guests are migrated by your rules.
+                  Live mode: guests move when the rules allow.
                 </p>
                 {unsavedNote && <div className="mb-3">{unsavedNote}</div>}
                 <div className="flex flex-wrap gap-2 [&>button]:whitespace-nowrap">

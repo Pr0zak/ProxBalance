@@ -20,7 +20,7 @@ function WindowTypeButtons({ currentType, onSelect }) {
         }`}
       >
         <Calendar size={14} />
-        Migration<span className="hidden sm:inline"> Window</span>
+        Migration<span className="hidden sm:inline"> window</span>
       </button>
       <button
         onClick={() => onSelect('blackout')}
@@ -31,7 +31,7 @@ function WindowTypeButtons({ currentType, onSelect }) {
         }`}
       >
         <Moon size={14} />
-        Blackout<span className="hidden sm:inline"> Window</span>
+        Blackout<span className="hidden sm:inline"> window</span>
       </button>
     </div>
   );
@@ -49,8 +49,8 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
         {/* Time Windows (Unified) */}
         <div className={outerClass}>
           {embedded
-            ? <h3 className="text-base font-bold text-pb-text dark:text-white mb-4">Time Windows</h3>
-            : <h2 className="text-xl font-bold text-pb-text dark:text-white mb-4">Time Windows</h2>
+            ? <h3 className="text-base font-bold text-pb-text dark:text-white mb-4">Time windows</h3>
+            : <h2 className="text-xl font-bold text-pb-text dark:text-white mb-4">Time windows</h2>
           }
 
           {/* Timezone Selector */}
@@ -161,7 +161,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                         <div className="space-y-3">
                           {/* Type Toggle */}
                           <div>
-                            <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-2">Window Type</label>
+                            <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-2">Window type</label>
                             <WindowTypeButtons
                               currentType={isMigration ? 'migration' : 'blackout'}
                               onSelect={(type) => {
@@ -189,7 +189,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
 
                           {/* Window Name */}
                           <div>
-                            <label htmlFor={`tw-name-${idx}`} className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">Window Name</label>
+                            <label htmlFor={`tw-name-${idx}`} className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">Window name</label>
                             <input
                               id={`tw-name-${idx}`}
                               type="text"
@@ -213,7 +213,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                           {/* Days of Week */}
                           <fieldset className="min-w-0 border-0 p-0 m-0" aria-labelledby={`tw-days-${idx}`}>
                             <div className="flex items-center justify-between mb-2">
-                              <label id={`tw-days-${idx}`} className="block text-sm font-medium text-pb-text dark:text-gray-300">Days of Week</label>
+                              <label id={`tw-days-${idx}`} className="block text-sm font-medium text-pb-text dark:text-gray-300">Days of week</label>
                               <label className="flex items-center cursor-pointer">
                                 <input
                                   type="checkbox"
@@ -239,7 +239,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                                     isMigration ? 'text-green-600 focus:ring-green-500' : 'text-red-600 focus:ring-red-500'
                                   }`}
                                 />
-                                <span className="ml-2 text-xs font-semibold text-blue-600 dark:text-blue-400">All Days</span>
+                                <span className="ml-2 text-xs font-semibold text-blue-600 dark:text-blue-400">All days</span>
                               </label>
                             </div>
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -279,7 +279,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                           {/* Start/End Time */}
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                              <label htmlFor={`tw-start-${idx}`} className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">Start Time</label>
+                              <label htmlFor={`tw-start-${idx}`} className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">Start time</label>
                               <div className="flex gap-2">
                                 <select
                                   id={`tw-start-${idx}`}
@@ -328,12 +328,12 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                                       {minute.toString().padStart(2, '0')}
                                     </option>
                                   ))}
-                                  <option value="59">59 (End of Hour)</option>
+                                  <option value="59">59 (end of hour)</option>
                                 </select>
                               </div>
                             </div>
                             <div>
-                              <label htmlFor={`tw-end-${idx}`} className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">End Time</label>
+                              <label htmlFor={`tw-end-${idx}`} className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">End time</label>
                               <div className="flex gap-2">
                                 <select
                                   id={`tw-end-${idx}`}
@@ -382,7 +382,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                                       {minute.toString().padStart(2, '0')}
                                     </option>
                                   ))}
-                                  <option value="59">59 (End of Hour)</option>
+                                  <option value="59">59 (end of hour)</option>
                                 </select>
                               </div>
                             </div>
@@ -491,11 +491,11 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                 ? 'bg-green-50 dark:bg-green-900/20 border-green-300 dark:border-green-700'
                 : 'bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700'
             }`}>
-              <h4 className="font-semibold text-pb-text dark:text-white mb-3">Add Time Window</h4>
+              <h4 className="font-semibold text-pb-text dark:text-white mb-3">Add time window</h4>
               <div className="space-y-3">
                 {/* Type Toggle */}
                 <div>
-                  <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-2">Window Type</label>
+                  <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-2">Window type</label>
                   <WindowTypeButtons
                     currentType={newWindowData.type}
                     onSelect={(type) => setNewWindowData({ ...newWindowData, type })}
@@ -505,7 +505,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                 {/* Window Name */}
                 <div>
                   <label htmlFor="tw-new-name" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
-                    Window Name
+                    Window name
                   </label>
                   <input
                     id="tw-new-name"
@@ -521,7 +521,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                 <fieldset className="min-w-0 border-0 p-0 m-0" aria-labelledby="tw-new-days">
                   <div className="flex items-center justify-between mb-2">
                     <label id="tw-new-days" className="block text-sm font-medium text-pb-text dark:text-gray-300">
-                      Days of Week
+                      Days of week
                     </label>
                     <label className="flex items-center cursor-pointer">
                       <input
@@ -541,7 +541,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                             : 'text-red-600 focus:ring-red-500'
                         }`}
                       />
-                      <span className="ml-2 text-xs font-semibold text-blue-600 dark:text-blue-400">All Days</span>
+                      <span className="ml-2 text-xs font-semibold text-blue-600 dark:text-blue-400">All days</span>
                     </label>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -573,20 +573,20 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <label className="block text-sm font-medium text-pb-text dark:text-gray-300">
-                      Time Range
+                      Time range
                     </label>
                     <div className="flex gap-2">
                       <button
                         onClick={() => setNewWindowData({ ...newWindowData, start_time: '00:00', end_time: '23:59' })}
                         className="px-2 py-1 bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded text-xs font-semibold hover:bg-purple-50 dark:hover:bg-purple-900/50"
                       >
-                        All Day
+                        All day
                       </button>
                       <button
                         onClick={() => setNewWindowData({ ...newWindowData, start_time: '09:00', end_time: '17:00' })}
                         className="px-2 py-1 bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded text-xs font-semibold hover:bg-purple-50 dark:hover:bg-purple-900/50"
                       >
-                        Business Hours
+                        Business hours
                       </button>
                       <button
                         onClick={() => setNewWindowData({ ...newWindowData, start_time: '22:00', end_time: '06:00' })}
@@ -599,7 +599,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label htmlFor="tw-new-start" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
-                        Start Time
+                        Start time
                       </label>
                       <div className="flex gap-2">
                         <select
@@ -633,13 +633,13 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                               {minute.toString().padStart(2, '0')}
                             </option>
                           ))}
-                          <option value="59">59 (End of Hour)</option>
+                          <option value="59">59 (end of hour)</option>
                         </select>
                       </div>
                     </div>
                     <div>
                       <label htmlFor="tw-new-end" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
-                        End Time
+                        End time
                       </label>
                       <div className="flex gap-2">
                         <select
@@ -673,7 +673,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
                               {minute.toString().padStart(2, '0')}
                             </option>
                           ))}
-                          <option value="59">59 (End of Hour)</option>
+                          <option value="59">59 (end of hour)</option>
                         </select>
                       </div>
                     </div>
@@ -729,7 +729,7 @@ export default function TimeWindowsSection({ automationConfig, savedConfig, auto
               className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5"
             >
               <Plus size={14} />
-              Add Time Window
+              Add time window
             </button>
           )}
         </div>

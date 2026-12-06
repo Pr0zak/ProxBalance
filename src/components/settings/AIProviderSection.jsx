@@ -17,7 +17,7 @@ export default function AIProviderSection({
                     <div className="mb-4">
                       <ToggleRow
                         label="AI-enhanced suggestions"
-                        description="Ask an LLM to review and annotate migration suggestions"
+                        description="Adds AI notes to migration suggestions"
                         checked={aiEnabled}
                         onChange={(e) => setAiEnabled(e.target.checked)}
                       />
@@ -27,7 +27,7 @@ export default function AIProviderSection({
                       <>
                         <div>
                           <label htmlFor="ai-provider" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-2">
-                            AI Provider
+                            AI provider
                           </label>
                           <select
                             id="ai-provider"
@@ -47,10 +47,10 @@ export default function AIProviderSection({
 
                         {aiProvider === 'openai' && (
                           <div className={`${INNER_CARD} space-y-3`}>
-                            <h4 className="font-medium text-pb-text dark:text-white">OpenAI Configuration</h4>
+                            <h4 className="font-medium text-pb-text dark:text-white">OpenAI configuration</h4>
                             <div>
                               <label className="block text-sm text-pb-text dark:text-gray-300 mb-1">
-                                API Key
+                                API key
                               </label>
                               <SecretField label="OpenAI API key" placeholder="sk-..."
                                 value={openaiKey} onChange={setOpenaiKey} />
@@ -70,7 +70,7 @@ export default function AIProviderSection({
                                 className={INPUT_FIELD}
                               />
                               <p className="text-xs text-pb-text2 dark:text-gray-400 mt-1">
-                                See available models at <a href="https://platform.openai.com/docs/models" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">OpenAI Models</a>
+                                Available models: <a href="https://platform.openai.com/docs/models" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">OpenAI Models</a>
                               </p>
                             </div>
                           </div>
@@ -78,10 +78,10 @@ export default function AIProviderSection({
 
                         {aiProvider === 'anthropic' && (
                           <div className={`${INNER_CARD} space-y-3`}>
-                            <h4 className="font-medium text-pb-text dark:text-white">Anthropic Configuration</h4>
+                            <h4 className="font-medium text-pb-text dark:text-white">Anthropic configuration</h4>
                             <div>
                               <label className="block text-sm text-pb-text dark:text-gray-300 mb-1">
-                                API Key
+                                API key
                               </label>
                               <SecretField label="Anthropic API key" placeholder="sk-ant-..."
                                 value={anthropicKey} onChange={setAnthropicKey} />
@@ -101,7 +101,7 @@ export default function AIProviderSection({
                                 className={INPUT_FIELD}
                               />
                               <p className="text-xs text-pb-text2 dark:text-gray-400 mt-1">
-                                See available models at <a href="https://docs.anthropic.com/en/docs/about-claude/models" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">Anthropic Models</a>
+                                Available models: <a href="https://docs.anthropic.com/en/docs/about-claude/models" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">Anthropic Models</a>
                               </p>
                             </div>
                           </div>
@@ -109,10 +109,10 @@ export default function AIProviderSection({
 
                         {aiProvider === 'local' && (
                           <div className={`${INNER_CARD} space-y-3`}>
-                            <h4 className="font-medium text-pb-text dark:text-white">Local LLM (Ollama) Configuration</h4>
+                            <h4 className="font-medium text-pb-text dark:text-white">Local LLM (Ollama) configuration</h4>
                             <div>
                               <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
-                                Ollama Base URL
+                                Ollama base URL
                               </label>
                               <input
                                 type="text"
@@ -158,7 +158,7 @@ export default function AIProviderSection({
                                   className="flex items-center gap-1 px-2 py-1 text-xs bg-blue-500 text-white rounded hover:bg-blue-600 disabled:bg-gray-400"
                                 >
                                   <RefreshCw size={12} className={localLoadingModels ? 'animate-spin' : ''} />
-                                  {localLoadingModels ? 'Loading…' : 'Refresh Models'}
+                                  {localLoadingModels ? 'Loading…' : 'Refresh models'}
                                 </button>
                               </div>
                               {localAvailableModels.length > 0 ? (

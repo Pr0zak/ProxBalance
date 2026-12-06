@@ -122,7 +122,7 @@ function hourlyProfile(trendData, key, fmt) {
   }
   if (!pts.length) return null;
   const days = Math.max(1, Math.round((pts[pts.length - 1].time - pts[0].time) / 86400));
-  return { avg: sum.map((s, h) => (cnt[h] ? s / cnt[h] : null)), peak, days };
+  return { avg: sum.map((s, h) => (cnt[h] ? s / cnt[h] : null)), peak: peak.map((p, h) => (cnt[h] ? p : null)), days };
 }
 
 /** Quietest contiguous `len`-hour stretch (wrapping midnight) of a 24-value series. */
@@ -186,7 +186,10 @@ export default function RhythmHeatmap({ clusterNodes, schedule, metric = 'cpu', 
       const vals = out.map(r => r.prof.avg[h]).filter(v => v != null);
       return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
     });
-    const clusterPeak = HOURS.map(h => Math.max(0, ...out.map(r => r.prof.peak[h])));
+    const clusterPeak = HOURS.map(h => {
+      const vals = out.map(r => r.prof.peak[h]).filter(v => v != null);
+      return vals.length ? Math.max(...vals) : null;
+    });
     return { rows: out, cluster: { avg: clusterAvg, peak: clusterPeak }, days: Math.max(0, ...out.map(r => r.prof.days)) };
   }, [clusterNodes, tz, m.key]);
 
@@ -209,7 +212,7 @@ export default function RhythmHeatmap({ clusterNodes, schedule, metric = 'cpu', 
   const noteTz = patternsTz || 'UTC';
 
   const grid = 'grid grid-cols-[3.25rem_repeat(24,minmax(0,1fr))] gap-0.5 items-center';
-  const cellTitle = (who, h, avg, peak) => `${who} · ${pad(h)}–${pad(h + 1)}: avg ${m.label} ${avg == null ? '—' : `${Math.round(avg)}%`}, peak ${Math.round(peak || 0)}%`;
+  const cellTitle = (who, h, avg, peak) => `${who} · ${pad(h)}–${pad(h + 1)}: avg ${m.label} ${avg == null ? '—' : `${Math.round(avg)}%`}, peak ${peak == null ? '—' : `${Math.round(peak)}%`}`;
   const t = threshold || 100;
 
   return (

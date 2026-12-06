@@ -52,8 +52,8 @@ export default function SmartMigrationsSection({ automationConfig, saveAutomatio
       <div className="w-full flex items-center justify-between mb-4 flex-wrap gap-y-3">
         <div>
           {embedded
-            ? <h3 className="text-base font-bold text-pb-text dark:text-white">Smart Migrations</h3>
-            : <h2 className="text-xl font-bold text-pb-text dark:text-white">Smart Migrations</h2>
+            ? <h3 className="text-base font-bold text-pb-text dark:text-white">Smart migrations</h3>
+            : <h2 className="text-xl font-bold text-pb-text dark:text-white">Smart migrations</h2>
           }
         </div>
       </div>
@@ -95,7 +95,7 @@ export default function SmartMigrationsSection({ automationConfig, saveAutomatio
 
               {/* Intelligence Level Selector */}
               <div>
-                <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-2">Intelligence Level</label>
+                <label className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-2">Level</label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {INTELLIGENCE_LEVELS.map(level => {
                     const isSelected = currentLevel === level.key;
@@ -149,12 +149,12 @@ export default function SmartMigrationsSection({ automationConfig, saveAutomatio
               <details className="group">
                 <summary className="cursor-pointer text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200 flex items-center gap-1 list-none">
                   <ChevronDown size={16} className="transition-transform group-open:rotate-180" />
-                  Advanced Tuning
+                  Advanced tuning
                 </summary>
                 <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label htmlFor="im-observation-window" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
-                      Observation Window (hours)
+                      Observation window (hours)
                     </label>
                     <NumberField
                       id="im-observation-window"
@@ -170,7 +170,7 @@ export default function SmartMigrationsSection({ automationConfig, saveAutomatio
                   </div>
                   <div>
                     <label htmlFor="im-cycle-window" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
-                      Cycle Detection Window (hours)
+                      Cycle detection window (hours)
                     </label>
                     <NumberField
                       id="im-cycle-window"
@@ -187,7 +187,7 @@ export default function SmartMigrationsSection({ automationConfig, saveAutomatio
                   {(currentLevel === 'standard' || currentLevel === 'full') && (
                     <div>
                       <label htmlFor="im-min-cost-benefit" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
-                        Min Cost-Benefit Ratio
+                        Min cost-benefit ratio
                       </label>
                       <NumberField
                         id="im-min-cost-benefit"
@@ -204,7 +204,7 @@ export default function SmartMigrationsSection({ automationConfig, saveAutomatio
                   {currentLevel === 'full' && (
                     <div>
                       <label htmlFor="im-risk-multiplier" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
-                        Risk Confidence Multiplier
+                        Risk confidence multiplier
                       </label>
                       <NumberField
                         id="im-risk-multiplier"
@@ -223,7 +223,7 @@ export default function SmartMigrationsSection({ automationConfig, saveAutomatio
                   )}
                   <div>
                     <label htmlFor="im-stale-retention" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
-                      Stale Data Retention (hours)
+                      Stale data retention (hours)
                     </label>
                     <NumberField
                       id="im-stale-retention"

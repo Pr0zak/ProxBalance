@@ -112,10 +112,12 @@ export default function ThresholdSlider({ label, value, onChange, min, max, step
   const keys = METRIC_KEYS[metric];
   const frac = v => Math.max(0, Math.min(1, (v - min) / (max - min)));
   const list = Object.values(nodes || {})
-    .filter(n => n && n.status === 'online' && n.metrics)
+    // A node with no reading for this metric is left off rather than drawn at 0%.
+    .filter(n => n && n.status === 'online' && n.metrics && Number.isFinite(Number(keys.now(n.metrics) ?? NaN)))
     .map(n => {
-      const now = Number(keys.now(n.metrics)) || 0;
-      const peak = Number(keys.peak(n.metrics)) || 0;
+      const now = Number(keys.now(n.metrics));
+      const rawPeak = Number(keys.peak(n.metrics) ?? NaN);
+      const peak = Number.isFinite(rawPeak) ? rawPeak : null;
       const exempt = metric === 'iowait' && n.iowait_exempt === true;
       // CPU from guests ProxBalance won't move (ignore-tagged, passthrough).
       const anchored = metric === 'cpu' ? Math.min(90, Number(n.anchored_cpu) || 0) : 0;
@@ -126,7 +128,7 @@ export default function ThresholdSlider({ label, value, onChange, min, max, step
       const anchoredNames = (n.anchored_guests || []).map(g => g.name).filter(Boolean);
       return {
         name: n.name, now, peak, f: frac(now), below: now < min, above: now > max,
-        over, peakOver: peak > value, exempt, anchoredOnly, anchoredNames,
+        over, peakOver: peak != null && peak > value, exempt, anchoredOnly, anchoredNames,
       };
     })
     .sort((a, b) => a.now - b.now);
@@ -141,7 +143,7 @@ export default function ThresholdSlider({ label, value, onChange, min, max, step
   const highest = counted[counted.length - 1];
 
   const tooltip = g => g.items.map(n =>
-    `${n.name}: ${pct(n.now)} now${n.below ? ` (below the ${min}% scale)` : n.above ? ` (above the ${max}% scale)` : ''}, ${pct(n.peak)} 24h peak`
+    `${n.name}: ${pct(n.now)} now${n.below ? ` (below the ${min}% scale)` : n.above ? ` (above the ${max}% scale)` : ''}, ${n.peak == null ? '—' : pct(n.peak)} 24h peak`
     + (n.exempt ? ' (exempt: passthrough/NAS IOWait)' : '')
     + (n.anchoredOnly ? ` (over only because of unmovable guests${n.anchoredNames.length ? `: ${n.anchoredNames.join(', ')}` : ''})` : '')
   ).join('\n');

@@ -178,7 +178,7 @@ const SERVICES = [
     name: 'the API service',
     about: 'serves this dashboard and the REST API',
     action: 'restart',
-    confirm: 'The dashboard stops answering for a few seconds while it restarts.',
+    confirm: 'The dashboard stops answering while it restarts.',
   },
   {
     id: 'proxmox-collector',
@@ -310,11 +310,12 @@ function SystemActions({ data, config, automationConfig, systemInfo, onShowUpdat
       }));
       if (result.success) refreshSoon();
     } catch (err) {
-      // Restarting the API can drop the very request that asked for it.
+      // Restarting the API can drop the request that asked for it, so an
+      // error here does not show whether the restart happened.
       setActionNotice(prev => ({
         ...prev,
         [svc.id]: svc.id === 'proxmox-balance'
-          ? { tone: 'warn', text: 'Restart sent. The API dropped the connection while restarting; the dashboard reconnects on its next refresh.' }
+          ? { tone: 'warn', text: `Restart could not be confirmed: ${err.message}` }
           : { tone: 'error', text: `${restart ? 'Restart' : 'Run'} failed: ${err.message}` },
       }));
     } finally {
@@ -328,7 +329,7 @@ function SystemActions({ data, config, automationConfig, systemInfo, onShowUpdat
     const num = (v) => (typeof v === 'number' ? v.toFixed(2) : '');
     let csv = 'VMID,Name,Type,Node,Status,CPU Usage (%),Memory Used (GB),Memory Max (GB),CPU Cores\n';
     Object.values(data.guests).forEach(guest => {
-      csv += `${guest.vmid},"${String(guest.name || '').replace(/"/g, '""')}",${guest.type},${guest.node},${guest.status},${num(guest.cpu_current)},${num(guest.mem_used_gb)},${num(guest.mem_max_gb)},${guest.cpu_cores || 0}\n`;
+      csv += `${guest.vmid},"${String(guest.name || '').replace(/"/g, '""')}",${guest.type},${guest.node},${guest.status},${num(guest.cpu_current)},${num(guest.mem_used_gb)},${num(guest.mem_max_gb)},${typeof guest.cpu_cores === 'number' && guest.cpu_cores > 0 ? guest.cpu_cores : ''}\n`;
     });
     saveBlob(csv, 'text/csv', `proxbalance-guests-${new Date().toISOString()}.csv`);
   };
@@ -353,7 +354,7 @@ function SystemActions({ data, config, automationConfig, systemInfo, onShowUpdat
       if (result.success) {
         setImportNotice({
           tone: warnings.length ? 'warn' : 'ok',
-          text: `Imported ${importFile.name}. Services restart automatically; this page reloads in a moment.`,
+          text: `Imported ${importFile.name}. Services restart; this page reloads in 3 seconds.`,
           lines: warnings,
         });
         setTimeout(() => window.location.reload(), 3000);

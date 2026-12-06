@@ -15,8 +15,8 @@ export default function DistributionBalancingSection({
         <div className={outerClass}>
           <div className="w-full flex items-center justify-between mb-4 flex-wrap gap-y-3">
             {embedded
-              ? <h3 className="text-base font-bold text-pb-text dark:text-white">Distribution Balancing</h3>
-              : <h2 className="text-xl font-bold text-pb-text dark:text-white">Distribution Balancing</h2>
+              ? <h3 className="text-base font-bold text-pb-text dark:text-white">Distribution balancing</h3>
+              : <h2 className="text-xl font-bold text-pb-text dark:text-white">Distribution balancing</h2>
             }
           </div>
 
@@ -43,7 +43,7 @@ export default function DistributionBalancingSection({
               {/* Guest Count Threshold */}
               <div>
                 <label htmlFor="db-guest-count" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
-                  Guest Count Threshold
+                  Guest count threshold
                 </label>
                 <NumberField
                   id="db-guest-count"
@@ -67,7 +67,7 @@ export default function DistributionBalancingSection({
               {/* Max CPU Cores */}
               <div>
                 <label htmlFor="db-max-cpu" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
-                  Max CPU Cores
+                  Max CPU cores
                 </label>
                 <NumberField
                   id="db-max-cpu"
@@ -91,7 +91,7 @@ export default function DistributionBalancingSection({
               {/* Max Memory GB */}
               <div>
                 <label htmlFor="db-max-memory" className="block text-sm font-medium text-pb-text dark:text-gray-300 mb-1">
-                  Max Memory (GB)
+                  Max memory (GB)
                 </label>
                 <NumberField
                   id="db-max-memory"

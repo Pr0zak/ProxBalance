@@ -184,9 +184,9 @@ export default function DataCollectionSection({
           </div>
         </div>
 
-        <ToggleRow label="Parallel collection" description="Process multiple nodes at once (3–5× faster)"
+        <ToggleRow label="Parallel collection" description="Collect from several nodes at once"
           checked={form.parallel_collection_enabled} onChange={(e) => set('parallel_collection_enabled', e.target.checked)} />
-        <ToggleRow label="Skip history for stopped guests" description="Don't fetch load history for powered-off guests (faster collection)"
+        <ToggleRow label="Skip history for stopped guests" description="Load history is not fetched for stopped guests"
           checked={form.skip_stopped_guest_rrd} onChange={(e) => set('skip_stopped_guest_rrd', e.target.checked)} />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -247,7 +247,7 @@ export default function DataCollectionSection({
                   })}
                 </ul>
                 <p className="mt-1 text-pb-text2 dark:text-gray-400">
-                  {promUnsaved ? 'Save the change, then use Collect now. ' : 'Use Collect now. '}GPU appears on the Charts tab after that collection.
+                  GPU appears on the Charts tab after the next collection{promUnsaved ? ', once this change is saved' : ''}.
                 </p>
               </>
             )}

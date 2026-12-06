@@ -46,7 +46,7 @@ function QueueRow({ entry, dryRun, busy, onAction, readOnly, nodes }) {
             type="button"
             onClick={() => onAction(entry.vmid, 'dismiss')}
             disabled={busy}
-            title="Don't ask about this move again until it expires or its target changes"
+            title="Not queued again until it expires or its target changes"
             className={`${BTN_SECONDARY} ${TAP_TARGET} !px-2.5 !py-1 !text-xs !gap-1`}
           >
             {busy === 'dismiss' ? <Loader size={12} className="animate-spin" /> : <X size={12} />}
@@ -98,7 +98,7 @@ export default function ApprovalQueue({ queue, dryRun, onChanged, canMigrate = t
       <div className="text-xs font-semibold text-pb-text dark:text-gray-200 mb-1.5">
         Waiting for approval{items.length > 0 && <span className="ml-1 tabular-nums text-pb-text2 dark:text-gray-400 font-normal">{items.length}</span>}
         {dryRun && items.length > 0 && <span className="ml-2 font-normal text-amber-700 dark:text-amber-400">dry run is on, approving is off</span>}
-        {!dryRun && !canMigrate && items.length > 0 && <span className="ml-2 font-normal text-pb-text2 dark:text-gray-400">the API token is read-only, so approving is off</span>}
+        {!dryRun && !canMigrate && items.length > 0 && <span className="ml-2 font-normal text-pb-text2 dark:text-gray-400">the API token can't migrate guests, so approving is off</span>}
       </div>
       {items.length > 0 && (
         <ul className="divide-y divide-slate-200/70 dark:divide-slate-700/60">
