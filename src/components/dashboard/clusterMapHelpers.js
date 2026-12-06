@@ -92,7 +92,7 @@ export const moveChecks = (guest, target, proj, allGuests, maintenanceNodes, sou
   const live = liveMoveProblem(guest, sourceNode, target);
   if (live) out.push({ level: 'block', text: `Can't move it live: ${live}` });
   const badDisks = failedDisks(target.disks);
-  if (badDisks.length) out.push({ level: 'warn', text: `${target.name} has a disk that failed SMART (${badDisks.join(', ')}); check it before moving guests there` });
+  if (badDisks.length) out.push({ level: 'warn', text: `${target.name} has a disk that failed SMART (${badDisks.join(', ')})` });
 
   const excl = guest.tags?.exclude_groups || [];
   const aff = guest.tags?.affinity_groups || [];

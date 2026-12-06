@@ -69,7 +69,7 @@ function TargetList({ opts, canMove, hostNode, hostRating, onMove, nodes }) {
               </div>
               {failedDiskShort(nodes, opt.node) && (
                 <div className="flex items-start gap-1 text-[11px] text-red-600 dark:text-red-400">
-                  <AlertTriangle size={11} className="mt-0.5 shrink-0" /> <span>{failedDiskShort(nodes, opt.node)}: check the disk before moving guests here</span>
+                  <AlertTriangle size={11} className="mt-0.5 shrink-0" /> <span>{failedDiskShort(nodes, opt.node)}</span>
                 </div>
               )}
               {storageEntries(opt, 'warning').map((e) => (
@@ -343,7 +343,7 @@ export default function GuestDetailPanel({
     verdict = {
       tone: 'amber', icon: AlertTriangle, title: 'Moves by hand only',
       short: 'A host folder is mounted into it',
-      detail: "Proxmox won't migrate a container with a host folder mount. Once the folder exists on every node, mark the mount shared (shared=1); or remove the mount, move it, and add the mount back.",
+      detail: "Proxmox won't migrate containers with an unshared host folder mount.",
     };
   } else if (mob.key === 'ha') {
     verdict = { tone: 'blue', icon: Info, title: 'Proxmox HA places it', short: 'ProxBalance leaves it to the Proxmox balancer' };
@@ -584,8 +584,8 @@ export default function GuestDetailPanel({
               <button
                 onClick={() => (hasExemptTag ? toggleIoExempt() : setAskExempt(true))}
                 disabled={togglingExempt || askExempt || !tagsEditable}
-                title={!tagsEditable ? 'Needs the VM.Config.Options right on the API token'
-                  : hasExemptTag ? 'Remove the io_exempt tag' : "Add the io_exempt tag: use when its I/O is on dedicated storage a move can't relieve"}
+                title={!tagsEditable ? 'Requires VM.Config.Options permission on the API token'
+                  : hasExemptTag ? 'Remove the io_exempt tag' : "Add the io_exempt tag to exclude this guest's IOWait from node scoring"}
                 className={`${TAP_TARGET} text-xs text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50`}
               >
                 {togglingExempt ? 'Saving…' : hasExemptTag ? 'Count it' : 'Exempt…'}

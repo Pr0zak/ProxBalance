@@ -498,8 +498,8 @@ export default function NodeDetailPanel({
           )}
           {typeof node.host_cpu === 'number' && node.host_cpu >= 5 && (
             <NodeFact label="Host load">
-              <MoreInfo as="span" detail={`${Math.round(node.host_cpu)}% of ${node.name}'s CPU is used outside any guest: the host itself (a busy daemon, ZFS, a backup job). Moving guests can't free it; from 15 points it counts as CPU that stays put.`}>
-                <span className={node.host_cpu >= 15 ? 'text-amber-700 dark:text-amber-300 font-medium' : ''}>{Math.round(node.host_cpu)}% CPU, not guests</span>
+              <MoreInfo as="span" detail={`${Math.round(node.host_cpu)}% of ${node.name}'s CPU is used outside its VMs and containers. At 15 points or more, it counts as unmovable CPU.`}>
+                <span className={node.host_cpu >= 15 ? 'text-amber-700 dark:text-amber-300 font-medium' : ''}>{Math.round(node.host_cpu)}% outside guests</span>
               </MoreInfo>
             </NodeFact>
           )}

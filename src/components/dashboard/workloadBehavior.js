@@ -3,9 +3,9 @@
 // guest details modal so the wording stays the same everywhere.
 
 export const BEHAVIOR_HINT = {
-  steady: 'Steady: its CPU use stays close to its average, so its load is easy to plan around.',
+  steady: 'Steady: CPU stays near its average.',
   bursty: 'Bursty: it idles most of the time but spikes well above its average now and then.',
-  growing: 'Growing: its CPU use has been climbing over the last days and may keep rising.',
+  growing: 'Growing: CPU has been rising over recent days.',
   cyclical: 'Cyclical: its load rises and falls at the same times each day.',
   unknown: 'Not enough history yet to tell how its load behaves.',
 };

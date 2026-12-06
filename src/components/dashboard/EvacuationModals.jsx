@@ -83,7 +83,7 @@ function LandingCard({ t }) {
           </div>
         </div>
       ))}
-      {tight && <div className="mt-1.5 text-[11px] font-medium text-red-600 dark:text-red-400">Over {TIGHT_PCT}% after the move — send some guests elsewhere</div>}
+      {tight && <div className="mt-1.5 text-[11px] font-medium text-red-600 dark:text-red-400">Over {TIGHT_PCT}% after move</div>}
     </div>
   );
 }
@@ -236,7 +236,7 @@ export default function EvacuationModals({
                     {evacuationPlan.will_skip > 0 && <> · <MoreInfo
                       as="span"
                       label="Why some guests can't move"
-                      detail={'Shown in yellow below. Usual causes: no target has the guest\'s storage, an error reading the guest, or the \'ignore\' tag.'}
+                      detail={'Shown in yellow below with each guest\'s reason.'}
                     ><span className="font-semibold text-yellow-700 dark:text-yellow-400">{evacuationPlan.will_skip}</span> can't move</MoreInfo></>}
                     {restartCount > 0 && <> · <span className="font-semibold text-orange-700 dark:text-orange-400">{restartCount}</span> will restart</>}
                   </div>
@@ -516,7 +516,7 @@ export default function EvacuationModals({
                           <span className="font-normal text-pb-text2 dark:text-gray-400">· {byTarget[target].length} guest{byTarget[target].length !== 1 ? 's' : ''}</span>
                         </span>
                         {failedDiskShort(data?.nodes, target) && (
-                          <span className="text-[11px] font-medium text-red-600 dark:text-red-400">{failedDiskShort(data.nodes, target)}: check it before moving guests there</span>
+                          <span className="text-[11px] font-medium text-red-600 dark:text-red-400">{failedDiskShort(data.nodes, target)}</span>
                         )}
                         {t && (
                           <span className={`text-[11px] tabular-nums ${tight ? 'text-red-600 dark:text-red-400 font-medium' : 'text-pb-text2 dark:text-gray-400'}`}>
@@ -560,7 +560,7 @@ export default function EvacuationModals({
               <div className="flex justify-end gap-3 p-4 sm:p-6 border-t border-pb-border dark:border-slate-700 shrink-0">
                 {failing.length > 0 && (
                   <p className="text-sm text-red-600 dark:text-red-400 mr-auto">
-                    {failing.length} move{failing.length === 1 ? '' : 's'} would fail. Go back and change the target or the action.
+                    {failing.length} move{failing.length === 1 ? '' : 's'} would fail.
                   </p>
                 )}
                 <button onClick={() => setShowConfirmModal(false)} disabled={startingEvac} className={`${BTN_SECONDARY} flex-1 sm:flex-none justify-center`}>

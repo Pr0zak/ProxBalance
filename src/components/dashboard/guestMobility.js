@@ -61,7 +61,7 @@ function softHint(skipped) {
     }
     case 'source_load_anchored': {
       const m = /but (\d+)% of it is guests that can't move/.exec(d);
-      return `Won't move now: ${m ? `${m[1]}% of ` : 'most of '}${node}'s load is guests that can't move, so moving this one wouldn't help`;
+      return `Won't move now: ${m ? `${m[1]}% of ` : 'most of '}${node}'s load is guests that can't move`;
     }
     case 'seasonal_baseline':
       return `Won't move now: ${node}'s load is normal for this time of day`;
@@ -99,7 +99,7 @@ export function guestMobility(g, rec, skipped) {
     detail = engine('passthrough_disk') || engine('passthrough_device') || 'It cannot migrate, not even when its node is emptied for maintenance.';
   } else if (bind) {
     key = 'manual';
-    detail = engine('unshared_bind_mount') || "Proxmox won't migrate it while the folder mount is local: mark it shared once the folder exists on every node, or remove the mount, move it and add it back.";
+    detail = engine('unshared_bind_mount') || "Proxmox won't migrate it while the folder mount is unshared.";
   } else if (ha) {
     key = 'ha';
     detail = engine('ha_managed') || 'Proxmox HA (CRS) places it; ProxBalance leaves it alone.';
@@ -121,9 +121,7 @@ export function guestMobility(g, rec, skipped) {
   // migration would not relieve.
   const memPct = g.mem_max_gb > 0 ? ((g.mem_used_gb || 0) / g.mem_max_gb) * 100 : null;
   if (!stopped && memPct != null && memPct >= HOT_GUEST_MEM_PCT && key !== 'suggested') {
-    detail += `\nIts ${memPct.toFixed(0)}% memory use is inside its own ${formatGb(g.mem_max_gb)} allocation.`
-      + ' ProxBalance moves guests to relieve the node, and moving this one would not change that figure'
-      + ' — give it more RAM if it is short.';
+    detail += `\nUsing ${memPct.toFixed(0)}% of its own ${formatGb(g.mem_max_gb)} RAM allocation.`;
   }
 
   const also = [

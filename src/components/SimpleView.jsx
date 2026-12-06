@@ -441,7 +441,7 @@ function AutomationWidget({ ctx }) {
         ].filter(Boolean).join(' · ')}
       </p>
       {st?.enabled && old && (
-        <p className={`text-sm ${TEXT.warn}`}>Its checks use the collected data, which is from {old}.</p>
+        <p className={`text-sm ${TEXT.warn}`}>Using data from {old}.</p>
       )}
       {st?.enabled && runs.length > 0 && (
         <div>
@@ -505,8 +505,8 @@ function ApprovalsWidget({ ctx }) {
             ))}
           </ul>
         )}
-      {dry && items.length > 0 && <p className={`text-xs ${TEXT.warn}`}>Dry run is on, so approving is off.</p>}
-      {!ctx.canMigrate && !dry && items.length > 0 && <p className={`text-xs ${TEXT.muted}`}>The API token is read-only, so approving is off.</p>}
+      {dry && items.length > 0 && <p className={`text-xs ${TEXT.warn}`}>Approvals disabled in dry-run mode.</p>}
+      {!ctx.canMigrate && !dry && items.length > 0 && <p className={`text-xs ${TEXT.muted}`}>Approvals disabled (read-only API token).</p>}
       {msg && <p role={msg.bad ? 'alert' : 'status'} className={`text-xs ${msg.bad ? TEXT.bad : TEXT.muted}`}>{msg.text}</p>}
     </Card>
   );
