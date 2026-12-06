@@ -40,7 +40,7 @@ test('stopped VMs, containers and missing data are never blocked', () => {
 test('CPU type host needs the same CPU', () => {
   const v = vm({ cpu_type: 'host', running_machine: 'pc-q35-11.0' });
   assert.equal(liveMoveProblem(v, node('n1'), node('n2', undefined, undefined, 'CPU B')),
-    'CPU type host and a different CPU (CPU B instead of CPU A); a live move can fail');
+    'CPU type host and a different CPU (CPU B instead of CPU A)');
   assert.equal(liveMoveProblem(v, node('n1'), node('n3')), null);
 });
 

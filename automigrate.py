@@ -451,7 +451,7 @@ def check_exclude_group_affinity(
         # Don't migrate if it would create or worsen clustering
         min_other_count = min(other_nodes_counts.values()) if other_nodes_counts else 0
         if target_count + 1 > min_other_count + 1:
-            return False, f"{target_node} already has more {rule['name']} guests than another node"
+            return False, f"{target_node} would have more {rule['name']} guests than another node"
 
     return True, "No exclude group clustering"
 
@@ -1288,7 +1288,7 @@ def is_cycle_migration(vmid: int, target_node: str, cycle_window_hours: int = DE
             visited_nodes.add(r["target_node"])
 
     if target_node in visited_nodes:
-        return True, f"Was on {target_node} recently (visited {', '.join(sorted(visited_nodes))})"
+        return True, f"Was on {target_node} in the last {cycle_window_hours} h"
 
     return False, ""
 
@@ -1998,7 +1998,7 @@ def main():
                 live_problem = live_move_problem(guest, cache_data.get('nodes', {}).get(source_node),
                                                  cache_data.get('nodes', {}).get(target_node))
                 if live_problem:
-                    reason = f"Cannot live-migrate to {target_node}: {live_problem}"
+                    reason = f"Can't live-migrate to {target_node}: {live_problem}"
                     logger.info(f"Skipping VM {vmid}: {reason}")
                     filtered_reasons.append(f"{vm_name} ({vmid}): {reason}")
                     last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'skipped', reason, r))
@@ -2077,7 +2077,7 @@ def main():
                     src_cpu_trend = source_metrics.get('cpu_trend', 'stable')
                     src_mem_trend = source_metrics.get('mem_trend', 'stable')
                     if src_cpu_trend == 'falling' and src_mem_trend != 'rising':
-                        reason = "Source CPU is falling"
+                        reason = f"{source_node} CPU falling"
                         filtered_reasons.append(f"{vm_name} ({vmid}): {reason}")
                         last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'deferred', reason, r))
                         continue
@@ -2574,7 +2574,7 @@ def main():
                                                           cache_data.get('nodes', {}).get(target))
                             if comp_live:
                                 logger.info(f"Skipping affinity companion {comp_vmid}: {comp_live}")
-                                comp_decision.update({'action': 'skipped', 'reason': f"Cannot live-migrate to {target}: {comp_live}"})
+                                comp_decision.update({'action': 'skipped', 'reason': f"Can't live-migrate to {target}: {comp_live}"})
                                 last_run_summary['decisions'].append(comp_decision)
                                 continue
                             if comp_storage_warning:

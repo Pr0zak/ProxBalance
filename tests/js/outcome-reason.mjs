@@ -17,6 +17,9 @@ test('reason text to kind', () => {
   assert.equal(M.moveKind('⚖️ DISTRIBUTION BALANCING: pve4 (20 guests) → pve6 (8 guests)'), 'rule');
   assert.equal(M.moveKind('Stays with web-01 (VM 100) in affinity group affinity_web'), 'rule');
   assert.equal(M.moveKind('Evens out guest counts: pve4 has 20 guests, pve6 has 8'), 'rule');
+  assert.equal(M.moveKind('lyra at 80% memory and 41% CPU; cygnus at 11% CPU and 16% memory'), 'mem');
+  assert.equal(M.moveKind('draco at 72% CPU and 56% memory; vega at 15% CPU and 37% memory'), 'cpu');
+  assert.equal(M.moveKind('vega IOWait 25%; orion at 20% CPU and 30% memory'), 'iowait');
   assert.equal(M.moveKind(''), 'cpu');
 });
 

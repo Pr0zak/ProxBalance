@@ -312,7 +312,7 @@ export default function GuestDetailPanel({
   // title; the full explanation is one tap away (MoreInfo), so phones see it too.
   let verdict;
   const anchoredLine = anchored && isRunning && (anchored.cpu_share || 0) >= 0.5
-    ? `Counted as unmovable load: ${anchored.cpu_share.toFixed(0)}% of ${hostNode}'s CPU, so ${hostNode} isn't drained because of it.`
+    ? `Counted as unmovable load: ${anchored.cpu_share.toFixed(0)}% of ${hostNode}'s CPU. Guests aren't moved off ${hostNode} for it.`
     : null;
   const join = (...parts) => parts.filter(Boolean).join('\n');
   // "Not suggested: orion is under its move limits (memory 30%, …)" → "Orion is under its move limits".

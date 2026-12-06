@@ -83,7 +83,7 @@ def execute_migration(proxmox: Any, vmid: Union[int, str], target: str, source: 
 
         blocked = live_move_block(proxmox, vmid, source, target, guest_type)
         if blocked:
-            return {"success": False, "error": f"Cannot live-migrate to {target}: {blocked}"}, 409
+            return {"success": False, "error": f"Can't live-migrate to {target}: {blocked}"}, 409
 
         # Execute migration via API. submit_migration sends the POST exactly
         # once and never retries it: Proxmox keeps applying a request we
@@ -173,7 +173,7 @@ def execute_batch_migration(proxmox: Any, migrations: List[Dict[str, Any]]) -> T
                     continue
                 blocked = live_move_block(proxmox, vmid, source, target, guest_type, cache_data or {})
                 if blocked:
-                    results.append({"vmid": vmid, "success": False, "error": f"Cannot live-migrate to {target}: {blocked}"})
+                    results.append({"vmid": vmid, "success": False, "error": f"Can't live-migrate to {target}: {blocked}"})
                     continue
 
                 print(f"[{idx+1}/{len(migrations)}] Starting migration of {guest_type} {vmid} from {source} to {target}", file=sys.stderr)
@@ -383,17 +383,17 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
                     checks.append({
                         "check": "resources",
                         "passed": False,
-                        "detail": f"Target {target_node} critically loaded: CPU {cpu_pct:.0f}%, Memory {mem_pct:.0f}%"
+                        "detail": f"{target_node} CPU {cpu_pct:.0f}%, memory {mem_pct:.0f}% (over 90% CPU or 95% memory)"
                     })
                 elif cpu_pct > 80 or mem_pct > 85:
                     checks.append({
                         "check": "resources",
                         "passed": True,
-                        "detail": f"Target has limited headroom: CPU {cpu_pct:.0f}%, Memory {mem_pct:.0f}%"
+                        "detail": f"{target_node} CPU {cpu_pct:.0f}%, memory {mem_pct:.0f}% (over 80% CPU or 85% memory)"
                     })
                     warnings.append({
                         "check": "resources",
-                        "detail": f"Target {target_node} is moderately loaded — CPU {cpu_pct:.0f}%, Memory {mem_pct:.0f}%"
+                        "detail": f"{target_node} CPU {cpu_pct:.0f}%, memory {mem_pct:.0f}% (over 80% CPU or 85% memory)"
                     })
                 else:
                     cpu_headroom = 100 - cpu_pct
@@ -703,7 +703,7 @@ def get_rollback_info(vmid: int, config: Optional[Dict[str, Any]] = None) -> Dic
     original_node_data = nodes.get(original_node)
 
     if original_node_data is None:
-        info["detail"] = f"Original node '{original_node}' not found in cluster"
+        info["detail"] = f"{original_node} is not in the cluster"
         return info
 
     node_status = original_node_data.get("status", "unknown")
@@ -711,7 +711,7 @@ def get_rollback_info(vmid: int, config: Optional[Dict[str, Any]] = None) -> Dic
     info["original_node_online"] = is_online
 
     if not is_online:
-        info["detail"] = f"Original node '{original_node}' is {node_status}"
+        info["detail"] = f"{original_node} is {node_status}"
         return info
 
     # --- basic capacity check on the original node ------------------------
@@ -727,7 +727,7 @@ def get_rollback_info(vmid: int, config: Optional[Dict[str, Any]] = None) -> Dic
             info["available"] = True
             info["rollback_safe"] = False
             info["detail"] = (
-                f"Capacity on '{original_node}' could not be checked: no {missing} reading"
+                f"Capacity on {original_node} could not be checked: no {missing} reading"
             )
             return info
         cpu_pct = float(cpu_pct)
@@ -737,8 +737,8 @@ def get_rollback_info(vmid: int, config: Optional[Dict[str, Any]] = None) -> Dic
             info["available"] = True
             info["rollback_safe"] = False
             info["detail"] = (
-                f"Original node '{original_node}' is critically loaded: "
-                f"CPU {cpu_pct:.0f}%, Memory {mem_pct:.0f}%"
+                f"{original_node} CPU {cpu_pct:.0f}%, memory {mem_pct:.0f}% "
+                f"(over 90% CPU or 95% memory)"
             )
             return info
 
@@ -746,21 +746,20 @@ def get_rollback_info(vmid: int, config: Optional[Dict[str, Any]] = None) -> Dic
             info["available"] = True
             info["rollback_safe"] = True
             info["detail"] = (
-                f"Original node '{original_node}' is moderately loaded: "
-                f"CPU {cpu_pct:.0f}%, Memory {mem_pct:.0f}%"
+                f"{original_node} CPU {cpu_pct:.0f}%, memory {mem_pct:.0f}% "
+                f"(over 80% CPU or 85% memory)"
             )
             return info
 
         info["available"] = True
         info["rollback_safe"] = True
         info["detail"] = (
-            f"Original node '{original_node}' has sufficient capacity: "
-            f"CPU {cpu_pct:.0f}%, Memory {mem_pct:.0f}%"
+            f"{original_node} CPU {cpu_pct:.0f}%, memory {mem_pct:.0f}%"
         )
     except Exception as e:
         # Capacity unknown: rollback is possible but not verified as safe.
         info["available"] = True
         info["rollback_safe"] = False
-        info["detail"] = f"Capacity on '{original_node}' could not be checked: {e}"
+        info["detail"] = f"Capacity on {original_node} could not be checked: {e}"
 
     return info

@@ -1345,7 +1345,7 @@ def _build_trend_evidence(
 
         if src_cpu_rate > 0.5:
             decision_factors.append({
-                "factor": f"Source node CPU trending up {src_trend['cpu'].get('rate_display', '')} over {lookback // 24}d",
+                "factor": f"{src_node_name} CPU rising {src_trend['cpu'].get('rate_display', '')} over {lookback // 24} d",
                 "weight": "high" if src_cpu_rate > 2.0 else "medium",
                 "type": "problem",
             })
@@ -1353,13 +1353,13 @@ def _build_trend_evidence(
         # not organic workload growth.  Report as informational, not as a problem.
         if src_mem_rate > 0.5:
             decision_factors.append({
-                "factor": f"Source node memory trending up {src_trend['memory'].get('rate_display', '')} over {lookback // 24}d",
+                "factor": f"{src_node_name} memory rising {src_trend['memory'].get('rate_display', '')} over {lookback // 24} d",
                 "weight": "low",
                 "type": "info",
             })
         if src_trend.get("cpu_above_baseline"):
             decision_factors.append({
-                "factor": f"Source node CPU {src_trend.get('cpu_baseline_sigma', 0):.1f}σ above its usual level for this hour",
+                "factor": f"{src_node_name} CPU {src_trend.get('cpu_baseline_sigma', 0):.1f}σ above its usual level for this hour",
                 "weight": "medium",
                 "type": "problem",
             })
@@ -1370,19 +1370,19 @@ def _build_trend_evidence(
 
         if tgt_stab >= 70:
             decision_factors.append({
-                "factor": f"Target node is stable (stability {tgt_stab}/100)",
+                "factor": f"{tgt_node_name} stability {tgt_stab}/100",
                 "weight": "high",
                 "type": "positive",
             })
         if tgt_cpu_rate < -0.5:
             decision_factors.append({
-                "factor": f"Target node CPU trending down {tgt_trend['cpu'].get('rate_display', '')}",
+                "factor": f"{tgt_node_name} CPU falling {tgt_trend['cpu'].get('rate_display', '')}",
                 "weight": "medium",
                 "type": "positive",
             })
         elif tgt_cpu_rate > 1.0:
             decision_factors.append({
-                "factor": f"Target node CPU also trending up {tgt_trend['cpu'].get('rate_display', '')}",
+                "factor": f"{tgt_node_name} CPU also rising {tgt_trend['cpu'].get('rate_display', '')}",
                 "weight": "medium",
                 "type": "concern",
             })
@@ -1479,25 +1479,25 @@ def _build_decision_explanation(
     # Source description
     src_cpu_dir = src_trend.get("cpu_direction", "unknown")
     if src_cpu_dir in ("sustained_increase", "rising"):
-        parts.append(f"Source node '{src_node}' CPU is trending up ({src_trend.get('cpu_trend', '')})")
+        parts.append(f"{src_node} CPU rising ({src_trend.get('cpu_trend', '')})")
     elif src_trend.get("above_baseline"):
-        parts.append(f"Source node '{src_node}' is above its normal baseline")
+        parts.append(f"{src_node} above its usual level")
     else:
-        parts.append(f"Source node '{src_node}' has higher load than '{tgt_node}'")
+        parts.append(f"{src_node} more loaded than {tgt_node}")
 
     # Guest description
     behavior = guest_info.get("behavior", "")
     name = guest.get("name", "Guest")
     if behavior == "growing":
-        parts.append(f"{name} is growing ({guest_info.get('cpu_growth_rate', '')})")
+        parts.append(f"{name} growing ({guest_info.get('cpu_growth_rate', '')})")
     elif behavior == "bursty":
-        parts.append(f"{name} has bursty workload patterns")
+        parts.append(f"{name} bursty")
 
     # Target description
     tgt_stab = tgt_trend.get("stability_score", 50)
     if tgt_stab >= 70:
-        parts.append(f"Target '{tgt_node}' is stable")
+        parts.append(f"{tgt_node} stable")
     else:
-        parts.append(f"Target '{tgt_node}' has available capacity")
+        parts.append(f"{tgt_node} has room")
 
-    return ". ".join(parts) + f". Expected improvement: {score_improvement:.0f} points."
+    return "; ".join(parts) + f"; gain {score_improvement:.0f} points."

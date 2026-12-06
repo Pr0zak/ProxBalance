@@ -339,7 +339,7 @@ The Insights page shows analysis the backend computes over time.
 
 - **Node trends**: for each node, the direction, current average and rate of change of CPU, memory and IOWait, plus stability and data coverage. Pick a 24h, 7d, 30d or 90d window (remembered per browser). Each cell has a sparkline scaled to the threshold, with the peak in red if the threshold was crossed. Time-to-threshold is shown only for confident fits that cross within the forecast horizon; a faded rate means there is no clear trend (hover for r²).
 - **Forecasts**: what the selected window's trend fit projects. The horizon is 30 days, cut to twice the history the fit used (a 7-day window looks 14 days ahead, a 24-hour window 2 days). Each node metric falls into one of these:
-  - Past its limit and still rising (confident fit): a chart, headed for example "lyra memory is past its 70% limit and reaches 100% in about 10 days".
+  - Over its limit and still rising (confident fit): a chart, headed for example "lyra memory is over its 70% limit and reaches 100% in about 10 days".
   - Reaches its limit within the horizon (confident fit): a chart, headed for example "draco CPU reaches 60% in about 5 days". Medium-confidence fits (r² 0.4 to 0.7) are marked rough estimate.
   - Rising, but stays under its limit for the whole horizon: one line, for example "orion memory rises 0.6 points a day and doesn't reach 70% within 14 days".
   - Would reach its limit, but the fit is too weak (r² under 0.4): named in one line and not projected.

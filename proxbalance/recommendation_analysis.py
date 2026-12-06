@@ -140,7 +140,7 @@ def build_structured_reason(guest: Dict[str, Any], src_node: Dict[str, Any], tgt
             "contributing_factors": [
                 {"factor": "maintenance", "label": f"{src_node.get('name')} is in maintenance mode"}
             ],
-            "summary": f"{guest.get('name')} must be evacuated because {src_node.get('name')} is in maintenance mode."
+            "summary": f"{src_node.get('name')} is in maintenance"
         }
 
     src_metrics = src_node.get("metrics", {})
@@ -200,9 +200,9 @@ def build_structured_reason(guest: Dict[str, Any], src_node: Dict[str, Any], tgt
 
     # Trends
     if src_metrics.get("cpu_trend") == "rising":
-        factors.append({"factor": "source_cpu_trend", "severity": "medium", "label": "Source CPU trending upward"})
+        factors.append({"factor": "source_cpu_trend", "severity": "medium", "label": "Source CPU rising"})
     if src_metrics.get("mem_trend") == "rising":
-        factors.append({"factor": "source_mem_trend", "severity": "low", "label": "Source memory trending upward"})
+        factors.append({"factor": "source_mem_trend", "severity": "low", "label": "Source memory rising"})
 
     # IOWait
     src_iowait = recent_iowait(src_metrics)
@@ -228,42 +228,25 @@ def build_structured_reason(guest: Dict[str, Any], src_node: Dict[str, Any], tgt
     # Build human-readable summary
     src_name = src_node.get("name", "source")
     tgt_name = tgt_node.get("name", "target")
-    guest_name = guest.get("name", "guest")
 
-    # Say which metric is rising; "with an upward trend" after the memory
-    # figure read as if only memory was rising.
+    # Plain facts, dominant metric first, e.g.
+    #   "lyra at 80% memory and 41% CPU, memory rising; cygnus at 11% CPU and 16% memory"
+    # The target clause is always "CPU and memory" so a reason's kind can be
+    # read from its start (src/components/insights/outcomeReason.js).
     rising = [label for key, label in (("cpu_trend", "CPU"), ("mem_trend", "memory"))
               if src_metrics.get(key) == "rising"]
-    trend_note = f"; {' and '.join(rising)} rising" if rising else ""
-
-    # Use graduated severity language instead of always saying "high"
-    def _severity_label(value: float) -> str:
-        if value > 85:
-            return "critical"
-        elif value > 70:
-            return "high"
-        elif value > 50:
-            return "elevated"
-        return "moderate"
+    trend_note = f", {' and '.join(rising)} rising" if rising else ""
+    target_note = f"{tgt_name} at {tgt_cpu:.0f}% CPU and {tgt_mem:.0f}% memory"
 
     if is_iowait_triggered:
-        iowait_severity = _severity_label(src_iowait)
-        summary = (
-            f"{guest_name} should move to {tgt_name} because {src_name} has {iowait_severity} IOWait "
-            f"({src_iowait:.0f}%{trend_note}), "
-            f"while {tgt_name} has more capacity ({tgt_cpu:.0f}% CPU, {tgt_mem:.0f}% mem)."
-        )
+        summary = f"{src_name} IOWait {src_iowait:.0f}%; {target_note}"
     else:
-        dominant = "CPU" if cpu_diff > mem_diff else "memory"
-        dominant_value = src_cpu if cpu_diff > mem_diff else src_mem
-        severity = _severity_label(dominant_value)
         src_anchored = src_node.get("anchored_cpu", 0) or 0
-        anchored_note = f", {src_anchored:.0f}% of it unmovable" if dominant == "CPU" and src_anchored >= 1 else ""
-        summary = (
-            f"{guest_name} should move to {tgt_name} because {src_name} has {severity} {dominant} usage "
-            f"({src_cpu:.0f}% CPU{anchored_note}, {src_mem:.0f}% mem{trend_note}), "
-            f"while {tgt_name} has more capacity ({tgt_cpu:.0f}% CPU, {tgt_mem:.0f}% mem)."
-        )
+        anchored_note = f" ({src_anchored:.0f}% unmovable)" if src_anchored >= 1 else ""
+        cpu_part = f"{src_cpu:.0f}% CPU{anchored_note}"
+        mem_part = f"{src_mem:.0f}% memory"
+        first, second = (cpu_part, mem_part) if cpu_diff > mem_diff else (mem_part, cpu_part)
+        summary = f"{src_name} at {first} and {second}{trend_note}; {target_note}"
 
     return {
         "primary_reason": primary_reason,

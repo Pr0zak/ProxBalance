@@ -300,7 +300,7 @@ def generate_capacity_advisories(nodes: Dict[str, Any], recommendations: List[Di
         advisories.append({
             "type": "capacity_saturation",
             "severity": severity,
-            "message": f"Cluster-wide utilization is high (avg CPU: {avg_cpu:.0f}%, avg memory: {avg_mem:.0f}%).",
+            "message": f"Cluster average CPU {avg_cpu:.0f}%, memory {avg_mem:.0f}%.",
             "metrics": {
                 "cluster_cpu_avg": round(avg_cpu, 1),
                 "cluster_mem_avg": round(avg_mem, 1),
@@ -347,7 +347,7 @@ def generate_capacity_advisories(nodes: Dict[str, Any], recommendations: List[Di
             advisories.append({
                 "type": "node_bottleneck",
                 "severity": "critical",
-                "message": f"{name} is critically loaded (CPU: {cpu:.0f}%, memory: {mem:.0f}%).",
+                "message": f"{name} CPU {cpu:.0f}%, memory {mem:.0f}% (over 90% CPU or 95% memory).",
                 "metrics": {
                     "node": name,
                     "cpu": round(cpu, 1),
@@ -361,7 +361,7 @@ def generate_capacity_advisories(nodes: Dict[str, Any], recommendations: List[Di
         advisories.append({
             "type": "small_cluster",
             "severity": "info",
-            "message": f"Cluster has {node_count} node{'' if node_count == 1 else 's'}; migration options are limited.",
+            "message": f"Cluster has {node_count} online node{'' if node_count == 1 else 's'}.",
             "metrics": {"node_count": node_count},
             "suggestions": [],
         })

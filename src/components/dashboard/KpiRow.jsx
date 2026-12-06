@@ -94,7 +94,7 @@ export default function KpiRow({
   const balance = balanceSummary(data.cluster_balance, recCount);
   const healthTitle = [
     busiest
-      ? `Capacity ${healthVal}/100: headroom on the busiest node, ${busiest.name}${busiest.top ? ` (mostly: ${busiest.top.description})` : ''}.`
+      ? `Capacity ${healthVal}/100: headroom on the busiest node, ${busiest.name}${busiest.top ? ` (largest penalty: ${busiest.top.description.charAt(0).toLowerCase()}${busiest.top.description.slice(1)})` : ''}.`
       : null,
     balance.value !== null
       ? `Balance ${balance.value}/100: 100 minus the larger CPU or memory gap between nodes.`

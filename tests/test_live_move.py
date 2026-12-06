@@ -58,7 +58,7 @@ def test_cpu_type_host_needs_the_same_cpu():
     vm = _vm(cpu_type="host")
     assert "different CPU" in live_move.live_move_problem(vm, src, other)
     assert live_move.live_move_problem(vm, src, other) == (
-        "CPU type host and a different CPU (CPU B instead of CPU A); a live move can fail")
+        "CPU type host and a different CPU (CPU B instead of CPU A)")
     assert live_move.live_move_problem(vm, src, same) is None
     assert live_move.live_move_problem(_vm(), src, other) is None  # generic CPU type
 

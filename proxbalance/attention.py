@@ -73,7 +73,7 @@ def attention_items(cache: Dict[str, Any], config: Optional[Dict[str, Any]] = No
     groups = version_groups(nodes, "pve")
     if len(groups) > 1:
         items.append({"kind": "version_mismatch", "subject": "pve", "severity": "warn",
-                      "title": "Nodes run different Proxmox versions",
+                      "title": f"Nodes run {len(groups)} Proxmox versions",
                       "detail": f"{describe_groups(groups)}. Running VMs can't live-migrate to an older QEMU."})
 
     # An installed kernel update waits for a reboot: a reminder, not notified.
@@ -122,7 +122,8 @@ def attention_items(cache: Dict[str, Any], config: Optional[Dict[str, Any]] = No
         age_min = round((now - collected.timestamp()) / 60)
         items.append({"kind": "stale_data", "subject": "collector", "severity": "bad",
                       "title": f"Cluster data is {age_min} min old",
-                      "detail": "The collector hasn't finished a run."})
+                      "detail": f"Last collection {collected.astimezone().strftime('%Y-%m-%d %H:%M')}; "
+                                f"interval {interval // 60} min."})
 
     rank = {"bad": 0, "warn": 1}
     return sorted(items, key=lambda i: rank.get(i["severity"], 2))

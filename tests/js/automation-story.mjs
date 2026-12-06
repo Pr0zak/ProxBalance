@@ -52,10 +52,10 @@ eq('waiting sentence', S.lastCheckSentence(waiting, { now }), 'Last check 3 min 
 eq('skipped outside window', S.lastCheckSentence(skippedWindow, { now, opensAt: '03:00' }),
   'Last check skipped (3 min ago): outside the migration window (opens 03:00).');
 eq('skipped cluster unreadable', S.lastCheckSentence(skippedCluster, { now }), 'Last check skipped (3 min ago): cluster status unreadable.');
-eq('failed sentence', S.lastCheckSentence(failed, { now }), 'Last check 3 min ago: failed — Cluster not quorate.');
-has('held sentence names reason', S.lastCheckSentence(held, { now }), 'held back db01 — in cooldown period (+1 more)');
+eq('failed sentence', S.lastCheckSentence(failed, { now }), 'Last check failed (3 min ago): Cluster not quorate.');
+has('held sentence names reason', S.lastCheckSentence(held, { now }), 'held back db01: in cooldown period (+1 more)');
 has('held sentence: ranked reads as queued', S.lastCheckSentence({ ...nothing(3), decisions: [{ action: 'skipped', name: 'g2', source_node: 'orion', target_node: 'lyra', reason: 'Ranked 2 of 4; no free slot this run' }] }, { now }),
-  'held back g2 — queued behind higher-priority moves');
+  'held back g2: queued behind higher-priority moves');
 {
   const run = { ...nothing(3), decisions: ['a', 'b'].map(n => ({ action: 'filtered', name: n, source_node: 'orion', target_node: 'lyra', reason: 'Confidence 60% below minimum 75%' })) };
   eq('held rows: bare reason after a colon', S.lastCheckRows(run, { now })[0].why, '2 guests: confidence 60% below minimum 75%');
@@ -194,3 +194,11 @@ eq('headroom prefers suitability_rating', S.targetHeadroom({ target_node_score: 
 eq('headroom clamps at 0', S.targetHeadroom({ target_node_score: 130 }), 0);
 eq('headroom missing', S.targetHeadroom({ target_node_score: 'N/A' }), null);
 eq('headroom none for distribution moves', S.targetHeadroom({ distribution_balancing: true, target_node_score: 50 }), null);
+
+// Current engine wording (plain facts, no "should move … because").
+eq('plain memory reason', S.shortWhy({ reason: 'lyra at 80% memory and 41% CPU; cygnus at 11% CPU and 16% memory' }), 'memory on lyra 80%');
+eq('plain memory rising', S.shortWhy({ reason: 'lyra at 80% memory and 41% CPU, memory rising; cygnus at 11% CPU and 16% memory' }), 'memory on lyra rising');
+eq('plain CPU, only memory rising', S.shortWhy({ reason: 'draco at 72% CPU (12% unmovable) and 56% memory, memory rising; vega at 15% CPU and 37% memory' }), 'CPU on draco 72%');
+eq('plain both rising', S.shortWhy({ reason: 'draco at 72% CPU and 56% memory, CPU and memory rising; vega at 15% CPU and 37% memory' }), 'CPU on draco rising');
+eq('plain IOWait', S.shortWhy({ reason: 'vega IOWait 25%; orion at 20% CPU and 30% memory' }), 'IOWait on vega 25%');
+eq('plain maintenance', S.shortWhy({ reason: 'lyra is in maintenance' }), 'lyra in maintenance');

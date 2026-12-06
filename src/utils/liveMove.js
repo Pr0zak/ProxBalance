@@ -39,7 +39,7 @@ export function liveMoveProblem(guest, source, target) {
     const sm = source?.versions?.cpu_model;
     const tm = tv.cpu_model;
     if (sm && tm && sm.trim() !== tm.trim()) {
-      return `CPU type host and a different CPU (${tm} instead of ${sm}); a live move can fail`;
+      return `CPU type host and a different CPU (${tm} instead of ${sm})`;
     }
   }
   return null;

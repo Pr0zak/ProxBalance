@@ -53,9 +53,9 @@ test('past the limit and rising gets a chart first; flat past the limit does not
   });
   const c = M.projectedCrossings(t);
   assert.deepEqual(c.map(x => `${x.node}-${x.metric}-${x.kind}`), ['lyra-memory-over', 'vega-cpu-crossing']);
-  assert.equal(M.headline(c[0]), 'lyra memory is past its 70% limit and reaches 100% in about 10 days');
+  assert.equal(M.headline(c[0]), 'lyra memory is over its 70% limit and reaches 100% in about 10 days');
   assert.equal(c[0].rough, true);
-  assert.equal(M.headline({ ...c[0], days: null }), 'lyra memory is past its 70% limit and still rising');
+  assert.equal(M.headline({ ...c[0], days: null }), 'lyra memory is over its 70% limit and still rising');
 });
 
 test('a rise that stays under the limit is said, not dropped', () => {
@@ -157,5 +157,5 @@ test('over its limit now without a firm rise still gets a line', () => {
   const t = trends({ draco: { cpu: flat }, lyra: { cpu: metric(5) } });
   assert.deepEqual(M.overNowUnclear(t).map(o => o.node), ['draco']);
   assert.equal(M.projectedCrossings(t).some(c => c.node === 'draco'), false);
-  assert.equal(M.overNowText(M.overNowUnclear(t)[0]), 'draco CPU is over its 60% limit now (73%), with no clear trend');
+  assert.equal(M.overNowText(M.overNowUnclear(t)[0]), 'draco CPU 73%, over its 60% limit, no clear trend');
 });

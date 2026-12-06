@@ -635,7 +635,7 @@ class NotificationManager:
 
             title = f"Migration run completed{dry_run_tag}"
             lines = [
-                f"Total attempted: {total}",
+                f"Attempted: {total}",
                 f"Successful: {successful}",
                 f"Failed: {failed}",
             ]
@@ -778,12 +778,12 @@ class NotificationManager:
             if data.get("cluster_cpu_avg"):
                 lines.append(f"Cluster CPU: {data['cluster_cpu_avg']:.1f}%")
             if data.get("cluster_mem_avg"):
-                lines.append(f"Cluster Memory: {data['cluster_mem_avg']:.1f}%")
+                lines.append(f"Cluster memory: {data['cluster_mem_avg']:.1f}%")
             if data.get("nodes_above_threshold"):
                 lines.append(f"Nodes above threshold: {data['nodes_above_threshold']}")
             if data.get("message"):
                 lines.append(data["message"])
-            message = "\n".join(lines) if lines else "Cluster capacity is constrained"
+            message = "\n".join(lines) if lines else "Cluster over its capacity thresholds"
             priority = "high"
 
         elif event_type == "queued":
