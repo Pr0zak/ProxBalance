@@ -253,10 +253,37 @@ def test_storage_and_anti_affinity_and_required_affinity():
     assert moves[403] == "rigel"          # stays with its required group
 
 
-def test_storage_missing_everywhere_doesnt_fit_with_reason():
+def test_storage_missing_everywhere_is_refused_not_doesnt_fit():
     nodes, guests = _cluster(_guest(401, "orion", 2, storages=("fast",)))
+    plan = plan_rolling_update(nodes, guests, order=["orion"])
+    step = plan["steps"][0]
+    assert step["doesnt_fit"] == []
+    assert [g["vmid"] for g in step["refused"]] == [401]
+    assert step["refused"][0]["reasons"] == ["lyra: missing storage fast", "rigel: missing storage fast"]
+    assert step["refused"][0]["reason"] == "lyra: missing storage fast; rigel: missing storage fast"
+    assert step["status"] == "short" and plan["status"] == "short"
+    assert step["verdict"] == "orion: nothing to move, 1 refused by every node"
+
+
+def test_memory_the_only_blocker_on_one_node_is_doesnt_fit():
+    # lyra has the storage but no memory; rigel lacks the storage: memory is what stops it.
+    nodes, guests = _cluster(_guest(401, "orion", 2, storages=("fast",)),
+                             lyra={"storages": ("local-lvm", "fast"), "mem_pct": 99.0})
     step = plan_rolling_update(nodes, guests, order=["orion"])["steps"][0]
-    assert step["doesnt_fit"][0]["reason"] == "lyra: missing storage fast; rigel: missing storage fast"
+    assert step["refused"] == []
+    assert [g["vmid"] for g in step["doesnt_fit"]] == [401]
+    assert "no other node has 2.0 GB free" in step["doesnt_fit"][0]["reason"]
+    assert step["verdict"] == "orion: nothing to move, 1 doesn't fit"
+
+
+def test_step_counts_both_groups():
+    nodes, guests = _cluster(
+        _guest(401, "orion", 2, storages=("fast",)), _guest(402, "orion", 40),
+    )
+    step = plan_rolling_update(nodes, guests, order=["orion"])["steps"][0]
+    assert [g["vmid"] for g in step["doesnt_fit"]] == [402]
+    assert [g["vmid"] for g in step["refused"]] == [401]
+    assert step["verdict"] == "orion: nothing to move, 1 doesn't fit, 1 refused by every node"
 
 
 def test_quorum_loss_marks_step_and_order_validation():
