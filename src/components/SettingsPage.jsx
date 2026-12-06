@@ -301,7 +301,7 @@ export default function SettingsPage(props) {
                         {st && <span className="sr-only md:hidden">: {st.text}</span>}
                         {pending > 0 && (
                           <span className={`${statusBadge('yellow')} md:ml-auto !px-1.5 !py-0 text-[11px]`} title={`${pending} unsaved change${pending !== 1 ? 's' : ''} here`}>
-                            {pending}<span className="hidden md:inline">unsaved</span>
+                            {pending}<span className="hidden md:inline"> unsaved</span>
                           </span>
                         )}
                       </span>

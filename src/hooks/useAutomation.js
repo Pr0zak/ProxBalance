@@ -26,7 +26,7 @@ export function useAutomation(API_BASE, deps = {}) {
   useEffect(() => {
     if (!runNowMessage?.text) return;
     const tone = { success: 'success', error: 'error' }[runNowMessage.type] || 'info';
-    const interim = /running\.\.\./.test(runNowMessage.text);
+    const interim = /running(\.\.\.|…)/.test(runNowMessage.text);
     notify({ tone, message: runNowMessage.text, duration: interim ? 4000 : 12000 });
   }, [runNowMessage]);
 

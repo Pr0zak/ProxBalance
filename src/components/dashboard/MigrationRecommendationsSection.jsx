@@ -560,7 +560,7 @@ export default function MigrationRecommendationsSection({
                           : 'Review, then run every suggestion wave by wave; halts on the first failure'}
                       >
                         <Play size={14} /> Run all {runnableRecs.length} in order
-                        {over > 0 && <span className="text-red-600 dark:text-red-400">({over} node{over === 1 ? '' : 's'} end over the cap)</span>}
+                        {over > 0 && <span className="text-red-600 dark:text-red-400">({over} node{over === 1 ? ' ends' : 's end'} over the cap)</span>}
                       </button>
                     );
                   })()}
