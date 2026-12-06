@@ -23,7 +23,7 @@ export default function GuestSelectionSection({
   return (
     <div className={GLASS_CARD + ' overflow-hidden'}>
       <SectionHeader
-        title="What to Migrate"
+        title="What to migrate"
         icon={Filter}
         accent={['teal', 'cyan']}
       />
@@ -75,7 +75,7 @@ export default function GuestSelectionSection({
 
           {/* ── Guest Rules ── */}
           <div className="border-t border-pb-border dark:border-slate-700 pt-4">
-            <h3 className="text-base font-bold text-pb-text dark:text-white mb-3">Guest Rules</h3>
+            <h3 className="text-base font-bold text-pb-text dark:text-white mb-3">Guest rules</h3>
             <div className="space-y-3">
               <ToggleRow
                 label="Skip 'ignore'-tagged guests"
@@ -108,7 +108,7 @@ export default function GuestSelectionSection({
               )}
               <ToggleRow
                 label="Keep anti-affinity groups apart"
-                description="exclude_ tag: kept apart"
+                description="Grouped guests stay on separate nodes"
                 detail="Guests sharing an exclude_<name> tag are not placed on the same node."
                 checked={automationConfig.rules?.respect_exclude_affinity !== false}
                 onChange={(e) => saveAutomationConfig({ rules: { ...automationConfig.rules, respect_exclude_affinity: e.target.checked } })}
@@ -135,7 +135,7 @@ export default function GuestSelectionSection({
                         <div className="flex-1">
                           <div className="font-semibold text-orange-800 dark:text-orange-200 text-sm mb-1">Allow container restarts?</div>
                           <div className="text-xs text-orange-700 dark:text-orange-300 space-y-1 mb-2">
-                            <p>This will allow automated migrations to restart containers that cannot be live-migrated.</p>
+                            <p>Automated migrations can then restart containers that cannot be live-migrated.</p>
                             <p className="font-semibold">Containers will experience brief downtime during migration.</p>
                           </div>
                           <div className="flex gap-2">

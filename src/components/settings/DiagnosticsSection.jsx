@@ -144,7 +144,7 @@ export default function DiagnosticsSection({ active, systemInfo, onResult }) {
 
       {run && (
         <p className="text-xs text-pb-text3 dark:text-pb-text3-dark mt-3">
-          Read-only checks. Tap a line for raw values; copies have secrets removed.
+          Read-only checks; copied reports have secrets removed.
         </p>
       )}
     </div>

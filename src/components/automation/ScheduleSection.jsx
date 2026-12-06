@@ -12,7 +12,7 @@ export default function ScheduleSection({
   return (
     <div className={GLASS_CARD + ' overflow-hidden'}>
       <SectionHeader
-        title="When to Migrate"
+        title="When to migrate"
         icon={Clock}
         accent={['indigo', 'violet']}
       />

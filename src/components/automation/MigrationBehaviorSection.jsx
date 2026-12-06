@@ -39,7 +39,7 @@ export default function MigrationBehaviorSection({
   return (
     <div className={GLASS_CARD + ' overflow-hidden'}>
       <SectionHeader
-        title="How to Migrate"
+        title="How to migrate"
         icon={Settings}
         accent={['violet', 'purple']}
       />
@@ -59,7 +59,7 @@ export default function MigrationBehaviorSection({
 
           {/* ── Safety Checks ── */}
           <div className="border-t border-pb-border dark:border-slate-700 pt-4">
-            <h3 className="text-base font-bold text-pb-text dark:text-white mb-3">Safety Checks</h3>
+            <h3 className="text-base font-bold text-pb-text dark:text-white mb-3">Safety checks</h3>
             <div className="space-y-3">
               <ToggleRow
                 label="Check cluster health first"

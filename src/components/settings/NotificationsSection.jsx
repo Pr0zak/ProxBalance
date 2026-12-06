@@ -294,7 +294,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                               <input type="checkbox" checked={automationConfig.notifications?.on_resource_threshold === true}
                                 onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_resource_threshold: e.target.checked } })}
                                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
-                              Resource threshold breach
+                              Node over a resource threshold
                             </label>
                             <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert when node evacuation starts or completes">
                               <input type="checkbox" checked={automationConfig.notifications?.on_evacuation !== false}
@@ -376,7 +376,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                           <div id="settings-notif-pushover" hidden={!openChannels.pushover} className="p-3 pt-0 space-y-3">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">API Token</label>
+                                <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">API token</label>
                                 <SecretField type="password" label="Pushover API token" placeholder="Application API token"
                                   value={automationConfig.notifications?.providers?.pushover?.api_token}
                                   onCommit={(v) => {
@@ -387,8 +387,8 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                                   className={INPUT_FIELD} />
                               </div>
                               <div>
-                                <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">User Key</label>
-                                <SecretField type="password" label="Pushover user key" placeholder="Your user/group key"
+                                <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">User key</label>
+                                <SecretField type="password" label="Pushover user key" placeholder="User or group key"
                                   value={automationConfig.notifications?.providers?.pushover?.user_key}
                                   onCommit={(v) => {
                                     const providers = { ...(automationConfig.notifications?.providers || {}) };
@@ -449,7 +449,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                                 </select>
                               </div>
                             </div>
-                            <p className="text-xs text-pb-text2 dark:text-gray-400">Get your API token and user key from <a href="https://pushover.net" target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">pushover.net</a></p>
+                            <p className="text-xs text-pb-text2 dark:text-gray-400">API token and user key are on <a href="https://pushover.net" target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">pushover.net</a></p>
                           </div>
                         </div>
 
@@ -475,7 +475,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                           <div id="settings-notif-email" hidden={!openChannels.email} className="p-3 pt-0 space-y-3">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label htmlFor="smtp-host" className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">SMTP Host</label>
+                                <label htmlFor="smtp-host" className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">SMTP host</label>
                                 <TextField id="smtp-host" type="text" placeholder="smtp.gmail.com" spellCheck={false} autoCapitalize="off"
                                   value={automationConfig.notifications?.providers?.email?.smtp_host || ''}
                                   onCommit={(v) => {
@@ -486,7 +486,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                                   className={INPUT_FIELD} />
                               </div>
                               <div>
-                                <label htmlFor="smtp-port" className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">SMTP Port</label>
+                                <label htmlFor="smtp-port" className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">SMTP port</label>
                                 <NumberField id="smtp-port" min="1" max="65535"
                                   value={automationConfig.notifications?.providers?.email?.smtp_port || 587}
                                   onCommit={(val) => {
@@ -523,7 +523,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label htmlFor="smtp-from" className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">From Address</label>
+                                <label htmlFor="smtp-from" className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">From address</label>
                                 <TextField id="smtp-from" type="email" placeholder="proxbalance@example.com" spellCheck={false} autoCapitalize="off"
                                   value={automationConfig.notifications?.providers?.email?.from_address || ''}
                                   onCommit={(v) => {
@@ -534,7 +534,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                                   className={INPUT_FIELD} />
                               </div>
                               <div>
-                                <label htmlFor="smtp-to" className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">To Addresses</label>
+                                <label htmlFor="smtp-to" className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">To addresses</label>
                                 <TextField id="smtp-to" type="text" inputMode="email" placeholder="admin@example.com, ops@example.com" spellCheck={false} autoCapitalize="off"
                                   value={Array.isArray(automationConfig.notifications?.providers?.email?.to_addresses) ? automationConfig.notifications.providers.email.to_addresses.join(', ') : (automationConfig.notifications?.providers?.email?.to_addresses || '')}
                                   onCommit={(v) => {
@@ -580,7 +580,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                           <div id="settings-notif-telegram" hidden={!openChannels.telegram} className="p-3 pt-0 space-y-3">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">Bot Token</label>
+                                <label className="block text-xs font-medium text-pb-text dark:text-gray-300 mb-1">Bot token</label>
                                 <SecretField type="password" label="Telegram bot token" placeholder="123456:ABC-DEF…"
                                   value={automationConfig.notifications?.providers?.telegram?.bot_token}
                                   onCommit={(v) => {
@@ -602,7 +602,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                                   className={INPUT_FIELD} />
                               </div>
                             </div>
-                            <p className="text-xs text-pb-text2 dark:text-gray-400">Create a bot via <span className="font-mono">@BotFather</span> on Telegram and add it to your group/channel</p>
+                            <p className="text-xs text-pb-text2 dark:text-gray-400">Create a bot with <span className="font-mono">@BotFather</span> on Telegram and add it to the group or channel</p>
                           </div>
                         </div>
 
@@ -672,7 +672,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                                 }}
                                 className={INPUT_FIELD} />
                             </div>
-                            <p className="text-xs text-pb-text2 dark:text-gray-400">Create an Incoming Webhook in your Slack workspace settings</p>
+                            <p className="text-xs text-pb-text2 dark:text-gray-400">Create an Incoming Webhook in the Slack workspace settings</p>
                           </div>
                         </div>
 
@@ -680,12 +680,12 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                         <div className={`${INNER_CARD} !p-0 overflow-hidden`}>
                           <div className="flex items-center justify-between gap-3 p-3">
                             <div className="flex items-center gap-2 flex-wrap min-w-0 flex-1">
-                              {channelToggle('webhook', 'Generic Webhook')}
+                              {channelToggle('webhook', 'Generic webhook')}
                               {status('webhook')}
                             </div>
                             <div className="flex items-center gap-3 shrink-0">
                               {testButton('webhook')}
-                              <Toggle className="" label="Send notifications through Generic Webhook"
+                              <Toggle className="" label="Send notifications through Generic webhook"
                                 checked={automationConfig.notifications?.providers?.webhook?.enabled || false}
                                 onChange={(e) => {
                                   const providers = { ...(automationConfig.notifications?.providers || {}) };

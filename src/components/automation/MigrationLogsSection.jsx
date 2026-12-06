@@ -14,8 +14,8 @@ import { moveKind, shownMetric, KIND_LABEL } from '../insights/outcomeReason.js'
 const { useState, useEffect, useMemo } = React;
 
 const LOG_TABS = [
-  { id: 'history', label: 'Migration History' },
-  { id: 'logs', label: 'Script Logs' },
+  { id: 'history', label: 'Migration history' },
+  { id: 'logs', label: 'Script logs' },
   { id: 'changes', label: 'Change log' },
 ];
 
@@ -41,7 +41,7 @@ function fmtWhen(m) {
 }
 
 function fmtDuration(sec) {
-  if (sec == null || Number.isNaN(Number(sec))) return '–';
+  if (sec == null || Number.isNaN(Number(sec))) return '—';
   const s = Math.round(Number(sec));
   if (s < 60) return `${s}s`;
   return `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
@@ -274,7 +274,7 @@ export default function MigrationLogsSection({
 
   return (
     <div className={GLASS_CARD + ' overflow-hidden'}>
-      <SectionHeader title="Migration Logs & History" icon={ClipboardList} accent={['green', 'emerald']} />
+      <SectionHeader title="Migration logs and history" icon={ClipboardList} accent={['green', 'emerald']} />
 
       <TabBar tabs={LOG_TABS} active={migrationLogsTab} onChange={setMigrationLogsTab} className="mb-4" />
 
@@ -336,7 +336,7 @@ export default function MigrationLogsSection({
           <div className="text-xs text-pb-text2 dark:text-gray-400 mb-2" hidden={!!historyError && !fullHistory && source.length === 0}>
             {filtered.length === 0
               ? (source.length === 0 ? (loadingHistory ? 'Loading…' : 'No migrations recorded') : 'No migrations match')
-              : `${filtered.length.toLocaleString()} migration${filtered.length === 1 ? '' : 's'}${fullHistory ? '' : ' in the last 7 days'}, newest first · select one for the full reason`}
+              : `${filtered.length.toLocaleString()} migration${filtered.length === 1 ? '' : 's'}${fullHistory ? '' : ' in the last 7 days'}, newest first`}
           </div>
 
           {/* Phone: one card per migration */}
@@ -417,11 +417,11 @@ export default function MigrationLogsSection({
                         </span>
                       </td>
                       <td className="p-3 whitespace-nowrap"><StatusBadge m={m} /></td>
-                      <td className="p-3 text-xs text-pb-text2 dark:text-gray-400 whitespace-nowrap">{startedBy(m) || '–'}</td>
+                      <td className="p-3 text-xs text-pb-text2 dark:text-gray-400 whitespace-nowrap">{startedBy(m) || '—'}</td>
                       <td className="p-3 text-xs text-pb-text2 dark:text-gray-400 whitespace-nowrap tabular-nums">{fmtDuration(m.duration_seconds)}</td>
                       <td className="p-3 text-xs text-pb-text dark:text-gray-300 max-w-0 w-full">
                         <div className="flex items-start gap-1">
-                          <span className={`flex-1 min-w-0 ${open ? 'text-pb-text2 dark:text-pb-text3-dark' : 'truncate'}`}>{open ? 'Details below' : (reasonText(m) || '–')}</span>
+                          <span className={`flex-1 min-w-0 ${open ? 'text-pb-text2 dark:text-pb-text3-dark' : 'truncate'}`}>{open ? 'Details below' : (reasonText(m) || '—')}</span>
                           <ChevronDown size={14} className={`shrink-0 text-pb-text2 dark:text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
                         </div>
                       </td>

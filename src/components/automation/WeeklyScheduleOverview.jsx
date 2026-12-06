@@ -117,7 +117,7 @@ export default function WeeklyScheduleOverview({ schedule, savedConfig, automati
                     key={b.key}
                     className={`absolute inset-y-0 cursor-pointer transition-opacity hover:opacity-80 ${b.type === 'blackout' ? 'bg-red-500 dark:bg-red-600 z-20' : 'bg-green-500 dark:bg-green-600 z-10'}`}
                     style={{ left: `${(b.s / 1440) * 100}%`, width: `${((b.e - b.s) / 1440) * 100}%`, ...(b.type === 'blackout' ? BLACKOUT_STRIPES : {}) }}
-                    title={`${b.w.name}: ${b.w.start_time}–${b.w.end_time} (${b.type === 'blackout' ? 'blocked' : 'allowed'}) — click to edit`}
+                    title={`${b.w.name}: ${b.w.start_time}–${b.w.end_time} (${b.type === 'blackout' ? 'blocked' : 'allowed'})`}
                     onClick={() => jumpTo(b.globalIndex)}
                   />
                 ))}

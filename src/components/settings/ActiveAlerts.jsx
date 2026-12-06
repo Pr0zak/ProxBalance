@@ -4,7 +4,7 @@ import { fetchNotificationAlerts, createAlertSilence, deleteAlertSilence } from 
 const { useState, useEffect, useCallback } = React;
 
 const TYPE_LABELS = {
-  resource_threshold: 'node resource alerts',
+  resource_threshold: 'resource alerts',
   capacity_warning: 'cluster health alerts',
   node_status: 'node status alerts',
   collector_status: 'collection failure alerts',

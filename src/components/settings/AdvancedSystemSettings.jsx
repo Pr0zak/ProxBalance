@@ -178,7 +178,7 @@ const SERVICES = [
     name: 'the API service',
     about: 'serves this dashboard and the REST API',
     action: 'restart',
-    confirm: 'The dashboard stops answering for a few seconds while it restarts.',
+    confirm: 'The dashboard stops answering while it restarts.',
   },
   {
     id: 'proxmox-collector',
@@ -314,7 +314,7 @@ function SystemActions({ data, config, automationConfig, systemInfo, onShowUpdat
       setActionNotice(prev => ({
         ...prev,
         [svc.id]: svc.id === 'proxmox-balance'
-          ? { tone: 'warn', text: 'Restart sent. The API dropped the connection while restarting; the dashboard reconnects on its next refresh.' }
+          ? { tone: 'warn', text: `Restart requested; no reply: ${err.message}` }
           : { tone: 'error', text: `${restart ? 'Restart' : 'Run'} failed: ${err.message}` },
       }));
     } finally {
@@ -353,7 +353,7 @@ function SystemActions({ data, config, automationConfig, systemInfo, onShowUpdat
       if (result.success) {
         setImportNotice({
           tone: warnings.length ? 'warn' : 'ok',
-          text: `Imported ${importFile.name}. Services restart automatically; this page reloads in a moment.`,
+          text: `Imported ${importFile.name}. Services restart; this page reloads in 3 seconds.`,
           lines: warnings,
         });
         setTimeout(() => window.location.reload(), 3000);

@@ -186,7 +186,7 @@ export default function PenaltyScoringSection({
           </button>
           <div className="text-xs text-pb-text2 dark:text-gray-400 mt-2">
             {SENSITIVITY_SHORT[settings.sensitivity] || SENSITIVITY_SHORT[2]}
-            {settings.min_score_improvement != null && ` Custom minimum gain: ${settings.min_score_improvement} points.`}
+            {settings.min_score_improvement != null && ` Minimum score improvement: ${settings.min_score_improvement} points.`}
           </div>
           {shownWeights && (
             <div className="text-xs mt-1 text-pb-text dark:text-gray-300 tabular-nums">
@@ -249,14 +249,14 @@ export default function PenaltyScoringSection({
           <details className="group">
             <summary className="cursor-pointer text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200 flex items-center gap-1 list-none">
               <ChevronDown size={16} className="transition-transform group-open:rotate-180" />
-              Advanced Settings
+              Advanced settings
             </summary>
             <div className="mt-3 space-y-4">
 
               {/* Min Score Improvement */}
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <label htmlFor="ps-min-score" className="block text-sm font-medium text-pb-text dark:text-gray-300">Min Score Improvement</label>
+                  <label htmlFor="ps-min-score" className="block text-sm font-medium text-pb-text dark:text-gray-300">Minimum score improvement</label>
                   {settings.min_score_improvement != null && (
                     <button
                       onClick={() => updateSetting('min_score_improvement', null)}
@@ -299,7 +299,7 @@ export default function PenaltyScoringSection({
               <div className={INNER_CARD}>
                 <div className="flex items-center justify-between mb-2">
                   <div>
-                    <label className="block text-sm font-medium text-pb-text dark:text-gray-300">What-If Simulator</label>
+                    <label className="block text-sm font-medium text-pb-text dark:text-gray-300">What-if simulator</label>
                     <p className="text-xs text-pb-text2 dark:text-gray-400">Suggestions with these settings, before saving</p>
                   </div>
                   <button
@@ -319,12 +319,12 @@ export default function PenaltyScoringSection({
                   <div className="mt-3 space-y-3">
                     <div className="grid grid-cols-2 gap-3">
                       <div className="p-3 bg-white dark:bg-slate-800 rounded-lg text-center">
-                        <div className="text-xs text-pb-text2 dark:text-gray-400 mb-1">Current Settings</div>
+                        <div className="text-xs text-pb-text2 dark:text-gray-400 mb-1">Current settings</div>
                         <div className="text-2xl font-bold text-pb-text dark:text-white">{simulatorResult.current_count}</div>
                         <div className="text-xs text-pb-text2 dark:text-gray-400">recommendations</div>
                       </div>
                       <div className="p-3 bg-white dark:bg-slate-800 rounded-lg text-center">
-                        <div className="text-xs text-pb-text2 dark:text-gray-400 mb-1">Proposed Settings</div>
+                        <div className="text-xs text-pb-text2 dark:text-gray-400 mb-1">Proposed settings</div>
                         <div className={`text-2xl font-bold ${
                           simulatorResult.proposed_count > simulatorResult.current_count
                             ? 'text-orange-700 dark:text-orange-400'
@@ -363,7 +363,7 @@ export default function PenaltyScoringSection({
 
                     {simulatorResult.node_score_comparison && (
                       <div>
-                        <h5 className="text-xs font-semibold text-pb-text dark:text-gray-300 mb-1.5">Node Score Impact</h5>
+                        <h5 className="text-xs font-semibold text-pb-text dark:text-gray-300 mb-1.5">Node score impact</h5>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                           {Object.entries(simulatorResult.node_score_comparison).map(([node, scores]) => (
                             <div key={node} className="flex items-center justify-between text-xs p-1.5 bg-white dark:bg-slate-800 rounded-lg">
@@ -405,7 +405,7 @@ export default function PenaltyScoringSection({
           <details className="group" open={showExpertMode} onToggle={(e) => setShowExpertMode(e.target.open)}>
             <summary className="cursor-pointer text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200 flex items-center gap-1 list-none">
               <ChevronDown size={16} className="transition-transform group-open:rotate-180" />
-              Expert Mode: Raw Penalty Weights
+              Expert mode: raw penalty weights
             </summary>
             <div className="mt-3 space-y-4">
               <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
@@ -434,14 +434,14 @@ export default function PenaltyScoringSection({
               {penaltyConfig && penaltyDefaults && (
                 <>
                   <div className="space-y-3 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                    <label className="block text-sm font-medium text-pb-text dark:text-gray-300">Time Period Weights</label>
+                    <label className="block text-sm font-medium text-pb-text dark:text-gray-300">Time period weights</label>
                     <p className="text-xs text-pb-text2 dark:text-gray-400">
                       Recent vs. history; must sum to 1.0.
                     </p>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       <div>
                         <label htmlFor="pc-weight-current" className="block text-xs text-pb-text dark:text-gray-300 mb-1">
-                          Current Weight (default: {penaltyDefaults.weight_current})
+                          Current weight (default: {penaltyDefaults.weight_current})
                         </label>
                         <NumberField
                           id="pc-weight-current"
@@ -453,7 +453,7 @@ export default function PenaltyScoringSection({
                       </div>
                       <div>
                         <label htmlFor="pc-weight-24h" className="block text-xs text-pb-text dark:text-gray-300 mb-1">
-                          24h Weight (default: {penaltyDefaults.weight_24h})
+                          24h weight (default: {penaltyDefaults.weight_24h})
                         </label>
                         <NumberField
                           id="pc-weight-24h"
@@ -465,7 +465,7 @@ export default function PenaltyScoringSection({
                       </div>
                       <div>
                         <label htmlFor="pc-weight-7d" className="block text-xs text-pb-text dark:text-gray-300 mb-1">
-                          7d Weight (default: {penaltyDefaults.weight_7d})
+                          7d weight (default: {penaltyDefaults.weight_7d})
                         </label>
                         <NumberField
                           id="pc-weight-7d"
@@ -489,7 +489,7 @@ export default function PenaltyScoringSection({
 
                   {/* CPU Penalties */}
                   <div className="space-y-3">
-                    <label className="block text-sm font-medium text-pb-text dark:text-gray-300">CPU Penalties</label>
+                    <label className="block text-sm font-medium text-pb-text dark:text-gray-300">CPU penalties</label>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       {[['cpu_high_penalty', 'High'], ['cpu_very_high_penalty', 'Very High'], ['cpu_extreme_penalty', 'Extreme']].map(([key, label]) => (
                         <div key={key}>
@@ -510,7 +510,7 @@ export default function PenaltyScoringSection({
 
                   {/* Memory Penalties */}
                   <div className="space-y-3">
-                    <label className="block text-sm font-medium text-pb-text dark:text-gray-300">Memory Penalties</label>
+                    <label className="block text-sm font-medium text-pb-text dark:text-gray-300">Memory penalties</label>
                     <p className="text-xs text-pb-text2 dark:text-gray-400">
                       Reflect allocated memory, not usage trends.
                     </p>
@@ -534,7 +534,7 @@ export default function PenaltyScoringSection({
 
                   {/* IOWait Penalties */}
                   <div className="space-y-3">
-                    <label className="block text-sm font-medium text-pb-text dark:text-gray-300">IOWait Penalties</label>
+                    <label className="block text-sm font-medium text-pb-text dark:text-gray-300">IOWait penalties</label>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       {[['iowait_high_penalty', 'Over 10%'], ['iowait_very_high_penalty', 'Over 20%'], ['iowait_extreme_penalty', 'Over 30%']].map(([key, label]) => (
                         <div key={key}>
@@ -574,7 +574,7 @@ export default function PenaltyScoringSection({
 
                   {/* Minimum Score Improvement */}
                   <div className="space-y-3 p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
-                    <label htmlFor="pc-min-score" className="block text-sm font-medium text-pb-text dark:text-gray-300">Minimum Score Improvement</label>
+                    <label htmlFor="pc-min-score" className="block text-sm font-medium text-pb-text dark:text-gray-300">Minimum score improvement</label>
                     <p className="text-xs text-pb-text2 dark:text-gray-400">
                       Points a move must gain to be suggested.
                     </p>
