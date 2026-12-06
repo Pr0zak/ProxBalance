@@ -78,7 +78,6 @@ export default function PenaltyScoringSection({
     trend_weight: 60,
     lookback_days: 7,
     min_confidence: 75,
-    protect_workloads: true,
     min_score_improvement: null,
   };
 
@@ -286,14 +285,6 @@ export default function PenaltyScoringSection({
                   </span>
                 </div>
               </div>
-
-              {/* Protect Running Workloads */}
-              <ToggleRow
-                label="Protect running workloads"
-                description="Doesn't move guests in their peak hours"
-                checked={settings.protect_workloads !== false}
-                onChange={(e) => updateSetting('protect_workloads', e.target.checked)}
-              />
 
               {/* What-If Simulator */}
               <div className={INNER_CARD}>

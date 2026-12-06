@@ -275,7 +275,6 @@ def update_migration_settings_endpoint():
         "trend_weight": settings.get("trend_weight", DEFAULT_MIGRATION_SETTINGS["trend_weight"]),
         "lookback_days": settings.get("lookback_days", DEFAULT_MIGRATION_SETTINGS["lookback_days"]),
         "min_confidence": settings.get("min_confidence", DEFAULT_MIGRATION_SETTINGS["min_confidence"]),
-        "protect_workloads": settings.get("protect_workloads", DEFAULT_MIGRATION_SETTINGS["protect_workloads"]),
     }
 
     # Include min_score_improvement override if provided

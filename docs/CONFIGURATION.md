@@ -388,7 +388,6 @@ The simplified settings. ProxBalance maps them to penalty weights.
 | `trend_weight` | int | `60` | How much rising or falling trends count, 0-100% |
 | `lookback_days` | int | `7` | History used for sustained-load penalties: 1, 3, 7, 14 or 30 |
 | `min_confidence` | int | `75` | Minimum confidence for a suggestion, 50-95% |
-| `protect_workloads` | bool | `true` | Avoid suggesting moves during a guest's busy hours |
 | `min_score_improvement` | int or null | `null` | Points a move must gain. `null` derives it from `sensitivity` (25, 15 or 8) |
 | `expert_overrides` | object or null | `null` | Penalty weights to use directly instead of the mapping |
 

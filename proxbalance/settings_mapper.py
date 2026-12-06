@@ -10,7 +10,6 @@ User-facing settings:
   2. trend_weight    – 0-100 (percentage, how much trends vs. snapshot matter)
   3. lookback_days   – 1 / 3 / 7 / 14 / 30
   4. min_confidence  – 50-95 (%)
-  5. protect_workloads – True / False
 """
 
 from typing import Any, Dict, Optional, Tuple
@@ -27,7 +26,6 @@ DEFAULT_MIGRATION_SETTINGS: Dict[str, Any] = {
     "trend_weight": 60,         # 0-100%
     "lookback_days": 7,         # 1, 3, 7, 14, 30
     "min_confidence": 75,       # 50-95%
-    "protect_workloads": True,  # Avoid migrating during peak hours
     "min_score_improvement": None,  # None = derived from sensitivity; int = explicit override
     "expert_overrides": None,   # None = auto-map; dict = use these penalty values directly
 }
@@ -238,7 +236,6 @@ def migrate_legacy_config(config: Dict[str, Any]) -> Dict[str, Any]:
         "trend_weight": trend_weight,
         "lookback_days": 7,
         "min_confidence": 75,
-        "protect_workloads": True,
         "expert_overrides": dict(legacy),  # Preserve exact legacy values as expert overrides
     }
 
@@ -295,9 +292,5 @@ SETTING_DESCRIPTIONS: Dict[str, Dict[str, str]] = {
     "min_confidence": {
         "label": "Minimum confidence",
         "description": "Minimum confidence score required before recommending a migration.",
-    },
-    "protect_workloads": {
-        "label": "Protect running workloads",
-        "description": "Avoid migrating guests during their detected peak usage hours.",
     },
 }

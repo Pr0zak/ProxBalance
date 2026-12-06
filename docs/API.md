@@ -985,7 +985,7 @@ curl -X POST http://<host>/api/penalty-config/presets/aggressive
 
 ### GET /api/migration-settings
 
-Returns the simplified migration settings (`sensitivity`, `trend_weight`, `lookback_days`, `min_confidence`, `protect_workloads`, optional `min_score_improvement` and `expert_overrides`), the resulting `effective_penalty_config`, defaults, descriptions and `has_expert_overrides`.
+Returns the simplified migration settings (`sensitivity`, `trend_weight`, `lookback_days`, `min_confidence`, optional `min_score_improvement` and `expert_overrides`), the resulting `effective_penalty_config`, defaults, descriptions and `has_expert_overrides`.
 
 ### PUT /api/migration-settings
 
