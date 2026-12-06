@@ -18,7 +18,6 @@ from typing import Optional, Tuple, Dict, List, Any
 from proxbalance.live_move import live_move_problem
 from proxbalance.pve_client import pick_proxmox_host
 import uuid
-import re
 import pytz
 import requests
 
@@ -693,42 +692,6 @@ def check_target_storage_for_move(
     if critical:
         return True, "Target storage OK", "Target storage nearly full: " + "; ".join(format_storage_line(e) for e in critical)
     return True, "Target storage OK", None
-
-
-def validates_resource_improvement(recommendation: Dict[str, Any]) -> Tuple[bool, str]:
-    """
-    Validate that a migration will actually improve the stated resource imbalance.
-
-    Parses the reason string (e.g., "Balance Memory load (src: 41.6%, target: 53.5%)")
-    and ensures target has lower load than source.
-
-    Args:
-        recommendation: Recommendation dict with 'reason' field
-
-    Returns:
-        Tuple of (is_valid, message)
-    """
-    reason = recommendation.get('reason', '')
-    is_dist_bal = recommendation.get('distribution_balancing', False)
-    prefix = "Distribution balancing: " if is_dist_bal else ""
-
-    # Look for pattern like "Balance X load (src: Y%, target: Z%)"
-    pattern = r'Balance\s+(\w+)\s+load\s+\(src:\s+([\d.]+)%,\s+target:\s+([\d.]+)%\)'
-    match = re.search(pattern, reason)
-
-    if not match:
-        # No parseable balance reason - allow it (might be maintenance evac, etc.)
-        return True, "No resource balance pattern found"
-
-    resource_type = match.group(1)  # CPU, Memory, etc.
-    src_pct = float(match.group(2))
-    target_pct = float(match.group(3))
-
-    # Target should have LOWER load than source for balance migrations
-    if target_pct >= src_pct:
-        return False, f"{prefix}Would not improve load: {resource_type} target ({target_pct:.1f}%) >= source ({src_pct:.1f}%)"
-
-    return True, f"{prefix}Would improve load: {resource_type} source ({src_pct:.1f}%) > target ({target_pct:.1f}%)"
 
 
 def get_recommendations(config: Dict[str, Any]) -> Dict[str, Any]:
@@ -2190,14 +2153,6 @@ def main():
                                     continue
                         except Exception as e:
                             logger.debug(f"Guest success rate check failed: {e}")
-
-                    # Validate resource improvement for balance migrations
-                    is_valid, balance_msg = validates_resource_improvement(r)
-                    if not is_valid:
-                        logger.info(f"Skipping VM {vmid}: {balance_msg}")
-                        filtered_reasons.append(f"{vm_name} ({vmid}): {balance_msg}")
-                        last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', balance_msg, r))
-                        continue
 
                 # Target inflow cap: don't flood one node within a single run.
                 # Applies to every move, maintenance evacuations included.
