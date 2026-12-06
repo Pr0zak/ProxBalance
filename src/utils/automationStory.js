@@ -261,8 +261,8 @@ export function autoRunWhy(d) {
  * priority, ranked #N of M" guest is simply waiting for a later check.
  */
 export function heldKey(d) {
-  if (/ranked\s*#?\d+/i.test(d?.reason || '') || /lower priority/i.test(d?.reason || '')) return 'waiting their turn (one move per check)';
-  if (d?.skip_code === 'target_inflow_cap') return 'held by the per-node limit, next check';
+  if (/ranked\s*#?\d+/i.test(d?.reason || '') || /lower priority/i.test(d?.reason || '')) return 'queued behind higher-priority moves (one move per check)';
+  if (d?.skip_code === 'target_inflow_cap') return 'held by the per-node limit until the next check';
   return shortHeld(d);
 }
 

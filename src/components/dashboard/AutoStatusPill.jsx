@@ -273,7 +273,7 @@ export default function AutoStatusPill({
                 disabled={runningAutomation || (!canMigrate && runNote.live)}
                 className={`${TAP_TARGET} ${outsideWindow ? BTN_SECONDARY : BTN_PRIMARY} !px-3 !py-1.5 sm:!px-2.5 sm:!py-1 !text-xs !gap-1`}
                 title={!canMigrate && runNote.live
-                  ? 'Read-only API token; live migrations are disabled.'
+                  ? 'Migrations are disabled for this API token.'
                   : outsideWindow
                   ? 'Outside the migration window: a run now exits early.'
                   : 'Trigger an automation run now'}

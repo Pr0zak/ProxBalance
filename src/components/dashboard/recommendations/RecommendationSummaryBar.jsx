@@ -25,7 +25,7 @@ export default function RecommendationSummaryBar({ recommendationData }) {
             'text-blue-600 dark:text-blue-400'
           } />
           <span className="font-semibold text-sm text-pb-text dark:text-white">
-            Cluster Health: {Math.round(summary.cluster_health)}/100
+            Cluster Health: {summary.cluster_health == null ? '—' : `${Math.round(summary.cluster_health)}/100`}
           </span>
         </div>
         {summary.urgency !== 'none' && (
@@ -48,7 +48,7 @@ export default function RecommendationSummaryBar({ recommendationData }) {
             summary.cluster_health >= 30 ? 'bg-orange-500' :
             'bg-red-500'
           }`}
-          style={{ width: `${summary.cluster_health}%` }}
+          style={{ width: `${summary.cluster_health ?? 0}%` }}
         />
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-pb-text2 dark:text-gray-400">

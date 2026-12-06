@@ -80,7 +80,7 @@ eq('count never exceeds requirement', JSON.stringify(S.observationProgress({ act
     ] };
   const rows = S.lastCheckRows(run, { now });
   eq('held rows folded into one', rows.filter(r => r.chip === 'held back').length, 1);
-  has('held summary text', rows.find(r => r.chip === 'held back').why, '5 guests waiting their turn');
+  has('held summary text', rows.find(r => r.chip === 'held back').why, '5 guests queued behind higher-priority moves');
 }
 eq('skipped parts subject', S.lastCheckParts(skippedWindow, { now, opensAt: '03:00' }).subject, 'outside the migration window (opens 03:00)');
 eq('real move parts chip', S.lastCheckParts(realMove, { now }).chip, 'moved');

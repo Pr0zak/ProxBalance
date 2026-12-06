@@ -506,7 +506,7 @@ function ApprovalsWidget({ ctx }) {
           </ul>
         )}
       {dry && items.length > 0 && <p className={`text-xs ${TEXT.warn}`}>Approvals disabled in dry run mode.</p>}
-      {!ctx.canMigrate && !dry && items.length > 0 && <p className={`text-xs ${TEXT.muted}`}>Approvals disabled (read-only API token).</p>}
+      {!ctx.canMigrate && !dry && items.length > 0 && <p className={`text-xs ${TEXT.muted}`}>Approvals disabled: migrations are disabled for this API token.</p>}
       {msg && <p role={msg.bad ? 'alert' : 'status'} className={`text-xs ${msg.bad ? TEXT.bad : TEXT.muted}`}>{msg.text}</p>}
     </Card>
   );

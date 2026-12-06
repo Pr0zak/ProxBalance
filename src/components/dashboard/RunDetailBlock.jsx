@@ -29,7 +29,7 @@ function resultText(d, dry) {
   if (d.action === 'filtered' || d.action === 'skipped' || d.action === 'deferred') {
     // Short forms for the table; the row above the table says why.
     const k = heldKey(d);
-    if (k.startsWith('waiting their turn')) return 'next in line';
+    if (k.startsWith('queued behind higher-priority')) return 'next in line';
     if (k.startsWith('held by the per-node limit')) return 'node limit, next check';
     return `held: ${k}`;
   }
