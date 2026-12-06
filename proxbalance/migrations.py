@@ -284,7 +284,9 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
     5. Lock/snapshot check — any active locks blocking migration?
     6. Affinity validation — would migration violate anti-affinity rules?
 
-    Returns a dict with 'passed' (bool), 'checks' (list), 'warnings' (list).
+    Returns a dict with 'passed' (bool, over the checks that ran), 'checks'
+    (list; a check that could not run has ``passed: None`` and
+    ``not_checked: True``), 'warnings' (list) and 'not_checked' (check names).
     """
     checks = []
     warnings = []
@@ -326,7 +328,7 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
                 "detail": "No cache file found"
             })
     except Exception as e:
-        checks.append({"check": "staleness", "passed": True, "detail": f"Not checked: {e}"})
+        checks.append({"check": "staleness", "passed": None, "not_checked": True, "detail": f"Not checked: {e}"})
 
     # 2. Guest state check — verify guest is running on expected node
     try:
@@ -356,7 +358,7 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
                     "detail": f"Guest status is '{guest_status}' on {source_node}"
                 })
         else:
-            checks.append({"check": "guest_state", "passed": True, "detail": "Not checked: no Proxmox connection"})
+            checks.append({"check": "guest_state", "passed": None, "not_checked": True, "detail": "Not checked: no Proxmox connection"})
     except Exception as e:
         # If we get an error, the guest may have already moved
         checks.append({
@@ -402,11 +404,11 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
                         "detail": f"Target has {cpu_headroom:.0f}% CPU and {mem_headroom:.0f}% memory headroom"
                     })
             else:
-                checks.append({"check": "resources", "passed": True, "detail": "Not checked: no target status"})
+                checks.append({"check": "resources", "passed": None, "not_checked": True, "detail": "Not checked: no target status"})
         else:
-            checks.append({"check": "resources", "passed": True, "detail": "Not checked: no Proxmox connection"})
+            checks.append({"check": "resources", "passed": None, "not_checked": True, "detail": "Not checked: no Proxmox connection"})
     except Exception as e:
-        checks.append({"check": "resources", "passed": True, "detail": f"Not checked: {e}"})
+        checks.append({"check": "resources", "passed": None, "not_checked": True, "detail": f"Not checked: {e}"})
 
     # 4. Storage re-verification
     try:
@@ -444,9 +446,9 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
             else:
                 checks.append({"check": "storage", "passed": True, "detail": "No specific storage requirements"})
         else:
-            checks.append({"check": "storage", "passed": True, "detail": "Not checked: no Proxmox connection"})
+            checks.append({"check": "storage", "passed": None, "not_checked": True, "detail": "Not checked: no Proxmox connection"})
     except Exception as e:
-        checks.append({"check": "storage", "passed": True, "detail": f"Not checked: {e}"})
+        checks.append({"check": "storage", "passed": None, "not_checked": True, "detail": f"Not checked: {e}"})
 
     # 5. Lock check
     try:
@@ -470,9 +472,9 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
                     "detail": "No active locks"
                 })
         else:
-            checks.append({"check": "locks", "passed": True, "detail": "Not checked: no Proxmox connection"})
+            checks.append({"check": "locks", "passed": None, "not_checked": True, "detail": "Not checked: no Proxmox connection"})
     except Exception as e:
-        checks.append({"check": "locks", "passed": True, "detail": f"Not checked: {e}"})
+        checks.append({"check": "locks", "passed": None, "not_checked": True, "detail": f"Not checked: {e}"})
 
     # 6. Affinity validation (using cache_data if provided)
     try:
@@ -496,9 +498,9 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
             else:
                 checks.append({"check": "affinity", "passed": True, "detail": "No affinity rules"})
         else:
-            checks.append({"check": "affinity", "passed": True, "detail": "Not checked: no cluster data"})
+            checks.append({"check": "affinity", "passed": None, "not_checked": True, "detail": "Not checked: no cluster data"})
     except Exception as e:
-        checks.append({"check": "affinity", "passed": True, "detail": f"Not checked: {e}"})
+        checks.append({"check": "affinity", "passed": None, "not_checked": True, "detail": f"Not checked: {e}"})
 
     # 7. Proxmox HA rules (PVE 9 resource/node affinity, PVE 8 restricted groups)
     try:
@@ -507,13 +509,13 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
         if ha["blocks"]:
             checks.append({"check": "ha_rules", "passed": False, "detail": "; ".join(ha["blocks"])})
         elif ha["source"] == "none":
-            checks.append({"check": "ha_rules", "passed": True, "detail": "Not checked: HA rules not read"})
+            checks.append({"check": "ha_rules", "passed": None, "not_checked": True, "detail": "Not checked: HA rules not read"})
         else:
             checks.append({"check": "ha_rules", "passed": True, "detail": "No HA rule conflicts"})
         for w in ha["warnings"]:
             warnings.append({"check": "ha_rules", "detail": w})
     except Exception as e:
-        checks.append({"check": "ha_rules", "passed": True, "detail": f"Not checked: {e}"})
+        checks.append({"check": "ha_rules", "passed": None, "not_checked": True, "detail": f"Not checked: {e}"})
 
     # 8. Live migration limits: QEMU version and CPU type host (see live_move)
     try:
@@ -524,14 +526,17 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
             checks.append({"check": "live_move", "passed": True,
                            "detail": "Target can run this VM (QEMU version and CPU type)"})
     except Exception as e:
-        checks.append({"check": "live_move", "passed": True, "detail": f"Not checked: {e}"})
+        checks.append({"check": "live_move", "passed": None, "not_checked": True, "detail": f"Not checked: {e}"})
 
-    all_passed = all(c["passed"] for c in checks)
+    # A check that could not run is "not checked" (passed None), never a pass;
+    # the overall verdict is over the checks that ran.
+    all_passed = all(c["passed"] for c in checks if c["passed"] is not None)
 
     return {
         "passed": all_passed,
         "checks": checks,
         "warnings": warnings,
+        "not_checked": [c["check"] for c in checks if c["passed"] is None],
     }
 
 
