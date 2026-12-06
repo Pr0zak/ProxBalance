@@ -407,7 +407,7 @@ function SystemActions({ data, config, automationConfig, systemInfo, onShowUpdat
         </ActionGroup>
       )}
 
-      <ActionGroup title="Services" note="Check a service's log before restarting it. Times update every minute.">
+      <ActionGroup title="Services" note="Times update every minute.">
         {SERVICES.map(svc => {
           const state = unitState(unitStatus?.[svc.id]);
           const ActionIcon = svc.action === 'restart' ? RefreshCw : Play;
@@ -728,7 +728,7 @@ function ConnectionSettings({
               </button>
             </div>
             {fallbackNote && <p role="status" className={`text-xs mt-1 ${fallbackNote.ok ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>{fallbackNote.text}</p>}
-            <p className={HELP}>Used in turn when the host above doesn't answer, so a node being down or rebooting doesn't blind ProxBalance. Separate with commas.</p>
+            <p className={HELP}>Used in order if the primary host is unreachable (comma-separated).</p>
           </div>
         </div>
       </div>

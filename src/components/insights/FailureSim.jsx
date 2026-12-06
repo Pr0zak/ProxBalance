@@ -22,7 +22,7 @@ const TONE_TEXT = {
 export function StorageModePicker({ value, onChange }) {
   const modes = [
     ['capacity', 'Capacity', 'Could the other nodes hold its guests, if disks on node-local storage were restored from backup?'],
-    ['strict', 'Unplanned failure', 'Guests on node-local disks die with the node and cannot restart elsewhere.'],
+    ['strict', 'Unplanned failure', 'Guests on node-local disks go offline with the node and cannot restart elsewhere.'],
   ];
   return (
     <div role="group" aria-label="Failure view" className="flex flex-wrap gap-1">

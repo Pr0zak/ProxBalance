@@ -99,7 +99,7 @@ function AlertRow({ alert, settings, onSilence, busy }) {
         <div className="mt-1 pl-5 text-xs text-pb-text2 dark:text-gray-400 space-y-0.5 [overflow-wrap:anywhere]">
           {hasLimit && <div>Limit {alert.threshold}</div>}
           <div>
-            Resolves after {n} checks in a row{hasLimit ? ` at ${lower ? '≥' : '≤'} ${clearAt}` : ' without it'} · {alert.clear_count || 0}/{n} so far
+            Resolves after {n} consecutive clear checks{hasLimit ? ` at ${lower ? '≥' : '≤'} ${clearAt}` : ''} ({alert.clear_count || 0}/{n})
           </div>
           <div>
             {alert.notified_at ? `Notified ${whenText(alert.notified_at)}` : alert.silence ? 'Not notified: silenced' : 'Not notified: event type or channels off'}

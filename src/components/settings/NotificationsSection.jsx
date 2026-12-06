@@ -23,7 +23,7 @@ const EVENT_LABELS = {
   action: 'migration', start: 'run started', complete: 'run summary', failure: 'safety check failure',
   node_status: 'node status', resource_threshold: 'resource alert', recommendations: 'suggestions',
   evacuation: 'evacuation', collector_status: 'collector', collector_failure: 'collection failing',
-  attention: 'needs you', update_available: 'update', test: 'test',
+  attention: 'needs attention', update_available: 'update', test: 'test',
 };
 const eventLabel = (e) => EVENT_LABELS[e] || String(e || '').replace(/_/g, ' ');
 
@@ -206,7 +206,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                           <AlertTriangle size={16} className="shrink-0" />
                           {/* Phones: the link goes under the text instead of squeezing it into a column. */}
                           <div className="flex-1 min-w-0 flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3">
-                          <span className="sm:flex-1">No channel is on, so nothing is sent yet. Turn one on below.</span>
+                          <span className="sm:flex-1">No channels enabled; nothing will be sent.</span>
                           <a href="#settings-notif-channels" className="underline font-medium whitespace-nowrap"
                             onClick={(e) => { e.preventDefault(); document.getElementById('settings-notif-channels')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }); }}>
                             Go to channels
@@ -333,9 +333,9 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                               <input type="checkbox" checked={automationConfig.notifications?.on_attention !== false}
                                 onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_attention: e.target.checked } })}
                                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
-                              Problems that need you
+                              Issues needing attention
                             </label>
-                            <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="A note after every successful collection (every few minutes: noisy)">
+                            <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert after every successful collection">
                               <input type="checkbox" checked={automationConfig.notifications?.on_collector_status === true}
                                 onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_collector_status: e.target.checked } })}
                                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />

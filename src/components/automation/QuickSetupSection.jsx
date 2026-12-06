@@ -86,7 +86,7 @@ export default function QuickSetupSection({
     : [];
   const unsavedNote = unsavedCount > 0 && (
     <p className="basis-full text-sm font-semibold text-amber-800 dark:text-amber-200">
-      {unsavedCount} change{unsavedCount === 1 ? '' : 's'} below {unsavedCount === 1 ? "isn't" : "aren't"} saved yet. This switch takes effect now with the saved rules; save first if those changes should apply.
+      {unsavedCount} unsaved change{unsavedCount === 1 ? '' : 's'} below won't apply to this switch until saved.
     </p>
   );
   const [confirmEnableAutomation, setConfirmEnableAutomation] = useState(false);

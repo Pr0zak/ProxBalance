@@ -330,7 +330,7 @@ export default function MigrationLogsSection({
 
           {historyError && !fullHistory && (
             <div role="alert" className="text-sm text-red-600 dark:text-red-400 mb-2">
-              Couldn't load the full migration history: {historyError}.{source.length > 0 ? ' Showing the last 7 days only.' : ''} Use Refresh to try again.
+              Couldn't load full migration history: {historyError}.{source.length > 0 ? ' Showing the last 7 days only.' : ''}
             </div>
           )}
           <div className="text-xs text-pb-text2 dark:text-gray-400 mb-2" hidden={!!historyError && !fullHistory && source.length === 0}>

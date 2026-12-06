@@ -34,7 +34,7 @@ export default function GuestSelectionSection({
           {/* ── Triggers ── */}
           <div>
             <h3 className="text-base font-bold text-pb-text dark:text-white">Triggers</h3>
-            <p className="text-sm text-pb-text2 dark:text-gray-400 mb-3">A node that stays above a line becomes a source; lower lines mean earlier moves.</p>
+            <p className="text-sm text-pb-text2 dark:text-gray-400 mb-3">Nodes staying above a threshold become migration sources; lower thresholds trigger earlier moves.</p>
             <TriggerThresholds nodes={nodes} fetchConfig={fetchConfig} memFloor={memFloor} />
           </div>
 

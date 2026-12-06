@@ -96,13 +96,13 @@ export default function DataCollectionSection({
       });
       // The backend answers in JSON even on failure; anything else came from the proxy in front of it.
       if (!(res.headers.get('content-type') || '').includes('application/json')) {
-        done({ error: `ProxBalance could not run the test (HTTP ${res.status}). Try again in a moment.` });
+        done({ error: `Test failed (HTTP ${res.status}).` });
         return;
       }
       const result = await res.json();
       done(result.success ? { gpus: result.gpus || [] } : { error: result.error || 'The test failed without a reason.' });
     } catch (err) {
-      done({ error: 'ProxBalance did not answer, so the test could not run. Check that this page can still reach it.' });
+      done({ error: 'ProxBalance did not respond.' });
     }
   };
 
@@ -227,7 +227,7 @@ export default function DataCollectionSection({
             {promTest?.error && <p className="text-red-600 dark:text-red-400">{promTest.error}</p>}
             {promTest?.gpus && promTest.gpus.length === 0 && (
               <p className="text-amber-700 dark:text-amber-300">
-                Prometheus answered, but it has no GPU series with a <code>node</code> label. Check that the exporters are running and that each scrape target sets the label.
+                Prometheus responded, but no GPU series has a <code>node</code> label.
               </p>
             )}
             {promTest?.gpus && promTest.gpus.length > 0 && (
@@ -242,7 +242,7 @@ export default function DataCollectionSection({
                       <li key={g.node}>
                         <span className="font-medium text-pb-text dark:text-gray-200">{g.node}</span> {g.name || 'GPU'}
                         {typeof g.util_percent === 'number' && <span className="tabular-nums">, {g.util_percent.toFixed(1)}% busy</span>}
-                        {unknown && <span className="text-amber-700 dark:text-amber-300">. No node in this cluster has this name, so it will not show</span>}
+                        {unknown && <span className="text-amber-700 dark:text-amber-300"> (unknown node name; hidden)</span>}
                       </li>
                     );
                   })}

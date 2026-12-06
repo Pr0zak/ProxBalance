@@ -60,7 +60,7 @@ function Crossing({ c, range, chartReady, days }) {
             Straight-line fit over {typeof c.m.data_points === 'number' ? c.m.data_points.toLocaleString() : '—'} samples from the last {RANGE_LABEL[days]};
             fit quality {c.m.confidence} (r² {c.m.r_squared ?? '—'}).
             {typeof c.forecast.horizon_days === 'number' && <> Projected at most {spanPhrase(c.forecast.horizon_days)} ahead.</>}
-            {' '}The dashed line continues that trend; real load rarely moves in a straight line.
+            {' '}Dashed line extends the linear trend.
           </div>
         </div>
       )}

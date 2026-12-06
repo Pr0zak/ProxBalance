@@ -85,7 +85,7 @@ export default function TriggerThresholds({ fetchConfig, nodes, memFloor }) {
   if (loadError && !savedValues) {
     return (
       <div role="alert" className={`${BANNER_WARN} flex items-center gap-3 flex-wrap text-sm`}>
-        <span>Couldn't load the trigger thresholds: {loadError}. They are not shown, so nothing here can be changed by mistake.</span>
+        <span>Couldn't load trigger thresholds: {loadError}.</span>
         <button type="button" onClick={load} className={`${TAP_TARGET} ${BTN_SECONDARY} !px-3 !py-1.5`}>Retry</button>
       </div>
     );
