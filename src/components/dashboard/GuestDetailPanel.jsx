@@ -251,7 +251,8 @@ export default function GuestDetailPanel({
       mem_gb: guest.mem_max_gb ?? null,
       suitability_rating: opt.suitability_rating,
       score_improvement: opt.improvement,
-      reason: opt.reason,
+      // No reason: the owner picked this target; its rating ("Good target")
+      // is not why the move happens, and the dialog shows the rating already.
       // Projected target storage (absent on the option = nothing local above 0)
       target_storage: opt.target_storage || [],
     });
