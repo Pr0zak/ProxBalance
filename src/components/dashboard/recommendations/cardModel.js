@@ -266,6 +266,8 @@ export function reasonSentence(rec, params) {
     return `${src} is in maintenance mode`;
   }
   if (rec?.distribution_balancing) return rec.reason || `Even out guest counts: ${src} has more guests`;
+  // An affinity companion follows its group's leader; it has no load reason of its own.
+  if (rec?.affinity_group) return rec.reason || `Stays with its affinity group ${rec.affinity_group}`;
   const metric = drivingMetric(rec);
   if (metric === 'iowait') {
     const f = factorOf(rec, 'source_iowait');

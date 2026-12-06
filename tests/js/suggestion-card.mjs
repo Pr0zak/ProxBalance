@@ -152,6 +152,9 @@ test('reason sentence picks the single most important reason', () => {
   assert.equal(M.reasonSentence(mem, { mem_threshold: 80 }), 'rigel memory over 80%');
   const maint = { ...base, structured_reason: { primary_reason: 'maintenance_evacuation' } };
   assert.equal(M.reasonSentence(maint), 'rigel is in maintenance mode');
+  const companion = { vmid: 102, source_node: 'rigel', target_node: 'lyra', affinity_group: 'affinity_web',
+    reason: 'Stays with web-01 (VM 100) in affinity group affinity_web' };
+  assert.equal(M.reasonSentence(companion), 'Stays with web-01 (VM 100) in affinity group affinity_web');
 });
 
 test('why bullets name the nodes; risk, seen and size summaries', () => {
