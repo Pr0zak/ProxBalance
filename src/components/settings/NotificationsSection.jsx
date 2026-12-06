@@ -733,7 +733,7 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                           )}
                         </div>
                         <p className="text-xs text-pb-text2 dark:text-gray-400 -mt-2">
-                          {testDisabledReason || (enabledChannels.length === 0 ? 'Turn a channel on to test it.' : 'Tests use the saved settings; each channel shows its result.')}
+                          {testDisabledReason || (enabledChannels.length === 0 ? 'Turn a channel on to test it.' : 'Tests use the saved settings.')}
                         </p>
                       </div>
                       )}

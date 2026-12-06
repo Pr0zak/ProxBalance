@@ -267,7 +267,7 @@ export default function PenaltyScoringSection({
                   )}
                 </div>
                 <p className="text-xs text-pb-text2 dark:text-gray-400 mb-2">
-                  Points a move must gain to be suggested. Lower means more moves.
+                  Points a move must gain to be suggested.
                 </p>
                 <div className="flex items-center gap-3">
                   <NumberField
@@ -386,7 +386,7 @@ export default function PenaltyScoringSection({
 
                     {simulatorResult.changes?.length === 0 && simulatorResult.current_count === simulatorResult.proposed_count && (
                       <p className="text-xs text-pb-text2 dark:text-gray-400 text-center py-2">
-                        No changes — proposed settings produce the same recommendations.
+                        Proposed settings produce the same recommendations.
                       </p>
                     )}
                   </div>

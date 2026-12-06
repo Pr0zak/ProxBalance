@@ -14,7 +14,7 @@ export const VISIBLE_FORECASTS = 3;
 /** Below this r² a fit counts as no clear trend (backend "low" confidence). */
 export const WEAK_FIT_R2 = 0.4;
 
-const METRIC_WORDS = { cpu: 'CPU', memory: 'memory', iowait: 'IO wait' };
+const METRIC_WORDS = { cpu: 'CPU', memory: 'memory', iowait: 'IOWait' };
 const METRIC_ORDER = ['cpu', 'memory', 'iowait'];
 const RISING = new Set(['rising', 'sustained_increase']);
 

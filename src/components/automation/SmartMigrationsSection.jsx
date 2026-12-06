@@ -199,9 +199,6 @@ export default function SmartMigrationsSection({ automationConfig, saveAutomatio
                         onCommit={(val) => saveAutomationConfig({ rules: { ...automationConfig.rules, intelligent_migrations: { ...imConfig, min_cost_benefit_ratio: val } } })}
                         className={INPUT_FIELD}
                       />
-                      <p className="text-xs text-pb-text2 dark:text-gray-400 mt-1">
-                        Minimum improvement-to-cost ratio required
-                      </p>
                     </div>
                   )}
                   {currentLevel === 'full' && (

@@ -193,7 +193,7 @@ const SERVICES = [
     name: 'the automated migration check',
     about: 'checks the cluster and migrates guests when automation is on',
     action: 'run',
-    confirm: 'If automation is on and not in dry-run mode, this can start migrations right away.',
+    confirm: 'If automation is on and dry run is off, this can start migrations right away.',
   },
   {
     id: 'proxmox-balance-recommendations',
@@ -466,7 +466,7 @@ function SystemActions({ data, config, automationConfig, systemInfo, onShowUpdat
       </ActionGroup>
 
       <ActionGroup title="Configuration backup" note={<MoreInfo as="span" label="Where backups are kept" detail="Server backups live in /opt/proxmox-balance-manager/backups/ and rotate automatically.">Last 5 server backups kept, plus one before every import.</MoreInfo>}>
-        <ActionRow title="Export settings" detail="Download all settings as JSON, to keep or to move to another instance">
+        <ActionRow title="Export settings" detail="Download all settings as JSON">
           <a href={`${API_BASE}/config/export`} className={BTN_ROW}>
             <Download size={12} /> Export
           </a>
@@ -577,7 +577,7 @@ function ConnectionSettings({
   useEffect(() => { setHostDraft(config?.proxmox_host || ''); }, [config?.proxmox_host]);
   const submitHost = () => {
     const newHost = hostDraft.trim();
-    if (!newHost) { setError('Please enter a valid Proxmox host'); return; }
+    if (!newHost) { setError('Enter a valid Proxmox host'); return; }
     // Asks first in a strip with Cancel, like the other actions on this page.
     setConfirmHostChange(newHost);
   };

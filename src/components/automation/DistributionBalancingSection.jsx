@@ -26,7 +26,7 @@ export default function DistributionBalancingSection({
             <ToggleRow
               label="Enable distribution balancing"
               description="Evens out guest counts"
-              detail="A node can hold far more guests than the others while its CPU and memory look fine. When the gap in running guests reaches the threshold, small guests (within the core and memory limits) move from the fullest node to the emptiest. Tags, affinity rules and storage are respected."
+              detail="When the gap in running guests reaches the threshold, small guests (within the core and memory limits) move from the fullest node to the emptiest. Tags, affinity rules and storage are respected."
               checked={config.distribution_balancing?.enabled || false}
               onChange={(e) => {
                 const enabled = e.target.checked;

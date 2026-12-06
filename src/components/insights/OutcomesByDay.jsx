@@ -78,7 +78,7 @@ const timeLabel = (d) => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-
 function MoveResult({ m }) {
   if (m.pending && !m.after) return <span className="text-pb-text3 dark:text-pb-text3-dark">measuring</span>;
   if (m.kind === 'rule') return <span className={statusBadge('gray')} title="A placement-rule or guest-count move; it isn't judged on load">rule move</span>;
-  if (m.kind === 'manual') return <span className={statusBadge('gray')} title="Moved by hand; it isn't judged on load">by hand</span>;
+  if (m.kind === 'manual') return <span className={statusBadge('gray')} title="Moved manually; not judged on load">manual</span>;
   if (m.result === 'too small') return <span className={statusBadge('gray')} title="The guest's load is smaller than the node's normal day-to-day change, so its effect can't be measured">too small to tell</span>;
   if (m.result) return <span className={statusBadge(m.result === 'helped' ? 'green' : m.result === 'worse' ? 'red' : 'gray')} title={`Judged on source ${KIND_LABEL[m.kind]}`}>{m.result}</span>;
   if (m.pending) return <span className="text-pb-text3 dark:text-pb-text3-dark">measuring 24 h</span>;
@@ -285,7 +285,7 @@ export default function OutcomesByDay() {
       <MoreInfo
         className="text-[11px] text-pb-text3 dark:text-pb-text3-dark"
         label="How outcomes are measured"
-        detail={'Each move is judged on what it was for, read from its reason: a CPU move on the source node\'s CPU, a memory move on its memory, an IO-wait move on its IO wait (helped = down 2+ points). Placement-rule, guest-count and by-hand moves are shown on CPU but not judged. CPU moves use the server\'s verdict: day averages before and after, corrected for how the other nodes changed; a guest using less than about 4 points of its node\'s CPU is "too small to tell", since day-to-day swing is bigger than that. After is 24 h after the move, else 1 h, else 5 min. Day: effective if most moves helped, not effective if none did, mixed otherwise.'
+        detail={'Each move is judged on what it was for, read from its reason: a CPU move on the source node\'s CPU, a memory move on its memory, an IOWait move on its IOWait (helped = down 2+ points). Placement-rule, guest-count and manual moves are shown on CPU but not judged. CPU moves use the server\'s verdict: day averages before and after, corrected for how the other nodes changed; a guest using less than about 4 points of its node\'s CPU is "too small to tell", since day-to-day swing is bigger than that. After is 24 h after the move, else 1 h, else 5 min. Day: effective if most moves helped, not effective if none did, mixed otherwise.'
           + (hidden > 0 ? ` ${hidden} older record${hidden !== 1 ? 's' : ''} hidden: their after-move metrics were captured long after the move.` : '')}
       >
         Source node before → after the move, on its target metric.

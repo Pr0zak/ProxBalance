@@ -19,7 +19,7 @@ const trends = (nodes) => ({ nodes: Object.fromEntries(Object.entries(nodes).map
 test('headline in plain words', () => {
   assert.equal(M.headline({ node: 'rigel', metric: 'memory', limit: 85, days: 12.4 }), 'rigel memory reaches 85% in about 12 days');
   assert.equal(M.headline({ node: 'lyra', metric: 'cpu', limit: 80, days: 1.2 }), 'lyra CPU reaches 80% in about 1 day');
-  assert.equal(M.headline({ node: 'orion', metric: 'iowait', limit: 20, days: 0.2 }), 'orion IO wait reaches 20% in about 5 hours');
+  assert.equal(M.headline({ node: 'orion', metric: 'iowait', limit: 20, days: 0.2 }), 'orion IOWait reaches 20% in about 5 hours');
 });
 
 test('unknown time is a dash, never 0', () => {
@@ -76,7 +76,7 @@ test('weak fits that would cross are named, not projected', () => {
     vega: { iowait: fcMetric({ status: 'crossing', conf: 'low', toLimit: 1.1, limit: 30, r2: 0.17 }) },
   });
   assert.deepEqual(M.projectedCrossings(t), []);
-  assert.equal(M.weakText(M.weakFits(t)), 'Not projected, fit too weak (r² under 0.4): lyra CPU, vega IO wait');
+  assert.equal(M.weakText(M.weakFits(t)), 'Not projected, fit too weak (r² under 0.4): lyra CPU, vega IOWait');
   assert.equal(M.weakText([]), null);
 });
 

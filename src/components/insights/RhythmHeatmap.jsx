@@ -192,7 +192,7 @@ export default function RhythmHeatmap({ clusterNodes, schedule, metric = 'cpu', 
 
   const mask = useMemo(() => scheduleMask(schedule, tz), [schedule, tz]);
 
-  if (!rows.length) return <p className="text-sm text-pb-text2 dark:text-gray-400">No hourly history yet — the collector hasn't gathered a month series.</p>;
+  if (!rows.length) return <p className="text-sm text-pb-text2 dark:text-gray-400">No hourly history yet.</p>;
 
   const quiet = quietest(cluster.avg);
   const quietAllowed = mask && quiet ? HOURS.slice(0, QUIET_HOURS).map(i => mask[(quiet.start + i) % 24]) : null;
@@ -218,9 +218,9 @@ export default function RhythmHeatmap({ clusterNodes, schedule, metric = 'cpu', 
         {quiet && (
           <li>
             Quietest {QUIET_HOURS} h: <strong>{pad(quiet.start)}–{pad(quiet.start + QUIET_HOURS)}</strong> ({m.label} {Math.round(quiet.avg)}%)
-            {quietOpen === 'open' && <span className="text-emerald-700 dark:text-emerald-400"> — in your window</span>}
-            {quietOpen === 'partial' && <span className="text-amber-700 dark:text-amber-400"> — partly in your window</span>}
-            {quietOpen === 'blocked' && <span className="text-amber-700 dark:text-amber-400"> — your schedule blocks it</span>}
+            {quietOpen === 'open' && <span className="text-emerald-700 dark:text-emerald-400"> — in migration window</span>}
+            {quietOpen === 'partial' && <span className="text-amber-700 dark:text-amber-400"> — partly in migration window</span>}
+            {quietOpen === 'blocked' && <span className="text-amber-700 dark:text-amber-400"> — blocked by schedule</span>}
           </li>
         )}
         {busiestOpen != null && mask && (
