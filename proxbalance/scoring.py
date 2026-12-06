@@ -1147,10 +1147,10 @@ def calculate_migration_risk(guest: Dict[str, Any], source_node: Dict[str, Any],
     guest_mem_gb = guest.get("mem_max_gb", 0)
     if guest_mem_gb >= 64:
         size_risk = 100
-        size_detail = f"Very large guest ({guest_mem_gb:.0f} GB RAM) — long migration time"
+        size_detail = f"Very large guest ({guest_mem_gb:.0f} GB RAM)"
     elif guest_mem_gb >= 32:
         size_risk = 75
-        size_detail = f"Large guest ({guest_mem_gb:.0f} GB RAM) — extended migration time"
+        size_detail = f"Large guest ({guest_mem_gb:.0f} GB RAM)"
     elif guest_mem_gb >= 16:
         size_risk = 50
         size_detail = f"Medium guest ({guest_mem_gb:.0f} GB RAM)"
@@ -1159,7 +1159,7 @@ def calculate_migration_risk(guest: Dict[str, Any], source_node: Dict[str, Any],
         size_detail = f"Small-medium guest ({guest_mem_gb:.1f} GB RAM)"
     else:
         size_risk = 10
-        size_detail = f"Small guest ({guest_mem_gb:.1f} GB RAM) — quick migration"
+        size_detail = f"Small guest ({guest_mem_gb:.1f} GB RAM)"
 
     risk_factors.append({
         "factor": "guest_memory",
@@ -1176,10 +1176,10 @@ def calculate_migration_risk(guest: Dict[str, Any], source_node: Dict[str, Any],
 
     if total_disk_io >= 100:
         io_risk = 100
-        io_detail = f"Very high disk I/O ({total_disk_io:.0f} MB/s) — migration may stall"
+        io_detail = f"Very high disk I/O ({total_disk_io:.0f} MB/s)"
     elif total_disk_io >= 50:
         io_risk = 75
-        io_detail = f"High disk I/O ({total_disk_io:.0f} MB/s) — may extend migration"
+        io_detail = f"High disk I/O ({total_disk_io:.0f} MB/s)"
     elif total_disk_io >= 20:
         io_risk = 50
         io_detail = f"Moderate disk I/O ({total_disk_io:.0f} MB/s)"
@@ -1226,7 +1226,7 @@ def calculate_migration_risk(guest: Dict[str, Any], source_node: Dict[str, Any],
         storage_risk = min(100, storage_risk + 15)
         storage_details.append("bind mounts")
 
-    storage_value = f"{disk_count} disk(s)"
+    storage_value = f"{disk_count} disk" if disk_count == 1 else f"{disk_count} disks"
     if storage_details:
         storage_value = ", ".join(storage_details)
 
@@ -1245,7 +1245,7 @@ def calculate_migration_risk(guest: Dict[str, Any], source_node: Dict[str, Any],
 
     if total_net >= 100:
         net_risk = 90
-        net_detail = f"Very high network I/O ({total_net:.0f} MB/s) — latency-sensitive"
+        net_detail = f"Very high network I/O ({total_net:.0f} MB/s)"
     elif total_net >= 50:
         net_risk = 65
         net_detail = f"High network I/O ({total_net:.0f} MB/s)"
@@ -1267,7 +1267,7 @@ def calculate_migration_risk(guest: Dict[str, Any], source_node: Dict[str, Any],
     # Factor 5: Cluster health risk (10%) — stressed cluster = riskier migration
     if cluster_health < 30:
         cluster_risk = 90
-        cluster_detail = "Cluster under heavy stress — migration adds load"
+        cluster_detail = "Cluster under heavy stress"
     elif cluster_health < 50:
         cluster_risk = 60
         cluster_detail = "Cluster moderately stressed"
@@ -1276,7 +1276,7 @@ def calculate_migration_risk(guest: Dict[str, Any], source_node: Dict[str, Any],
         cluster_detail = "Cluster in fair health"
     else:
         cluster_risk = 10
-        cluster_detail = "Cluster healthy — safe to migrate"
+        cluster_detail = "Cluster healthy"
 
     risk_factors.append({
         "factor": "cluster_health",

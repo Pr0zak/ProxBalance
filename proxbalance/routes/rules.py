@@ -144,7 +144,7 @@ def run_enforce_plan():
 
     if plan["dry_run"]:
         return jsonify({"success": True, "dry_run": True, "moves": moves, "dropped": dropped,
-                        "message": f"Dry run: {len(moves)} move(s) not started"})
+                        "message": f"Dry run: {len(moves)} move{'' if len(moves) == 1 else 's'} not started"})
 
     try:
         proxmox = get_proxmox_client(load_config(), timeout=PVE_WRITE_TIMEOUT)

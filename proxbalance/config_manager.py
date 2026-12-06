@@ -268,7 +268,7 @@ def get_proxmox_client(config: Optional[Dict] = None, **kwargs: Any) -> Any:
     verify_ssl = config.get('proxmox_verify_ssl', False)
 
     if not token_id or not token_secret:
-        raise ValueError("API token not configured. Please configure Proxmox API token in settings.")
+        raise ValueError("Proxmox API token is not configured.")
 
     return build_proxmox_client(
         proxmox_host,

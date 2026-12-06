@@ -451,6 +451,5 @@ def submit_migration(
             return upid
         raise MigrationOutcomeUnknown(
             f"Migration request for {guest_type} {vmid} on {source} got no answer ({describe_pve_error(exc)}) "
-            f"and no matching task was found. It was NOT resent: check the Proxmox task log and the "
-            f"guest's current node before trying again."
+            f"and no matching task was found; the request was not resent."
         ) from exc

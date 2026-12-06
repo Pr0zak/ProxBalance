@@ -133,7 +133,7 @@ test('needs you merges and ranks', () => {
     crossings: [{ node: 'lyra', metric: 'memory', kind: 'over', days: 9.6 }, { node: 'x', metric: 'cpu', kind: 'crossing', days: 40 }],
   });
   assert.deepEqual(rows.map(r => r.text), [
-    'Backup of gpu failed', 'b in maintenance', 'Approve or skip the move of ci', 'lyra memory full in about 10 days']);
+    'Backup of gpu failed', 'b in maintenance', 'ci: waiting for approval', 'lyra memory full in about 10 days']);
   assert.equal(rows[0].href, '#/dashboard/guests/guest/9');
 });
 

@@ -234,7 +234,7 @@ def compute_execution_order(recommendations: List[Dict[str, Any]], nodes: Dict[s
                 if pred_nodes:
                     reason = "Waits for capacity to be freed on {}".format(", ".join(sorted(pred_nodes)))
                 else:
-                    reason = "Depends on prior migration(s)"
+                    reason = "Depends on earlier migrations"
             elif group_id == 1:
                 # First group — check if this rec frees capacity for later ones
                 successors_nodes = set()
@@ -245,9 +245,9 @@ def compute_execution_order(recommendations: List[Dict[str, Any]], nodes: Dict[s
                 if successors_nodes:
                     reason = "Frees capacity on {}".format(", ".join(sorted(successors_nodes)))
                 else:
-                    reason = "No dependencies — can run first"
+                    reason = "No dependencies"
             else:
-                reason = "Independent — grouped for parallel execution"
+                reason = "Independent of other moves"
 
             ordered.append({
                 "step": step,

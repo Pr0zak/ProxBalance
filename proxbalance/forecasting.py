@@ -357,7 +357,7 @@ def generate_forecast_recommendations(nodes: Dict[str, Any], score_history_data:
                     "estimated_hours_to_crossing": round(hours_to_crossing, 1),
                     "confidence": cpu_projection["confidence"],
                     "r_squared": cpu_projection["r_squared"],
-                    "message": f"CPU on {node_name} trending toward {cpu_threshold:.0f}% threshold — projected to cross in ~{hours_display} hours",
+                    "message": f"CPU on {node_name} projected to reach {cpu_threshold:.0f}% in about {hours_display} hours",
                     "severity": severity,
                 })
 
@@ -399,7 +399,7 @@ def generate_forecast_recommendations(nodes: Dict[str, Any], score_history_data:
                     "estimated_hours_to_crossing": round(hours_to_crossing, 1),
                     "confidence": mem_projection["confidence"],
                     "r_squared": mem_projection["r_squared"],
-                    "message": f"Memory on {node_name} trending toward {mem_threshold:.0f}% threshold — projected to cross in ~{hours_display} hours",
+                    "message": f"Memory on {node_name} projected to reach {mem_threshold:.0f}% in about {hours_display} hours",
                     "severity": severity,
                 })
 

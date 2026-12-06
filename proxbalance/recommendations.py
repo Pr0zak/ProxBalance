@@ -484,10 +484,9 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
             if guest.get("ha_managed", False) and src_node_name not in maintenance_nodes:
                 if pve_crs and pve_crs.get("dynamic_balancer_active"):
                     ha_detail = (
-                        f"Guest is HA-managed. PVE 9.2 Dynamic Load Balancer is active "
-                        f"(threshold {pve_crs.get('ha-auto-rebalance-threshold', 30)}%, "
-                        f"~10s loop) and will autonomously rebalance HA guests — "
-                        f"ProxBalance defers to avoid migration races."
+                        f"Guest is HA-managed; the PVE 9.2 Dynamic Load Balancer is active "
+                        f"(threshold {pve_crs.get('ha-auto-rebalance-threshold', 30)}%) "
+                        f"and places HA guests."
                     )
                 elif pve_crs and pve_crs.get("ha") in ("static", "dynamic"):
                     ha_detail = (
@@ -546,7 +545,7 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                     mount_points = mount_info.get("mount_points", [])
                     unshared_bind_mounts = [mp for mp in mount_points if mp.get("is_bind_mount", False) and not mp.get("is_shared", False)]
                     bind_paths = [mp.get("source", "") for mp in unshared_bind_mounts]
-                    bind_mount_warning = f"Container has {len(unshared_bind_mounts)} unshared bind mount(s): {', '.join(bind_paths[:2])}{'...' if len(bind_paths) > 2 else ''}; migration uses --restart --force and requires matching paths on target node."
+                    bind_mount_warning = f"Container has {len(unshared_bind_mounts)} unshared bind mount{'' if len(unshared_bind_mounts) == 1 else 's'}: {', '.join(bind_paths[:2])}{'...' if len(bind_paths) > 2 else ''}; migration uses --restart --force and requires matching paths on target node."
 
                     # Skip CTs with unshared bind mounts (unless on maintenance node where evacuation is priority)
                     if src_node_name not in maintenance_nodes:
@@ -564,7 +563,7 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                     shared_mounts = [mp for mp in mount_points if mp.get("is_bind_mount", False) and mp.get("is_shared", False)]
                     if shared_mounts:
                         shared_paths = [mp.get("source", "") for mp in shared_mounts]
-                        bind_mount_warning = f"Container has {len(shared_mounts)} shared bind mount(s): {', '.join(shared_paths[:2])}{'...' if len(shared_paths) > 2 else ''}; paths must exist on target node."
+                        bind_mount_warning = f"Container has {len(shared_mounts)} shared bind mount{'' if len(shared_mounts) == 1 else 's'}: {', '.join(shared_paths[:2])}{'...' if len(shared_paths) > 2 else ''}; paths must exist on target node."
 
             # Phase 4d: Seasonal baseline — skip if source node load is within normal for this time
             if seasonal_enabled and score_history_data and src_node_name not in maintenance_nodes:
@@ -813,8 +812,8 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                     "name": guest_name, "type": guest_type, "node": src_node_name,
                     "reason": "insufficient_improvement",
                     "detail": (
-                        f"Best target ({best_target}) would improve score by only {score_improvement:.1f} points (minimum required: {MIN_SCORE_IMPROVEMENT})."
-                        + (f" This guest would remove only {relief_fraction * 100:.0f}% of {src_node_name}'s excess load." if relief_fraction < 1.0 else "")
+                        f"Best target ({best_target}) would improve score by {score_improvement:.1f} points (minimum {MIN_SCORE_IMPROVEMENT})."
+                        + (f" Moving it would remove {relief_fraction * 100:.0f}% of {src_node_name}'s excess load." if relief_fraction < 1.0 else "")
                     ),
                     "best_target": best_target,
                     "score_improvement": round(score_improvement, 1),
@@ -910,13 +909,13 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                         # Unshared bind mounts (only appears for maintenance evacuations)
                         unshared_mounts = [mp for mp in mount_points if mp.get("is_bind_mount", False) and not mp.get("is_shared", False)]
                         bind_paths = [mp.get("source", "") for mp in unshared_mounts]
-                        bind_mount_warning = f"Container has {len(unshared_mounts)} unshared bind mount(s): {', '.join(bind_paths[:2])}{'...' if len(bind_paths) > 2 else ''}; migration uses --restart --force and requires matching paths on target node."
+                        bind_mount_warning = f"Container has {len(unshared_mounts)} unshared bind mount{'' if len(unshared_mounts) == 1 else 's'}: {', '.join(bind_paths[:2])}{'...' if len(bind_paths) > 2 else ''}; migration uses --restart --force and requires matching paths on target node."
                     elif mount_info.get("has_shared_mount", False):
                         # Shared bind mounts (informational)
                         shared_mounts = [mp for mp in mount_points if mp.get("is_bind_mount", False) and mp.get("is_shared", False)]
                         if shared_mounts:
                             shared_paths = [mp.get("source", "") for mp in shared_mounts]
-                            bind_mount_warning = f"Container has {len(shared_mounts)} shared bind mount(s): {', '.join(shared_paths[:2])}{'...' if len(shared_paths) > 2 else ''}; paths must exist on {best_target}."
+                            bind_mount_warning = f"Container has {len(shared_mounts)} shared bind mount{'' if len(shared_mounts) == 1 else 's'}: {', '.join(shared_paths[:2])}{'...' if len(shared_paths) > 2 else ''}; paths must exist on {best_target}."
 
             # Build trend evidence for transparency
             trend_evidence = _build_trend_evidence(
@@ -1338,7 +1337,7 @@ def _build_trend_evidence(
         if src_quality.get("total_samples", 0) < 2 and tgt_quality.get("total_samples", 0) < 2:
             return {
                 "available": False,
-                "reason": "Insufficient historical data. Trends will be available after a few collection cycles.",
+                "reason": "Insufficient historical data to compute trends.",
             }
 
         # Build decision factors list
@@ -1375,7 +1374,7 @@ def _build_trend_evidence(
 
         if tgt_stab >= 70:
             decision_factors.append({
-                "factor": f"Target node is stable (score {tgt_stab}/100), predictable performance",
+                "factor": f"Target node is stable (stability score {tgt_stab}/100)",
                 "weight": "high",
                 "type": "positive",
             })
@@ -1412,7 +1411,7 @@ def _build_trend_evidence(
 
         if guest_migrations > 0:
             decision_factors.append({
-                "factor": f"Guest has been migrated {guest_migrations} time(s) before",
+                "factor": f"Guest has been migrated {guest_migrations} time{'' if guest_migrations == 1 else 's'} before",
                 "weight": "low",
                 "type": "info",
             })
@@ -1454,7 +1453,7 @@ def _build_trend_evidence(
                 "node_history_days": round(node_days, 1),
                 "guest_history_days": round(guest_days, 1),
                 "confidence_note": "High data availability" if node_days >= 7 else (
-                    "Moderate data" if node_days >= 2 else "Limited data — trends will improve with more collection cycles"
+                    "Moderate data" if node_days >= 2 else "Limited data (under 2 days)"
                 ),
             },
         }
@@ -1501,7 +1500,7 @@ def _build_decision_explanation(
     # Target description
     tgt_stab = tgt_trend.get("stability_score", 50)
     if tgt_stab >= 70:
-        parts.append(f"Target '{tgt_node}' is stable with predictable performance")
+        parts.append(f"Target '{tgt_node}' is stable")
     else:
         parts.append(f"Target '{tgt_node}' has available capacity")
 

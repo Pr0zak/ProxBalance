@@ -240,7 +240,7 @@ class DiagContext:
 
 
 def _no_credentials(cid: str, name: str) -> Dict[str, Any]:
-    return _result(cid, 'Proxmox', name, FAIL, 'No Proxmox API token is configured (Settings → Connection)')
+    return _result(cid, 'Proxmox', name, FAIL, 'No Proxmox API token is configured')
 
 
 def _node_list(px: Any) -> List[Dict[str, Any]]:

@@ -25,7 +25,7 @@ penalty_bp = Blueprint("penalty", __name__, url_prefix=None)
 SCORING_PRESETS = {
     "conservative": {
         "label": "Conservative",
-        "description": "High bar for migrations. Only recommends moves with clear, significant benefit. Best for production clusters where stability is paramount.",
+        "description": "Recommends a move only when it gains 25+ points.",
         "config": {
             **DEFAULT_PENALTY_CONFIG,
             "cpu_high_penalty": 15,
@@ -42,12 +42,12 @@ SCORING_PRESETS = {
     },
     "balanced": {
         "label": "Balanced",
-        "description": "Moderate sensitivity. Recommends migrations when there is a clear benefit without being overly aggressive. Suitable for most clusters.",
+        "description": "Recommends a move when it gains 15+ points.",
         "config": {**DEFAULT_PENALTY_CONFIG},  # Defaults are the balanced preset
     },
     "aggressive": {
         "label": "Aggressive",
-        "description": "Low bar for migrations. Recommends moves for even modest improvements. Best for clusters that benefit from frequent rebalancing.",
+        "description": "Recommends a move when it gains 8+ points.",
         "config": {
             **DEFAULT_PENALTY_CONFIG,
             "cpu_high_penalty": 30,

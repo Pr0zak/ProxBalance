@@ -52,7 +52,7 @@ def test_notifications():
     if not manager.enabled:
         return jsonify({
             "success": False,
-            "error": "Notifications are not enabled. Enable notifications first."
+            "error": "Notifications are disabled."
         }), 400
 
     if only is not None:

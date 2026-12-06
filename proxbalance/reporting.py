@@ -84,7 +84,7 @@ def build_summary(recommendations: List[Dict[str, Any]], skipped_guests: List[Di
         urgency_label = "Significant imbalance detected"
     elif len(recommendations) > 0:
         urgency = "low"
-        urgency_label = "Minor optimizations available"
+        urgency_label = "Minor imbalance detected"
     else:
         urgency = "none"
         urgency_label = "Cluster is balanced"
@@ -313,7 +313,7 @@ def generate_capacity_advisories(nodes: Dict[str, Any], recommendations: List[Di
         advisories.append({
             "type": "small_cluster",
             "severity": "info",
-            "message": f"Cluster has {node_count} node(s); migration options are limited.",
+            "message": f"Cluster has {node_count} node{'' if node_count == 1 else 's'}; migration options are limited.",
             "metrics": {"node_count": node_count},
             "suggestions": [],
         })

@@ -276,28 +276,28 @@ def validate_migration_settings(settings: Dict[str, Any]) -> Tuple[bool, str]:
 
 SETTING_DESCRIPTIONS: Dict[str, Dict[str, str]] = {
     "sensitivity": {
-        "label": "Migration Sensitivity",
+        "label": "Migration sensitivity",
         "description": "How aggressively to recommend migrations",
         "options": {
-            "1": "Conservative — Only migrate for sustained, clear problems. Prefers stability.",
-            "2": "Balanced — Migrate when trends show growing problems.",
-            "3": "Aggressive — Migrate proactively to maintain optimal balance.",
+            "1": "Conservative: only clear, sustained problems; a move must gain 25+ points.",
+            "2": "Balanced: acts when trends show a growing problem; a move must gain 15+ points.",
+            "3": "Aggressive: rebalances early for modest gains; a move must gain 8+ points.",
         },
     },
     "trend_weight": {
-        "label": "Trend Weight",
+        "label": "Trend weight",
         "description": "How much historical trends matter vs. current snapshot. 0% = pure snapshot, 100% = pure trend-based.",
     },
     "lookback_days": {
-        "label": "Analysis Lookback",
+        "label": "Analysis lookback",
         "description": "How many days of history to analyze when detecting trends.",
     },
     "min_confidence": {
-        "label": "Minimum Confidence",
+        "label": "Minimum confidence",
         "description": "Minimum confidence score required before recommending a migration.",
     },
     "protect_workloads": {
-        "label": "Protect Running Workloads",
+        "label": "Protect running workloads",
         "description": "Avoid migrating guests during their detected peak usage hours.",
     },
 }

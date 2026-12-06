@@ -66,7 +66,7 @@ export function inflowCappedCount(run) {
   return new Set(decisions.filter(d => d.skip_code === 'target_inflow_cap').map(d => String(d.vmid))).size;
 }
 
-const inflowCapNote = (n) => `${n} move${n === 1 ? '' : 's'} held back by the per-node inflow cap; reconsidered next run.`;
+const inflowCapNote = (n) => `${n} move${n === 1 ? '' : 's'} held back by the per-node inflow cap until the next check.`;
 
 export function runStatusLabel(run) {
   if (!run) return { label: '—', tone: 'neutral', banner: null };
@@ -100,9 +100,9 @@ export function runStatusLabel(run) {
 
   if (observing > 0 && filtered === 0 && !capped) {
     return {
-      label: 'Awaiting Observations',
+      label: 'Observing',
       tone: 'info',
-      banner: `${observing} candidate${observing === 1 ? '' : 's'} in observation window — Intelligent mode is collecting data before acting.`,
+      banner: `${observing} candidate${observing === 1 ? '' : 's'} in observation window.`,
     };
   }
   if (filtered > 0 || observing > 0 || capped > 0) {
@@ -111,7 +111,7 @@ export function runStatusLabel(run) {
     if (filtered)  parts.push(`${filtered} filtered`);
     if (capped)    parts.push(`${capped} held by the per-node inflow cap`);
     return {
-      label: 'No Action',
+      label: 'No action',
       tone: 'info',
       banner: `No migrations this cycle: ${parts.join(', ')}.`,
     };
@@ -119,7 +119,7 @@ export function runStatusLabel(run) {
   // No recommendations to act on. Not "balanced": a node can be over a
   // trigger with no move that helps (CPU that stays put, no node with room).
   return {
-    label: 'No Action',
+    label: 'No action',
     tone: 'neutral',
     banner: 'No move recommended this cycle.',
   };

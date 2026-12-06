@@ -29,7 +29,7 @@ export const WIDGETS = [
   { id: 'automation', group: 'activity', name: 'Automation', desc: 'On or off, and every check in the last 24 hours.' },
   { id: 'approvals', group: 'activity', name: 'Waiting for approval', desc: 'Moves waiting for approval (semi-automatic mode).' },
   { id: 'timeline', group: 'activity', name: 'What happened', desc: 'The last 24 hours on a time line, newest first.' },
-  { id: 'capacity', group: 'capacity', name: 'Room left', desc: 'Memory per node up to your limit, and how many 4 GB guests fit.' },
+  { id: 'capacity', group: 'capacity', name: 'Room left', desc: 'Memory per node up to the memory limit, and how many 4 GB guests fit.' },
   { id: 'guests', group: 'capacity', name: 'Guests', desc: 'Running and stopped guests on each node.' },
   { id: 'map', group: 'charts', name: 'Cluster map', desc: 'The Dashboard map: every node with its guests as bubbles.' },
   { id: 'load', group: 'charts', name: 'Load, 24 h', desc: 'A line per node for CPU, memory or IO wait; touch the chart to read a time.' },
@@ -362,7 +362,7 @@ export function needsYou({ attention = [], approvals = [], backups = null, cross
   if (approvals.length) {
     rows.push({
       id: 'approvals', tone: 'warn', href: '#/automation',
-      text: approvals.length === 1 ? `Approve or skip the move of ${approvals[0].name || `guest ${approvals[0].vmid}`}` : `${approvals.length} moves waiting for approval`,
+      text: approvals.length === 1 ? `${approvals[0].name || `guest ${approvals[0].vmid}`}: waiting for approval` : `${approvals.length} moves waiting for approval`,
     });
   }
   if (backups?.failed?.length) {

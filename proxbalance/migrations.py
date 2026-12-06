@@ -347,7 +347,7 @@ def validate_migration(proxmox: Any, vmid: int, source_node: str, target_node: s
                 checks.append({
                     "check": "guest_state",
                     "passed": False,
-                    "detail": f"Guest is stopped on {source_node} — cannot live-migrate"
+                    "detail": f"Guest is stopped on {source_node}; cannot live-migrate"
                 })
             else:
                 checks.append({

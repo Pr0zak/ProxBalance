@@ -396,7 +396,7 @@ def can_auto_migrate(guest: Dict[str, Any], rules: Dict[str, Any]) -> Tuple[bool
         if mount_info.get('has_unshared_bind_mount', False):
             mount_count = len([mp for mp in mount_info.get('mount_points', [])
                               if mp.get('is_bind_mount', False) and not mp.get('is_shared', False)])
-            return False, f"Container has {mount_count} unshared bind mount(s)"
+            return False, f"Container has {mount_count} unshared bind mount{'' if mount_count == 1 else 's'}"
         # A running container can't live-migrate: Proxmox stops it, moves it
         # and starts it again. Off only when the user switched it off;
         # missing means allowed, as before the setting was honoured.
@@ -654,7 +654,7 @@ def check_target_node_safety(target_node: str, config: Dict[str, Any], cache_dat
     if mem_pct > max_mem:
         return False, f"Target node {target_node} memory too high: {mem_pct:.1f}%"
 
-    return True, "Target node is safe"
+    return True, "Target node is within CPU and memory limits"
 
 
 def check_target_storage_for_move(

@@ -764,9 +764,9 @@ class NotificationManager:
             priority = "high"
 
         elif event_type == "recommendations_cleared":
-            title = "Cluster balanced - no migrations needed"
+            title = "No migrations recommended"
             previous_count = data.get("previous_count", 0)
-            lines = [f"Cluster is balanced; {previous_count} previous recommendation(s) cleared."]
+            lines = [f"{previous_count} previous recommendation{'' if previous_count == 1 else 's'} cleared."]
             if data.get("cluster_health"):
                 lines.append(f"Cluster health: {data['cluster_health']}/100")
             message = "\n".join(lines)

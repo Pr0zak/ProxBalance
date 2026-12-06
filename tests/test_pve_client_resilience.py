@@ -274,7 +274,7 @@ def test_migrate_post_is_sent_once_on_read_timeout_and_reports_unknown():
     with pytest.raises(MigrationOutcomeUnknown) as info:
         submit_migration(client, "lyra", 101, "VM", {"target": "orion", "online": 1}, clock=lambda: 1000.0)
     assert transport.count("POST") == 1
-    assert "NOT resent" in str(info.value)
+    assert "not resent" in str(info.value)
     # It looked up the task list instead (a GET) for this guest's migrate tasks.
     method, url, _, params = transport.calls[-1]
     assert method == "GET" and url.endswith("/nodes/lyra/tasks")

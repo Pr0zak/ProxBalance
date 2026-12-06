@@ -103,7 +103,7 @@ def _check_migrate_permission():
                     return jsonify({
                         "success": True,
                         "can_migrate": True,
-                        "reason": "Full permissions (PVEVMAdmin) - can perform migrations"
+                        "reason": "Token can migrate guests"
                     })
                 except Exception as migrate_error:
                     # Check if it's a permission error
@@ -111,7 +111,7 @@ def _check_migrate_permission():
                         return jsonify({
                             "success": True,
                             "can_migrate": False,
-                            "reason": "Read-only permissions (PVEAuditor) - cannot perform migrations"
+                            "reason": "Token cannot migrate guests (permission denied)"
                         })
                     else:
                         # Some other error, but assume we might have permissions
@@ -141,7 +141,7 @@ def _check_migrate_permission():
             return jsonify({
                 "success": True,
                 "can_migrate": False,
-                "reason": "Read-only permissions (PVEAuditor)"
+                "reason": f"Permission denied: {str(e)}"
             })
         else:
             return jsonify({
@@ -583,14 +583,14 @@ def validate_token():
             # Test node access
             try:
                 nodes = proxmox.nodes.get()
-                permissions.append(f"✓ Can access {len(nodes)} node(s)")
+                permissions.append(f"✓ Can access {len(nodes)} node{'' if len(nodes) == 1 else 's'}")
             except Exception:
                 permissions.append("✗ Cannot access nodes")
 
             # Test VM/CT access
             try:
                 vms = [r for r in resources if r.get('type') in ['qemu', 'lxc']]
-                permissions.append(f"✓ Can see {len(vms)} guest(s)")
+                permissions.append(f"✓ Can see {len(vms)} guest{'' if len(vms) == 1 else 's'}")
             except Exception:
                 permissions.append("✗ Cannot list guests")
 
@@ -607,7 +607,7 @@ def validate_token():
                         permissions.append(f"✓ Role '{roleid}' on path '{path}'")
             except Exception:
                 # Can't read ACLs, but that's okay - we already tested basic access
-                permissions.append("ℹ Cannot read ACL details (limited permissions)")
+                permissions.append("ℹ Cannot read ACL details")
 
         except Exception as perm_error:
             permissions.append(f"✗ Permission check failed: {str(perm_error)}")

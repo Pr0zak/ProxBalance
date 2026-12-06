@@ -152,7 +152,7 @@ def test_recommendations_cleared_on_resolve(sent):
             resolved_data=lambda t: {"previous_count": int(t.get("previous_value") or 0)})
     for c in (2, 0, 3, 0, 0, 0):
         run(c)
-    assert sent == ["New migration recommendations", "Cluster balanced - no migrations needed"]
+    assert sent == ["New migration recommendations", "No migrations recommended"]
 
 
 def test_event_exact_repeat_guard():

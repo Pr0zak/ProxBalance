@@ -27,7 +27,7 @@ export const isDryRun = (run) => run?.mode === 'dry_run';
 export const queuedDecisions = (run) => (Array.isArray(run?.decisions) ? run.decisions : []).filter(d => d.action === 'queued');
 
 /** Chip for a queued move; a dry run never queues, it only says it would. */
-export const queuedChip = (dry) => (dry ? 'would ask' : 'waiting for approval');
+export const queuedChip = (dry) => (dry ? 'would wait for approval' : 'waiting for approval');
 
 /** "just now" / "3 min ago" / "2 h ago" / "4 d ago", or "" without a time. */
 export function agoText(ts, now = new Date()) {
@@ -87,7 +87,7 @@ export function whyText(d) {
 export function heldReason(d) {
   const label = decisionSkipLabel(d);
   const reason = (d?.reason || '').replace(/\.\s*$/, '');
-  if (d?.skip_code === 'target_inflow_cap') return `${reason || label}; tried again next check`;
+  if (d?.skip_code === 'target_inflow_cap') return `${reason || label}; held until the next check`;
   if (label && reason) return `${label}: ${reason}`;
   return reason || label || (d?.action === 'deferred' ? 'deferred' : 'held back');
 }
@@ -181,7 +181,7 @@ export function runSummary(run, ctx = {}) {
       const queued = queuedDecisions(run);
       return isDryRun(run)
         ? `${movePhrase(queued, 'would queue for approval')} (dry run)`
-        : `${movePhrase(queued, 'asks approval to move')}`;
+        : `${movePhrase(queued, 'waiting for approval to move')}`;
     }
     case 'waiting':
       return waitingPhrase(decisions.filter(d => d.action === 'observing'));
@@ -219,7 +219,7 @@ export function lastCheckSentence(run, ctx = {}) {
   const o = runOutcome(run, ctx);
   if (o.kind === 'running') return 'Checking now…';
   if (o.kind === 'skipped') {
-    return `Last check skipped${ago ? ` (${ago})` : ''}: ${o.reason || 'it exited early'}.`;
+    return `Last check skipped${ago ? ` (${ago})` : ''}: ${o.reason || 'exited early'}.`;
   }
   return `Last check${ago ? ` ${ago}` : ''}: ${runSummary(run, ctx)}.`;
 }

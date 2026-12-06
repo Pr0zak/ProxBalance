@@ -613,7 +613,7 @@ def test_prometheus():
     data = request.get_json(silent=True) or {}
     url = (data.get('url') or (load_config().get('prometheus') or {}).get('url') or '').strip()
     if not re.match(r'^https?://[^\s/]+', url):
-        return jsonify({"success": False, "error": "Enter a Prometheus URL starting with http:// or https://"}), 400
+        return jsonify({"success": False, "error": "Prometheus URL must start with http:// or https://"}), 400
     try:
         gpus = gpu_summary(url)
     except PrometheusError as e:

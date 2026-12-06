@@ -27,10 +27,10 @@ const q = live([queuedD]);
 eq('queued kind', S.runOutcome(q).kind, 'queued');
 eq('queued chip', S.runOutcome(q).chip, 'waiting for approval');
 eq('queued tone differs from moved', [S.runOutcome(q).tone, S.runOutcome(live([{ ...queuedD, action: 'executed' }], { status: 'success' })).tone], ['blue', 'green']);
-eq('dry-run queued chip', S.runOutcome({ ...q, mode: 'dry_run' }).chip, 'would ask');
+eq('dry-run queued chip', S.runOutcome({ ...q, mode: 'dry_run' }).chip, 'would wait for approval');
 eq('queued strip category', S.runCategory(q), 'queued');
 eq('legend has queued', S.CATEGORY_LABELS.some(([c, l]) => c === 'queued' && l === 'waiting for approval'), true);
-eq('queued summary', S.runSummary(q), 'asks approval to move web01 orion → vega');
+eq('queued summary', S.runSummary(q), 'waiting for approval to move web01 orion → vega');
 eq('dry-run queued summary', S.runSummary({ ...q, mode: 'dry_run' }), 'would queue for approval web01 orion → vega (dry run)');
 eq('queued last-check subject', S.lastCheckParts(q, { now }).subject, 'web01 orion → vega');
 
