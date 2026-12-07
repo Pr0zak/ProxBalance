@@ -9,7 +9,7 @@ from flask import Blueprint, jsonify, request, current_app
 import json, os, sys, time
 from datetime import datetime
 from proxbalance.config_manager import load_config, load_penalty_config, BASE_PATH
-from proxbalance.live_move import live_move_problem
+from proxbalance.live_move import move_problem
 from proxbalance.ha_rules import check_move_live, fetch_ha_data
 from proxbalance.scoring import (
     calculate_target_node_score, DEFAULT_PENALTY_CONFIG, analyze_workload_patterns,
@@ -846,7 +846,7 @@ def guest_migration_options(vmid):
                 continue
 
         if node_name != src_node_name:
-            live_problem = live_move_problem(guest, nodes.get(src_node_name), node)
+            live_problem = move_problem(guest, nodes.get(src_node_name), node)
             if live_problem:
                 entry.update({"score": 999999, "suitability_rating": 0, "suitable": False,
                               "reason": live_problem, "disqualified": True, "live_move_blocked": True})

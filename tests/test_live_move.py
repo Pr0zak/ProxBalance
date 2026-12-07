@@ -132,3 +132,47 @@ def test_attention_lists_pending_reboot():
     reboot = [i for i in items if i["kind"] == "reboot_pending"]
     assert [i["subject"] for i in reboot] == ["n1"] and "7.0.14-32" in reboot[0]["detail"]
     assert "reboot_pending" not in attention.NOTIFY_KINDS
+
+
+# Bind mounts: a container's bind-mount source must be on a storage that is
+# active on the target (CT 243 failed to start on pve13 without /nfs/DATA).
+
+def _st(sid, path, active=True):
+    return {"storage": sid, "type": "dir", "path": path, "active": active}
+
+
+def _ct(source="/nfs/DATA/ZILO"):
+    return {"type": "CT", "status": "running", "node": "n1", "name": "zilo",
+            "mount_points": {"mount_points": [
+                {"key": "mp0", "is_bind_mount": True, "source": source, "is_shared": True}]}}
+
+
+def _snode(name, storages):
+    n = _node(name)
+    n["storage"] = storages
+    return n
+
+
+def test_bind_mount_needs_active_storage_on_target():
+    src = _snode("n1", [_st("local", "/var/lib/vz"), _st("nfs-data", "/nfs/DATA")])
+    ok = _snode("n2", [_st("nfs-data", "/nfs/DATA")])
+    inactive = _snode("n3", [_st("nfs-data", "/nfs/DATA", active=False)])
+    missing = _snode("n4", [_st("local", "/var/lib/vz")])
+    assert live_move.bind_mount_problem(_ct(), src, ok) is None
+    assert live_move.bind_mount_problem(_ct(), src, inactive) == (
+        "bind mount /nfs/DATA/ZILO needs storage nfs-data, which is inactive on this node")
+    assert live_move.bind_mount_problem(_ct(), src, missing) == (
+        "bind mount /nfs/DATA/ZILO needs storage nfs-data, which is not set up on this node")
+    assert live_move.move_problem(_ct(), src, inactive)
+
+
+def test_bind_mount_longest_prefix_and_uncovered_paths():
+    src = _snode("n1", [_st("nfs", "/nfs"), _st("nfs-data", "/nfs/DATA"), _st("nfs-d", "/nfs/D")])
+    tgt = _snode("n2", [_st("nfs", "/nfs"), _st("nfs-data", "/nfs/DATA", active=False), _st("nfs-d", "/nfs/D")])
+    # /nfs/DATA wins over /nfs; /nfs/D is not a prefix of /nfs/DATA.
+    assert "nfs-data" in live_move.bind_mount_problem(_ct("/nfs/DATA/ZILO/"), src, tgt)
+    # No storage covers /srv/x: not checked.
+    assert live_move.bind_mount_problem(_ct("/srv/x"), _snode("n1", [_st("nfs-data", "/nfs/DATA")]),
+                                        _snode("n2", [])) is None
+    # VMs and storage-backed mounts are not checked here.
+    assert live_move.bind_mount_problem({**_ct(), "type": "VM"}, src, tgt) is None

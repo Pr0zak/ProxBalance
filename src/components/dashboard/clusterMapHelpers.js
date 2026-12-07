@@ -2,7 +2,7 @@
 // the drag/tap "move preview" projections. No React in here.
 
 import { failedDisks } from '../../utils/diskHealth.js';
-import { liveMoveProblem } from '../../utils/liveMove.js';
+import { moveProblem } from '../../utils/liveMove.js';
 
 // Quick filters for the find bar — each one is a guest predicate.
 export const QUICK_FILTERS = [
@@ -89,8 +89,8 @@ export const moveChecks = (guest, target, proj, allGuests, maintenanceNodes, sou
   if (maintenanceNodes && maintenanceNodes.has(target.name)) out.push({ level: 'block', text: `${target.name} is in maintenance mode` });
   if (guest.local_disks?.is_pinned) out.push({ level: 'block', text: `Pinned to its host: ${guest.local_disks.pinned_reason || 'local/passthrough disk'}` });
   haPlacementChecks(guest, target.name).forEach(c => out.push(c));
-  const live = liveMoveProblem(guest, sourceNode, target);
-  if (live) out.push({ level: 'block', text: `Can't move live: ${live}` });
+  const live = moveProblem(guest, sourceNode, target);
+  if (live) out.push({ level: 'block', text: `Can't move: ${live}` });
   const badDisks = failedDisks(target.disks);
   if (badDisks.length) out.push({ level: 'warn', text: `${target.name} has a disk that failed SMART (${badDisks.join(', ')})` });
 

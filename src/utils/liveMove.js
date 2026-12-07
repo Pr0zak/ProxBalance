@@ -45,6 +45,39 @@ export function liveMoveProblem(guest, source, target) {
   return null;
 }
 
+// The storage on `node` whose path is the longest prefix of `path`.
+function coveringStorage(path, node) {
+  let best = null;
+  (node?.storage || []).forEach(st => {
+    const sp = String(st?.path || '').replace(/\/+$/, '');
+    if (sp && (path === sp || path.startsWith(`${sp}/`)) && (!best || sp.length > String(best.path).replace(/\/+$/, '').length)) best = st;
+  });
+  return best;
+}
+
+// Mirrors proxbalance/live_move.py bind_mount_problem: a container's bind
+// mount needs the storage that covers it on the source to be active on the target.
+export function bindMountProblem(guest, source, target) {
+  if (!['CT', 'lxc'].includes(guest?.type) || !target || !source) return null;
+  const mounts = guest?.mount_points?.mount_points || [];
+  const onTarget = Object.fromEntries((target.storage || []).map(st => [st.storage, st]));
+  for (const mp of mounts) {
+    if (!mp?.is_bind_mount) continue;
+    const path = String(mp.source || '').replace(/\/+$/, '');
+    const cov = coveringStorage(path, source);
+    if (!cov) continue;
+    const t = onTarget[cov.storage];
+    if (!t) return `bind mount ${path} needs storage ${cov.storage}, which is not set up on this node`;
+    if (!t.active) return `bind mount ${path} needs storage ${cov.storage}, which is inactive on this node`;
+  }
+  return null;
+}
+
+// Live-move limit (running VMs) or missing bind-mount storage (containers).
+export function moveProblem(guest, source, target) {
+  return liveMoveProblem(guest, source, target) || bindMountProblem(guest, source, target);
+}
+
 // Online nodes grouped by Proxmox version, newest first: [[version, [names]], ...].
 export function versionGroups(nodes, key = 'pve') {
   const groups = {};

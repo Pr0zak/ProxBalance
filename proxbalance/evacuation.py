@@ -17,7 +17,7 @@ import traceback
 import uuid
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from proxbalance.live_move import live_move_problem
+from proxbalance.live_move import bind_mount_problem, live_move_problem
 from proxbalance.config_manager import (
     SESSIONS_DIR,
     CACHE_FILE,
@@ -73,14 +73,23 @@ def _ha_verdicts(
 
 def _live_blocked(vmid: Any, guest_type: str, status: str, cluster_guests: Dict[str, Any],
                   nodes: Dict[str, Any], source_node: str, candidates: List[str]) -> Dict[str, str]:
-    """Candidate nodes a running VM can't live-migrate to, with the reason (see live_move)."""
-    if guest_type != "qemu" or status != "running":
-        return {}
+    """Candidate nodes this guest can't move to, with the reason (see live_move).
+
+    A running VM: live-migration limits. A container: bind mounts whose
+    storage the candidate lacks.
+    """
     guest = dict(cluster_guests.get(str(vmid)) or {})
-    guest.update({"type": "VM", "status": "running"})
+    if guest_type == "lxc":
+        guest["type"] = "CT"
+        check = bind_mount_problem
+    elif guest_type == "qemu" and status == "running":
+        guest.update({"type": "VM", "status": "running"})
+        check = live_move_problem
+    else:
+        return {}
     out = {}
     for name in candidates:
-        problem = live_move_problem(guest, nodes.get(source_node), nodes.get(name))
+        problem = check(guest, nodes.get(source_node), nodes.get(name))
         if problem:
             out[name] = problem
     return out
@@ -396,7 +405,7 @@ def evacuate_node(proxmox: Any, source_node: str, maintenance_nodes: Optional[Li
                         "target": None,
                         "will_restart": False,
                         "skipped": True,
-                        "skip_reason": f"Can't live-migrate to {live_node}: {reason}",
+                        "skip_reason": f"Can't move to {live_node}: {reason}",
                         "live_move_blocked": True,
                         "storage_volumes": list(storage_volumes),
                         "storage_compatible": True
@@ -642,7 +651,7 @@ def _pick_evacuation_target(
         return None, f"No target has storage {', '.join(sorted(missing_on_all))}"
     if live_blocked and all(n['node'] in live_blocked for n in compatible):
         live_node, live_reason = next(iter(live_blocked.items()))
-        return None, f"Can't live-migrate to {live_node}: {live_reason}"
+        return None, f"Can't move to {live_node}: {live_reason}"
     compatible = [n for n in compatible if n['node'] not in live_blocked]
     verdicts = _ha_verdicts(vmid, compatible, ha_data, guests, ha_pending)
     allowed = [n for n in compatible if not verdicts.get(n['node'], {}).get('blocks')]

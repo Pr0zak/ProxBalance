@@ -211,6 +211,18 @@ The collector reads each node's Proxmox VE and QEMU versions and CPU model, and 
 
 Nodes on different Proxmox versions are listed under **Needs attention**; that is normal during a rolling upgrade, so it is not sent as a notification. A running VM that no other node can take live is listed and sent (see [Notifications](NOTIFICATIONS.md#problems-that-need-you)): update the older nodes, or stop the VM to move it.
 
+### Container bind mounts
+
+A container with a bind mount (`mp0: /nfs/DATA/ZILO,mp=/srv/zilo,shared=1`) starts only on a node where the host path exists. Proxmox can't see host mounts, so ProxBalance checks the path through a path-based storage that covers it: if the source node has a storage whose path is the longest prefix of the bind-mount source (for example a `dir` storage `nfs-data` at `/nfs/DATA`), the target must have that storage, active. Otherwise the target is left out with a reason such as "bind mount /nfs/DATA/ZILO needs storage nfs-data, which is inactive on this node". A bind-mount source that no storage covers is not checked.
+
+To cover a share mounted on each node (autofs, fstab), add a `dir` storage for it on all nodes, with no directories created:
+
+```
+pvesm add dir nfs-data --path /nfs/DATA --content snippets --create-base-path 0 --create-subdirs 0 --shared 1
+```
+
+Proxmox then reports the storage inactive on a node where the path is missing, and shows it with a question mark in its own interface. The same checks as the live-migration limits use it: suggestions, automation, the evacuation plan, the rolling-update plan, the Migrate dialog, the map's drag preview and `POST /api/migrate`. The collector reads storage paths from `/storage` (read-only token).
+
 A node that has a newer build of its running kernel installed (for example running 7.0.2-6 with 7.0.14-32 installed) is listed as **needs a reboot**, and its node panel shows "reboot pending". Only the series the node runs counts, so a node pinned to an older kernel series on purpose is not flagged. This is not sent as a notification.
 
 ### Duplicate migration prevention

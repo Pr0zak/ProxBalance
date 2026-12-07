@@ -342,6 +342,20 @@ class ProxmoxAPICollector:
         )
         return merged
 
+    def get_storage_paths(self) -> Dict[str, str]:
+        """Host path of each path-based storage (dir, NFS, CIFS, CephFS), by id.
+
+        Read once per collection from the cluster storage config. Used to tell
+        whether a container's bind-mount source is on a storage that is active
+        on a target node (proxbalance/mounts.py). Empty on failure.
+        """
+        try:
+            return {s["storage"]: s["path"] for s in (self.proxmox.storage.get() or [])
+                    if s.get("storage") and s.get("path")}
+        except Exception as e:
+            self._note_error("storage config", e)
+            return {}
+
     def get_storage_status(self, node: str) -> List[Dict]:
         """Fetch storage status for a node"""
         try:
@@ -1011,6 +1025,8 @@ class ProxmoxAPICollector:
                 storage_info.append({
                     "storage": storage.get("storage", "unknown"),
                     "type": storage.get("type", "unknown"),
+                    # Host path (dir/NFS/CIFS), for the bind-mount check.
+                    "path": getattr(self, "storage_paths", {}).get(storage.get("storage")),
                     "content": storage.get("content", ""),
                     "active": bool(storage.get("active", 0)),
                     # Shared storage (NFS, CIFS, PBS, Ceph, shared LVM ...) is reachable
@@ -1065,6 +1081,7 @@ class ProxmoxAPICollector:
         cluster_options = self.get_cluster_options()
         self.crs_config = self._normalize_crs_config(cluster_options.get("crs"))
         self.ha_rules = self.get_ha_rules_snapshot(ha_resources)
+        self.storage_paths = self.get_storage_paths()
 
         # Create HA lookup for quick access
         ha_managed = {}

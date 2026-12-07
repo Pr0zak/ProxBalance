@@ -54,3 +54,21 @@ test('version groups and stranded VMs', () => {
   assert.match(s[0].reason, /^n2: QEMU .*; n3: QEMU /);
   assert.equal(strandedVms({ 101: vm({ running_machine: 'pc-q35-11.0' }) }, nodes).length, 0);
 });
+
+const { bindMountProblem, moveProblem } =
+  await import('data:text/javascript,' + encodeURIComponent(out.outputFiles[0].text));
+const st = (storage, path, active = true) => ({ storage, type: 'dir', path, active });
+const ct = (source = '/nfs/DATA/ZILO') => ({ type: 'CT', status: 'running', node: 'n1', name: 'zilo',
+  mount_points: { mount_points: [{ key: 'mp0', is_bind_mount: true, source, is_shared: true }] } });
+const snode = (name, storage) => ({ ...node(name), storage });
+
+test('bind mount needs active storage on target (same text as Python)', () => {
+  const src = snode('n1', [st('local', '/var/lib/vz'), st('nfs-data', '/nfs/DATA')]);
+  assert.equal(bindMountProblem(ct(), src, snode('n2', [st('nfs-data', '/nfs/DATA')])), null);
+  assert.equal(bindMountProblem(ct(), src, snode('n3', [st('nfs-data', '/nfs/DATA', false)])),
+    'bind mount /nfs/DATA/ZILO needs storage nfs-data, which is inactive on this node');
+  assert.equal(bindMountProblem(ct(), src, snode('n4', [st('local', '/var/lib/vz')])),
+    'bind mount /nfs/DATA/ZILO needs storage nfs-data, which is not set up on this node');
+  assert.ok(moveProblem(ct(), src, snode('n3', [st('nfs-data', '/nfs/DATA', false)])));
+  assert.equal(bindMountProblem(ct('/srv/x'), src, snode('n2', [])), null);
+});
