@@ -3,7 +3,7 @@ import {
   AlertTriangle, Info, List, ArrowRight, Terminal, CheckCircle
 } from '../Icons.jsx';
 import { failedDisks, failedDiskTargetNote } from '../../utils/diskHealth.js';
-import { moveProblem } from '../../utils/liveMove.js';
+import { moveProblem, uncheckedBindMounts, uncheckedNote } from '../../utils/liveMove.js';
 import { API_BASE } from '../../utils/constants.js';
 import { MODAL_OVERLAY, MODAL_CONTAINER, BTN_PRIMARY, BTN_SECONDARY, BTN_DANGER, ICON, INPUT_FIELD, SELECT_FIELD, guestTypeBadge, CLOSE_BTN } from '../../utils/designTokens.js';
 import { haPlacementChecks, headroomOf, isIneligible } from './clusterMapHelpers.js';
@@ -17,6 +17,13 @@ function dialogLiveProblem(data, guest, target) {
   const g = { ...(data?.guests?.[String(guest.vmid)] || {}), ...guest };
   const src = guest.currentNode || guest.node;
   return moveProblem(g, data?.nodes?.[src], data?.nodes?.[target]);
+}
+
+// Bind mounts the dialog's target check can't cover (no Proxmox storage).
+function dialogUncheckedNote(data, guest) {
+  if (!guest) return null;
+  const g = { ...(data?.guests?.[String(guest.vmid)] || {}), ...guest };
+  return uncheckedNote(uncheckedBindMounts(g, data?.nodes?.[guest.currentNode || guest.node]));
 }
 
 // Proxmox HA rule blocks/warnings for moving guest `vmid` to `target`, from the
@@ -198,6 +205,9 @@ export default function MigrationModals({
             )}
             {migrationTarget && dialogLiveProblem(data, selectedGuest, migrationTarget) && (
               <p role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1">Can't move: {dialogLiveProblem(data, selectedGuest, migrationTarget)}.</p>
+            )}
+            {migrationTarget && dialogUncheckedNote(data, selectedGuest) && (
+              <p className="text-xs text-amber-700 dark:text-amber-300 mt-1">{dialogUncheckedNote(data, selectedGuest)}.</p>
             )}
             <TargetStorageNotes vmid={selectedGuest.vmid} target={migrationTarget} onFull={setDialogStorageFull} />
           </div>

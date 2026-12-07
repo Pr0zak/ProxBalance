@@ -73,6 +73,23 @@ export function bindMountProblem(guest, source, target) {
   return null;
 }
 
+// Bind-mount sources of a container that no storage on `source` covers
+// (mirrors unchecked_bind_mounts in live_move.py).
+export function uncheckedBindMounts(guest, source) {
+  if (!['CT', 'lxc'].includes(guest?.type)) return [];
+  return (guest?.mount_points?.mount_points || [])
+    .filter(mp => mp?.is_bind_mount)
+    .map(mp => String(mp.source || '').replace(/\/+$/, ''))
+    .filter(path => !coveringStorage(path, source));
+}
+
+export function uncheckedNote(paths) {
+  if (!paths?.length) return null;
+  return paths.length === 1
+    ? `Bind mount ${paths[0]} not checked: no Proxmox storage covers it`
+    : `Bind mounts ${paths.join(', ')} not checked: no Proxmox storage covers them`;
+}
+
 // Live-move limit (running VMs) or missing bind-mount storage (containers).
 export function moveProblem(guest, source, target) {
   return liveMoveProblem(guest, source, target) || bindMountProblem(guest, source, target);

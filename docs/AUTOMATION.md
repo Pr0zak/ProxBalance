@@ -213,9 +213,17 @@ Nodes on different Proxmox versions are listed under **Needs attention**; that i
 
 ### Container bind mounts
 
-A container with a bind mount (`mp0: /nfs/DATA/ZILO,mp=/srv/zilo,shared=1`) starts only on a node where the host path exists. Proxmox can't see host mounts, so ProxBalance checks the path through a path-based storage that covers it: if the source node has a storage whose path is the longest prefix of the bind-mount source (for example a `dir` storage `nfs-data` at `/nfs/DATA`), the target must have that storage, active. Otherwise the target is left out with a reason such as "bind mount /nfs/DATA/ZILO needs storage nfs-data, which is inactive on this node". A bind-mount source that no storage covers is not checked.
+A container with a bind mount (`mp0: /nfs/DATA/ZILO,mp=/srv/zilo,shared=1`) starts only on a node where the host path exists. Proxmox can't see host mounts, so ProxBalance checks the path through a path-based storage that covers it: if the source node has a storage whose path is the longest prefix of the bind-mount source (for example a `dir` storage `nfs-data` at `/nfs/DATA`), the target must have that storage, active. Otherwise the target is left out with a reason such as "bind mount /nfs/DATA/ZILO needs storage nfs-data, which is inactive on this node".
 
-To cover a share mounted on each node (autofs, fstab), add a `dir` storage for it on all nodes, with no directories created:
+Storages that cover a path without any setup:
+
+- `dir` storages (their `path`).
+- NFS, CIFS/SMB, CephFS and GlusterFS storages, mounted by Proxmox at `/mnt/pve/<id>`. A bind mount such as `/mnt/pve/nas/media` is checked against storage `nas`.
+- ZFS pools (their `mountpoint`, or `/<pool>`).
+
+A bind-mount source that no storage covers is not checked. The suggestion and the Migrate dialog then say so: "Bind mount /nfs/MEDIA not checked: no Proxmox storage covers it".
+
+To cover a share that the node mounts itself (autofs, fstab, systemd), add a `dir` storage for it on all nodes, with no directories created:
 
 ```
 pvesm add dir nfs-data --path /nfs/DATA --content snippets --create-base-path 0 --create-subdirs 0 --shared 1

@@ -89,6 +89,31 @@ def load_config():
     return config
 
 
+
+# Network storages Proxmox mounts at /mnt/pve/<id> when the config has no path.
+_MNT_PVE_TYPES = ("nfs", "cifs", "cephfs", "glusterfs")
+
+
+def storage_paths(storage_config: List[Dict]) -> Dict[str, str]:
+    """Host path of each storage in the cluster storage config (``/storage``).
+
+    ``path`` when set; ``/mnt/pve/<id>`` for network storages without one;
+    the ``mountpoint`` (or ``/<pool>``) for a ZFS pool. Storages with no host
+    path (LVM, RBD, PBS, iSCSI) are left out.
+    """
+    out: Dict[str, str] = {}
+    for st in storage_config:
+        sid = st.get("storage")
+        if not sid:
+            continue
+        if st.get("path"):
+            out[sid] = st["path"]
+        elif st.get("type") in _MNT_PVE_TYPES:
+            out[sid] = f"/mnt/pve/{sid}"
+        elif st.get("type") == "zfspool" and st.get("pool"):
+            out[sid] = st.get("mountpoint") or f"/{st['pool']}"
+    return out
+
 class ProxmoxAPICollector:
     """Collect cluster data using Proxmox API"""
 
@@ -343,15 +368,14 @@ class ProxmoxAPICollector:
         return merged
 
     def get_storage_paths(self) -> Dict[str, str]:
-        """Host path of each path-based storage (dir, NFS, CIFS, CephFS), by id.
+        """Host path of each path-based storage (dir, NFS, CIFS, CephFS, ZFS ...), by id.
 
         Read once per collection from the cluster storage config. Used to tell
         whether a container's bind-mount source is on a storage that is active
         on a target node (proxbalance/mounts.py). Empty on failure.
         """
         try:
-            return {s["storage"]: s["path"] for s in (self.proxmox.storage.get() or [])
-                    if s.get("storage") and s.get("path")}
+            return storage_paths(self.proxmox.storage.get() or [])
         except Exception as e:
             self._note_error("storage config", e)
             return {}

@@ -184,6 +184,29 @@ def bind_mount_problem(guest: Dict[str, Any], source: Optional[Dict[str, Any]],
     return None
 
 
+def unchecked_bind_mounts(guest: Dict[str, Any], source: Optional[Dict[str, Any]]) -> List[str]:
+    """Bind-mount sources of a container that no storage on ``source`` covers.
+
+    bind_mount_problem can't check these: a move goes ahead as if the path
+    existed on every node.
+    """
+    if guest.get("type") not in ("CT", "lxc"):
+        return []
+    mounts = ((guest.get("mount_points") or {}).get("mount_points")) or []
+    return [str(mp.get("source") or "").rstrip("/") for mp in mounts
+            if mp.get("is_bind_mount")
+            and not _covering_storage(str(mp.get("source") or "").rstrip("/"), source)]
+
+
+def unchecked_note(paths: List[str]) -> Optional[str]:
+    """'Bind mount /nfs/X not checked: no Proxmox storage covers it', or None."""
+    if not paths:
+        return None
+    if len(paths) == 1:
+        return f"Bind mount {paths[0]} not checked: no Proxmox storage covers it"
+    return f"Bind mounts {', '.join(paths)} not checked: no Proxmox storage covers them"
+
+
 def move_problem(guest: Dict[str, Any], source: Optional[Dict[str, Any]],
                  target: Optional[Dict[str, Any]]) -> Optional[str]:
     """Why moving ``guest`` to ``target`` would fail: a live-move limit (running

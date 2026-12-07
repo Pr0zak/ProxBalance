@@ -72,3 +72,13 @@ test('bind mount needs active storage on target (same text as Python)', () => {
   assert.ok(moveProblem(ct(), src, snode('n3', [st('nfs-data', '/nfs/DATA', false)])));
   assert.equal(bindMountProblem(ct('/srv/x'), src, snode('n2', [])), null);
 });
+
+const { uncheckedBindMounts, uncheckedNote } =
+  await import('data:text/javascript,' + encodeURIComponent(out.outputFiles[0].text));
+test('unchecked bind mounts are named (same text as Python)', () => {
+  const g = ct();
+  g.mount_points.mount_points.push({ key: 'mp1', is_bind_mount: true, source: '/srv/media/', is_shared: true });
+  assert.deepEqual(uncheckedBindMounts(g, snode('n1', [st('nfs-data', '/nfs/DATA')])), ['/srv/media']);
+  assert.equal(uncheckedNote(['/srv/media']), 'Bind mount /srv/media not checked: no Proxmox storage covers it');
+  assert.equal(uncheckedNote([]), null);
+});

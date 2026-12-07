@@ -55,7 +55,7 @@ from proxbalance.storage_projection import (
     format_storage_line,
     project_target_storage,
 )
-from proxbalance.live_move import move_problem
+from proxbalance.live_move import move_problem, unchecked_bind_mounts, unchecked_note
 from proxbalance.storage import (
     build_storage_cache,
     check_storage_compatibility,
@@ -552,13 +552,6 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                         })
                         continue
 
-                # For shared bind mounts, add informational note but allow migration
-                elif mount_info.get("has_shared_mount", False):
-                    mount_points = mount_info.get("mount_points", [])
-                    shared_mounts = [mp for mp in mount_points if mp.get("is_bind_mount", False) and mp.get("is_shared", False)]
-                    if shared_mounts:
-                        shared_paths = [mp.get("source", "") for mp in shared_mounts]
-                        bind_mount_warning = f"Container has {len(shared_mounts)} shared bind mount{'' if len(shared_mounts) == 1 else 's'}: {', '.join(shared_paths[:2])}{'...' if len(shared_paths) > 2 else ''}; paths must exist on target node."
 
             # Phase 4d: Seasonal baseline — skip if source node load is within normal for this time
             if seasonal_enabled and score_history_data and src_node_name not in maintenance_nodes:
@@ -907,11 +900,9 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                         bind_paths = [mp.get("source", "") for mp in unshared_mounts]
                         bind_mount_warning = f"Container has {len(unshared_mounts)} unshared bind mount{'' if len(unshared_mounts) == 1 else 's'}: {', '.join(bind_paths[:2])}{'...' if len(bind_paths) > 2 else ''}."
                     elif mount_info.get("has_shared_mount", False):
-                        # Shared bind mounts (informational)
-                        shared_mounts = [mp for mp in mount_points if mp.get("is_bind_mount", False) and mp.get("is_shared", False)]
-                        if shared_mounts:
-                            shared_paths = [mp.get("source", "") for mp in shared_mounts]
-                            bind_mount_warning = f"Container has {len(shared_mounts)} shared bind mount{'' if len(shared_mounts) == 1 else 's'}: {', '.join(shared_paths[:2])}{'...' if len(shared_paths) > 2 else ''}; paths must exist on {best_target}."
+                        # Shared bind mounts covered by a storage are checked
+                        # (bind_mount_problem); say which ones are not.
+                        bind_mount_warning = unchecked_note(unchecked_bind_mounts(guest, nodes.get(src_node_name)))
 
             # Build trend evidence for transparency
             trend_evidence = _build_trend_evidence(

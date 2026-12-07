@@ -176,3 +176,30 @@ def test_bind_mount_longest_prefix_and_uncovered_paths():
                                         _snode("n2", [])) is None
     # VMs and storage-backed mounts are not checked here.
     assert live_move.bind_mount_problem({**_ct(), "type": "VM"}, src, tgt) is None
+
+
+def test_unchecked_bind_mounts_are_named():
+    src = _snode("n1", [_st("nfs-data", "/nfs/DATA")])
+    ct = _ct("/nfs/DATA/ZILO")
+    ct["mount_points"]["mount_points"].append(
+        {"key": "mp1", "is_bind_mount": True, "source": "/srv/media/", "is_shared": True})
+    assert live_move.unchecked_bind_mounts(ct, src) == ["/srv/media"]
+    assert live_move.unchecked_note(["/srv/media"]) == (
+        "Bind mount /srv/media not checked: no Proxmox storage covers it")
+    assert live_move.unchecked_note([]) is None
+
+
+def test_storage_paths_defaults():
+    from collector_api import storage_paths
+    cfg = [
+        {"storage": "local", "type": "dir", "path": "/var/lib/vz"},
+        {"storage": "nas", "type": "nfs", "server": "10.0.0.7", "export": "/v"},
+        {"storage": "smb", "type": "cifs", "path": "/mnt/pve/smb"},
+        {"storage": "tank", "type": "zfspool", "pool": "tank/data"},
+        {"storage": "rp", "type": "zfspool", "pool": "rpool/data", "mountpoint": "/rpool/data"},
+        {"storage": "local-lvm", "type": "lvmthin", "vgname": "pve"},
+        {"storage": "pbs", "type": "pbs"},
+    ]
+    assert storage_paths(cfg) == {
+        "local": "/var/lib/vz", "nas": "/mnt/pve/nas", "smb": "/mnt/pve/smb",
+        "tank": "/tank/data", "rp": "/rpool/data"}
