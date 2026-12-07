@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Optional, Tuple, Dict, List, Any
 
 from proxbalance.live_move import move_problem
+from proxbalance.start_recovery import guest_state, recover_failed_start
 from proxbalance.pve_client import pick_proxmox_host
 import uuid
 import pytz
@@ -753,6 +754,31 @@ def execute_migration(
         logger.info(f"[DRY RUN] Would migrate VM {vmid} from {source_node} to {target_node}")
         return {"success": True, "dry_run": True}
 
+    # A running container moves with a restart; if it doesn't start on the
+    # target it is moved back and started (proxbalance/start_recovery.py).
+    pve = None
+    ct_was_running = False
+    if guest_type in ('CT', 'lxc'):
+        try:
+            from proxbalance.config_manager import get_proxmox_client
+            pve = get_proxmox_client(config)
+            state = guest_state(pve, vmid)
+            ct_was_running = bool(state and state[1] == 'running')
+        except Exception as e:
+            logger.warning(f"Could not read the state of CT {vmid} before the move: {e}")
+
+    def check_started(res: Dict[str, Any]) -> Dict[str, Any]:
+        if not ct_was_running or pve is None:
+            return res
+        rec = recover_failed_start(pve, vmid, source_node, target_node)
+        if rec is None:
+            return res
+        logger.error(f"CT {vmid} {rec['detail']}")
+        out = dict(res)
+        out.update({"success": False, "status": "failed", "start_failed": True,
+                    "recovered": rec["recovered"], "error": rec["detail"][:1].upper() + rec["detail"][1:]})
+        return out
+
     try:
         start_time = time_module.time()
 
@@ -830,21 +856,21 @@ def execute_migration(
 
                             if exitstatus == 'OK':
                                 logger.info(f"Migration completed successfully for VM {vmid} (duration: {duration}s)")
-                                return {
+                                return check_started({
                                     "success": True,
                                     "task_id": task_id,
                                     "duration": duration,
                                     "status": "completed"
-                                }
+                                })
                             else:
                                 logger.error(f"Migration failed for VM {vmid}: {exitstatus}")
-                                return {
+                                return check_started({
                                     "success": False,
                                     "task_id": task_id,
                                     "duration": duration,
                                     "status": "failed",
                                     "error": f"Task failed with status: {exitstatus}"
-                                }
+                                })
             except Exception as poll_err:
                 logger.warning(f"Error polling task status for VM {vmid}: {poll_err}")
                 continue

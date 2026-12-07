@@ -223,6 +223,8 @@ pvesm add dir nfs-data --path /nfs/DATA --content snippets --create-base-path 0 
 
 Proxmox then reports the storage inactive on a node where the path is missing, and shows it with a question mark in its own interface. The same checks as the live-migration limits use it: suggestions, automation, the evacuation plan, the rolling-update plan, the Migrate dialog, the map's drag preview and `POST /api/migrate`. The collector reads storage paths from `/storage` (read-only token).
 
+A running container moves with a restart. If it is not running after the move (the start on the target failed), automation and node evacuation move it back to the source node and start it there. The move is then recorded as failed with what happened, for example "Did not start on pve13; moved back to pve3 and started", and the failed-move notification carries that text. This needs a token that can migrate and start guests; a move started from the Migrate dialog is not covered.
+
 A node that has a newer build of its running kernel installed (for example running 7.0.2-6 with 7.0.14-32 installed) is listed as **needs a reboot**, and its node panel shows "reboot pending". Only the series the node runs counts, so a node pinned to an older kernel series on purpose is not flagged. This is not sent as a notification.
 
 ### Duplicate migration prevention

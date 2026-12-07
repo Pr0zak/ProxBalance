@@ -18,6 +18,7 @@ import uuid
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from proxbalance.live_move import bind_mount_problem, live_move_problem
+from proxbalance.start_recovery import guest_state, recover_failed_start
 from proxbalance.config_manager import (
     SESSIONS_DIR,
     CACHE_FILE,
@@ -881,6 +882,10 @@ def _execute_evacuation(session_id: str, source_node: str, guest_vmids: List[int
                 # migrate the guest twice. If the answer is lost,
                 # submit_migration looks up the started task instead, or
                 # raises MigrationOutcomeUnknown (recorded as a failure below).
+                ct_was_running = False
+                if guest_type == "lxc":
+                    state = guest_state(proxmox, vmid)
+                    ct_was_running = bool(state and state[1] == "running")
                 if guest_type == "qemu":
                     task_id = submit_migration(proxmox, source_node, vmid, "VM",
                                                {"target": target_node_for_guest, "online": 1})
@@ -960,6 +965,15 @@ def _execute_evacuation(session_id: str, source_node: str, guest_vmids: List[int
                 if elapsed >= max_wait and not migration_success and not migration_error:
                     migration_error = f"Migration timeout after {max_wait}s"
                     print(f"  \u2717 {migration_error}", file=sys.stderr)
+
+                # A container that was running and didn't start on the target
+                # is moved back and started (proxbalance/start_recovery.py).
+                if ct_was_running:
+                    rec = recover_failed_start(proxmox, vmid, source_node, target_node_for_guest)
+                    if rec is not None:
+                        migration_success = False
+                        migration_error = rec["detail"][:1].upper() + rec["detail"][1:]
+                        print(f"  \u2717 {migration_error}", file=sys.stderr)
 
                 # Record result based on actual outcome
                 if migration_success:
