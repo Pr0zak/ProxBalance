@@ -143,6 +143,77 @@ def live_move_problem(guest: Dict[str, Any], source: Optional[Dict[str, Any]],
     return None
 
 
+def _covering_storage(path: str, node: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """The storage on ``node`` whose path is the longest prefix of ``path``."""
+    best = None
+    for st in (node or {}).get("storage") or []:
+        sp = str(st.get("path") or "").rstrip("/")
+        if sp and (path == sp or path.startswith(sp + "/")):
+            if best is None or len(sp) > len(str(best.get("path")).rstrip("/")):
+                best = st
+    return best
+
+
+def bind_mount_problem(guest: Dict[str, Any], source: Optional[Dict[str, Any]],
+                       target: Optional[Dict[str, Any]]) -> Optional[str]:
+    """Why ``guest`` (a container) would not start on ``target`` because of a bind mount, or None.
+
+    Proxmox cannot see host mounts, so a bind-mount source is checked through
+    the path-based storage that covers it on the source node (for example a
+    ``dir`` storage at /nfs/DATA for a bind mount of /nfs/DATA/ZILO). The
+    target must have the same storage, active. A source path that no storage
+    covers is not checked. The text does not name the target node.
+    """
+    if guest.get("type") not in ("CT", "lxc") or not target or not source:
+        return None
+    mounts = ((guest.get("mount_points") or {}).get("mount_points")) or []
+    target_storage = {st.get("storage"): st for st in target.get("storage") or []}
+    for mp in mounts:
+        if not mp.get("is_bind_mount"):
+            continue
+        path = str(mp.get("source") or "").rstrip("/")
+        covering = _covering_storage(path, source)
+        if not covering:
+            continue
+        sid = covering.get("storage")
+        on_target = target_storage.get(sid)
+        if on_target is None:
+            return f"bind mount {path} needs storage {sid}, which is not set up on this node"
+        if not on_target.get("active"):
+            return f"bind mount {path} needs storage {sid}, which is inactive on this node"
+    return None
+
+
+def unchecked_bind_mounts(guest: Dict[str, Any], source: Optional[Dict[str, Any]]) -> List[str]:
+    """Bind-mount sources of a container that no storage on ``source`` covers.
+
+    bind_mount_problem can't check these: a move goes ahead as if the path
+    existed on every node.
+    """
+    if guest.get("type") not in ("CT", "lxc"):
+        return []
+    mounts = ((guest.get("mount_points") or {}).get("mount_points")) or []
+    return [str(mp.get("source") or "").rstrip("/") for mp in mounts
+            if mp.get("is_bind_mount")
+            and not _covering_storage(str(mp.get("source") or "").rstrip("/"), source)]
+
+
+def unchecked_note(paths: List[str]) -> Optional[str]:
+    """'Bind mount /nfs/X not checked: no Proxmox storage covers it', or None."""
+    if not paths:
+        return None
+    if len(paths) == 1:
+        return f"Bind mount {paths[0]} not checked: no Proxmox storage covers it"
+    return f"Bind mounts {', '.join(paths)} not checked: no Proxmox storage covers them"
+
+
+def move_problem(guest: Dict[str, Any], source: Optional[Dict[str, Any]],
+                 target: Optional[Dict[str, Any]]) -> Optional[str]:
+    """Why moving ``guest`` to ``target`` would fail: a live-move limit (running
+    VMs) or a bind mount the target lacks (containers). None when neither applies."""
+    return live_move_problem(guest, source, target) or bind_mount_problem(guest, source, target)
+
+
 def version_groups(nodes: Dict[str, Dict[str, Any]], key: str = "pve") -> Dict[str, List[str]]:
     """Online nodes grouped by a version field, e.g. {'9.3.1': ['n3'], '9.2.2': ['n1', 'n2']}."""
     groups: Dict[str, List[str]] = defaultdict(list)

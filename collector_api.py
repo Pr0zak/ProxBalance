@@ -89,6 +89,31 @@ def load_config():
     return config
 
 
+
+# Network storages Proxmox mounts at /mnt/pve/<id> when the config has no path.
+_MNT_PVE_TYPES = ("nfs", "cifs", "cephfs", "glusterfs")
+
+
+def storage_paths(storage_config: List[Dict]) -> Dict[str, str]:
+    """Host path of each storage in the cluster storage config (``/storage``).
+
+    ``path`` when set; ``/mnt/pve/<id>`` for network storages without one;
+    the ``mountpoint`` (or ``/<pool>``) for a ZFS pool. Storages with no host
+    path (LVM, RBD, PBS, iSCSI) are left out.
+    """
+    out: Dict[str, str] = {}
+    for st in storage_config:
+        sid = st.get("storage")
+        if not sid:
+            continue
+        if st.get("path"):
+            out[sid] = st["path"]
+        elif st.get("type") in _MNT_PVE_TYPES:
+            out[sid] = f"/mnt/pve/{sid}"
+        elif st.get("type") == "zfspool" and st.get("pool"):
+            out[sid] = st.get("mountpoint") or f"/{st['pool']}"
+    return out
+
 class ProxmoxAPICollector:
     """Collect cluster data using Proxmox API"""
 
@@ -341,6 +366,19 @@ class ProxmoxAPICollector:
             merged.get("ha") == "dynamic" and merged.get("ha-auto-rebalance")
         )
         return merged
+
+    def get_storage_paths(self) -> Dict[str, str]:
+        """Host path of each path-based storage (dir, NFS, CIFS, CephFS, ZFS ...), by id.
+
+        Read once per collection from the cluster storage config. Used to tell
+        whether a container's bind-mount source is on a storage that is active
+        on a target node (proxbalance/mounts.py). Empty on failure.
+        """
+        try:
+            return storage_paths(self.proxmox.storage.get() or [])
+        except Exception as e:
+            self._note_error("storage config", e)
+            return {}
 
     def get_storage_status(self, node: str) -> List[Dict]:
         """Fetch storage status for a node"""
@@ -1011,6 +1049,8 @@ class ProxmoxAPICollector:
                 storage_info.append({
                     "storage": storage.get("storage", "unknown"),
                     "type": storage.get("type", "unknown"),
+                    # Host path (dir/NFS/CIFS), for the bind-mount check.
+                    "path": getattr(self, "storage_paths", {}).get(storage.get("storage")),
                     "content": storage.get("content", ""),
                     "active": bool(storage.get("active", 0)),
                     # Shared storage (NFS, CIFS, PBS, Ceph, shared LVM ...) is reachable
@@ -1065,6 +1105,7 @@ class ProxmoxAPICollector:
         cluster_options = self.get_cluster_options()
         self.crs_config = self._normalize_crs_config(cluster_options.get("crs"))
         self.ha_rules = self.get_ha_rules_snapshot(ha_resources)
+        self.storage_paths = self.get_storage_paths()
 
         # Create HA lookup for quick access
         ha_managed = {}
