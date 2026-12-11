@@ -90,9 +90,30 @@ export function uncheckedNote(paths) {
     : `Bind mounts ${paths.join(', ')} not checked: no Proxmox storage covers them`;
 }
 
-// Live-move limit (running VMs) or missing bind-mount storage (containers).
+// Mirror of live_move.snapshot_problem: Proxmox can't move a local LVM
+// volume that has snapshots, to any node.
+const NO_SNAPSHOT_MOVE_TYPES = ['lvmthin', 'lvm'];
+
+export function snapshotProblem(guest, source) {
+  const snap = guest?.snapshot;
+  if (!snap || !source) return null;
+  const storages = {};
+  (source.storage || []).forEach(st => { storages[st?.storage] = st; });
+  for (const disk of guest?.disks || []) {
+    const st = storages[disk?.storage];
+    if (st && !st.shared && NO_SNAPSHOT_MOVE_TYPES.includes(st.type)) {
+      return `snapshot ${snap} on ${st.storage} (${st.type}); Proxmox can't move a disk with snapshots on this storage type`;
+    }
+  }
+  return null;
+}
+
+// Snapshot on local LVM, live-move limit (running VMs) or missing
+// bind-mount storage (containers).
 export function moveProblem(guest, source, target) {
-  return liveMoveProblem(guest, source, target) || bindMountProblem(guest, source, target);
+  return snapshotProblem(guest, source)
+    || liveMoveProblem(guest, source, target)
+    || bindMountProblem(guest, source, target);
 }
 
 // Online nodes grouped by Proxmox version, newest first: [[version, [names]], ...].

@@ -82,3 +82,19 @@ test('unchecked bind mounts are named (same text as Python)', () => {
   assert.equal(uncheckedNote(['/srv/media']), 'Bind mount /srv/media not checked: no Proxmox storage covers it');
   assert.equal(uncheckedNote([]), null);
 });
+
+test('snapshot on local LVM blocks every move (mirror of snapshot_problem)', async () => {
+  const { snapshotProblem, moveProblem } =
+    await import('data:text/javascript,' + encodeURIComponent(out.outputFiles[0].text));
+  const src = (type = 'lvmthin', shared = false) =>
+    ({ name: 'pve3', storage: [{ storage: 'local-lvm-2t', type, shared }] });
+  const ct = (snapshot = 'pre-ha') => ({ type: 'CT', status: 'running', snapshot,
+    disks: [{ key: 'rootfs', storage: 'local-lvm-2t', volume: 'vm-127-disk-0' }] });
+  const expected = "snapshot pre-ha on local-lvm-2t (lvmthin); Proxmox can't move a disk with snapshots on this storage type";
+  assert.equal(snapshotProblem(ct(), src()), expected);
+  assert.equal(moveProblem(ct(), src(), { name: 'pve5', storage: [] }), expected);
+  assert.equal(snapshotProblem(ct(), src('zfspool')), null);
+  assert.equal(snapshotProblem(ct(), src('rbd', true)), null);
+  assert.equal(snapshotProblem(ct(null), src()), null);
+  assert.equal(snapshotProblem(ct(), null), null);
+});
