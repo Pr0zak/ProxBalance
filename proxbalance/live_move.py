@@ -207,11 +207,39 @@ def unchecked_note(paths: List[str]) -> Optional[str]:
     return f"Bind mounts {', '.join(paths)} not checked: no Proxmox storage covers them"
 
 
+# Local storage types whose volumes Proxmox can't copy with their snapshots:
+# a move of a guest with a snapshot on one aborts with "non-migratable snapshot
+# exists". ZFS and Btrfs export snapshots; shared storages are not copied.
+_NO_SNAPSHOT_MOVE_TYPES = ("lvmthin", "lvm")
+
+
+def snapshot_problem(guest: Dict[str, Any], source: Optional[Dict[str, Any]]) -> Optional[str]:
+    """Why ``guest`` can't move from ``source`` at all because of a snapshot, or None.
+
+    Proxmox refuses to move a local LVM volume that has snapshots, to any
+    node, after it has already stopped a running container. Unknown data
+    (no snapshot field, no storage list) never blocks a move.
+    """
+    snap = guest.get("snapshot")
+    if not snap or not source:
+        return None
+    storages = {st.get("storage"): st for st in source.get("storage") or []}
+    for disk in guest.get("disks") or []:
+        st = storages.get(disk.get("storage"))
+        if st and not st.get("shared") and st.get("type") in _NO_SNAPSHOT_MOVE_TYPES:
+            return (f"snapshot {snap} on {st.get('storage')} ({st.get('type')}); "
+                    f"Proxmox can't move a disk with snapshots on this storage type")
+    return None
+
+
 def move_problem(guest: Dict[str, Any], source: Optional[Dict[str, Any]],
                  target: Optional[Dict[str, Any]]) -> Optional[str]:
-    """Why moving ``guest`` to ``target`` would fail: a live-move limit (running
-    VMs) or a bind mount the target lacks (containers). None when neither applies."""
-    return live_move_problem(guest, source, target) or bind_mount_problem(guest, source, target)
+    """Why moving ``guest`` to ``target`` would fail: a snapshot on local LVM
+    storage, a live-move limit (running VMs) or a bind mount the target lacks
+    (containers). None when none applies."""
+    return (snapshot_problem(guest, source)
+            or live_move_problem(guest, source, target)
+            or bind_mount_problem(guest, source, target))
 
 
 def version_groups(nodes: Dict[str, Dict[str, Any]], key: str = "pve") -> Dict[str, List[str]]:

@@ -17,7 +17,7 @@ import traceback
 import uuid
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from proxbalance.live_move import bind_mount_problem, live_move_problem
+from proxbalance.live_move import bind_mount_problem, live_move_problem, snapshot_problem
 from proxbalance.start_recovery import guest_state, recover_failed_start
 from proxbalance.config_manager import (
     SESSIONS_DIR,
@@ -77,9 +77,13 @@ def _live_blocked(vmid: Any, guest_type: str, status: str, cluster_guests: Dict[
     """Candidate nodes this guest can't move to, with the reason (see live_move).
 
     A running VM: live-migration limits. A container: bind mounts whose
-    storage the candidate lacks.
+    storage the candidate lacks. Any guest: a snapshot on local LVM
+    storage blocks every candidate.
     """
     guest = dict(cluster_guests.get(str(vmid)) or {})
+    snap = snapshot_problem(guest, nodes.get(source_node))
+    if snap:
+        return {name: snap for name in candidates}
     if guest_type == "lxc":
         guest["type"] = "CT"
         check = bind_mount_problem
@@ -968,7 +972,8 @@ def _execute_evacuation(session_id: str, source_node: str, guest_vmids: List[int
 
                 # A container that was running and didn't start on the target
                 # is moved back and started (proxbalance/start_recovery.py).
-                if ct_was_running:
+                # A move that ended OK started it on the target.
+                if ct_was_running and not migration_success:
                     rec = recover_failed_start(proxmox, vmid, source_node, target_node_for_guest)
                     if rec is not None:
                         migration_success = False

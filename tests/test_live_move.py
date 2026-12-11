@@ -203,3 +203,36 @@ def test_storage_paths_defaults():
     assert storage_paths(cfg) == {
         "local": "/var/lib/vz", "nas": "/mnt/pve/nas", "smb": "/mnt/pve/smb",
         "tank": "/tank/data", "rp": "/rpool/data"}
+
+
+# --- snapshots on local LVM (Proxmox: "non-migratable snapshot exists") ------
+
+def _snap_node(stype="lvmthin", shared=False):
+    return {"name": "pve3", "storage": [{"storage": "local-lvm-2t", "type": stype, "shared": shared}]}
+
+
+def _snap_guest(snapshot="pre-ha", gtype="CT"):
+    return {"type": gtype, "status": "running", "snapshot": snapshot,
+            "disks": [{"key": "rootfs", "storage": "local-lvm-2t", "volume": "vm-127-disk-0"}]}
+
+
+def test_snapshot_on_lvmthin_blocks_every_move():
+    expected = ("snapshot pre-ha on local-lvm-2t (lvmthin); "
+                "Proxmox can't move a disk with snapshots on this storage type")
+    assert live_move.snapshot_problem(_snap_guest(), _snap_node()) == expected
+    assert live_move.move_problem(_snap_guest(), _snap_node(), {"name": "pve5", "storage": []}) == expected
+    assert live_move.snapshot_problem(_snap_guest(gtype="VM"), _snap_node()) == expected
+
+
+def test_snapshot_on_zfs_or_shared_storage_does_not_block():
+    assert live_move.snapshot_problem(_snap_guest(), _snap_node("zfspool")) is None
+    assert live_move.snapshot_problem(_snap_guest(), _snap_node("rbd", shared=True)) is None
+
+
+def test_no_snapshot_or_unknown_data_does_not_block():
+    assert live_move.snapshot_problem(_snap_guest(snapshot=None), _snap_node()) is None
+    g = _snap_guest()
+    del g["snapshot"]
+    assert live_move.snapshot_problem(g, _snap_node()) is None
+    assert live_move.snapshot_problem(_snap_guest(), {"name": "pve3"}) is None
+    assert live_move.snapshot_problem(_snap_guest(), None) is None

@@ -1341,6 +1341,9 @@ class ProxmoxAPICollector:
                 # Storage-backed volumes (storage id + provisioned size) for the
                 # target storage projection.
                 "disks": parse_guest_disks(config),
+                # Name of the newest snapshot (Proxmox's "parent"), None without
+                # one. Local LVM volumes with snapshots can't be moved (live_move).
+                "snapshot": config.get("parent") or None,
                 # Host hardware passed through (hostpci/usb/dev); ties the guest
                 # to its node for the failure simulation.
                 "passthrough_devices": passthrough_devices,

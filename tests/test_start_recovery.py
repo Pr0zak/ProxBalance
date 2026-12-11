@@ -5,8 +5,11 @@ from proxbalance import start_recovery
 class _Fake:
     """Minimal proxmoxer stand-in: cluster resources, lxc migrate/start, task status."""
 
-    def __init__(self, node, status, migrate_exit="OK", start_exit="OK"):
+    def __init__(self, node, status, migrate_exit="OK", start_exit="OK", live=None):
         self.node, self.status = node, status
+        # What the node reports, in order, before falling back to ``status``
+        # (cluster resources can lag behind the node).
+        self.live = list(live or [])
         self.migrate_exit, self.start_exit = migrate_exit, start_exit
         self.calls = []
         self._exits = {}
@@ -52,8 +55,13 @@ class _Fake:
                     fake.status = "running"
                 return "s"
 
+        class _Current:
+            def get(self):
+                return {"status": fake.live.pop(0) if fake.live else fake.status}
+
         class _Status:
             start = _Start()
+            current = _Current()
 
         class _Lxc:
             migrate = _Migrate()
@@ -96,3 +104,16 @@ def test_stopped_on_source_is_started():
     r = _run(fake)
     assert r["recovered"] is False
     assert r["detail"] == "not running on pve3 after the move; start failed: startup for container '243' failed"
+
+
+def test_stale_cluster_status_is_checked_on_the_node():
+    # Cluster resources still said "stopped"; the node already runs it.
+    fake = _Fake("pve13", "stopped", live=["running"])
+    assert _run(fake) is None
+    assert fake.calls == []
+
+
+def test_container_that_starts_within_the_grace_period_is_left_alone():
+    fake = _Fake("pve13", "stopped", live=["stopped", "stopped", "running"])
+    assert _run(fake) is None
+    assert fake.calls == []

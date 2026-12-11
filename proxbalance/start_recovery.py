@@ -8,6 +8,12 @@ container is left stopped on the target. It stays down until someone notices.
 
 ``recover_failed_start`` checks where the container is and whether it runs;
 if it was left stopped, it moves it back to the source and starts it there.
+Call it only when the move task did not end OK: Proxmox ends a restart-mode
+move with OK only after the container started on the target.
+
+The status comes from the node itself, not from cluster resources: cluster
+resources lag by several seconds, and right after a move they can still say
+"stopped" for a container that is already running (CT 110, 2026-12-11).
 """
 
 import time
@@ -15,6 +21,7 @@ from typing import Any, Callable, Dict, Optional, Tuple
 
 TASK_TIMEOUT = 600   # seconds to wait for the move back or the start
 POLL_INTERVAL = 3
+START_GRACE = 30     # seconds a container may take to report running
 
 
 def guest_state(proxmox: Any, vmid: Any) -> Optional[Tuple[str, str]]:
@@ -26,6 +33,26 @@ def guest_state(proxmox: Any, vmid: Any) -> Optional[Tuple[str, str]]:
     except Exception:
         return None
     return None
+
+
+def node_status(proxmox: Any, node: str, vmid: Any) -> Optional[str]:
+    """Status of container ``vmid`` as its node reports it now, or None."""
+    try:
+        return (proxmox.nodes(node).lxc(vmid).status.current.get() or {}).get("status")
+    except Exception:
+        return None
+
+
+def wait_running(proxmox: Any, node: str, vmid: Any, grace: int = START_GRACE,
+                 sleep: Callable[[float], None] = time.sleep) -> Optional[str]:
+    """Poll the node until the container runs or ``grace`` seconds pass; last status."""
+    waited = 0
+    status = node_status(proxmox, node, vmid)
+    while status != "running" and waited < grace:
+        sleep(POLL_INTERVAL)
+        waited += POLL_INTERVAL
+        status = node_status(proxmox, node, vmid)
+    return status
 
 
 def wait_task(proxmox: Any, node: str, upid: str, timeout: int = TASK_TIMEOUT,
@@ -57,6 +84,8 @@ def recover_failed_start(proxmox: Any, vmid: Any, source: str, target: str,
     if state is None:
         return {"recovered": False, "detail": "state after the move unknown"}
     node, status = state
+    if status != "running":
+        status = wait_running(proxmox, node, vmid, sleep=sleep) or status
     if status == "running":
         return None
     lead = f"did not start on {node}" if node != source else f"not running on {source} after the move"

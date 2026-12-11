@@ -768,7 +768,8 @@ def execute_migration(
             logger.warning(f"Could not read the state of CT {vmid} before the move: {e}")
 
     def check_started(res: Dict[str, Any]) -> Dict[str, Any]:
-        if not ct_was_running or pve is None:
+        # A move that ended OK started the container on the target.
+        if not ct_was_running or pve is None or res.get("success"):
             return res
         rec = recover_failed_start(pve, vmid, source_node, target_node)
         if rec is None:

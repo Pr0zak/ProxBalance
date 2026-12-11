@@ -16,7 +16,7 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 
 import requests
 
-from proxbalance.live_move import bind_mount_problem, move_problem
+from proxbalance.live_move import bind_mount_problem, move_problem, snapshot_problem
 from proxbalance.config_manager import (
     trigger_collection, BASE_PATH, CACHE_FILE, DISK_PREFIXES,
     load_config, read_cache_file,
@@ -44,7 +44,8 @@ def live_move_block(proxmox: Any, vmid: Union[int, str], source: str, target: st
     VMs: live-migration limits. Reads the VM's state and machine type live
     when it can, so a VM started or stopped since the last collection is
     judged as it is now. Containers: bind mounts whose storage the target
-    lacks (bind_mount_problem).
+    lacks (bind_mount_problem). Both: a snapshot on local LVM storage
+    (snapshot_problem).
     """
     if cache_data is None:
         cache_data = read_cache_file() or {}
@@ -52,7 +53,8 @@ def live_move_block(proxmox: Any, vmid: Union[int, str], source: str, target: st
     guest = dict((cache_data.get("guests") or {}).get(str(vmid)) or {})
     if guest_type not in ("VM", "qemu"):
         guest["type"] = "CT"
-        return bind_mount_problem(guest, nodes.get(source), nodes.get(target))
+        return (snapshot_problem(guest, nodes.get(source))
+                or bind_mount_problem(guest, nodes.get(source), nodes.get(target)))
     guest["type"] = "VM"
     if proxmox:
         try:
