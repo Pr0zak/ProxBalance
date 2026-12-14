@@ -28,6 +28,16 @@ def _failed_disks(node: Dict[str, Any]) -> List[str]:
             for d in disks or [] if d.get("health") == "FAILED"]
 
 
+def host_load_alerts_on(config: Optional[Dict[str, Any]]) -> bool:
+    """Whether host load counts as a problem (switch ``on_host_load``).
+
+    Off hides it from notifications, ``/api/attention`` and the page's
+    "Needs you" list. Scoring still treats host CPU as unmovable.
+    """
+    notif = ((config or {}).get("automated_migrations") or {}).get("notifications") or {}
+    return notif.get("on_host_load", True) is not False
+
+
 def _parse(ts: Any) -> Optional[datetime]:
     try:
         d = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
@@ -51,6 +61,7 @@ def attention_items(cache: Dict[str, Any], config: Optional[Dict[str, Any]] = No
     nodes = cache.get("nodes") or {}
     guests = cache.get("guests") or {}
     items: List[Dict[str, Any]] = []
+    host_load_on = host_load_alerts_on(config)
 
     for name, n in sorted(nodes.items()):
         if n.get("status") != "online":
@@ -64,7 +75,7 @@ def attention_items(cache: Dict[str, Any], config: Optional[Dict[str, Any]] = No
                           "title": f"{name}: {', '.join(bad)} failed SMART",
                           "detail": f"SMART reported a failure for {', '.join(bad)} on {name}."})
         host = n.get("host_cpu")
-        if isinstance(host, (int, float)) and host >= HOST_CPU_ALERT:
+        if host_load_on and isinstance(host, (int, float)) and host >= HOST_CPU_ALERT:
             items.append({"kind": "host_load", "subject": name, "node": name, "severity": "warn",
                           "title": f"{name}: host processes using {round(host)}% CPU",
                           "detail": f"{round(host)}% of {name}'s CPU is used outside its VMs and containers."})

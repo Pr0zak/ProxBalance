@@ -134,6 +134,7 @@
       "on_collector_status": false,
       "on_collector_failure": true,
       "on_attention": true,
+      "on_host_load": true,
       "on_update_available": true,
       "alert_resolve_collections": 3,
       "alert_resolve_margin": 5,

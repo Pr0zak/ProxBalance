@@ -348,6 +348,7 @@ Notification providers for automated migration events. See [Notifications](NOTIF
         "on_queued": true,
         "on_collector_failure": true,
         "on_attention": true,
+        "on_host_load": true,
         "alert_resolve_collections": 3,
         "alert_resolve_margin": 5,
         "event_dedupe_seconds": 120,
@@ -365,6 +366,7 @@ Notification providers for automated migration events. See [Notifications](NOTIF
 | `on_queued` | bool | `true` | Semi-automatic mode: notify once per guest and target when a move starts waiting for approval |
 | `on_collector_failure` | bool | `true` | Notify when data collection fails, once until it recovers |
 | `on_attention` | bool | `true` | Notify about problems that need you: a disk that failed SMART, host load, a failed backup, a ProxBalance service that failed. See [Problems that need you](NOTIFICATIONS.md#problems-that-need-you) |
+| `on_host_load` | bool | `true` | Treat host load (15% or more of a node's CPU used outside its guests) as a problem. Off: no notification and no Needs you item; scoring is unchanged |
 | `on_collector_status` | bool | `false` | Notify after each successful collection |
 | `alert_resolve_collections` | int | `3` | An active alert resolves after this many checks in a row on the good side |
 | `alert_resolve_margin` | number | `5` | For threshold alerts, a check counts towards resolving only when the value is at least this many points past the limit |

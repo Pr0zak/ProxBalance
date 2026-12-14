@@ -960,7 +960,7 @@ export default function SimpleView({
   const backups = useMemo(() => backupTally(data?.guests), [data]);
   const crossings = trends && !trends.error ? projectedCrossings(trends) : [];
   const needs = needsYou({
-    attention: attentionItems({ data, config, automationStatus, maintenanceNodes, nodeScores, nodeScoresError, thresholds: { cpu: cpuThreshold, mem: memThreshold, iowait: iowaitThreshold } }),
+    attention: attentionItems({ data, config, automationConfig, automationStatus, maintenanceNodes, nodeScores, nodeScoresError, thresholds: { cpu: cpuThreshold, mem: memThreshold, iowait: iowaitThreshold } }),
     approvals: pendingApprovals(automationStatus?.approval_queue),
     backups,
     crossings,

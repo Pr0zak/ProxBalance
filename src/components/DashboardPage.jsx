@@ -212,6 +212,7 @@ export default function DashboardPage({
         <NeedsAttentionStrip
           data={data}
           config={config}
+          automationConfig={automationConfig}
           automationStatus={automationStatus}
           maintenanceNodes={maintenanceNodes}
           nodeScores={nodeScores}

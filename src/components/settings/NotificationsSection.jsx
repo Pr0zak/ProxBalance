@@ -335,6 +335,12 @@ export default function NotificationsSection({ automationConfig, saveAutomationC
                                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
                               Issues needing attention
                             </label>
+                            <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="A node's own processes use 15% or more of its CPU. Off: no notification and no Needs you item; the node panel still shows host CPU">
+                              <input type="checkbox" checked={automationConfig.notifications?.on_host_load !== false}
+                                onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_host_load: e.target.checked } })}
+                                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
+                              Host load
+                            </label>
                             <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm text-pb-text dark:text-gray-300 cursor-pointer" title="Alert after every successful collection">
                               <input type="checkbox" checked={automationConfig.notifications?.on_collector_status === true}
                                 onChange={(e) => saveAutomationConfig({ notifications: { ...automationConfig.notifications, on_collector_status: e.target.checked } })}

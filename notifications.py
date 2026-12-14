@@ -1028,6 +1028,9 @@ def get_default_notifications_config() -> Dict[str, Any]:
         "on_collector_failure": True,
         # Problems that need the owner: failed disk, host load, failed backup or move.
         "on_attention": True,
+        # Host load (a node's own processes using 15% or more of its CPU) as
+        # a problem: off hides it from notifications and the page.
+        "on_host_load": True,
         "on_update_available": True,
         # Hysteresis for threshold alerts: an active alert resolves after this
         # many consecutive checks at least this many points under its level.

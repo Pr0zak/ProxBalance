@@ -194,7 +194,7 @@ ProxBalance/
 - **Recommendation generator** — Every 10 min, dynamic based on cluster size
 - **Automated migration runner** — Every 5 min (configurable via config)
 - Each of the three units has a start timeout (15 min for the collector and recommendations, 12 h for automation) and `OnFailure=proxbalance-failure-notify@%n.service`, which runs `notify_unit_failure.py` to send one "attention" notification when a run crashes, is killed or times out. Ship new units in `systemd/` (`post_update.sh` copies `*.service` and `*.timer`).
-- After each collection, `proxbalance/attention.py` works out what needs the owner (failed SMART disk, host load, failed backup, failed move, stale data, offline node; served at `GET /api/attention`) and notifies disk, host-load and backup problems once each (`on_attention`).
+- After each collection, `proxbalance/attention.py` works out what needs the owner (failed SMART disk, host load, failed backup, failed move, stale data, offline node; served at `GET /api/attention`) and notifies disk, host-load and backup problems once each (`on_attention`; host load has its own switch `on_host_load`, which also hides it from the page).
 
 ### Data Persistence
 

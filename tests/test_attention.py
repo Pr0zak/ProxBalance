@@ -73,3 +73,12 @@ def test_host_cpu_counts_as_unmovable_above_the_margin():
     annotate_anchored_load(nodes, guests)
     assert nodes["n"]["host_cpu"] == 40.0 and nodes["n"]["anchored_cpu"] == 40.0  # over the 15-point margin
     assert nodes["m"]["host_cpu"] == 2.0 and nodes["m"]["anchored_cpu"] == 0.0
+
+
+def test_host_load_switch_off_hides_it():
+    cfg = {"collection_interval_minutes": 5,
+           "automated_migrations": {"notifications": {"on_host_load": False}}}
+    items = attention.attention_items(_cache(), cfg, failed_moves=[], now=NOW)
+    kinds = {i["kind"] for i in items}
+    assert "host_load" not in kinds
+    assert "disk_failed" in kinds

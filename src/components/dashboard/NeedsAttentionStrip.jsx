@@ -35,7 +35,14 @@ function ago(date) {
  *
  * @returns {Array<{ id, label, detail, href, tone: 'warn'|'error' }>}
  */
-export function attentionItems({ data, config, automationStatus, maintenanceNodes, nodeScores, nodeScoresError, thresholds }) {
+// Host load as a problem (switch on_host_load under automation notifications).
+// The saved automation config is newer than the main config after a change.
+export function hostLoadAlertsOn(config, automationConfig) {
+  const notif = automationConfig?.notifications || config?.automated_migrations?.notifications || {};
+  return notif.on_host_load !== false;
+}
+
+export function attentionItems({ data, config, automationConfig, automationStatus, maintenanceNodes, nodeScores, nodeScoresError, thresholds }) {
   const items = [];
 
   // Collector data older than twice the collection interval (the top bar's
@@ -110,7 +117,7 @@ export function attentionItems({ data, config, automationStatus, maintenanceNode
 
   // Host load: CPU the node itself uses (a stuck daemon, ZFS, a backup job),
   // which moving guests can't fix. Server sets host_cpu = node minus guests.
-  Object.values(nodes).forEach(n => {
+  if (hostLoadAlertsOn(config, automationConfig)) Object.values(nodes).forEach(n => {
     if (n.status !== 'online' || typeof n.host_cpu !== 'number' || n.host_cpu < HOST_CPU_ALERT) return;
     items.push({
       id: `host-${n.name}`,

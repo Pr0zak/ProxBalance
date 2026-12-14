@@ -89,6 +89,7 @@ An enabled provider whose required fields are missing (for example Email without
 | `on_collector_status` | boolean | `false` | Each successful data collection (every few minutes on a small cluster, so noisy). Labelled "Each successful collection" in Settings |
 | `on_collector_failure` | boolean | `true` | Data collection fails ("Collection fails"). Before v2.25.0 this shared `on_collector_status` and so was off by default |
 | `on_attention` | boolean | `true` | Problems that need you ("Problems that need you"): a disk that failed SMART, host load, a running VM that can't live-migrate to any node, a failed backup, and a ProxBalance service that failed. See [Problems that need you](#problems-that-need-you) |
+| `on_host_load` | boolean | `true` | Host load (15% or more of a node's CPU used outside its guests) counts as a problem ("Host load"). Off: it is not notified, not in `GET /api/attention` and not in the page's Needs you list. The node panel still shows host CPU, and scoring still counts it as CPU that moving guests can't free |
 | `on_update_available` | boolean | `true` | A ProxBalance update is available |
 | `alert_resolve_collections` | integer | `3` | An active alert resolves after this many checks in a row on the good side (see [Alerts, repeats and silences](#alerts-repeats-and-silences)) |
 | `alert_resolve_margin` | number | `5` | For threshold alerts, a check counts towards resolving only when the value is at least this many points past the warning level |
@@ -367,6 +368,8 @@ After each collection the server works out what needs the owner, with the same r
 | Host load: 15% or more of a node's CPU is used outside any guest | `orion: 22% CPU is the host itself, not guests` | normal |
 | A running VM can't live-migrate to any node (its machine type is newer than every other node's QEMU, or it uses CPU type host and no other node has its CPU) | `web-01 can't live-migrate to any node` | normal |
 | The last backup of a guest failed | `Backup of web-01 failed` | high |
+
+Host load can be turned off on its own with `on_host_load` ("Host load" in Settings → Notifications → System events); that also removes it from the page. An active host-load alert then clears without a notice.
 
 Nodes on different Proxmox versions are not sent: that is normal during every rolling upgrade. The others already have their own event and are not sent twice: an offline node is `node_status`, stale data follows from `collector_failure`, and a failed move is the migration's own `action` notification.
 
