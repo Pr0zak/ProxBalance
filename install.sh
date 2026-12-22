@@ -1213,7 +1213,7 @@ cat > /opt/proxmox-balance-manager/config.json <<CONFIGEOF
     },
     "anthropic": {
       "api_key": "",
-      "model": "claude-3-5-sonnet-20241022",
+      "model": "claude-sonnet-5-6",
       "base_url": "https://api.anthropic.com/v1"
     },
     "local": {

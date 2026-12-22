@@ -402,13 +402,56 @@ class OpenAIProvider(AIProvider):
             return {"success": False, "error": str(e), "insights": []}
 
 
+ANTHROPIC_DEFAULT_MODEL = "claude-sonnet-5-6"
+# What the settings offer, checked against Anthropic's model list on 2026-12-21.
+ANTHROPIC_MODELS = [
+    "claude-sonnet-5-6",
+    "claude-opus-5-6",
+    "claude-fable-5-2",
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5",
+    "claude-opus-5-5",
+]
+# Claude 3.x, Sonnet 4 / 4.5 and Opus 4 / 4.1 are retired: the API answers 404 for them.
+_ANTHROPIC_RETIRED = re.compile(r"claude-(?:3-|(?:sonnet|opus)-4-(?:0|2025\d{4})|sonnet-4-5|opus-4-1)")
+# Claude 5 and later think before answering and take an effort level; Haiku 4.5 rejects one.
+_ANTHROPIC_THINKS = re.compile(r"claude-[a-z]+-(?:[5-9]|\d\d)(?:-|$)")
+_ANTHROPIC_THINKING_ROOM = 4096
+
+
 class AnthropicProvider(AIProvider):
     """Anthropic Claude provider"""
 
-    def __init__(self, api_key: str, model: str = "claude-sonnet-4-5-20250929", base_url: str = "https://api.anthropic.com/v1"):
+    def __init__(self, api_key: str, model: str = ANTHROPIC_DEFAULT_MODEL, base_url: str = "https://api.anthropic.com/v1"):
         self.api_key = api_key
-        self.model = model
+        if _ANTHROPIC_RETIRED.match(model or ""):
+            logger.warning("Claude model %s is retired; using %s", model, ANTHROPIC_DEFAULT_MODEL)
+            model = ANTHROPIC_DEFAULT_MODEL
+        self.model = model or ANTHROPIC_DEFAULT_MODEL
         self.base_url = base_url.rstrip('/')
+
+    def _payload(self, prompt: str, max_tokens: int) -> Dict[str, Any]:
+        """Request body. No temperature: Claude 4.7 and later reject it."""
+        payload = {
+            "model": self.model,
+            "max_tokens": max_tokens,
+            "messages": [{"role": "user", "content": prompt}],
+        }
+        if _ANTHROPIC_THINKS.match(self.model):
+            # Thinking counts against max_tokens: keep it short and leave room for the answer.
+            payload["output_config"] = {"effort": "low"}
+            payload["max_tokens"] = max_tokens + _ANTHROPIC_THINKING_ROOM
+        return payload
+
+    @staticmethod
+    def _answer(result: Dict[str, Any]) -> str:
+        """The reply's text. Thinking blocks can come before it; a refusal has none."""
+        text = "".join(b.get("text", "") for b in result.get("content") or [] if b.get("type") == "text")
+        if result.get("stop_reason") == "refusal":
+            raise ValueError("Claude declined the request")
+        if not text:
+            raise ValueError(f"Claude returned no text (stop reason: {result.get('stop_reason')})")
+        return text
 
     def get_recommendations(self, metrics: Dict[str, Any]) -> Dict[str, Any]:
         """Generate recommendations using Anthropic API"""
@@ -421,17 +464,7 @@ class AnthropicProvider(AIProvider):
             "Content-Type": "application/json"
         }
 
-        payload = {
-            "model": self.model,
-            "max_tokens": 4096,
-            "temperature": 0.3,
-            "messages": [
-                {
-                    "role": "user",
-                    "content": prompt
-                }
-            ]
-        }
+        payload = self._payload(prompt, 4096)
 
         try:
             response = requests.post(
@@ -443,7 +476,7 @@ class AnthropicProvider(AIProvider):
             response.raise_for_status()
 
             result = response.json()
-            content = result['content'][0]['text']
+            content = self._answer(result)
 
             # Extract JSON from response (Claude might wrap it in markdown)
             content = self._extract_json_from_response(content)
@@ -506,14 +539,7 @@ class AnthropicProvider(AIProvider):
             "Content-Type": "application/json"
         }
 
-        payload = {
-            "model": self.model,
-            "max_tokens": 2000,
-            "temperature": 0.3,
-            "messages": [
-                {"role": "user", "content": prompt}
-            ]
-        }
+        payload = self._payload(prompt, 2000)
 
         try:
             response = requests.post(
@@ -524,7 +550,7 @@ class AnthropicProvider(AIProvider):
             )
             response.raise_for_status()
             result = response.json()
-            content = result['content'][0]['text']
+            content = self._answer(result)
 
             content = self._extract_json_from_response(content)
 
@@ -651,7 +677,7 @@ class AIProviderFactory:
                 raise ValueError("Anthropic API key is required")
             return AnthropicProvider(
                 api_key=api_key,
-                model=anthropic_config.get('model', 'claude-sonnet-4-5-20250929'),
+                model=anthropic_config.get('model', ANTHROPIC_DEFAULT_MODEL),
                 base_url=anthropic_config.get('base_url', 'https://api.anthropic.com/v1')
             )
 

@@ -11,7 +11,7 @@ export function useAIRecommendations(API_BASE, deps = {}) {
   const [openaiAvailableModels, setOpenaiAvailableModels] = useState([]);
   const [openaiLoadingModels, setOpenaiLoadingModels] = useState(false);
   const [anthropicKey, setAnthropicKey] = useState('');
-  const [anthropicModel, setAnthropicModel] = useState('claude-3-5-sonnet-20241022');
+  const [anthropicModel, setAnthropicModel] = useState('claude-sonnet-5-6');
   const [anthropicModelCustom, setAnthropicModelCustom] = useState('');
   const [anthropicAvailableModels, setAnthropicAvailableModels] = useState([]);
   const [anthropicLoadingModels, setAnthropicLoadingModels] = useState(false);
@@ -36,7 +36,7 @@ export function useAIRecommendations(API_BASE, deps = {}) {
       }
       if (config.ai_config.anthropic) {
         setAnthropicKey(config.ai_config.anthropic.api_key || '');
-        setAnthropicModel(config.ai_config.anthropic.model || 'claude-3-5-sonnet-20241022');
+        setAnthropicModel(config.ai_config.anthropic.model || 'claude-sonnet-5-6');
       }
       if (config.ai_config.local) {
         setLocalUrl(config.ai_config.local.base_url || 'http://localhost:11434');

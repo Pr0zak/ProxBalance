@@ -75,14 +75,8 @@ def get_ai_models():
             }), 500
 
     elif provider == 'anthropic':
-        # Anthropic doesn't provide a public models endpoint
-        # Return static list of current models
-        models = [
-            "claude-sonnet-4-5-20250929",
-            "claude-haiku-4-5-20251001",
-            "claude-3-7-sonnet-20250219",
-            "claude-3-5-haiku-20241022"
-        ]
+        from ai_provider import ANTHROPIC_MODELS
+        models = list(ANTHROPIC_MODELS)
 
     elif provider == 'local':
         # Fetch Ollama models

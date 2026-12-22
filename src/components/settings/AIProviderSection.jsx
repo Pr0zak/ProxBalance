@@ -97,7 +97,7 @@ export default function AIProviderSection({
                                 autoCapitalize="off"
                                 value={anthropicModel}
                                 onChange={(e) => setAnthropicModel(e.target.value)}
-                                placeholder="claude-sonnet-5-5"
+                                placeholder="claude-sonnet-5-6"
                                 className={INPUT_FIELD}
                               />
                               <p className="text-xs text-pb-text2 dark:text-gray-400 mt-1">

@@ -48,7 +48,7 @@ AI features are optional and disabled by default. No data is sent externally unl
 2. In ProxBalance Settings, set:
    - AI Provider: **Anthropic**
    - API Key: your key (starts with `sk-ant-`)
-   - Model: `claude-sonnet-4-5-20250929` (recommended) or `claude-3-haiku-20240307` (faster)
+   - Model: `claude-sonnet-5-6` (recommended) or `claude-haiku-5-5` (faster)
 3. Save Settings
 
 **Cost:** Approximately $0.01-0.05 per analysis depending on cluster size and model.
@@ -152,8 +152,8 @@ Each AI recommendation includes:
 |----------|-------|---------|-------|------|
 | OpenAI | gpt-4o | Best | Moderate | Higher |
 | OpenAI | gpt-3.5-turbo | Good | Fast | Lower |
-| Anthropic | claude-sonnet-4-5-20250929 | Best | Moderate | Higher |
-| Anthropic | claude-3-haiku-20240307 | Good | Fast | Lower |
+| Anthropic | claude-sonnet-5-6 | Best | Moderate | Higher |
+| Anthropic | claude-haiku-5-5 | Good | Fast | Lower |
 
 ### Local models (Ollama)
 
@@ -183,7 +183,7 @@ The web UI includes a "Refresh Models" button to fetch available models from the
    pct exec <ctid> -- curl -s https://api.anthropic.com/v1/messages \
      -H "x-api-key: YOUR_KEY" -H "anthropic-version: 2023-06-01" \
      -H "content-type: application/json" \
-     -d '{"model":"claude-3-haiku-20240307","max_tokens":10,"messages":[{"role":"user","content":"test"}]}'
+     -d '{"model":"claude-haiku-5-5","max_tokens":10,"messages":[{"role":"user","content":"test"}]}'
 
    # Ollama
    pct exec <ctid> -- curl http://<ollama-host>:11434/api/version

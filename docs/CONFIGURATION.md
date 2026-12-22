@@ -151,7 +151,7 @@ Optional AI-powered analysis. See [AI Features](AI_FEATURES.md) for setup detail
     },
     "anthropic": {
         "api_key": "",
-        "model": "claude-sonnet-4-5-20250929"
+        "model": "claude-sonnet-5-6"
     },
     "local": {
         "base_url": "http://localhost:11434",
@@ -168,7 +168,7 @@ Optional AI-powered analysis. See [AI Features](AI_FEATURES.md) for setup detail
 | `ai_config.openai.model` | string | `"gpt-4o"` | OpenAI model name |
 | `ai_config.openai.base_url` | string | `"https://api.openai.com/v1"` | OpenAI-compatible API base URL. The stored key is only sent to this URL |
 | `ai_config.anthropic.api_key` | string | `""` | Anthropic API key |
-| `ai_config.anthropic.model` | string | `"claude-sonnet-4-5-20250929"` | Anthropic model name |
+| `ai_config.anthropic.model` | string | `"claude-sonnet-5-6"` | Anthropic model name |
 | `ai_config.local.base_url` | string | `"http://localhost:11434"` | Ollama base URL |
 | `ai_config.local.model` | string | `"llama3.1:8b"` | Ollama model name |
 
