@@ -28,3 +28,23 @@ def test_run_now_blocked_by_inflight_migration(client, monkeypatch):
     assert resp.status_code == 409
     assert "web01 (101) is currently migrating from orion to rigel" in resp.get_json()["error"]
     assert started == []
+
+
+def test_run_now_asks_again_when_the_page_did_not_know_it_was_live(client, monkeypatch):
+    monkeypatch.setattr(automation, "_inflight_migration_error", lambda: None)
+    started = []
+    monkeypatch.setattr(automation, "_spawn_automigrate", lambda: started.append(1) or (None, "stub"))
+    auto = {"enabled": True, "dry_run": False}
+    monkeypatch.setattr(automation, "load_config", lambda: {"automated_migrations": auto})
+
+    resp = client.post("/api/automigrate/run", json={"expect_live": False})
+    assert resp.status_code == 409 and resp.get_json()["needs_confirmation"] is True
+    assert started == []
+
+    # Confirmed, or no statement at all (scripts): it starts.
+    client.post("/api/automigrate/run", json={"expect_live": True})
+    client.post("/api/automigrate/run")
+    # Still in dry run: nothing to confirm.
+    auto["dry_run"] = True
+    client.post("/api/automigrate/run", json={"expect_live": False})
+    assert len(started) == 3

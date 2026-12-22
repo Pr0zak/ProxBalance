@@ -643,6 +643,8 @@ def evacuate_node(proxmox: Any, source_node: str, maintenance_nodes: Optional[Li
                     "storage_volumes": list(storage_volumes),
                     "storage_compatible": True,
                     "ha_warnings": ha_by_node.get(selected_target, {}).get('warnings', []),
+                    # node -> reason; picking one of these in the plan would fail
+                    "blocked_targets": live_blocked,
                     "is_self": vmid_str == self_vmid,
                 })
 

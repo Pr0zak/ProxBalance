@@ -22,6 +22,10 @@ function missingStorage(item, target, data) {
   return vols.filter(v => !have.has(v));
 }
 
+// Why a guest can't go to a target (keep-apart tags, live-migration limits,
+// snapshots on local storage), as worked out for the plan. Null when it can.
+const blockedReason = (item, target) => (item.blocked_targets || {})[target] || null;
+
 const { useState, useEffect } = React;
 
 // Project each target node's load after the plan runs, from the live cluster data
@@ -107,7 +111,7 @@ export default function EvacuationModals({
   guestTargets, setGuestTargets,
   guestActions, setGuestActions,
   showConfirmModal, setShowConfirmModal,
-  setEvacuatingNodes,
+  setEvacuatingNodes, setEvacuationSession,
   maintenanceNodes,
   fetchGuestLocations,
   setError,
@@ -183,6 +187,7 @@ export default function EvacuationModals({
           {evacuationPlan.available_targets.map(target => (
             <option key={target} value={target}>
               {target}{missingStorage(item, target, data).length ? ' (no storage)' : ''}
+              {blockedReason(item, target) ? ' (not possible)' : ''}
               {haPlacementChecks(data?.guests?.[String(item.vmid)], target).some(c => c.level === 'block') ? ' (HA rule)' : ''}
               {failedDiskShort(data?.nodes, target) ? ' (failed disk)' : ''}
             </option>
@@ -196,6 +201,9 @@ export default function EvacuationModals({
             {c.text}
           </div>
         ))}
+        {actionFor(item) === 'migrate' && blockedReason(item, targetFor(item)) && (
+          <div className="mt-1 text-[11px] text-red-600 dark:text-red-400">{blockedReason(item, targetFor(item))}</div>
+        )}
         {actionFor(item) === 'migrate' && failedDiskShort(data?.nodes, targetFor(item)) && (
           <div className="mt-1 text-[11px] text-red-600 dark:text-red-400">{targetFor(item)}: {failedDiskShort(data.nodes, targetFor(item))}</div>
         )}
@@ -446,7 +454,7 @@ export default function EvacuationModals({
         // Moves known to fail: the target lacks the guest's storage, or a
         // Proxmox HA rule forbids the target. Start waits until they change.
         const haBlock = (item) => haPlacementChecks(data?.guests?.[String(item.vmid)], targetFor(item)).some(c => c.level === 'block');
-        const failing = toMigrate.filter(item => missingStorage(item, targetFor(item), data).length > 0 || haBlock(item));
+        const failing = toMigrate.filter(item => missingStorage(item, targetFor(item), data).length > 0 || haBlock(item) || blockedReason(item, targetFor(item)));
         const landingFor = Object.fromEntries(landing.map(t => [t.node, t]));
 
         const startEvacuation = async () => {
@@ -481,6 +489,7 @@ export default function EvacuationModals({
             if (result.success) {
               setShowConfirmModal(false);
               closePlan();
+              if (result.session_id) setEvacuationSession({ id: result.session_id, node: planNode });
               notify({ tone: 'success', message: `Evacuation of ${planNode} started: ${toMigrate.length} move${toMigrate.length === 1 ? '' : 's'}, one at a time${toPowerOff.length ? `, ${toPowerOff.length} stopped` : ''}.` });
               fetchGuestLocations(); // evacuation tracking provides visual feedback
             } else {
@@ -546,6 +555,8 @@ export default function EvacuationModals({
                               <span className="truncate">{item.name}</span>
                               {item.will_restart && <span className="text-orange-700 dark:text-orange-400">restarts</span>}
                               {missing.length > 0 && <span className="text-red-600 dark:text-red-400">will fail: missing {missing.join(', ')}</span>}
+                              {blockedReason(item, target) && <span className="text-red-600 dark:text-red-400">will fail: {blockedReason(item, target)}</span>}
+                              {item.is_self && <span className="text-pb-text2 dark:text-gray-400">ProxBalance itself, moved last</span>}
                               {haBlock(item) && <span className="text-red-600 dark:text-red-400">will fail: an HA rule forbids {target}</span>}
                             </li>
                           );

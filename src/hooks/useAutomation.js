@@ -59,6 +59,15 @@ export function useAutomation(API_BASE, deps = {}) {
       if (result.success) {
         setAutomationStatus(result);
         setAutomationStatusError(null);
+        // The status is polled, the config is not: carry over a switch made in
+        // another tab, or Run Now would describe the run by the old setting.
+        setAutomationConfig(prev => {
+          if (!prev) return prev;
+          const { enabled, dry_run: dryRun, mode } = result;
+          const same = !!prev.enabled === !!enabled && (prev.dry_run !== false) === (dryRun !== false)
+            && (prev.mode === 'semi') === (mode === 'semi');
+          return same ? prev : { ...prev, enabled, dry_run: dryRun, mode };
+        });
       } else {
         setAutomationStatusError(result.error || result.message || `HTTP ${response.status}`);
       }
@@ -154,14 +163,25 @@ export function useAutomation(API_BASE, deps = {}) {
     }
   };
 
-  const runAutomationNow = async () => {
+  /**
+   * Start a run. `expectLive: false` means the user was not asked because the
+   * page showed automation as off or in dry run.
+   * @returns {Promise<{needsConfirmation: boolean}>} true when the server says it is live after all
+   */
+  const runAutomationNow = async ({ expectLive = true } = {}) => {
     setRunningAutomation(true);
     setRunNowMessage(null);
     try {
       const response = await fetch(`${API_BASE}/automigrate/run`, {
-        method: 'POST'
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ expect_live: expectLive })
       });
       const result = await response.json();
+      if (result.needs_confirmation) {
+        await fetchAutomationStatus();
+        return { needsConfirmation: true };
+      }
 
       if (result.success) {
         if (result.migration_info) {
@@ -234,6 +254,7 @@ export function useAutomation(API_BASE, deps = {}) {
     } finally {
       setRunningAutomation(false);
     }
+    return { needsConfirmation: false };
   };
 
   return {

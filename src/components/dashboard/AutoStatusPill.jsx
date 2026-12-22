@@ -269,7 +269,11 @@ export default function AutoStatusPill({
             </button>
             {runAutomationNow && (
               <button
-                onClick={() => (runNote.live && !outsideWindow ? setAskRun(true) : runAutomationNow())}
+                onClick={async () => {
+                  if (runNote.live && !outsideWindow) { setAskRun(true); return; }
+                  const result = await runAutomationNow({ expectLive: runNote.live });
+                  if (result?.needsConfirmation) setAskRun(true);
+                }}
                 disabled={runningAutomation || (!canMigrate && runNote.live)}
                 className={`${TAP_TARGET} ${outsideWindow ? BTN_SECONDARY : BTN_PRIMARY} !px-3 !py-1.5 sm:!px-2.5 sm:!py-1 !text-xs !gap-1`}
                 title={!canMigrate && runNote.live

@@ -1,3 +1,4 @@
+import { pollWhileVisible } from '../utils/polling.js';
 import { X, ChevronRight, Sliders, CheckCircle, AlertTriangle } from './Icons.jsx';
 import { useAppStatus } from './AppStatus.jsx';
 import { describeDataAge } from '../utils/dataAge.js';
@@ -936,8 +937,8 @@ export default function SimpleView({
       })
       .catch(() => { if (alive) setMovesFailed(true); });
     load();
-    const t = setInterval(load, REFRESH_MS);
-    return () => { alive = false; clearInterval(t); };
+    const stop = pollWhileVisible(load, REFRESH_MS);
+    return () => { alive = false; stop(); };
   }, [wantsMoves, API_BASE]);
 
   useEffect(() => {

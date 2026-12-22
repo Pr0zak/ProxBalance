@@ -21,6 +21,7 @@ import { recsByGuest } from './dashboard/recsHelpers.js';
 import { nodeRoles } from '../utils/nodeRoles.js';
 import NodeDetailPanel from './dashboard/NodeDetailPanel.jsx';
 import GuestDetailPanel from './dashboard/GuestDetailPanel.jsx';
+import EvacuationProgress from './dashboard/EvacuationProgress.jsx';
 import EvacuationModals from './dashboard/EvacuationModals.jsx';
 import MigrationModals from './dashboard/MigrationModals.jsx';
 
@@ -76,7 +77,7 @@ export default function DashboardPage({
   // Guest profiles & score history
   guestProfiles, scoreHistory, fetchScoreHistory,
   // Maintenance & evacuation
-  maintenanceNodes, setMaintenanceNodes, setNodeMaintenance, maintenanceSaving, evacuatingNodes, setEvacuatingNodes, planningNodes, setPlanningNodes,
+  maintenanceNodes, setMaintenanceNodes, setNodeMaintenance, maintenanceSaving, evacuatingNodes, setEvacuatingNodes, evacuationSession, setEvacuationSession, planningNodes, setPlanningNodes,
   evacuationPlan, setEvacuationPlan, planNode, setPlanNode,
   guestActions, setGuestActions, guestTargets, setGuestTargets,
   showConfirmModal, setShowConfirmModal,
@@ -220,6 +221,14 @@ export default function DashboardPage({
           onRetryScores={retryNodeScores}
           thresholds={thresholds}
           onCollect={handleRefresh}
+        />
+
+        <EvacuationProgress
+          session={evacuationSession}
+          onDismiss={() => setEvacuationSession(null)}
+          onFinished={fetchGuestLocations}
+          guests={data?.guests}
+          API_BASE={API_BASE}
         />
 
         {/* KPI Summary Row */}
@@ -486,6 +495,7 @@ export default function DashboardPage({
           showConfirmModal={showConfirmModal}
           setShowConfirmModal={setShowConfirmModal}
           setEvacuatingNodes={setEvacuatingNodes}
+          setEvacuationSession={setEvacuationSession}
           maintenanceNodes={maintenanceNodes}
           fetchGuestLocations={fetchGuestLocations}
           setError={setError}

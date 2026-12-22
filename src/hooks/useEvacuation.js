@@ -18,7 +18,17 @@ export function useEvacuation(deps = {}) {
   const [maintenanceLoaded, setMaintenanceLoaded] = useState(false);
   const [maintenanceSaving, setMaintenanceSaving] = useState(null);
   const [evacuatingNodes, setEvacuatingNodes] = useState(new Set());
-  const [evacuationStatus, setEvacuationStatus] = useState({});
+  // The evacuation started from this browser; kept so a reload still shows it.
+  const [evacuationSession, storeEvacuationSession] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('evacuationSession')) || null; } catch (e) { return null; }
+  });
+  const setEvacuationSession = (session) => {
+    storeEvacuationSession(session);
+    try {
+      if (session) localStorage.setItem('evacuationSession', JSON.stringify(session));
+      else localStorage.removeItem('evacuationSession');
+    } catch (e) { /* storage unavailable */ }
+  };
   const [evacuationPlan, setEvacuationPlan] = useState(null);
   const [planNode, setPlanNode] = useState(null);
   const [planningNodes, setPlanningNodes] = useState(new Set());
@@ -82,7 +92,7 @@ export function useEvacuation(deps = {}) {
     maintenanceNodes, setMaintenanceNodes,
     maintenanceLoaded, maintenanceSaving, setNodeMaintenance,
     evacuatingNodes, setEvacuatingNodes,
-    evacuationStatus, setEvacuationStatus,
+    evacuationSession, setEvacuationSession,
     evacuationPlan, setEvacuationPlan,
     planNode, setPlanNode,
     planningNodes, setPlanningNodes,

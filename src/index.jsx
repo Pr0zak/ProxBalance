@@ -18,6 +18,7 @@ import { useRecommendations } from './hooks/useRecommendations.js';
 import { useAIRecommendations } from './hooks/useAIRecommendations.js';
 import { useMigrations } from './hooks/useMigrations.js';
 import { useAutomation } from './hooks/useAutomation.js';
+import { pollWhileVisible } from './utils/polling.js';
 import { useEvacuation } from './hooks/useEvacuation.js';
 import { useUpdates } from './hooks/useUpdates.js';
 import {
@@ -101,13 +102,15 @@ const ProxmoxBalanceManager = () => {
   }, [cluster.data]);
 
   // Auto-refresh automation status every 10 seconds
+  useEffect(() => pollWhileVisible(() => automation.fetchAutomationStatus(), AUTOMATION_STATUS_REFRESH_INTERVAL), []);
+  // The run history only changes when a run ends, which the status reports.
+  const lastRunKey = automation.automationStatus ? JSON.stringify(automation.automationStatus.state?.last_run ?? null) : null;
+  const seenRunKey = useRef(null);
   useEffect(() => {
-    const interval = setInterval(() => {
-      automation.fetchAutomationStatus();
-      automation.fetchRunHistory();
-    }, AUTOMATION_STATUS_REFRESH_INTERVAL);
-    return () => clearInterval(interval);
-  }, []);
+    if (lastRunKey === null) return;
+    if (seenRunKey.current !== null) automation.fetchRunHistory();
+    seenRunKey.current = lastRunKey;
+  }, [lastRunKey]);
 
   // Auto-fetch on initial data load
   useEffect(() => { cluster.fetchAnalysis(); }, []);
@@ -123,8 +126,9 @@ const ProxmoxBalanceManager = () => {
   const collectionMs = (Number(configHook.config?.collection_interval_minutes) || 0) * 60000;
   const dataRefreshMs = collectionMs > 0 ? Math.min(configHook.autoRefreshInterval, collectionMs) : configHook.autoRefreshInterval;
   useEffect(() => {
+    // Hidden tabs skip this; the visibility handler below reloads on return.
     const interval = setInterval(() => {
-      cluster.fetchAnalysis();
+      if (document.visibilityState !== 'hidden') cluster.fetchAnalysis();
     }, dataRefreshMs);
     return () => clearInterval(interval);
   }, [dataRefreshMs]);
@@ -147,31 +151,32 @@ const ProxmoxBalanceManager = () => {
   // a cache miss would otherwise generate recommendations that ignore maintenance.
   const automationConfigSettled = !!(automation.automationConfig || automation.automationConfigError);
   useEffect(() => {
-    if (cluster.data && automationConfigSettled && !recs.loadingRecommendations) {
-      recs.fetchCachedRecommendations();
+    if (cluster.lastUpdate && automationConfigSettled) {
+      if (!recs.loadingRecommendations) recs.fetchCachedRecommendations();
       cluster.fetchNodeScores(
         { cpu: recs.cpuThreshold, mem: recs.memThreshold, iowait: recs.iowaitThreshold },
         evacuation.maintenanceNodes
       );
     }
-  }, [cluster.data, automationConfigSettled, recs.cpuThreshold, recs.memThreshold, recs.iowaitThreshold, evacuation.maintenanceNodes]);
+    // lastUpdate, not data: data also changes when only guest locations do.
+  }, [cluster.lastUpdate, automationConfigSettled, recs.cpuThreshold, recs.memThreshold, recs.iowaitThreshold, evacuation.maintenanceNodes]);
 
+  const hasData = !!cluster.data;
+  const fetchRecsRef = useRef(null);  // always this render's: it sends the current thresholds
+  fetchRecsRef.current = recs.fetchCachedRecommendations;
   // Auto-refresh recommendations on fixed 2-minute interval
   useEffect(() => {
-    if (!cluster.data) return;
-    const interval = setInterval(() => {
-      recs.fetchCachedRecommendations();
-    }, RECOMMENDATIONS_REFRESH_INTERVAL);
-    return () => clearInterval(interval);
-  }, [cluster.data]);
+    if (!hasData) return undefined;
+    return pollWhileVisible(() => fetchRecsRef.current(), RECOMMENDATIONS_REFRESH_INTERVAL);
+  }, [hasData]);
 
   // Fetch guest profiles and score history when cluster data loads
   useEffect(() => {
-    if (cluster.data) {
+    if (cluster.lastUpdate) {
       cluster.fetchGuestProfiles();
       cluster.fetchScoreHistory();
     }
-  }, [cluster.data]);
+  }, [cluster.lastUpdate]);
 
   // Handle auto-expansion of Penalty Config when navigating from Migration Recommendations
   useEffect(() => {
@@ -663,6 +668,7 @@ const ProxmoxBalanceManager = () => {
     fetchScoreHistory={cluster.fetchScoreHistory}
     maintenanceNodes={evacuation.maintenanceNodes} setMaintenanceNodes={evacuation.setMaintenanceNodes}
     setNodeMaintenance={evacuation.setNodeMaintenance} maintenanceSaving={evacuation.maintenanceSaving}
+    evacuationSession={evacuation.evacuationSession} setEvacuationSession={evacuation.setEvacuationSession}
     evacuatingNodes={evacuation.evacuatingNodes} setEvacuatingNodes={evacuation.setEvacuatingNodes}
     planningNodes={evacuation.planningNodes} setPlanningNodes={evacuation.setPlanningNodes}
     evacuationPlan={evacuation.evacuationPlan} setEvacuationPlan={evacuation.setEvacuationPlan}

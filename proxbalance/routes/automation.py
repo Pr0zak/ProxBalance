@@ -759,6 +759,16 @@ def run_automigrate():
         if inflight:
             return jsonify({"success": False, "error": inflight}), 409  # 409 Conflict
 
+        # The page says expect_live=false when it ran without asking because it
+        # showed automation as off or in dry run. Refuse if that has changed.
+        body = request.get_json(silent=True)
+        if isinstance(body, dict) and body.get("expect_live") is False:
+            config = load_config()
+            auto = config.get("automated_migrations") or {}
+            if config.get("error") or (auto.get("enabled", False) and not auto.get("dry_run", True)):
+                return jsonify({"success": False, "needs_confirmation": True,
+                                "error": "This run can start real migrations. Confirm it first."}), 409
+
         # Run automation in the background (long-running migrations), but
         # capture the first few seconds of output to return migration details.
         process, log_file = _spawn_automigrate()
