@@ -67,29 +67,25 @@ def check_storage_compatibility(guest: Dict[str, Any], src_node_name: str, tgt_n
         vmid = guest.get('vmid')
         guest_type = guest.get('type', 'VM')
 
-        # Get guest configuration to extract storage volumes
-        guest_config = None
-        try:
-            if guest_type == 'VM':
-                guest_config = proxmox.nodes(src_node_name).qemu(vmid).config.get()
-            else:  # CT
-                guest_config = proxmox.nodes(src_node_name).lxc(vmid).config.get()
-        except Exception as e:
-            print(f"Warning: Could not get config for guest {vmid}: {e}", file=sys.stderr)
-            return True  # Allow migration if we can't determine storage (avoid blocking valid migrations)
-
-        if not guest_config:
-            return True
-
-        # Extract storage volumes from config
+        # The collector already listed the guest's volumes; ask Proxmox only
+        # when it didn't (a cache written by an older version).
         storage_volumes: Set[str] = set()
-        for key, value in guest_config.items():
-            # Disk keys like scsi0, ide0, virtio0, mp0, rootfs
-            if key.startswith(DISK_PREFIXES):
-                # Value format is typically "storage:vm-disk-id" or "storage:subvol-id"
-                if isinstance(value, str) and ':' in value:
-                    storage_id = value.split(':')[0]
-                    storage_volumes.add(storage_id)
+        if isinstance(guest.get('disks'), list):
+            storage_volumes = {d['storage'] for d in guest['disks'] if d.get('storage')}
+        elif proxmox is None:
+            return True
+        else:
+            try:
+                node_api = proxmox.nodes(src_node_name)
+                guest_config = (node_api.qemu(vmid) if guest_type == 'VM' else node_api.lxc(vmid)).config.get()
+            except Exception as e:
+                print(f"Warning: Could not get config for guest {vmid}: {e}", file=sys.stderr)
+                return True  # Allow migration if we can't determine storage (avoid blocking valid migrations)
+            for key, value in (guest_config or {}).items():
+                # Disk keys like scsi0, ide0, virtio0, mp0, rootfs; values are
+                # typically "storage:vm-disk-id" or "storage:subvol-id"
+                if key.startswith(DISK_PREFIXES) and isinstance(value, str) and ':' in value:
+                    storage_volumes.add(value.split(':')[0])
 
         if not storage_volumes:
             return True  # No storage requirements, allow migration
@@ -99,6 +95,8 @@ def check_storage_compatibility(guest: Dict[str, Any], src_node_name: str, tgt_n
         if storage_cache and tgt_node_name in storage_cache:
             # Use cached storage data (much faster!)
             available_storage = storage_cache[tgt_node_name]
+        elif proxmox is None:
+            return True
         else:
             # Fallback to API query if cache not available
             try:

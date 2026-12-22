@@ -559,7 +559,6 @@ class ProxmoxAPICollector:
                 pass
         try:
             data = self.proxmox_slow.nodes(node).rrddata.get(timeframe=timeframe)
-            print(f"Fetched {len(data)} RRD data points for {node} (timeframe: {timeframe})")
             if path and data:
                 try:
                     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -572,10 +571,59 @@ class ProxmoxAPICollector:
             return data
         except Exception as e:
             self._note_error(f"RRD data ({timeframe})", e, node=node, level="Error")
+            self._rrd_failed().add((node, timeframe))
             return []
+
+    def _rrd_failed(self) -> set:
+        """(node, timeframe) pairs that could not be read this run; empty history isn't one."""
+        return self.__dict__.setdefault("_rrd_failed_pairs", set())
+
+    # What each timeframe's history provides (see _process_single_node).
+    HISTORY_KEYS = {
+        "day": ("avg_cpu", "max_cpu", "avg_mem", "max_mem", "avg_iowait", "max_iowait", "current_iowait",
+                "avg_load", "has_historical", "current_io_pressure", "avg_io_pressure", "max_io_pressure"),
+        "week": ("avg_cpu_week", "max_cpu_week", "avg_mem_week", "max_mem_week", "avg_iowait_week",
+                 "cpu_trend", "mem_trend", "avg_io_pressure_week", "avg_io_pressure_full_week"),
+    }
+    HISTORY_REUSE_SECONDS = 2 * 3600
+
+    def _previous_cache(self) -> Dict:
+        """The last collection's snapshot, read once per run ({} when there is none)."""
+        if "_previous" not in self.__dict__:
+            try:
+                with open(CACHE_FILE) as f:
+                    self._previous = json.load(f)
+            except (OSError, ValueError):
+                self._previous = {}
+        return self._previous
+
+    def _fill_missing_history(self, node_name: str, metrics: Dict) -> Dict:
+        """Handle a node whose load history could not be read.
+
+        Its averages would stay at 0, which reads as an idle node and makes it
+        an attractive target. The last good averages are used for up to two
+        hours; after that, or without any, the node is flagged and takes no
+        guests until its history can be read again.
+
+        Returns:
+            Node fields to add: ``history_at``, or ``history_unavailable``.
+        """
+        failed = [t for t in self.HISTORY_KEYS if (node_name, t) in self._rrd_failed()]
+        if not failed:
+            return {"history_at": time.time()}
+        previous = (self._previous_cache().get("nodes") or {}).get(node_name) or {}
+        read_at = previous.get("history_at")
+        if not read_at or time.time() - read_at > self.HISTORY_REUSE_SECONDS:
+            return {"history_unavailable": True}
+        old = previous.get("metrics") or {}
+        for timeframe in failed:
+            for key in self.HISTORY_KEYS[timeframe]:
+                if key in old:
+                    metrics[key] = old[key]
+        return {"history_at": read_at}
     
-    def get_guest_config(self, node: str, vmid: int, guest_type: str) -> Dict:
-        """Fetch guest configuration including tags"""
+    def get_guest_config(self, node: str, vmid: int, guest_type: str) -> Optional[Dict]:
+        """Fetch guest configuration including tags; None when it can't be read."""
         try:
             if guest_type == 'qemu':
                 return self.proxmox.nodes(node).qemu(vmid).config.get()
@@ -583,7 +631,29 @@ class ProxmoxAPICollector:
                 return self.proxmox.nodes(node).lxc(vmid).config.get()
         except Exception as e:
             self._note_error(f"config for {guest_type} {vmid}", e, node=node)
-            return {}
+            return None
+
+    # Guest fields that come from its config.
+    CONFIG_KEYS = ("cpu_cores", "tags", "io_exempt", "io_exempt_reason", "mount_points", "local_disks",
+                   "disks", "snapshot", "passthrough_devices", "cpu_type")
+
+    def _apply_unread_config(self, guest_info: Dict) -> None:
+        """Complete a guest whose config could not be read this time.
+
+        An empty config would drop its ``ignore`` and ``exclude_*`` tags and
+        its pinned disks, so automation could move a protected guest. The
+        previous collection's values are kept; a guest seen for the first
+        time is treated as ignored until its config can be read.
+        """
+        old = (self._previous_cache().get("guests") or {}).get(str(guest_info["vmid"]))
+        if old and not old.get("config_unread") and old.get("tags"):
+            for key in self.CONFIG_KEYS:
+                if key in old:
+                    guest_info[key] = old[key]
+            guest_info["config_reused"] = True
+            return
+        guest_info["tags"] = {**guest_info["tags"], "has_ignore": True}
+        guest_info["config_unread"] = True
 
     def get_guest_rrd_data(self, node: str, vmid: int, guest_type: str, timeframe: str = "hour") -> List[Dict]:
         """Fetch RRD performance data for a guest (VM or CT)"""
@@ -892,7 +962,6 @@ class ProxmoxAPICollector:
     def _process_single_node(self, node: Dict) -> Dict:
         """Process a single node's data (called in parallel or sequential)"""
         node_name = node["node"]
-        print(f"Processing node: {node_name}")
 
         # Get RRD data for multiple timeframes
         # This allows UI to show different time ranges without re-fetching
@@ -1012,9 +1081,10 @@ class ProxmoxAPICollector:
                 ("avg_io_pressure_full_week", "pressureiofull"),
             )))
 
+        history = self._fill_missing_history(node_name, metrics) if node.get("status") == "online" else {}
+
         # Process RRD data for all timeframes (for charting at different time ranges)
         trend_data = {}
-        total_points = 0
 
         for timeframe_name, timeframe_rrd in timeframes.items():
             trend_data[timeframe_name] = []
@@ -1031,9 +1101,6 @@ class ProxmoxAPICollector:
                         if point.get("pressureiosome") is not None:
                             trend_point["io_pressure"] = round(point["pressureiosome"], 2)
                         trend_data[timeframe_name].append(trend_point)
-                total_points += len(trend_data[timeframe_name])
-
-        print(f"Processed {total_points} trend data points across {len(timeframes)} timeframes for {node_name}")
 
         # Get storage status
         storage_info = []
@@ -1080,6 +1147,7 @@ class ProxmoxAPICollector:
             "storage": storage_info,
             "disks": disks,
             "versions": versions,
+            **history,
             "guests": []
         }
     
@@ -1224,6 +1292,8 @@ class ProxmoxAPICollector:
 
             # Get config for tags and mount points
             config = self.get_guest_config(node_name, vmid, guest_type_raw)
+            config_read = config is not None
+            config = config or {}
             tags_data = self.parse_tags(config.get("tags", ""))
 
             # Detect mount points for containers only
@@ -1354,6 +1424,9 @@ class ProxmoxAPICollector:
                    if guest_type == "VM" and guest_status == "running" else {}),
             }
             
+            if not config_read:
+                self._apply_unread_config(guest_info)
+
             self.guests[str(vmid)] = guest_info
             if node_name in self.nodes:
                 self.nodes[node_name]["guests"].append(vmid)

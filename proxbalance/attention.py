@@ -46,6 +46,27 @@ def _parse(ts: Any) -> Optional[datetime]:
     return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
 
 
+def data_age_problem(cache: Dict[str, Any], config: Optional[Dict[str, Any]] = None,
+                     now: Optional[float] = None, min_age_s: float = 0) -> Optional[str]:
+    """"Cluster data is N min old" when collection has stopped, else None.
+
+    Args:
+        cache: cluster_cache.json contents.
+        config: config.json (for the collection interval).
+        now: epoch seconds (tests).
+        min_age_s: never complain about data younger than this.
+    """
+    collected = _parse(cache.get("collected_at"))
+    if not collected:
+        return None
+    now = now if now is not None else time.time()
+    interval = ((config or {}).get("collection_interval_minutes") or 60) * 60
+    age = now - collected.timestamp()
+    if age <= max(STALE_DATA_FACTOR * interval, min_age_s):
+        return None
+    return f"Cluster data is {round(age / 60)} min old"
+
+
 def attention_items(cache: Dict[str, Any], config: Optional[Dict[str, Any]] = None,
                     failed_moves: Optional[List[Dict[str, Any]]] = None,
                     now: Optional[float] = None) -> List[Dict[str, Any]]:
@@ -127,12 +148,12 @@ def attention_items(cache: Dict[str, Any], config: Optional[Dict[str, Any]] = No
                       "title": f"Moving {gname} to {m.get('target_node')} failed",
                       "detail": m.get("error_message") or m.get("error") or "Proxmox gave no reason."})
 
-    collected = _parse(cache.get("collected_at"))
-    interval = ((config or {}).get("collection_interval_minutes") or 60) * 60
-    if collected and now - collected.timestamp() > STALE_DATA_FACTOR * interval:
-        age_min = round((now - collected.timestamp()) / 60)
+    stale = data_age_problem(cache, config, now)
+    if stale:
+        collected = _parse(cache.get("collected_at"))
+        interval = ((config or {}).get("collection_interval_minutes") or 60) * 60
         items.append({"kind": "stale_data", "subject": "collector", "severity": "bad",
-                      "title": f"Cluster data is {age_min} min old",
+                      "title": stale,
                       "detail": f"Last collection {collected.astimezone().strftime('%Y-%m-%d %H:%M')}; "
                                 f"interval {interval // 60} min."})
 

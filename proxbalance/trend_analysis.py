@@ -7,9 +7,11 @@ using data from the persistent metrics store. Replaces the simple
 baseline comparisons, and threshold-crossing projections.
 """
 
+import contextlib
 import math
 import statistics
-from typing import Any, Dict, List, Optional, Tuple
+import threading
+from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 from proxbalance.metrics_store import (
     get_node_history,
@@ -343,7 +345,44 @@ def _anomaly_sigma(current_value: float, baseline: Optional[Dict]) -> Optional[f
 # Public API: Node trend analysis
 # ---------------------------------------------------------------------------
 
-def analyze_node_trends(
+_shared = threading.local()
+
+
+@contextlib.contextmanager
+def shared_node_trends() -> Iterator[None]:
+    """Compute each node's trend once while this block runs.
+
+    Scoring asks for the same node's trend for every guest and target; on a
+    small cluster that was nearly all of a recommendation run's time.
+    """
+    if getattr(_shared, "results", None) is not None:
+        yield
+        return
+    _shared.results = {}
+    try:
+        yield
+    finally:
+        _shared.results = None
+
+
+def analyze_node_trends(node_name: str, lookback_hours: int = 168, cpu_threshold: float = 60.0,
+                        mem_threshold: float = 70.0, iowait_threshold: float = 30.0, series: bool = False,
+                        horizon_days: float = FORECAST_HORIZON_DAYS) -> Dict[str, Any]:
+    """Trend analysis for one node; see ``_compute_node_trends``.
+
+    Inside ``shared_node_trends()`` repeated calls return the same dict, so
+    callers must not change it.
+    """
+    args = (node_name, lookback_hours, cpu_threshold, mem_threshold, iowait_threshold, series, horizon_days)
+    results = getattr(_shared, "results", None)
+    if results is None:
+        return _compute_node_trends(*args)
+    if args not in results:
+        results[args] = _compute_node_trends(*args)
+    return results[args]
+
+
+def _compute_node_trends(
     node_name: str,
     lookback_hours: int = 168,
     cpu_threshold: float = 60.0,

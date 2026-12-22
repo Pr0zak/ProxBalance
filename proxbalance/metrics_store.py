@@ -24,7 +24,7 @@ from proxbalance.constants import (
     METRICS_RECENT_HOURS,
     METRICS_SHORT_TERM_DAYS,
 )
-from proxbalance.db import get_connection
+from proxbalance.db import get_connection, get_db_path
 
 # Metric fields tracked per node sample
 NODE_METRIC_FIELDS = ("cpu", "memory", "iowait", "load_avg", "guest_count", "storage_usage_pct")
@@ -195,6 +195,7 @@ def compress_old_samples() -> Dict[str, int]:
 
 
 VACUUM_FREE_RATIO = 0.25
+WAL_TRUNCATE_BYTES = 16 * 1024 * 1024
 
 
 def maintain_db_file() -> Dict[str, Any]:
@@ -208,14 +209,17 @@ def maintain_db_file() -> Dict[str, Any]:
     out: Dict[str, Any] = {"vacuumed": False}
     try:
         conn = get_connection()
-        conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        # PASSIVE never blocks other writers. TRUNCATE does while it waits for
+        # readers, so it is kept for a WAL that has grown large.
+        wal = get_db_path() + "-wal"
+        big = os.path.exists(wal) and os.path.getsize(wal) > WAL_TRUNCATE_BYTES
+        conn.execute(f"PRAGMA wal_checkpoint({'TRUNCATE' if big else 'PASSIVE'})")
         pages = conn.execute("PRAGMA page_count").fetchone()[0] or 0
         free = conn.execute("PRAGMA freelist_count").fetchone()[0] or 0
         page_size = conn.execute("PRAGMA page_size").fetchone()[0] or 4096
         out["free_ratio"] = round(free / pages, 3) if pages else 0.0
         if pages and free / pages > VACUUM_FREE_RATIO:
             import shutil
-            from proxbalance.db import get_db_path
             live_bytes = (pages - free) * page_size
             if shutil.disk_usage(os.path.dirname(get_db_path()) or ".").free > 2 * live_bytes:
                 conn.execute("VACUUM")
@@ -243,6 +247,7 @@ def _compress_table(table: str, entity_col: str, fields: tuple) -> int:
 
     # --- Step 0: Drop everything beyond retention ---
     conn.execute(f"DELETE FROM {table} WHERE ts < ?", (retention_cutoff,))
+    conn.commit()
 
     # --- Step 1: Compress old raw samples into hourly aggregates ---
     # Get distinct entities that have old raw samples
@@ -305,6 +310,7 @@ def _compress_table(table: str, entity_col: str, fields: tuple) -> int:
                 batch = ids_to_delete[i:i + batch_size]
                 placeholders = ",".join("?" * len(batch))
                 conn.execute(f"DELETE FROM {table} WHERE id IN ({placeholders})", batch)
+        conn.commit()  # per entity: a long transaction blocks every other writer
 
     # --- Step 2: Compress old hourly aggregates into 6-hour blocks ---
     rows = conn.execute(
@@ -350,9 +356,11 @@ def _compress_table(table: str, entity_col: str, fields: tuple) -> int:
                 batch = ids_to_delete[i:i + batch_size]
                 placeholders = ",".join("?" * len(batch))
                 conn.execute(f"DELETE FROM {table} WHERE id IN ({placeholders})", batch)
+        conn.commit()
 
     # --- Step 3: Merge fragments left by the old unaligned cutoffs ---
     total_compressed += _merge_fragments(conn, table, entity_col, fields, "hourly", 3600)
+    conn.commit()
     total_compressed += _merge_fragments(conn, table, entity_col, fields, "6hour", SIX_HOURS)
 
     conn.commit()

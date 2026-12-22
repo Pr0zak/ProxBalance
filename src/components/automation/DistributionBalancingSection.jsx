@@ -47,9 +47,9 @@ export default function DistributionBalancingSection({
                 </label>
                 <NumberField
                   id="db-guest-count"
-                  min="1"
+                  min="3"
                   max="10"
-                  value={config.distribution_balancing?.guest_count_threshold ?? 2}
+                  value={Math.max(3, config.distribution_balancing?.guest_count_threshold ?? 3)}
                   onCommit={(val) => {
                     const newConfig = { ...config };
                     newConfig.distribution_balancing = { ...(newConfig.distribution_balancing || {}) }; // a copy: never edit the saved config in place

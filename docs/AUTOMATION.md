@@ -384,14 +384,16 @@ Addresses uneven guest counts across nodes, independent of resource usage.
 ```json
 "distribution_balancing": {
     "enabled": false,
-    "guest_count_threshold": 2,
+    "guest_count_threshold": 3,
     "max_cpu_cores": 2,
     "max_memory_gb": 4
 }
 ```
 
-- **Threshold**: Only triggers when the difference in guest counts between nodes exceeds this value
+- **Threshold**: Only triggers when the difference in guest counts between nodes reaches this value (at least 3)
 - **Size limits**: Only considers small guests (by CPU and memory) to minimize migration impact
+- **Rest**: a guest that moved in the last 7 days isn't moved again, and none goes back to a node it left in the last 14 days
+- Nodes that are offline or in maintenance take no part, and a target must stay under the CPU and memory thresholds
 - Set `max_cpu_cores` or `max_memory_gb` to `0` for no limit
 
 ---

@@ -7,6 +7,7 @@ predicted post-migration load, storage compatibility, anti-affinity rules,
 maintenance mode evacuation, and distribution balancing.
 """
 
+import contextlib
 import os
 import sys
 import json
@@ -62,7 +63,9 @@ from proxbalance.storage import (
 )
 from proxbalance.distribution import (
     calculate_node_guest_counts,
+    MIN_GUEST_COUNT_GAP,
     find_distribution_candidates,
+    recent_move_limits,
 )
 from proxbalance.recommendation_analysis import (
     calculate_confidence as _calculate_confidence,
@@ -304,7 +307,14 @@ def _calculate_cost_benefit(recommendation: Dict[str, Any], guest: Dict[str, Any
 # ---------------------------------------------------------------------------
 
 
-def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_threshold: float = 60.0, mem_threshold: float = 70.0, iowait_threshold: float = 30.0, maintenance_nodes: Optional[Set[str]] = None, initial_pending_guests: Optional[Dict[str, List[Dict[str, Any]]]] = None, pve_crs: Optional[Dict[str, Any]] = None, ha_rules: Optional[Dict[str, Any]] = None, persist: bool = True) -> Dict[str, Any]:
+def generate_recommendations(*args: Any, **kwargs: Any) -> Dict[str, Any]:
+    """See ``_generate_recommendations``. Node trends are computed once per run."""
+    ta = _get_trend_module()
+    with ta.shared_node_trends() if ta else contextlib.nullcontext():
+        return _generate_recommendations(*args, **kwargs)
+
+
+def _generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_threshold: float = 60.0, mem_threshold: float = 70.0, iowait_threshold: float = 30.0, maintenance_nodes: Optional[Set[str]] = None, initial_pending_guests: Optional[Dict[str, List[Dict[str, Any]]]] = None, pve_crs: Optional[Dict[str, Any]] = None, ha_rules: Optional[Dict[str, Any]] = None, persist: bool = True) -> Dict[str, Any]:
     """
     Generate intelligent migration recommendations using pure score-based analysis.
 
@@ -651,6 +661,10 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                     if tgt_name == src_node_name or tgt_node.get("status") != "online" or tgt_name in maintenance_nodes:
                         continue
 
+                    if tgt_node.get("history_unavailable"):
+                        skip_reasons_per_target.append(f"{tgt_name}: its load history can't be read")
+                        continue
+
                     # Anti-affinity (exclude_* tags, anti-affinity pools) is hard.
                     conflict = anti_affinity_conflict(
                         vmid_key, tgt_name, placement_rules, guests,
@@ -696,7 +710,7 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                             continue
 
                     # Check storage compatibility (skip target if storage is incompatible)
-                    if proxmox and not check_storage_compatibility(guest, src_node_name, tgt_name, proxmox, storage_cache):
+                    if (proxmox or storage_cache) and not check_storage_compatibility(guest, src_node_name, tgt_name, proxmox, storage_cache):
                         skip_reasons_per_target.append(f"{tgt_name}: missing storage")
                         continue
 
@@ -975,7 +989,7 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
         if dist_config.get('enabled', False):
             print("Distribution balancing is enabled, finding candidates...", file=sys.stderr)
 
-            guest_count_threshold = dist_config.get('guest_count_threshold', 2)
+            guest_count_threshold = dist_config.get('guest_count_threshold', MIN_GUEST_COUNT_GAP)
             max_cpu_cores = dist_config.get('max_cpu_cores', 2)
             max_memory_gb = dist_config.get('max_memory_gb', 4)
 
@@ -984,7 +998,11 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                 guests=guests,
                 guest_count_threshold=guest_count_threshold,
                 max_cpu_cores=max_cpu_cores,
-                max_memory_gb=max_memory_gb
+                max_memory_gb=max_memory_gb,
+                maintenance_nodes=maintenance_nodes,
+                cpu_limit=cpu_threshold,
+                mem_limit=mem_threshold,
+                recent_moves=recent_move_limits(),
             )
 
             print(f"Found {len(distribution_candidates)} distribution balancing candidates", file=sys.stderr)
@@ -999,18 +1017,23 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
 
                 # Check if this guest already has a performance-based recommendation
                 already_recommended = any(
-                    rec.get('vmid') == guest_id for rec in recommendations
+                    str(rec.get('vmid')) == str(guest_id) for rec in recommendations
                 )
 
                 if already_recommended:
-                    print(f"Skipping distribution recommendation for {guest_id} - already has performance recommendation", file=sys.stderr)
                     continue
 
                 # Check storage compatibility
-                if proxmox and storage_cache:
+                if storage_cache:
                     if not check_storage_compatibility(guest, candidate['source_node'], candidate['target_node'], proxmox, storage_cache):
                         print(f"Skipping {guest_id}: storage incompatible with {candidate['target_node']}", file=sys.stderr)
                         continue
+                if respect_affinity and anti_affinity_conflict(
+                    guest_id, candidate['target_node'], placement_rules, guests,
+                    pending_target_guests=pending_target_guests,
+                    node_guests=nodes.get(candidate['target_node'], {}).get("guests", []),
+                ):
+                    continue
                 if move_problem(guest, nodes.get(candidate['source_node']), nodes.get(candidate['target_node'])):
                     print(f"Skipping {guest_id}: can't move to {candidate['target_node']}", file=sys.stderr)
                     continue
@@ -1101,7 +1124,7 @@ def generate_recommendations(nodes: Dict[str, Any], guests: Dict[str, Any], cpu_
                             continue
 
                     # Check storage compatibility
-                    if proxmox and storage_cache:
+                    if storage_cache:
                         if not check_storage_compatibility(guest, src_node, group_target, proxmox, storage_cache):
                             print(f"Affinity companion {vmid_key}: storage incompatible with {group_target}", file=sys.stderr)
                             continue

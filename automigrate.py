@@ -39,6 +39,7 @@ LOCK_FILE = BASE_DIR / "automigrate.lock"
 
 # SQLite modules
 from proxbalance.config_manager import config_lock, write_config_file
+from proxbalance.attention import data_age_problem
 from proxbalance.db import init_db, close_all as db_close_all
 from proxbalance import audit_log, migration_db
 from proxbalance.forecasting import get_score_history
@@ -639,6 +640,8 @@ def check_target_node_safety(target_node: str, config: Dict[str, Any], cache_dat
         return False, f"Target node {target_node} not found"
 
     node_data = nodes[target_node]
+    if node_data.get('history_unavailable'):
+        return False, f"{target_node} load history can't be read"
     # ~15-minute CPU average rather than the single collection sample.
     cpu_pct = recent_cpu(node_data.get('metrics', {})) if node_data.get('metrics') else node_data.get('cpu_percent', 0)
     # The cache key is mem_percent; this used to read memory_percent, which doesn't
@@ -1513,6 +1516,18 @@ def _resolve_intelligence_level(intelligent_config: Dict[str, Any]) -> Dict[str,
     }
 
 
+def _note_move_in_cache(cache_data: Dict[str, Any], vmid: Any, source: str, target: str) -> None:
+    """Put a moved guest on its new node in this run's copy of the cluster snapshot."""
+    guest = cache_data.get('guests', {}).get(str(vmid))
+    if guest:
+        guest['node'] = target
+    nodes = cache_data.get('nodes', {})
+    for name in (source, target):
+        members = (nodes.get(name) or {}).get('guests')
+        if isinstance(members, list):
+            nodes[name]['guests'] = [v for v in members if str(v) != str(vmid)] + ([vmid] if name == target else [])
+
+
 def observe_safety_alert(config: Dict[str, Any], failed: bool, reason: str) -> None:
     """Report this run's safety-check result as a condition alert.
 
@@ -1705,6 +1720,15 @@ def main():
 
         # 5. Safety checks
         cache_data = read_cache()
+        # Guests, tags and load may all have changed since: don't move on old data.
+        stale = data_age_problem(cache_data, config, min_age_s=30 * 60)
+        if stale:
+            stale = f"{stale}; no moves until a collection succeeds"
+            logger.warning(stale)
+            observe_safety_alert(config, True, stale)
+            last_run_summary['safety_checks']['cluster_health'] = stale
+            last_run_summary['status'] = 'skipped'
+            return 0
         safe, safety_msg = perform_safety_checks(config, cache_data)
         last_run_summary['safety_checks']['cluster_health'] = safety_msg
         if not safe:
@@ -2051,7 +2075,14 @@ def main():
                 # Cycle detection (catches both A->B->A rollbacks and A->B->C->A cycles)
                 cycle_detection_enabled = resolved_features['cycle_detection']
                 cycle_window = intelligent_config.get('cycle_window_hours') or 72
-                if not is_maintenance_evac and not is_distribution_balancing and cycle_detection_enabled:
+                # Guest-count moves are always checked: they restart containers for
+                # no load benefit, so sending one back is never worth it.
+                if is_distribution_balancing and not is_maintenance_evac and recently_left(vmid, target_node):
+                    reason = f"Left {target_node} in the last {RETURN_WINDOW_DAYS} days"
+                    filtered_reasons.append(f"{vm_name} ({vmid}): {reason}")
+                    last_run_summary['decisions'].append(create_decision(vmid, guest, source_node, target_node, 'filtered', reason, r))
+                    continue
+                if not is_maintenance_evac and cycle_detection_enabled:
                     is_cycle, cycle_msg = is_cycle_migration(vmid, target_node, cycle_window)
                     if is_cycle:
                         reason = cycle_msg
@@ -2270,6 +2301,10 @@ def main():
             source = rec.get('source_node', rec.get('current_node'))  # Support both field names
             guest_type = rec.get('type', 'VM')  # Default to VM if type not specified
 
+            # One attempt per guest and run, also when a check below refuses it:
+            # otherwise it stays the top suggestion and uses up the whole run.
+            tried_this_run.add(vmid)
+
             # Check if target node is safe (allows evacuation from overloaded source nodes)
             target_safe, target_msg = check_target_node_safety(target, config, cache_data)
             if not target_safe:
@@ -2444,8 +2479,11 @@ def main():
                 except Exception as e:
                     logger.warning(f"Could not capture pre-migration snapshot for {vmid}: {e}")
 
-            tried_this_run.add(vmid)
             result = execute_migration(vmid, target, source, guest_type, config, dry_run=dry_run)
+            if result.get('success') and not dry_run:
+                # The snapshot is from before the move; the rule checks for
+                # the next guest must see this one on its new node.
+                _note_move_in_cache(cache_data, vmid, source, target)
 
             if not dry_run and result.get('success') and pre_snapshot:
                 try:

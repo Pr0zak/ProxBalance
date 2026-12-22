@@ -319,7 +319,7 @@ Balances guest counts across nodes by migrating small VMs/CTs.
 ```json
 "distribution_balancing": {
     "enabled": false,
-    "guest_count_threshold": 2,
+    "guest_count_threshold": 3,
     "max_cpu_cores": 2,
     "max_memory_gb": 4
 }
@@ -328,7 +328,7 @@ Balances guest counts across nodes by migrating small VMs/CTs.
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `enabled` | bool | `false` | Enable distribution balancing |
-| `guest_count_threshold` | int | `2` | Minimum guest count difference to trigger (1-10) |
+| `guest_count_threshold` | int | `3` | Minimum guest count difference to trigger (3-10; lower values count as 3) |
 | `max_cpu_cores` | int | `2` | Only migrate guests with this many cores or fewer (0 = no limit) |
 | `max_memory_gb` | int | `4` | Only migrate guests with this much RAM or less (0 = no limit) |
 

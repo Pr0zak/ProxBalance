@@ -68,12 +68,14 @@ def get_connection() -> sqlite3.Connection:
         return conn
 
     db_path = get_db_path()
-    conn = sqlite3.connect(db_path, check_same_thread=False)
+    conn = sqlite3.connect(db_path, check_same_thread=False, timeout=30)
     conn.row_factory = sqlite3.Row
 
     # Performance pragmas
     conn.execute("PRAGMA journal_mode=WAL")
-    conn.execute("PRAGMA busy_timeout=5000")
+    # During the nightly backup the disk is slow enough that the collector's
+    # writes can hold the lock for longer than the usual five seconds.
+    conn.execute("PRAGMA busy_timeout=30000")
     conn.execute("PRAGMA synchronous=NORMAL")
     conn.execute("PRAGMA cache_size=-8000")  # 8 MB
 
