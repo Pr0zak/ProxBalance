@@ -102,3 +102,4 @@ update_status.json
 update_status.json.tmp
 backups/
 rrd_cache/
+config.json.lock

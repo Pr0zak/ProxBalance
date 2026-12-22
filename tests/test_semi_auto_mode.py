@@ -423,3 +423,26 @@ def test_observation_window_summary_is_stored(harness):
     reasons = migration_db.get_automation_state("last_filter_reasons")
     db.close_all()
     assert reasons == ["1 candidate in observation window (need 3 consecutive runs)"]
+
+
+# ---------------------------------------------------------------- what a run may act on
+
+def test_run_is_skipped_on_old_cluster_data(harness):
+    c = harness([rec(101, "orion", "vega")], cache={**make_cache(), "collected_at": "2020-01-01T00:00:00+00:00"})
+    assert c.executed == []
+    assert c.last_run["status"] == "skipped"
+    assert "min old" in c.last_run["safety_checks"]["cluster_health"]
+
+
+def test_guest_count_move_does_not_send_a_guest_back(harness):
+    harness([rec(101, "vega", "orion")])  # leaves vega
+    move = {**rec(101, "orion", "vega"), "distribution_balancing": True}
+    rules = {**BASE_CONFIG["automated_migrations"]["rules"], "cooldown_minutes": 0}
+    c = harness([move], {"rules": rules})
+    assert c.executed == []
+
+
+def test_refused_guest_does_not_use_up_the_run(harness):
+    # rigel is over its CPU limit as a target; 103 comes next and still runs.
+    c = harness([rec(101, "orion", "rigel"), rec(103, "lyra", "vega")])
+    assert [e[0] for e in c.executed] == [103]
