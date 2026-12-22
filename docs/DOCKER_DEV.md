@@ -17,7 +17,8 @@ Local development environment for testing ProxBalance changes.
 docker-compose -f docker-compose.dev.yml up --build
 ```
 
-Access the application at `http://localhost:5000`.
+Access the application at `http://localhost:5000`. The API listens on localhost only by default, so set
+`PROXBALANCE_BIND=0.0.0.0` in the container's environment for the port mapping to work.
 
 Stop with:
 ```bash

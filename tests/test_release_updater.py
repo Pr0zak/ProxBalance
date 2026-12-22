@@ -149,7 +149,7 @@ def test_beta_offers_prerelease(monkeypatch, tmp_path):
 def test_update_notification_sent_once_per_version(monkeypatch, tmp_path):
     sent = []
     import notifications
-    monkeypatch.setattr(notifications, "send_notification", lambda cfg, ev, data: sent.append(data))
+    monkeypatch.setattr(notifications, "send_notification", lambda cfg, ev, data: sent.append(data) or True)
     um = manager_with(monkeypatch, tmp_path, vinfo(True, branch="HEAD"), RELEASES + [rel("v2.15.1")])
     cfg = {"updates": {"channel": "stable"}}
     for _ in range(3):
@@ -286,3 +286,76 @@ def test_branch_manager_endpoints_removed_and_status_served(tmp_path):
         assert getattr(client, method)(path).status_code == 404, path
     resp = client.get("/api/system/update-status")
     assert resp.status_code == 200 and resp.get_json() == {"state": "idle"}
+
+
+# -- interrupted downloads, running moves ---------------------------------
+
+def test_dropped_download_is_a_url_error(monkeypatch):
+    import http.client
+
+    class Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            raise http.client.IncompleteRead(b"half")
+    monkeypatch.setattr(ru, "urlopen", lambda *a, **k: Resp())
+    with pytest.raises(ru.URLError, match="interrupted"):
+        ru._http_get("https://x/web.tgz", 5)
+
+
+def run_steps(tmp_path, monkeypatch, fail_with=None, timer=True, busy=()):
+    """Run the updater with every step stubbed; returns (exit code, calls)."""
+    calls = []
+    runner = object.__new__(ru.Runner)
+    runner.repo, runner.tag, runner.branch = str(tmp_path), "v2.16.0", None
+    runner.backup_dir, runner.checked_out, runner.timer_stopped = None, False, False
+    runner.status = ru.StatusWriter(str(tmp_path), "v2.16.0", "v2.15.0")
+    busy = list(busy)
+    monkeypatch.setattr(runner, "_active", lambda unit: timer)
+    monkeypatch.setattr(runner, "_busy_with", lambda: busy.pop(0) if busy else None)
+    monkeypatch.setattr(ru.time, "sleep", lambda s: calls.append("sleep"))
+    monkeypatch.setattr(ru.subprocess, "run", lambda cmd, **k: calls.append(cmd[1]))
+    for name in ("preflight", "backup", "install_python_deps", "restart_and_verify"):
+        monkeypatch.setattr(runner, name, lambda name=name: calls.append(name))
+
+    def checkout():
+        calls.append("checkout")
+        runner.checked_out = True
+
+    def install_web(release):
+        calls.append("install_web")
+        if fail_with:
+            raise fail_with
+    monkeypatch.setattr(runner, "checkout", checkout)
+    monkeypatch.setattr(runner, "install_web", install_web)
+    monkeypatch.setattr(runner, "rollback", lambda: calls.append("rollback") or True)
+    return runner.run(None), calls
+
+
+def test_any_error_after_checkout_rolls_back(tmp_path, monkeypatch):
+    code, calls = run_steps(tmp_path, monkeypatch, fail_with=RuntimeError("unexpected"))
+    assert code == 1 and "rollback" in calls and calls[-1] == "start"
+    assert ru.read_status(str(tmp_path))["state"] == "rolled_back"
+
+
+def test_update_waits_for_a_running_move(tmp_path, monkeypatch):
+    code, calls = run_steps(tmp_path, monkeypatch, busy=["an automation run", "an automation run"])
+    assert code == 0
+    assert calls == ["preflight", "stop", "sleep", "sleep", "backup", "checkout", "install_web",
+                     "install_python_deps", "restart_and_verify", "start"]
+
+
+def test_update_gives_up_before_changing_anything(tmp_path, monkeypatch):
+    monkeypatch.setattr(ru, "MOVE_WAIT", 0)
+    monkeypatch.setattr(ru.Runner.wait_for_moves, "__defaults__", (0,))
+    code, calls = run_steps(tmp_path, monkeypatch, busy=["an automation run"] * 3)
+    assert code == 1 and "checkout" not in calls and "rollback" not in calls and calls[-1] == "start"
+
+
+def test_disabled_automation_timer_stays_off(tmp_path, monkeypatch):
+    _, calls = run_steps(tmp_path, monkeypatch, timer=False)
+    assert "stop" not in calls and "start" not in calls

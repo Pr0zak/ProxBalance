@@ -53,9 +53,28 @@ def at(minutes):
     return T0 + timedelta(minutes=minutes)
 
 
-def observe(value, minute, warn=85.0):
-    return alert_state.observe_threshold("resource_threshold", "orion/cpu", value, warn,
-                                         settings=SETTINGS, now=at(minute))["action"]
+def observe(value, minute, warn=85.0, delivered=True):
+    t = alert_state.observe_threshold("resource_threshold", "orion/cpu", value, warn,
+                                      settings=SETTINGS, now=at(minute))
+    if t["action"] == "fire" and delivered:
+        alert_state.mark_notified(t["fingerprint"], now=at(minute))
+    return t["action"]
+
+
+def test_undelivered_alert_fires_again_until_sent():
+    assert observe(92, 0, delivered=False) == "fire"
+    assert observe(92, 1, delivered=False) == "fire"
+    assert observe(92, 2) == "fire"
+    assert observe(92, 3) == "active"
+
+
+def test_alert_that_began_silenced_fires_after_the_silence():
+    alert_state.create_silence(fingerprint="resource_threshold:orion/cpu", duration="1h", now=at(0))
+    for minute in (1, 30):
+        t = alert_state.observe_threshold("resource_threshold", "orion/cpu", 95, 85, settings=SETTINGS, now=at(minute))
+        assert t["action"] == "fire" and t["silenced"] is True
+    t = alert_state.observe_threshold("resource_threshold", "orion/cpu", 95, 85, settings=SETTINGS, now=at(61))
+    assert t["action"] == "fire" and t["silenced"] is False
 
 
 def test_oscillating_value_fires_once():

@@ -1,5 +1,7 @@
 """Evacuation executor honours the operator's per-guest target picks."""
 
+import json
+
 import pytest
 
 from proxbalance import evacuation
@@ -146,3 +148,71 @@ def test_ignored_guest_is_not_moved_even_with_a_pick(run):
     moves, session = run(guests, guest_targets={"101": "orion"}, actions={"101": "ignore"})
     assert moves == []
     assert session["results"][0]["action"] == "ignored"
+
+
+def with_cache(monkeypatch, tmp_path, guests):
+    cache = tmp_path / "cache.json"
+    cache.write_text(json.dumps({"nodes": {}, "guests": guests}))
+    monkeypatch.setattr(evacuation, "CACHE_FILE", str(cache))
+
+
+def test_anti_affinity_keeps_guests_apart(run, monkeypatch, tmp_path):
+    with_cache(monkeypatch, tmp_path, {
+        "101": {"vmid": 101, "name": "dns-a", "node": "lyra", "tags": {"all_tags": ["exclude_dns"]}},
+        "102": {"vmid": 102, "name": "dns-b", "node": "lyra", "tags": {"all_tags": ["exclude_dns"]}},
+        "200": {"vmid": 200, "name": "dns-c", "node": "rigel", "tags": {"all_tags": ["exclude_dns"]}},
+    })
+    guests = {v: ("lxc", {"rootfs": "local-lvm:x", "tags": "exclude_dns"}) for v in (101, 102)}
+    moves, session = run(guests)
+    # rigel is the least loaded but runs dns-c; the two moved guests must not share a node.
+    # Only orion is left with local-lvm, so the second one stays and says why.
+    assert moves == [(101, "orion")]
+    failure = [r for r in session["results"] if not r["success"]][0]
+    assert failure["vmid"] == 102 and "exclude_dns" in failure["error"]
+
+
+def test_anti_affinity_refuses_an_explicit_pick(run, monkeypatch, tmp_path):
+    with_cache(monkeypatch, tmp_path, {
+        "200": {"vmid": 200, "name": "dns-c", "node": "rigel", "tags": {"all_tags": ["exclude_dns"]}}})
+    moves, session = run({101: ("lxc", {"rootfs": "shared:x", "tags": "exclude_dns"})},
+                         guest_targets={"101": "rigel"})
+    assert moves == [] and "dns-c (200) runs there" in session["results"][0]["error"]
+
+
+def test_own_container_moves_last_and_is_recorded_as_started(monkeypatch):
+    sessions = {"s": {"status": "starting", "progress": {}, "results": []}}
+    monkeypatch.setattr(evacuation, "_read_session", lambda sid: sessions.get(sid))
+    monkeypatch.setattr(evacuation, "_write_session", lambda sid, data: sessions.__setitem__(sid, data))
+    monkeypatch.setattr(evacuation, "trigger_collection", lambda: None)
+    monkeypatch.setattr(evacuation.time, "sleep", lambda s: None)
+    guests = {100: ("lxc", {"rootfs": "shared:x"}), 101: ("lxc", {"rootfs": "shared:x"})}
+    px = FakeProxmox(guests)
+    evacuation._execute_evacuation("s", "lyra", [100, 101], AVAILABLE, {}, px, self_vmid="100")
+    assert [v for v, _ in px.migrations] == [101, 100]
+    assert sessions["s"]["results"][-1]["action"] == "started"
+    assert sessions["s"]["completed"] is True
+
+
+def test_move_that_never_ends_stops_the_evacuation(run, monkeypatch):
+    monkeypatch.setattr(evacuation, "MIGRATION_MAX_WAIT", 10)
+    recovered = []
+    monkeypatch.setattr(evacuation, "recover_failed_start", lambda *a: recovered.append(a))
+    monkeypatch.setattr(evacuation, "guest_state", lambda px, vmid: ("lyra", "running"))
+    monkeypatch.setattr(_Node, "tasks", lambda self, t: type("T", (), {"status": type("S", (), {
+        "get": staticmethod(lambda: {"status": "running"})})})())
+    guests = {v: ("lxc", {"rootfs": "shared:x"}) for v in (101, 102)}
+    moves, session = run(guests)
+    assert len(moves) == 1 and recovered == []
+    assert session["status"] == "failed" and "101" in session["error"]
+    assert "Still moving" in session["results"][0]["error"]
+
+
+def test_session_of_a_dead_process_reads_as_failed(monkeypatch, tmp_path):
+    monkeypatch.setattr(evacuation, "SESSIONS_DIR", str(tmp_path))
+    evacuation._write_session("a", {"status": "running", "node": "lyra", "completed": False,
+                                    "owner": evacuation._process_mark()})
+    assert evacuation.running_evacuation() == {"session_id": "a", "node": "lyra"}
+    evacuation._write_session("a", {"status": "running", "node": "lyra", "completed": False,
+                                    "owner": "other-boot:1:1"})
+    assert evacuation.running_evacuation() is None
+    assert evacuation._read_session("a")["status"] == "failed"

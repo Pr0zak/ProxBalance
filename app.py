@@ -11,13 +11,13 @@ proxbalance/ domain modules (scoring, recommendations, migrations, etc.).
 import hmac
 import os
 import subprocess
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from flask_compress import Compress
 from update_manager import UpdateManager
 
 from proxbalance.config_manager import (
-    BASE_PATH, CACHE_FILE, GIT_REPO_PATH, SESSIONS_DIR, load_config,
+    BASE_PATH, CACHE_FILE, GIT_REPO_PATH, SESSIONS_DIR, load_config, load_api_key,
 )
 from proxbalance.cache import CacheManager
 from proxbalance.db import init_db
@@ -29,7 +29,9 @@ from proxbalance.csrf import provided_api_key, register_csrf_protection
 # Flask application
 # ---------------------------------------------------------------------------
 
-app = Flask(__name__, static_folder='.', static_url_path='')
+# No static folder: the working directory holds config.json, the database and
+# the backups. nginx serves the web interface from its own root.
+app = Flask(__name__, static_folder=None)
 
 # CORS: restrict to configured origins, or same-origin only by default
 _startup_cfg = load_config()
@@ -47,8 +49,7 @@ def _check_api_key():
     """Require API key if configured. Skip for health endpoint and non-API paths."""
     if not request.path.startswith('/api/') or request.path == '/api/health':
         return None
-    cfg = load_config()
-    api_key = cfg.get('api_key', '') if not cfg.get('error') else ''
+    api_key = load_api_key()
     if not api_key:
         return None
     # Accept key via Authorization: Bearer <key> or X-API-Key header
@@ -113,5 +114,22 @@ register_error_handlers(app)
 # Entry point
 # ---------------------------------------------------------------------------
 
+def _register_dev_frontend() -> None:
+    """Serve the built web interface when running without nginx (development).
+
+    Only the interface's own files, never the working directory.
+    """
+    @app.route('/<any("manifest.json", "sw.js"):name>')
+    def _dev_root_file(name):
+        return send_from_directory(BASE_DIR, name)
+
+    @app.route('/assets/<path:name>')
+    def _dev_asset(name):
+        return send_from_directory(os.path.join(BASE_DIR, 'assets'), name)
+
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=False)
+    _register_dev_frontend()
+    app.run(host=os.environ.get('PROXBALANCE_BIND', '127.0.0.1'), port=5000, debug=False)

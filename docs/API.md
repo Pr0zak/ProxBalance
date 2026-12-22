@@ -1,6 +1,6 @@
 # API Reference
 
-ProxBalance exposes a REST API on port 5000 (proxied through Nginx on port 80). All endpoints are prefixed with `/api/`.
+ProxBalance exposes a REST API through Nginx on port 80. The API process itself listens on `127.0.0.1:5000`, reachable only from inside the container. All endpoints are prefixed with `/api/`.
 
 If `api_key` is set in `config.json`, every `/api/` endpoint except `/api/health` requires the key, sent as `X-API-Key: <key>` or `Authorization: Bearer <key>`. A missing or wrong key returns `401` with `{"error": true, "message": "Invalid or missing API key"}`.
 

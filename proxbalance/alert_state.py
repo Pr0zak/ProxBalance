@@ -6,9 +6,10 @@ health under 50, ...) used to be sent on every check while the condition
 held, and again every time a value bounced across the limit. This module
 keeps one row per alert, keyed by a fingerprint ``"<alert_type>:<subject>"``:
 
-* The first observation over the limit makes the alert ``active`` and is the
-  only one that notifies (``fire``). Later observations while it is active
-  are suppressed (``active``).
+* The first observation over the limit makes the alert ``active`` and
+  notifies (``fire``). Later observations while it is active are suppressed
+  (``active``), unless no notification has gone out yet because the send
+  failed or a silence covered it: then the next observation fires again.
 * An active alert resolves only after ``resolve_collections`` consecutive
   observations at least ``resolve_margin`` points on the good side of the
   limit. A value between the limit and the margin resets that count.
@@ -114,7 +115,13 @@ def _observe(alert_type: str, subject: str, bad: bool, clear_ok: bool,
                 "UPDATE alert_state SET last_seen = ?, value = ?, threshold = ?, label = COALESCE(?, label), "
                 "clear_count = 0, repeats = repeats + 1 WHERE fingerprint = ?",
                 (now_s, value, threshold, label, fp))
-            result["action"] = ACTIVE
+            # Active but never delivered: the send failed, or the alert began
+            # while silenced. Fire again until it gets out once.
+            if row["notified_at"] is None:
+                result["action"] = FIRE
+                result["silenced"] = silenced
+            else:
+                result["action"] = ACTIVE
         else:
             conn.execute(
                 "INSERT OR REPLACE INTO alert_state (fingerprint, alert_type, subject, status, label, value, "

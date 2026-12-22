@@ -24,6 +24,15 @@ POLL_INTERVAL = 3
 START_GRACE = 30     # seconds a container may take to report running
 
 
+def task_succeeded(exitstatus: Any) -> bool:
+    """Whether a finished Proxmox task did its work.
+
+    "WARNINGS: n" means it finished and logged warnings, not that it failed.
+    """
+    text = str(exitstatus or "")
+    return text == "OK" or text.startswith("WARNINGS")
+
+
 def guest_state(proxmox: Any, vmid: Any) -> Optional[Tuple[str, str]]:
     """(node, status) of ``vmid`` from cluster resources, or None when unknown."""
     try:
@@ -96,7 +105,7 @@ def recover_failed_start(proxmox: Any, vmid: Any, source: str, target: str,
         except Exception as e:
             return {"recovered": False, "detail": f"{lead}; moving it back to {source} failed: {e}"}
         exit_status = wait_task(proxmox, node, upid, sleep=sleep)
-        if exit_status != "OK":
+        if not task_succeeded(exit_status):
             return {"recovered": False, "detail": f"{lead}; moving it back to {source} failed: {exit_status}"}
         moved = f"; moved back to {source}"
     try:
@@ -104,6 +113,6 @@ def recover_failed_start(proxmox: Any, vmid: Any, source: str, target: str,
     except Exception as e:
         return {"recovered": False, "detail": f"{lead}{moved}; start failed: {e}"}
     exit_status = wait_task(proxmox, source, upid, sleep=sleep)
-    if exit_status != "OK":
+    if not task_succeeded(exit_status):
         return {"recovered": False, "detail": f"{lead}{moved}; start failed: {exit_status}"}
     return {"recovered": True, "detail": f"{lead}{moved}; started" if not moved else f"{lead}{moved} and started"}

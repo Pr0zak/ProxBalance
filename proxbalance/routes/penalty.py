@@ -1,7 +1,7 @@
 """Penalty scoring configuration and migration settings routes."""
 
 from flask import Blueprint, jsonify, request
-from proxbalance.config_manager import load_penalty_config, save_penalty_config, load_config, save_config
+from proxbalance.config_manager import locks_config, load_penalty_config, save_penalty_config, load_config, save_config
 from proxbalance.scoring import DEFAULT_PENALTY_CONFIG
 from proxbalance.error_handlers import api_route
 from proxbalance.settings_mapper import (
@@ -109,6 +109,7 @@ def get_penalty_presets():
 
 @penalty_bp.route("/api/penalty-config/presets/<preset_name>", methods=["POST"])
 @api_route
+@locks_config
 def apply_penalty_preset(preset_name):
     """Apply a scoring profile preset"""
     if preset_name not in SCORING_PRESETS:
@@ -132,6 +133,7 @@ def apply_penalty_preset(preset_name):
 
 @penalty_bp.route("/api/penalty-config", methods=["POST"])
 @api_route
+@locks_config
 def update_penalty_config():
     """Update penalty scoring configuration"""
     data = request.json
@@ -207,6 +209,7 @@ def update_penalty_config():
 
 @penalty_bp.route("/api/penalty-config/reset", methods=["POST"])
 @api_route
+@locks_config
 def reset_penalty_config():
     """Reset penalty scoring configuration to defaults"""
     # Save defaults to config
@@ -256,6 +259,7 @@ def get_migration_settings_endpoint():
 
 @penalty_bp.route("/api/migration-settings", methods=["PUT"])
 @api_route
+@locks_config
 def update_migration_settings_endpoint():
     """Update simplified migration settings."""
     data = request.json
@@ -310,6 +314,7 @@ def update_migration_settings_endpoint():
 
 @penalty_bp.route("/api/migration-settings/reset", methods=["POST"])
 @api_route
+@locks_config
 def reset_migration_settings_endpoint():
     """Reset migration settings to defaults."""
     try:

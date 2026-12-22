@@ -1254,6 +1254,13 @@ if [ -f /opt/proxmox-balance-manager/systemd/proxmox-balance.service ]; then
   cp /opt/proxmox-balance-manager/systemd/*.service /etc/systemd/system/
   cp /opt/proxmox-balance-manager/systemd/*.timer /etc/systemd/system/
 fi
+if [ -f /opt/proxmox-balance-manager/systemd/journald-proxbalance.conf ]; then
+  mkdir -p /etc/systemd/journald.conf.d
+  cp /opt/proxmox-balance-manager/systemd/journald-proxbalance.conf /etc/systemd/journald.conf.d/proxbalance.conf
+fi
+if [ -f /opt/proxmox-balance-manager/config.json ]; then
+  chmod 600 /opt/proxmox-balance-manager/config.json
+fi
 
 systemctl daemon-reload
 systemctl enable proxmox-balance.service

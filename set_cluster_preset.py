@@ -9,6 +9,8 @@ import subprocess
 import sys
 import traceback
 
+from proxbalance.config_manager import config_lock, write_config_file
+
 CONFIG_FILE = "/opt/proxmox-balance-manager/config.json"
 
 # Base optimization template - all presets share these defaults
@@ -40,18 +42,13 @@ def apply_preset(preset_name: str) -> bool:
         return False
 
     try:
-        # Load current config
-        with open(CONFIG_FILE, 'r') as f:
-            config = json.load(f)
-
-        # Apply preset
         preset = PRESETS[preset_name]
-        config['collection_interval_minutes'] = preset['collection_interval_minutes']
-        config['collection_optimization'] = preset['collection_optimization']
-
-        # Write updated config
-        with open(CONFIG_FILE, 'w') as f:
-            json.dump(config, f, indent=2)
+        with config_lock(CONFIG_FILE):
+            with open(CONFIG_FILE, 'r') as f:
+                config = json.load(f)
+            config['collection_interval_minutes'] = preset['collection_interval_minutes']
+            config['collection_optimization'] = preset['collection_optimization']
+            write_config_file(config, CONFIG_FILE)
 
         print(f"✓ Applied '{preset_name}' preset")
         print(f"  {preset['description']}")

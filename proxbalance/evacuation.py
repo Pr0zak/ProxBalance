@@ -11,6 +11,7 @@ import json
 import os
 import sys
 import re
+import tempfile
 import time
 import threading
 import traceback
@@ -18,21 +19,39 @@ import uuid
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from proxbalance.live_move import bind_mount_problem, live_move_problem, snapshot_problem
-from proxbalance.start_recovery import guest_state, recover_failed_start
+from proxbalance.placement_rules import anti_affinity_conflict, build_rules
+from proxbalance.start_recovery import guest_state, recover_failed_start, task_succeeded
 from proxbalance.config_manager import (
     SESSIONS_DIR,
     CACHE_FILE,
     DISK_PREFIXES,
+    load_config,
     trigger_collection,
 )
 from proxbalance.pve_client import submit_migration
 from proxbalance.pve_errors import describe_pve_error
+from proxbalance.rolling_update import find_self_guest
 from proxbalance.storage import (
     get_node_storage,
     verify_storage_availability,
 )
 from proxbalance.ha_rules import HA_PREFERENCE_PENALTY, check_ha_placement, fetch_ha_data
 
+
+
+# Longest wait for one move, the same as automation's default. A large
+# container copied over the network takes far longer than ten minutes.
+MIGRATION_MAX_WAIT = 7200
+
+
+class EvacuationStopped(Exception):
+    """The evacuation ended early; guests after this one were not moved."""
+
+
+def _app_config() -> Dict[str, Any]:
+    """config.json, or {} when it can't be read."""
+    config = load_config()
+    return {} if config.get("error") else config
 
 
 def split_pve_tags(raw: Optional[str]) -> List[str]:
@@ -100,6 +119,46 @@ def _live_blocked(vmid: Any, guest_type: str, status: str, cluster_guests: Dict[
     return out
 
 
+def _rule_blocked(vmid: Any, tags: List[str], candidates: List[str], cluster_guests: Dict[str, Any],
+                  pending: Dict[str, str], config: Dict[str, Any], pools_available: Optional[bool]) -> Dict[str, str]:
+    """Candidate nodes an anti-affinity rule (``exclude_*`` tag or pool rule)
+    forbids for this guest, with the reason.
+
+    Args:
+        vmid: Guest ID.
+        tags: The guest's tags, read live.
+        candidates: Node names to judge.
+        cluster_guests: Cluster cache guests.
+        pending: vmid (str) -> node for guests already placed by this evacuation.
+        config: The app config, for pool rules.
+        pools_available: False when the collector could not read the pools.
+    """
+    guests = {}
+    for key, guest in (cluster_guests or {}).items():
+        vid = str(guest.get("vmid", key))
+        guests[vid] = {**guest, "node": pending[vid]} if vid in pending else guest
+    vid = str(vmid)
+    # Live tags win over the cache: a tag may have been added since the last collection.
+    guests[vid] = {**guests.get(vid, {}), "vmid": vmid, "tags": ";".join(tags)}
+    rules_cfg = ((config or {}).get("automated_migrations") or {}).get("rules") or {}
+    rules = build_rules(guests, rules_cfg, pools_available)
+    out = {}
+    for name in candidates:
+        conflict = anti_affinity_conflict(vid, name, rules, guests)
+        if conflict:
+            out[name] = conflict
+    return out
+
+
+def _self_last(guest_vmids: List[Any], self_vmid: Optional[str]) -> List[Any]:
+    """The same guests with ProxBalance's own container at the end.
+
+    Moving it restarts this process, so everything else has to be done first.
+    """
+    return ([v for v in guest_vmids if str(v) != self_vmid]
+            + [v for v in guest_vmids if str(v) == self_vmid])
+
+
 def _ha_none_allowed(verdicts: Dict[str, Dict[str, Any]]) -> str:
     """Reason string when HA rules leave no candidate node."""
     parts = [f"{node}: {v['blocks'][0]}" for node, v in sorted(verdicts.items()) if v['blocks']]
@@ -114,25 +173,82 @@ def _get_session_file(session_id: str) -> str:
     """Get the file path for a session"""
     return os.path.join(SESSIONS_DIR, f"{session_id}.json")
 
+def _process_mark(pid: Optional[int] = None) -> Optional[str]:
+    """Identity of a running process: boot, PID and start time. None when gone.
+
+    A PID alone is not enough: after the container restarts, the number can
+    belong to something else.
+    """
+    pid = pid or os.getpid()
+    try:
+        with open(f"/proc/{pid}/stat") as f:
+            started = f.read().rsplit(")", 1)[1].split()[19]
+        with open("/proc/sys/kernel/random/boot_id") as f:
+            boot = f.read().strip()
+    except (OSError, IndexError):
+        return None
+    return f"{boot}:{pid}:{started}"
+
+
+def _owner_gone(session: Dict[str, Any]) -> bool:
+    """True when the process that ran this unfinished session no longer exists."""
+    owner = session.get("owner")
+    if not owner:
+        return False
+    try:
+        return _process_mark(int(owner.split(":")[1])) != owner
+    except (IndexError, ValueError):
+        return False
+
+
 def _read_session(session_id: str) -> Optional[Dict[str, Any]]:
-    """Read session from file"""
+    """Read session from file.
+
+    A session whose process is gone is reported as failed: the evacuation
+    runs in the API process, so a restart ends it.
+    """
     session_file = _get_session_file(session_id)
     if os.path.exists(session_file):
         try:
             with open(session_file, 'r') as f:
-                return json.load(f)
+                session = json.load(f)
         except Exception as e:
             print(f"Error reading session {session_id}: {e}", file=sys.stderr)
+            return None
+        if not session.get("completed") and _owner_gone(session):
+            session["status"] = "failed"
+            session["completed"] = True
+            session["error"] = "ProxBalance restarted before the evacuation finished. Guests not listed were not moved."
+        return session
     return None
 
+
 def _write_session(session_id: str, session_data: Dict[str, Any]) -> None:
-    """Write session to file"""
+    """Write session to file (atomically: the page polls it while it changes)."""
     session_file = _get_session_file(session_id)
     try:
-        with open(session_file, 'w') as f:
+        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(session_file), suffix=".tmp")
+        with os.fdopen(fd, 'w') as f:
             json.dump(session_data, f)
+        os.replace(tmp, session_file)
     except Exception as e:
         print(f"Error writing session {session_id}: {e}", file=sys.stderr)
+
+
+def running_evacuation() -> Optional[Dict[str, Any]]:
+    """``{"session_id", "node"}`` of an evacuation still running, or None."""
+    try:
+        names = os.listdir(SESSIONS_DIR)
+    except OSError:
+        return None
+    for name in names:
+        if not name.endswith(".json"):
+            continue
+        session = _read_session(name[:-5])
+        # Sessions written before owners were recorded can't be judged; skip them.
+        if session and session.get("owner") and not session.get("completed"):
+            return {"session_id": name[:-5], "node": session.get("node")}
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -234,6 +350,15 @@ def evacuate_node(proxmox: Any, source_node: str, maintenance_nodes: Optional[Li
 
         if not guest_vmids:
             return {"success": False, "error": f"No guests found on node {source_node}"}, 400
+
+        if confirm:
+            busy = running_evacuation()
+            if busy:
+                return {"success": False, "error": f"An evacuation of {busy['node']} is still running"}, 409
+
+        app_config = _app_config()
+        self_vmid = find_self_guest(cluster_data.get('guests', {}), app_config)
+        guest_vmids = _self_last(guest_vmids, self_vmid)
 
         print(f"Found {len(guest_vmids)} guests on {source_node}: {guest_vmids}", file=sys.stderr)
 
@@ -395,8 +520,12 @@ def evacuate_node(proxmox: Any, source_node: str, maintenance_nodes: Optional[Li
                     })
                     continue
 
-                live_blocked = _live_blocked(vmid, guest_type, current_status, cluster_guests, nodes,
-                                             source_node, [n['node'] for n in compatible_nodes])
+                candidate_names = [n['node'] for n in compatible_nodes]
+                live_only = _live_blocked(vmid, guest_type, current_status, cluster_guests, nodes,
+                                          source_node, candidate_names)
+                live_blocked = {**_rule_blocked(vmid, tags, candidate_names, cluster_guests, ha_pending,
+                                                app_config, cluster_data.get('pools_available')),
+                                **live_only}
                 requested_live = guest_targets.get(str(vmid)) or target_node
                 if live_blocked and (requested_live in live_blocked
                                      or all(n['node'] in live_blocked for n in compatible_nodes)):
@@ -411,7 +540,7 @@ def evacuate_node(proxmox: Any, source_node: str, maintenance_nodes: Optional[Li
                         "will_restart": False,
                         "skipped": True,
                         "skip_reason": f"Can't move to {live_node}: {reason}",
-                        "live_move_blocked": True,
+                        "live_move_blocked": live_node in live_only,
                         "storage_volumes": list(storage_volumes),
                         "storage_compatible": True
                     })
@@ -514,6 +643,7 @@ def evacuate_node(proxmox: Any, source_node: str, maintenance_nodes: Optional[Li
                     "storage_volumes": list(storage_volumes),
                     "storage_compatible": True,
                     "ha_warnings": ha_by_node.get(selected_target, {}).get('warnings', []),
+                    "is_self": vmid_str == self_vmid,
                 })
 
             except Exception as e:
@@ -560,14 +690,15 @@ def evacuate_node(proxmox: Any, source_node: str, maintenance_nodes: Optional[Li
             },
             "results": [],
             "completed": False,
-            "error": None
+            "error": None,
+            "owner": _process_mark()
         }
         _write_session(session_id, session_data)
 
         # Start evacuation in background thread
         def run_evacuation():
             _execute_evacuation(session_id, source_node, guest_vmids, available_nodes, guest_actions, proxmox,
-                                guest_targets=guest_targets, target_node=target_node)
+                                guest_targets=guest_targets, target_node=target_node, self_vmid=self_vmid)
 
         thread = threading.Thread(target=run_evacuation, daemon=True)
         thread.start()
@@ -670,7 +801,8 @@ def _pick_evacuation_target(
 
 
 def _execute_evacuation(session_id: str, source_node: str, guest_vmids: List[int], available_nodes: List[Dict[str, Any]], guest_actions: Dict[str, str], proxmox: Any,
-                        guest_targets: Optional[Dict[str, str]] = None, target_node: Optional[str] = None) -> None:
+                        guest_targets: Optional[Dict[str, str]] = None, target_node: Optional[str] = None,
+                        self_vmid: Optional[str] = None) -> None:
     """Execute evacuation in background thread.
 
     Iterates over all guests on the source node, determines their type and
@@ -689,7 +821,11 @@ def _execute_evacuation(session_id: str, source_node: str, guest_vmids: List[int
             operator picked in the plan. Honoured exactly; a pick that cannot
             take the guest is recorded as that guest's failure.
         target_node: Optional forced target node for every guest.
+        self_vmid: ProxBalance's own container, moved last. Its move restarts
+            this process, so the session is closed before the restart.
     """
+    guest_vmids = _self_last(guest_vmids, self_vmid)
+    app_config = _app_config()
     guest_targets = {str(k): v for k, v in (guest_targets or {}).items() if v}
     try:
         print(f"[{session_id}] Executing evacuation of {len(guest_vmids)} guests from {source_node}", file=sys.stderr)
@@ -859,11 +995,14 @@ def _execute_evacuation(session_id: str, source_node: str, guest_vmids: List[int
                     vmid, storage_volumes, available_nodes, target_storage_map,
                     execution_pending_counts, guest_targets, target_node,
                     ha_data=ha_data, guests=cluster_guests, ha_pending=ha_pending,
-                    live_blocked=_live_blocked(vmid, guest_type,
-                                               (cluster_guests.get(str(vmid)) or {}).get('status', ''),
-                                               cluster_guests,
-                                               cached.get('nodes', {}), source_node,
-                                               [n['node'] for n in available_nodes]),
+                    live_blocked={
+                        **_rule_blocked(vmid, tags, [n['node'] for n in available_nodes], cluster_guests,
+                                        ha_pending, app_config, cached.get('pools_available')),
+                        **_live_blocked(vmid, guest_type,
+                                        (cluster_guests.get(str(vmid)) or {}).get('status', ''),
+                                        cluster_guests, cached.get('nodes', {}), source_node,
+                                        [n['node'] for n in available_nodes]),
+                    },
                 )
                 if pick_error:
                     print(f"  \u2717 {pick_error}", file=sys.stderr)
@@ -892,17 +1031,32 @@ def _execute_evacuation(session_id: str, source_node: str, guest_vmids: List[int
                     ct_was_running = bool(state and state[1] == "running")
                 if guest_type == "qemu":
                     task_id = submit_migration(proxmox, source_node, vmid, "VM",
-                                               {"target": target_node_for_guest, "online": 1})
+                                               {"target": target_node_for_guest, "online": 1,
+                                                "with-local-disks": 1})
                 else:  # lxc
                     task_id = submit_migration(proxmox, source_node, vmid, "CT",
                                                {"target": target_node_for_guest, "restart": 1})
 
                 print(f"  \u2713 Migration started. Task ID: {task_id}", file=sys.stderr)
 
+                if str(vmid) == self_vmid:
+                    # This process stops with its container in a few seconds.
+                    # Record the move as started; nothing here can see it end.
+                    result = {
+                        "vmid": vmid, "target": target_node_for_guest, "success": True,
+                        "action": "started", "task_id": task_id,
+                        "message": "ProxBalance's own container. It restarts on the target node.",
+                    }
+                    results.append(result)
+                    successful += 1
+                    _update_evacuation_progress(session_id, idx + 1, successful, failed, result)
+                    continue
+
                 # Wait for migration to complete (poll task status)
-                max_wait = 600  # 10 minutes timeout
+                max_wait = MIGRATION_MAX_WAIT
                 poll_interval = 5  # Check every 5 seconds
                 elapsed = 0
+                poll_errors = 0
                 task_status = None
                 migration_success = False
                 migration_error = None
@@ -911,12 +1065,13 @@ def _execute_evacuation(session_id: str, source_node: str, guest_vmids: List[int
                     try:
                         task_status = proxmox.nodes(source_node).tasks(task_id).status.get()
                         status = task_status.get('status')
+                        poll_errors = 0
 
                         if status == 'stopped':
                             exitstatus = task_status.get('exitstatus')
 
                             # Check for successful completion
-                            if exitstatus == 'OK':
+                            if task_succeeded(exitstatus):
                                 print(f"  \u2713 Migration completed successfully", file=sys.stderr)
                                 migration_success = True
                                 break
@@ -952,10 +1107,11 @@ def _execute_evacuation(session_id: str, source_node: str, guest_vmids: List[int
 
                     except Exception as poll_error:
                         # Polling the task status is a GET, so repeating it is
-                        # safe. Stop on a vanished task or unreachable node
-                        # (595); otherwise keep polling.
+                        # safe. Stop on a vanished task, or a node that stays
+                        # unreachable (595); otherwise keep polling.
                         error_str = describe_pve_error(poll_error)
-                        if 'task not found' in error_str.lower() or '595' in error_str:
+                        poll_errors += 1
+                        if 'task not found' in error_str.lower() or ('595' in error_str and poll_errors >= 12):
                             migration_error = f"Task disappeared or node unreachable: {error_str}"
                             print(f"  \u2717 {migration_error}", file=sys.stderr)
                             break
@@ -967,8 +1123,17 @@ def _execute_evacuation(session_id: str, source_node: str, guest_vmids: List[int
 
                 # Check if migration timed out
                 if elapsed >= max_wait and not migration_success and not migration_error:
-                    migration_error = f"Migration timeout after {max_wait}s"
-                    print(f"  \u2717 {migration_error}", file=sys.stderr)
+                    # The task still runs. Recovery would act on a guest that
+                    # is mid-move, and a second move would run beside it, so
+                    # the evacuation stops here.
+                    result = {
+                        "vmid": vmid, "target": target_node_for_guest, "success": False, "task_id": task_id,
+                        "error": f"Still moving after {max_wait // 60} minutes; check the task in Proxmox",
+                    }
+                    results.append(result)
+                    failed += 1
+                    _update_evacuation_progress(session_id, idx + 1, successful, failed, result)
+                    raise EvacuationStopped(f"Stopped: the move of {vmid} did not finish in {max_wait // 60} minutes")
 
                 # A container that was running and didn't start on the target
                 # is moved back and started (proxbalance/start_recovery.py).
@@ -992,9 +1157,12 @@ def _execute_evacuation(session_id: str, source_node: str, guest_vmids: List[int
                     successful += 1
                     _update_evacuation_progress(session_id, idx + 1, successful, failed, result)
                 else:
-                    # Migration failed
+                    # The guest did not end up on the target, so the rules
+                    # must keep counting it where it was.
+                    ha_pending.pop(str(vmid), None)
                     result = {
                         "vmid": vmid,
+                        "target": target_node_for_guest,
                         "success": False,
                         "error": migration_error or "Unknown migration failure",
                         "task_id": task_id
@@ -1003,7 +1171,10 @@ def _execute_evacuation(session_id: str, source_node: str, guest_vmids: List[int
                     failed += 1
                     _update_evacuation_progress(session_id, idx + 1, successful, failed, result)
 
+            except EvacuationStopped:
+                raise
             except Exception as e:
+                ha_pending.pop(str(vmid), None)
                 error_msg = str(e)
                 result = {
                     "vmid": vmid,

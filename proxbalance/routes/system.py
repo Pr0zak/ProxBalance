@@ -2,7 +2,7 @@ from flask import Blueprint, jsonify, request, send_file, current_app
 import json, os, re, sys, subprocess
 from datetime import datetime
 from typing import Optional
-from proxbalance.config_manager import load_config, save_config, get_proxmox_client, CONFIG_FILE, BASE_PATH
+from proxbalance.config_manager import locks_config, load_config, save_config, get_proxmox_client, CONFIG_FILE, BASE_PATH
 from proxbalance.error_handlers import api_route
 
 system_bp = Blueprint("system", __name__)
@@ -344,6 +344,7 @@ def update_status():
 
 @system_bp.route("/api/system/update-channel", methods=["POST"])
 @api_route
+@locks_config
 def set_update_channel():
     """Choose which updates this install receives: stable, beta or dev."""
     import release_updater
@@ -377,6 +378,7 @@ def restart_service():
 
 @system_bp.route("/api/system/change-host", methods=["POST"])
 @api_route
+@locks_config
 def change_host():
     """Change the Proxmox host in config.json"""
     data = request.get_json()
@@ -515,6 +517,7 @@ def change_host():
 
 @system_bp.route("/api/settings/collection", methods=["POST"])
 @api_route
+@locks_config
 def update_collection_settings():
     """Update collection optimization settings"""
     data = request.get_json()
@@ -636,6 +639,7 @@ def get_recommendation_thresholds():
 
 @system_bp.route("/api/settings/recommendation-thresholds", methods=["POST"])
 @api_route
+@locks_config
 def update_recommendation_thresholds():
     """Update recommendation threshold settings in config.json."""
     data = request.get_json()
@@ -781,6 +785,7 @@ def change_token_permissions():
 
 @system_bp.route("/api/system/recreate-token", methods=["POST"])
 @api_route
+@locks_config
 def recreate_token():
     """Recreate API token (delete old, create new)"""
     data = request.get_json()
@@ -870,6 +875,7 @@ def recreate_token():
 
 @system_bp.route("/api/system/delete-token", methods=["POST"])
 @api_route
+@locks_config
 def delete_token():
     """Delete API token"""
     data = request.get_json()

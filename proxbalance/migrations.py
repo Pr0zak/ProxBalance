@@ -186,7 +186,7 @@ def execute_batch_migration(proxmox: Any, migrations: List[Dict[str, Any]]) -> T
                 # Execute migration via API: one POST, never retried (see
                 # submit_migration for why).
                 if guest_type == "VM":
-                    params = {"target": target, "online": 1}
+                    params = {"target": target, "online": 1, "with-local-disks": 1}
                 else:  # CT
                     params = {"target": target, "restart": 1}
                 task_id = submit_migration(proxmox, source, vmid, guest_type, params)

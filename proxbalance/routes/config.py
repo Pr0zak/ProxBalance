@@ -5,7 +5,7 @@ import json, os, sys, io, subprocess
 from datetime import datetime
 from proxbalance.error_handlers import api_route
 from proxbalance.config_manager import (
-    load_config, save_config, get_proxmox_client, validate_config_structure,
+    locks_config, load_config, save_config, get_proxmox_client, validate_config_structure,
     CONFIG_FILE, BASE_PATH,
 )
 from proxbalance.secret_fields import SECRET_PLACEHOLDER, redact_config, restore_placeholders
@@ -178,6 +178,7 @@ def get_config():
 
 @config_bp.route("/api/config", methods=["POST"])
 @api_route
+@locks_config
 def update_config():
     """Update configuration"""
     import subprocess as sp
@@ -379,6 +380,7 @@ def backup_config():
 
 @config_bp.route("/api/config/import", methods=["POST"])
 @api_route
+@locks_config
 def import_config():
     """Import configuration from uploaded JSON file"""
     from datetime import datetime
@@ -508,14 +510,23 @@ def import_config():
             "error": "Failed to save imported configuration"
         }), 500
 
+    # The restart would end an evacuation, which runs inside this service.
+    from proxbalance.evacuation import running_evacuation
+    evacuation = running_evacuation()
+    if evacuation:
+        validation_result['warnings'].append(
+            f"The web service was not restarted because the evacuation of {evacuation['node']} is running. "
+            "Restart it afterwards in Settings.")
+
     # Restart services if credentials changed
     systemctl_cmd = "/usr/bin/systemctl"
     if os.path.exists(systemctl_cmd) and os.path.exists("/etc/systemd/system/proxmox-collector.service"):
         try:
             sp.run([systemctl_cmd, "restart", "proxmox-collector.timer"],
                   capture_output=True, text=True, timeout=5)
-            sp.run([systemctl_cmd, "restart", "proxmox-balance"],
-                  capture_output=True, text=True, timeout=5)
+            if not evacuation:
+                sp.run([systemctl_cmd, "restart", "proxmox-balance"],
+                      capture_output=True, text=True, timeout=5)
         except Exception as e:
             print(f"Warning: Could not restart services: {e}")
 

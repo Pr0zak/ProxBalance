@@ -5,11 +5,17 @@ Handles configuration loading, saving, and validation.
 Manages path constants and disk I/O for config, penalty, and cache files.
 """
 
+import contextlib
+import fcntl
+import functools
 import json
 import os
 import subprocess
 import sys
-from typing import Any, Dict, List, Optional
+import tempfile
+import threading
+import time
+from typing import Any, Callable, Dict, Iterator, List, Optional
 
 from proxbalance.constants import (
     BASE_PATH, GIT_REPO_PATH, CACHE_FILE, CONFIG_FILE, SESSIONS_DIR, DISK_PREFIXES
@@ -84,11 +90,120 @@ def _audit_config_change(before: Optional[Dict], after: Dict) -> None:
         print(f"Warning: could not audit config change: {e}", file=sys.stderr)
 
 
+class ConfigBusy(Exception):
+    """Another process held the config lock for longer than the timeout."""
+
+
+CONFIG_LOCK_TIMEOUT = 45  # seconds; longer than any settings request holds it
+_lock_held = threading.local()
+
+
+@contextlib.contextmanager
+def config_lock(config_file: Optional[str] = None,
+                timeout: float = CONFIG_LOCK_TIMEOUT) -> Iterator[None]:
+    """Hold the exclusive lock for a read-change-write of config.json.
+
+    The API runs in several processes, and automation and the preset script
+    also write the file. Without the lock, two saves that both read the old
+    file lose one of the changes. Re-entrant within a thread.
+
+    Raises:
+        ConfigBusy: the lock was not free within ``timeout`` seconds.
+    """
+    path = os.path.realpath(config_file or CONFIG_FILE) + '.lock'
+    held = getattr(_lock_held, 'paths', None)
+    if held is None:
+        held = _lock_held.paths = set()
+    if path in held:
+        yield
+        return
+    fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_CLOEXEC, 0o600)
+    try:
+        deadline = time.monotonic() + timeout
+        while True:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    raise ConfigBusy('Another settings change is still being saved. Try again.')
+                time.sleep(0.05)
+        held.add(path)
+        try:
+            yield
+        finally:
+            held.discard(path)
+    finally:
+        os.close(fd)  # also releases the lock
+
+
+def locks_config(view: Callable) -> Callable:
+    """Route decorator: hold ``config_lock`` while a non-GET request runs.
+
+    Put it below ``@api_route`` on every route that loads config.json,
+    changes it and saves it.
+    """
+    @functools.wraps(view)
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
+        from flask import jsonify, request
+        if request.method in ('GET', 'HEAD', 'OPTIONS'):
+            return view(*args, **kwargs)
+        lock = config_lock()
+        try:
+            lock.__enter__()
+        except ConfigBusy as e:
+            return jsonify({"success": False, "error": str(e), "message": str(e)}), 503
+        try:
+            return view(*args, **kwargs)
+        finally:
+            lock.__exit__(None, None, None)
+    return wrapper
+
+
+def write_config_file(config: Dict, config_file: str) -> None:
+    """Replace the config file atomically, readable by its owner only.
+
+    Each writer uses its own temporary file, so two writers can never mix
+    their output. The file holds secrets, hence mode 600 (mkstemp's default).
+    """
+    fd, temp_file = tempfile.mkstemp(prefix='.config-', suffix='.tmp',
+                                     dir=os.path.dirname(os.path.abspath(config_file)))
+    try:
+        with os.fdopen(fd, 'w') as f:
+            json.dump(config, f, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(temp_file, config_file)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.remove(temp_file)
+        raise
+
+
+_last_api_key: Dict[str, str] = {}
+
+
+def load_api_key(config_file: Optional[str] = None) -> str:
+    """The configured API key, '' when none is set.
+
+    When the file cannot be read, the last key this process saw still
+    applies, so a damaged config.json does not switch the check off.
+    """
+    path = config_file or CONFIG_FILE
+    raw = _read_raw_config(path)
+    if raw is None:
+        return _last_api_key.get(path, '')
+    key = raw.get('api_key') or ''
+    _last_api_key[path] = key
+    return key
+
+
 def save_config(config: Dict, config_file: Optional[str] = None) -> bool:
     """Save configuration to config.json
 
     Writes the full configuration dictionary to disk as formatted JSON.
-    Extracted from the /api/config POST route handler.
+    Callers that change a config they loaded earlier must hold
+    ``config_lock`` around both the load and the save.
 
     Args:
         config: Configuration dictionary to save.
@@ -100,23 +215,20 @@ def save_config(config: Dict, config_file: Optional[str] = None) -> bool:
     if config_file is None:
         config_file = CONFIG_FILE
 
+    if config.get('error') is True:
+        # load_config()'s error answer, not a configuration: writing it would
+        # replace the real settings.
+        print(f"Error saving config: {config.get('message')}", file=sys.stderr)
+        return False
+
     try:
-        before = _read_raw_config(config_file)
-        temp_file = config_file + '.tmp'
-        with open(temp_file, 'w') as f:
-            json.dump(config, f, indent=2)
-        os.rename(temp_file, config_file)
+        with config_lock(config_file):
+            before = _read_raw_config(config_file)
+            write_config_file(config, config_file)
         _audit_config_change(before, config)
         return True
     except Exception as e:
         print(f"Error saving config: {e}", file=sys.stderr)
-        # Clean up temp file if it exists
-        temp_file = config_file + '.tmp'
-        if os.path.exists(temp_file):
-            try:
-                os.remove(temp_file)
-            except OSError:
-                pass
         return False
 
 
@@ -164,31 +276,14 @@ def save_penalty_config(penalty_config: Dict, config_file: Optional[str] = None)
         config_file = CONFIG_FILE
 
     try:
-        config = load_config(config_file)
-        if config.get('error'):
-            return False
-
-        # Update the penalty_scoring section
-        config['penalty_scoring'] = penalty_config
-
-        before = _read_raw_config(config_file)
-        # Write back to file atomically
-        temp_file = config_file + '.tmp'
-        with open(temp_file, 'w') as f:
-            json.dump(config, f, indent=2)
-        os.rename(temp_file, config_file)
-        _audit_config_change(before, config)
-
-        return True
+        with config_lock(config_file):
+            config = load_config(config_file)
+            if config.get('error'):
+                return False
+            config['penalty_scoring'] = penalty_config
+            return save_config(config, config_file)
     except Exception as e:
         print(f"Error saving penalty config: {e}", file=sys.stderr)
-        # Clean up temp file if it exists
-        temp_file = config_file + '.tmp'
-        if os.path.exists(temp_file):
-            try:
-                os.remove(temp_file)
-            except OSError:
-                pass
         return False
 
 

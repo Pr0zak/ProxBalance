@@ -3,7 +3,7 @@ import json, os, sys, subprocess, re, time
 from datetime import datetime, timedelta
 from pathlib import Path
 from proxbalance import audit_log
-from proxbalance.config_manager import load_config, save_config, CONFIG_FILE, BASE_PATH
+from proxbalance.config_manager import locks_config, load_config, save_config, CONFIG_FILE, BASE_PATH
 from proxbalance.error_handlers import api_route
 from proxbalance.secret_fields import redact_automation_config, restore_placeholders
 from proxbalance.inflow_cap import CONFIG_KEY as INFLOW_CAP_KEY, validate_target_inflow_cap
@@ -902,6 +902,7 @@ def _regenerate_recommendations_async() -> None:
 
 @automation_bp.route("/api/automigrate/config", methods=["GET", "POST"])
 @api_route
+@locks_config
 def automigrate_config():
     """Get or update automated migration configuration"""
     if request.method == "GET":

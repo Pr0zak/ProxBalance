@@ -10,7 +10,7 @@ Environment="PATH=/opt/proxmox-balance-manager/venv/bin:/usr/local/sbin:/usr/loc
 ExecStart=/opt/proxmox-balance-manager/venv/bin/gunicorn \
     --workers 2 \
     --timeout 600 \
-    --bind 0.0.0.0:5000 \
+    --bind 127.0.0.1:5000 \
     --access-logfile - \
     --error-logfile - \
     --log-level info \

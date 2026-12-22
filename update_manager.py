@@ -302,11 +302,13 @@ class UpdateManager:
             pass
         try:
             from notifications import send_notification
-            send_notification(config, 'update_available', {
+            sent = send_notification(config, 'update_available', {
                 'current_version': result.get('current_version', '?'),
                 'latest_version': latest,
                 'commits_behind': result.get('commits_behind', 0),
             })
+            if not sent:
+                return  # not delivered: try again on the next check
             with open(marker, 'w') as f:
                 json.dump({'version': latest}, f)
         except Exception:
@@ -390,6 +392,12 @@ class UpdateManager:
             }
 
         if service == 'proxmox-balance':
+            from proxbalance.evacuation import running_evacuation
+            evacuation = running_evacuation()
+            if evacuation:
+                return {'success': False,
+                        'error': f"The evacuation of {evacuation['node']} is running and would stop. "
+                                 'Restart the service when it has finished.'}
             # Can't restart self synchronously; defer it
             self.services.restart_deferred('proxmox-balance.service', delay=2.0)
             return {

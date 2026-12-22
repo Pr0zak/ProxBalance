@@ -15,6 +15,15 @@ if ! command -v curl >/dev/null 2>&1; then
   echo "  ✓ curl installed"
 fi
 
+# config.json, the database and the backups hold secrets: owner access only.
+for f in /opt/proxmox-balance-manager/config.json /opt/proxmox-balance-manager/config.json.backup \
+         /opt/proxmox-balance-manager/proxbalance.db*; do
+  if [ -f "$f" ]; then chmod 600 "$f"; fi
+done
+if [ -d /opt/proxmox-balance-manager/backups ]; then
+  chmod 700 /opt/proxmox-balance-manager/backups
+fi
+
 # Build + deploy the web interface. Shared with install.sh via deploy-frontend.sh so the
 # build path (esbuild + Tailwind), web-root deploy, React fetch, and cache-bust stay
 # identical between fresh installs and updates (cf. issues #105, #107).
@@ -61,6 +70,16 @@ OnCalendar=
 OnCalendar=$ON_CAL
 EOF
         fi
+    fi
+
+    # Limit the journal's size
+    if [ -f /opt/proxmox-balance-manager/systemd/journald-proxbalance.conf ] && \
+       ! cmp -s /opt/proxmox-balance-manager/systemd/journald-proxbalance.conf \
+              /etc/systemd/journald.conf.d/proxbalance.conf; then
+        mkdir -p /etc/systemd/journald.conf.d
+        cp /opt/proxmox-balance-manager/systemd/journald-proxbalance.conf \
+           /etc/systemd/journald.conf.d/proxbalance.conf
+        systemctl restart systemd-journald 2>&1 || true
     fi
 
     systemctl daemon-reload 2>&1

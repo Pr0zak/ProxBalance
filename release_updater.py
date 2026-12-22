@@ -33,6 +33,7 @@ Channels:
 import argparse
 import gzip
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -69,9 +70,12 @@ GITHUB_TIMEOUT = 10               # seconds per API call
 DOWNLOAD_TIMEOUT = 60             # seconds for the web bundle
 HEALTH_URL = 'http://127.0.0.1:5000/api/health'
 HEALTH_WAIT = 90                  # seconds to wait for the API after a restart
+MOVE_WAIT = 45 * 60               # seconds to wait for running moves before giving up
 MIN_FREE_BYTES = 200 * 1024 * 1024
 
 UPDATE_UNIT = 'proxbalance-update'
+AUTOMATION_SERVICE = 'proxmox-balance-automigrate.service'
+AUTOMATION_TIMER = 'proxmox-balance-automigrate.timer'
 SYSTEMCTL = '/usr/bin/systemctl'
 SYSTEMD_RUN = '/usr/bin/systemd-run'
 GIT = '/usr/bin/git'
@@ -229,8 +233,13 @@ def repo_slug(repo_dir: str = REPO_DIR) -> str:
 
 def _http_get(url: str, timeout: int, accept: str = 'application/vnd.github+json') -> bytes:
     req = Request(url, headers={'Accept': accept, 'User-Agent': 'ProxBalance-updater'})
-    with urlopen(req, timeout=timeout) as resp:
-        return resp.read()
+    try:
+        with urlopen(req, timeout=timeout) as resp:
+            return resp.read()
+    except http.client.HTTPException as e:
+        # A connection dropped mid-download raises IncompleteRead, which is
+        # neither URLError nor OSError.
+        raise URLError(f'download interrupted: {type(e).__name__}') from e
 
 
 def fetch_releases(slug: str) -> List[Dict[str, Any]]:
@@ -442,6 +451,7 @@ class Runner:
         self.status = StatusWriter(repo_dir, tag or f'{branch} (latest)', self.prev_label)
         self.backup_dir: Optional[str] = None
         self.checked_out = False
+        self.timer_stopped = False
 
     # -- helpers -------------------------------------------------------
 
@@ -524,6 +534,49 @@ class Runner:
         entries = sorted(e for e in os.listdir(root) if os.path.isdir(os.path.join(root, e)))
         for old in entries[:-BACKUPS_KEPT]:
             shutil.rmtree(os.path.join(root, old), ignore_errors=True)
+
+    def wait_for_moves(self, timeout: int = MOVE_WAIT) -> None:
+        """Let a running automation run or evacuation finish before the restart.
+
+        The automation timer is stopped meanwhile so no new run starts under
+        code that is being replaced; ``run`` starts it again.
+        """
+        if self._active(AUTOMATION_TIMER):
+            subprocess.run([SYSTEMCTL, 'stop', AUTOMATION_TIMER], capture_output=True, timeout=30)
+            self.timer_stopped = True
+        deadline = time.time() + timeout
+        waited = False
+        while True:
+            busy = self._busy_with()
+            if not busy:
+                break
+            if time.time() >= deadline:
+                raise UpdateFailed(f'{busy} is still running after {timeout // 60} minutes. '
+                                   'Nothing was changed; start the update again later.')
+            if not waited:
+                self.status.step(f'Waiting: {busy} is running')
+                waited = True
+            time.sleep(10)
+        if waited:
+            self.status.step('Moves finished')
+
+    def _active(self, unit: str) -> bool:
+        try:
+            state = subprocess.run([SYSTEMCTL, 'show', '-p', 'ActiveState', '--value', unit],
+                                   capture_output=True, text=True, timeout=10).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            return False
+        return state in ('active', 'activating')
+
+    def _busy_with(self) -> Optional[str]:
+        if self._active(AUTOMATION_SERVICE):
+            return 'an automation run'
+        try:
+            from proxbalance.evacuation import running_evacuation
+            evacuation = running_evacuation()
+        except Exception:
+            return None
+        return f"the evacuation of {evacuation['node']}" if evacuation else None
 
     def checkout(self) -> None:
         # Tracked files edited in place on the install would block the
@@ -619,7 +672,7 @@ class Runner:
             self.status.step(f'Rolled back to {self.prev_label}', ok=healthy,
                              detail='API healthy' if healthy else 'API still not healthy')
             return healthy
-        except (UpdateFailed, OSError, subprocess.SubprocessError) as e:
+        except Exception as e:  # noqa: BLE001 - the status must say so whatever went wrong
             self.status.step('Rollback failed', ok=False, detail=str(e))
             return False
 
@@ -640,13 +693,14 @@ class Runner:
     def run(self, release: Optional[Dict[str, Any]]) -> int:
         try:
             self.preflight()
+            self.wait_for_moves()
             self.backup()
             self.checkout()
             self.install_web(release)
             self.install_python_deps()
             self.restart_and_verify()
-        except (UpdateFailed, OSError, subprocess.SubprocessError, sqlite3.Error) as e:
-            message = str(e)
+        except Exception as e:  # noqa: BLE001 - any failure must lead to the rollback
+            message = str(e) or type(e).__name__
             self.status.step('Update failed', ok=False, detail=message)
             if self.checked_out:
                 rolled_back = self.rollback()
@@ -654,6 +708,9 @@ class Runner:
             else:
                 self.status.finish('failed', message)
             return 1
+        finally:
+            if self.timer_stopped:
+                subprocess.run([SYSTEMCTL, 'start', AUTOMATION_TIMER], capture_output=True, timeout=30)
         self.status.finish('succeeded')
         return 0
 

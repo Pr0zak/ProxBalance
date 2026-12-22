@@ -10,13 +10,14 @@ import os
 import json
 import fcntl
 import logging
+from logging.handlers import RotatingFileHandler
 import time as time_module
 from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Optional, Tuple, Dict, List, Any
 
 from proxbalance.live_move import move_problem
-from proxbalance.start_recovery import guest_state, recover_failed_start
+from proxbalance.start_recovery import guest_state, recover_failed_start, task_succeeded
 from proxbalance.pve_client import pick_proxmox_host
 import uuid
 import pytz
@@ -37,6 +38,7 @@ CACHE_FILE = BASE_DIR / "cluster_cache.json"
 LOCK_FILE = BASE_DIR / "automigrate.lock"
 
 # SQLite modules
+from proxbalance.config_manager import config_lock, write_config_file
 from proxbalance.db import init_db, close_all as db_close_all
 from proxbalance import audit_log, migration_db
 from proxbalance.forecasting import get_score_history
@@ -68,7 +70,7 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
     handlers=[
         logging.StreamHandler(sys.stdout),
-        logging.FileHandler(BASE_DIR / "automigrate.log")
+        RotatingFileHandler(BASE_DIR / "automigrate.log", maxBytes=5 * 1024 * 1024, backupCount=2)
     ]
 )
 logger = logging.getLogger(__name__)
@@ -169,13 +171,11 @@ def pause_automation_after_failure(vmid: Any, name: Optional[str], error: Option
     """
     path = Path(config_file) if config_file else CONFIG_FILE
     try:
-        with open(path, 'r') as f:
-            raw = json.load(f)
-        raw.setdefault('automated_migrations', {})['enabled'] = False
-        tmp = path.with_name(path.name + '.tmp')
-        with open(tmp, 'w') as f:
-            json.dump(raw, f, indent=2)
-        os.replace(tmp, path)
+        with config_lock(str(path)):
+            with open(path, 'r') as f:
+                raw = json.load(f)
+            raw.setdefault('automated_migrations', {})['enabled'] = False
+            write_config_file(raw, str(path))
     except Exception as e:
         logger.error(f"Could not turn automation off after the failed move of {vmid}: {e}")
         return False
@@ -855,7 +855,7 @@ def execute_migration(
                             exitstatus = task_status.get('exitstatus', 'unknown')
                             duration = int(time_module.time() - start_time)
 
-                            if exitstatus == 'OK':
+                            if task_succeeded(exitstatus):
                                 logger.info(f"Migration completed successfully for VM {vmid} (duration: {duration}s)")
                                 return check_started({
                                     "success": True,

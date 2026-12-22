@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, request, current_app
+from flask import Blueprint, jsonify, request, current_app, send_from_directory
 from datetime import datetime
 import json, os, sys
 import copy
@@ -9,6 +9,8 @@ from proxbalance.error_handlers import api_route
 from proxbalance.scoring import annotate_anchored_load, cluster_balance, cluster_spread
 
 analysis_bp = Blueprint("analysis", __name__)
+
+APP_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def read_cache():
@@ -42,7 +44,8 @@ def get_version_info():
 @analysis_bp.route('/')
 def index():
     """Serve the main index.html page"""
-    return current_app.send_static_file('index.html')
+    # Only this page: the app folder also holds config.json and the database.
+    return send_from_directory(APP_DIR, 'index.html')
 
 
 @analysis_bp.route("/api/health", methods=["GET"])
